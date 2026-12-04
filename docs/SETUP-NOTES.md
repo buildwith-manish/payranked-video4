@@ -22,7 +22,7 @@ longRanking home-care, endCard) -> compiles to 18 scenes via `npm run kit:projec
 A `sources` scene was auto-added before the end card from the manifest's source lines.
 
 ## Voiceover (v2, retention pass, Dec 4 2026)
-`scripts/lines.csv` now holds the edited emotion-tagged voiceover: 50 lines, ids `p1-01`..`p3-14` (part, line). The same text split for TTS
+`scripts/lines.csv` now holds the edited emotion-tagged voiceover: 49 lines, ids `p1-01`..`p3-14` (p3-12 and p3-13 merged into p3-12) (part, line). The same text split for TTS
 (each part under 2,500 characters including tags) is in `docs/voiceover-v2-parts.md`. `video.config.json` has three sections
 (`part1`..`part3`, matched by id prefix) so `npm run kit:tts-prep` writes one text file per part. `docs/script-v3.md` stays as the
 planning and verification log (timings, sources, number checks); its spoken lines are superseded by the voiceover.
