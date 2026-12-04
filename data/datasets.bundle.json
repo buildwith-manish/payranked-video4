@@ -1,0 +1,204 @@
+{
+  "money_left_after_tax": {
+    "rows": [
+      {
+        "id": "washington",
+        "label": "Washington",
+        "value": 316
+      },
+      {
+        "id": "new-york",
+        "label": "New York",
+        "value": 875
+      },
+      {
+        "id": "chicago",
+        "label": "Chicago",
+        "value": 1148
+      },
+      {
+        "id": "philadelphia",
+        "label": "Philadelphia",
+        "value": 1194
+      },
+      {
+        "id": "houston",
+        "label": "Houston",
+        "value": 1237
+      },
+      {
+        "id": "los-angeles",
+        "label": "Los Angeles",
+        "value": 1393
+      },
+      {
+        "id": "phoenix",
+        "label": "Phoenix",
+        "value": 1474
+      },
+      {
+        "id": "miami",
+        "label": "Miami",
+        "value": 1522
+      },
+      {
+        "id": "dallas",
+        "label": "Dallas",
+        "value": 1882
+      },
+      {
+        "id": "atlanta",
+        "label": "Atlanta",
+        "value": 1965
+      }
+    ]
+  },
+  "home_saving_monthly": {
+    "rows": [
+      {
+        "id": "phoenix",
+        "label": "Phoenix",
+        "value": 651
+      },
+      {
+        "id": "washington",
+        "label": "Washington",
+        "value": 579
+      },
+      {
+        "id": "new-york",
+        "label": "New York",
+        "value": 552
+      },
+      {
+        "id": "philadelphia",
+        "label": "Philadelphia",
+        "value": 456
+      },
+      {
+        "id": "chicago",
+        "label": "Chicago",
+        "value": 424
+      },
+      {
+        "id": "atlanta",
+        "label": "Atlanta",
+        "value": 340
+      },
+      {
+        "id": "miami",
+        "label": "Miami",
+        "value": 329
+      },
+      {
+        "id": "dallas",
+        "label": "Dallas",
+        "value": 188
+      },
+      {
+        "id": "houston",
+        "label": "Houston",
+        "value": 177
+      },
+      {
+        "id": "los-angeles",
+        "label": "Los Angeles",
+        "value": -122
+      }
+    ]
+  },
+  "dc_reality": {
+    "left": {
+      "label": "Before tax",
+      "value": 1110
+    },
+    "right": {
+      "label": "After tax",
+      "value": 316
+    }
+  },
+  "twist_ranks": {
+    "items": [
+      {
+        "id": "washington",
+        "label": "Washington",
+        "ranks": [
+          1,
+          1
+        ]
+      },
+      {
+        "id": "new-york",
+        "label": "New York",
+        "ranks": [
+          2,
+          2
+        ]
+      },
+      {
+        "id": "chicago",
+        "label": "Chicago",
+        "ranks": [
+          5,
+          3
+        ]
+      },
+      {
+        "id": "philadelphia",
+        "label": "Philadelphia",
+        "ranks": [
+          6,
+          4
+        ]
+      },
+      {
+        "id": "houston",
+        "label": "Houston",
+        "ranks": [
+          10,
+          5
+        ]
+      },
+      {
+        "id": "los-angeles",
+        "label": "Los Angeles",
+        "ranks": [
+          3,
+          6
+        ]
+      },
+      {
+        "id": "phoenix",
+        "label": "Phoenix",
+        "ranks": [
+          4,
+          7
+        ]
+      },
+      {
+        "id": "miami",
+        "label": "Miami",
+        "ranks": [
+          9,
+          8
+        ]
+      },
+      {
+        "id": "dallas",
+        "label": "Dallas",
+        "ranks": [
+          8,
+          9
+        ]
+      },
+      {
+        "id": "atlanta",
+        "label": "Atlanta",
+        "ranks": [
+          7,
+          10
+        ]
+      }
+    ]
+  }
+}

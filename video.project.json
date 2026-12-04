@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "name": "PayRanked Video4: I Priced Daycare in 10 Cities",
+  "format": "long",
+  "look": "graphite",
+  "script": "scripts/lines.csv",
+  "datasets": ["money_left_after_tax", "home_saving_monthly", "dc_reality", "twist_ranks"],
+  "scenes": [
+    {
+      "id": "hook",
+      "type": "hook",
+      "duration": 8,
+      "props": {
+        "eyebrow": "PayRanked",
+        "title": "This family has $316 left a month. After rent. After daycare. After tax."
+      },
+      "lines": ["s01"]
+    },
+    {
+      "id": "countdown",
+      "preset": "countdown-short",
+      "params": {
+        "title": "Money left after tax, 10 US cities",
+        "rows": "money_left_after_tax.rows",
+        "count": 10,
+        "format": "usd",
+        "closing": "Which city leaves the least? You already know. Which leaves the most?"
+      },
+      "lines": ["s02"]
+    },
+    {
+      "id": "twist",
+      "type": "rankChange",
+      "duration": 10,
+      "props": {
+        "title": "Priciest daycare isn't always where it hurts most",
+        "stages": ["Daycare price rank", "Money left after tax rank"]
+      },
+      "bind": {"items": "twist_ranks.items"},
+      "lines": ["s03"]
+    },
+    {
+      "id": "reality-check",
+      "type": "comparison",
+      "duration": 7,
+      "props": {
+        "title": "Washington, DC: before and after tax",
+        "format": "usd"
+      },
+      "bind": {"left": "dc_reality.left", "right": "dc_reality.right"},
+      "lines": ["s04"]
+    },
+    {
+      "id": "home-care",
+      "type": "longRanking",
+      "duration": 9,
+      "props": {
+        "title": "Switching to home care: monthly savings",
+        "format": "usd",
+        "highlight": "los-angeles"
+      },
+      "bind": {"rows": "home_saving_monthly.rows"},
+      "lines": ["s05"]
+    },
+    {
+      "id": "end",
+      "type": "endCard",
+      "duration": 5,
+      "props": {
+        "title": "Check what's left, not just the price.",
+        "subtitle": "Free sheet and sources in the description.",
+        "actionLabel": "Subscribe for the next PayRanked ranking"
+      },
+      "lines": ["s06"]
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "items": [
+    {
+      "id": "washington",
+      "label": "Washington",
+      "ranks": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "new-york",
+      "label": "New York",
+      "ranks": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "chicago",
+      "label": "Chicago",
+      "ranks": [
+        5,
+        3
+      ]
+    },
+    {
+      "id": "philadelphia",
+      "label": "Philadelphia",
+      "ranks": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "houston",
+      "label": "Houston",
+      "ranks": [
+        10,
+        5
+      ]
+    },
+    {
+      "id": "los-angeles",
+      "label": "Los Angeles",
+      "ranks": [
+        3,
+        6
+      ]
+    },
+    {
+      "id": "phoenix",
+      "label": "Phoenix",
+      "ranks": [
+        4,
+        7
+      ]
+    },
+    {
+      "id": "miami",
+      "label": "Miami",
+      "ranks": [
+        9,
+        8
+      ]
+    },
+    {
+      "id": "dallas",
+      "label": "Dallas",
+      "ranks": [
+        8,
+        9
+      ]
+    },
+    {
+      "id": "atlanta",
+      "label": "Atlanta",
+      "ranks": [
+        7,
+        10
+      ]
+    }
+  ]
+}

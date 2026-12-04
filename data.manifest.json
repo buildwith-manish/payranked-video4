@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "staleDays": 365,
+  "datasets": [
+    {
+      "id": "money_left_after_tax",
+      "file": "data/money_left_after_tax.json",
+      "sourceName": "NDCP (DOL) childcare prices + BLS day-care CPI + Census PUMS renter-with-young-child income + ACS 2025 rent, combined; federal/payroll tax estimated (married filing jointly, 2026 rules)",
+      "url": "https://github.com/buildwith-manish/PayRanked-video3/blob/video-4/data/video4/README.md",
+      "retrievedDate": "2026-11-27",
+      "dataYear": 2025,
+      "units": "USD per month",
+      "geography": "10 US metro areas",
+      "notes": "Money left after rent, daycare (infant + 4-year-old, center care) and federal+payroll tax. Rank 1 = least left (worst). Derived in payranked-video3 branch video-4, scripts/video4_build_table.py.",
+      "license": "derived; underlying sources are US government public data (DOL, BLS, Census)"
+    },
+    {
+      "id": "home_saving_monthly",
+      "file": "data/home_saving_monthly.json",
+      "sourceName": "NDCP family-home (MFCC) prices vs center-care prices, same metros/year as money_left_after_tax",
+      "url": "https://github.com/buildwith-manish/PayRanked-video3/blob/video-4/data/video4/README.md",
+      "retrievedDate": "2026-11-27",
+      "dataYear": 2025,
+      "units": "USD per month saved by switching to family home care",
+      "geography": "10 US metro areas",
+      "notes": "Los Angeles is negative (home care costs more there). See docs/script-v3.md, 7:30-8:30.",
+      "license": "derived; underlying sources are US government public data (DOL, BLS)"
+    },
+    {
+      "id": "dc_reality",
+      "file": "data/dc_reality.json",
+      "sourceName": "Same table, Washington DC row only",
+      "url": "https://github.com/buildwith-manish/PayRanked-video3/blob/video-4/data/video4/README.md",
+      "retrievedDate": "2026-11-27",
+      "dataYear": 2025,
+      "units": "USD per month left after rent and daycare",
+      "geography": "Washington, DC",
+      "notes": "before_tax_left and after_tax_left for the reality-check scene (6:40-7:30 in docs/script-v3.md).",
+      "license": "derived; underlying sources are US government public data"
+    },
+    {
+      "id": "twist_ranks",
+      "file": "data/twist_ranks.json",
+      "sourceName": "Same table: daycare-price rank vs after-tax money-left rank, side by side",
+      "url": "https://github.com/buildwith-manish/PayRanked-video3/blob/video-4/data/video4/README.md",
+      "retrievedDate": "2026-11-27",
+      "dataYear": 2025,
+      "units": "rank, 1 = most/worst",
+      "geography": "10 US metro areas",
+      "notes": "For the rankChange scene (5:30-6:40 in docs/script-v3.md): Houston and Los Angeles are the two cities that move.",
+      "license": "derived; underlying sources are US government public data"
+    }
+  ]
+}
