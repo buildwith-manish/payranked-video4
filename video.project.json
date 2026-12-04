@@ -68,7 +68,7 @@
       "duration": 5,
       "props": {
         "title": "Check what's left, not just the price.",
-        "subtitle": "Free sheet and sources in the description.",
+        "subtitle": "Free calculator and sources in the description.",
         "actionLabel": "Subscribe for the next PayRanked ranking"
       },
       "lines": ["p3-10", "p3-11", "p3-12", "p3-14"]
