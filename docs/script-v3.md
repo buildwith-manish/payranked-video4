@@ -1,5 +1,6 @@
 # Video 4 script v3: "I Priced Daycare in 10 Cities" (target 10:00, ~1,400 spoken words)
 
+> Spoken lines in this file are superseded by the edited voiceover: `scripts/lines.csv` / `docs/voiceover-v2-parts.md`. Keep this file for timings, sources and the verification log.
 Every number below comes from `data/video4/video4_final_table.csv` (2025 prices). The money-left figures are AFTER federal income tax and payroll tax unless marked "before tax". Items marked VERIFY must be checked at the source before recording.
 
 ## Title, thumbnail, one idea

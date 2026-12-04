@@ -8,8 +8,8 @@
   "script": "scripts/lines.csv",
   "datasets": [],
   "scenes": [
-    {"id": "open", "type": "hook", "duration": 3, "layout": "fullBleed", "props": {"eyebrow": "PayRanked Video4", "title": "UNKNOWN"}, "lines": ["s01"]},
-    {"id": "number", "type": "stat", "duration": 4, "layout": "hero", "props": {"label": "UNKNOWN", "value": "UNKNOWN"}, "lines": ["s02"]},
-    {"id": "end", "type": "endCard", "duration": 4, "props": {"title": "UNKNOWN"}, "lines": ["s03"]}
+    {"id": "open", "type": "hook", "duration": 3, "layout": "fullBleed", "props": {"eyebrow": "PayRanked Video4", "title": "UNKNOWN"}, "lines": ["p1-01"]},
+    {"id": "number", "type": "stat", "duration": 4, "layout": "hero", "props": {"label": "UNKNOWN", "value": "UNKNOWN"}, "lines": ["p1-02"]},
+    {"id": "end", "type": "endCard", "duration": 4, "props": {"title": "UNKNOWN"}, "lines": ["p3-14"]}
   ]
 }

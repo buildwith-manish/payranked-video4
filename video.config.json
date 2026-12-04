@@ -1,5 +1,10 @@
 {
   "script": "scripts/lines.csv",
   "fps": 30,
+  "sections": [
+    {"id": "part1", "idPrefixes": ["p1-"]},
+    {"id": "part2", "idPrefixes": ["p2-"]},
+    {"id": "part3", "idPrefixes": ["p3-"], "default": true}
+  ],
   "canvas": {"width": 1920, "height": 1080, "fps": 30}
 }
