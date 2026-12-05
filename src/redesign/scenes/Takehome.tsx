@@ -24,15 +24,14 @@ export const Takehome: RedesignScene = ({t, start, theme, layout}) => {
   const centred: React.CSSProperties = {position: 'absolute', left: w.W / 2, transform: 'translateX(-50%)', textAlign: 'center', whiteSpace: 'nowrap'};
   return (
     <Backdrop w={w}>
-      <div style={{...centred, top: w.H * 0.1}}><FamilyMark w={w} t={local} at={0.1} size={w.px(56)} /></div>
-      <div data-safe="names" style={{...centred, top: w.H * 0.27, ...w.ts.headline, lineHeight: 1.1, opacity: names, transform: `translateX(-50%) ${rise(names)}`}}>
-        Jess and Dan<span style={{color: w.p.ink2, opacity: place}}>, Washington, DC</span>
-      </div>
-      <div data-safe="take-home" style={{...centred, top: w.H * 0.5, transform: `translate(-50%, -50%) scale(${0.94 + 0.06 * Math.min(1.04, roll.k)})`}}>
+      <div style={{...centred, top: w.H * 0.09}}><FamilyMark w={w} t={local} at={0.1} size={w.px(84)} /></div>
+      <div data-safe="names" style={{...centred, top: w.H * 0.255, ...w.ts.headline, lineHeight: 1.1, opacity: names, transform: `translateX(-50%) ${rise(names)}`}}>Jess and Dan</div>
+      <div data-safe="place" style={{...centred, top: w.H * 0.345, ...w.ts.after, color: w.p.ink2, lineHeight: 1.1, opacity: place, transform: `translateX(-50%) ${rise(place)}`}}>Washington, DC</div>
+      <div data-safe="take-home" style={{...centred, top: w.H * 0.54, transform: `translate(-50%, -50%) scale(${0.94 + 0.06 * Math.min(1.04, roll.k)})`}}>
         <HeroNumber w={w} text={roll.text} reserve={text} fontSize={fs} sweep={roll.sweep} />
       </div>
-      <div data-safe="take-home-label" style={{...centred, top: w.H * 0.72, ...w.ts.headline, color: w.p.ink2, lineHeight: 1.1, opacity: label, transform: `translateX(-50%) ${rise(label)}`}}>take-home a month, after tax</div>
-      <div data-safe="illustrative-note" style={{...centred, top: w.H * 0.84, ...w.ts.label, opacity: note, transform: `translateX(-50%) ${rise(note, 20)}`}}>An illustrative family built from the city’s medians</div>
+      <div data-safe="take-home-label" style={{...centred, top: w.H * 0.75, ...w.ts.headline, color: w.p.ink2, lineHeight: 1.1, opacity: label, transform: `translateX(-50%) ${rise(label)}`}}>take-home a month, after tax</div>
+      <div data-safe="illustrative-note" style={{...centred, top: w.H * 0.87, ...w.ts.label, opacity: note, transform: `translateX(-50%) ${rise(note, 20)}`}}>An illustrative family built from the city’s medians</div>
     </Backdrop>
   );
 };

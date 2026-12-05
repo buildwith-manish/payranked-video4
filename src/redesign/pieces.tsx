@@ -28,7 +28,7 @@ export const HeroNumber: React.FC<{w: World; text: string; fontSize: number; tin
       <span style={{visibility: 'hidden'}}>{reserve ?? text}</span>
       <div style={{...layer, color: rgba(base, tint === 'left' ? 0.5 : 0.22), filter: `blur(${fs * 0.09}px)`}}>{text}</div>
       <div style={{...layer, color: rgba(p.deep, 0.5), filter: `blur(${fs * 0.045}px)`, transform: `translate(${cast.x * fs * 0.035}px, ${cast.y * fs * 0.05}px)`}}>{text}</div>
-      <div style={{...layer, ...clip, backgroundImage: `linear-gradient(${lit}deg, ${mixHex(base, p.ink, tint === 'left' ? 0.5 : 0)} 0%, ${base} 36%, ${mixHex(base, p.deep, 0.42)} 100%)`}}>{text}</div>
+      <div style={{...layer, ...clip, backgroundImage: `linear-gradient(${lit}deg, ${mixHex(base, p.ink, tint === 'left' ? 0.5 : 0)} 0%, ${base} 36%, ${mixHex(base, p.deep, tint === 'left' ? 0.42 : 0.2)} 100%)`}}>{text}</div>
       <div style={{...layer, ...clip, backgroundImage: `radial-gradient(ellipse 40% 30% at 27% 20%, ${rgba('#ffffff', 0.6)} 0%, ${rgba('#ffffff', 0.16)} 55%, ${rgba('#ffffff', 0)} 100%)`}}>{text}</div>
       {sweep < 1 ? <div style={{...layer, ...clip, backgroundImage: `linear-gradient(100deg, ${rgba('#ffffff', 0)} ${band - 14}%, ${rgba('#ffffff', 0.75)} ${band}%, ${rgba('#ffffff', 0)} ${band + 14}%)`}}>{text}</div> : null}
     </div>
