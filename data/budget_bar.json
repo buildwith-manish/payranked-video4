@@ -1,0 +1,26 @@
+{
+  "annualIncomeStated": 93000,
+  "annualIncome": 93019,
+  "takeHomeMonthly": 6958.0,
+  "rent": 2168.0,
+  "daycare": 4474.0,
+  "left": 316.0,
+  "takeHomeNote": "From about $93,000 a year, after federal and payroll tax",
+  "segments": [
+    {
+      "id": "rent",
+      "label": "Rent",
+      "value": 2168.0
+    },
+    {
+      "id": "daycare",
+      "label": "Daycare",
+      "value": 4474.0
+    },
+    {
+      "id": "left",
+      "label": "Left per month",
+      "value": "remainder"
+    }
+  ]
+}

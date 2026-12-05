@@ -49,6 +49,19 @@
       "geography": "10 US metro areas",
       "notes": "For the rankChange scene (5:30-6:40 in docs/script-v3.md): Houston and Los Angeles are the two cities that move.",
       "license": "derived; underlying sources are US government public data"
+    },
+    {
+      "id": "budget_bar",
+      "file": "data/budget_bar.json",
+      "sourceName": "PayRanked video 4 table, Washington DC row",
+      "url": "https://github.com/buildwith-manish/payranked-video4/blob/main/data/final_table.json",
+      "retrievedDate": "2026-12-05",
+      "dataYear": 2025,
+      "units": "USD per month (annual income in USD per year)",
+      "geography": "Washington, DC",
+      "notes": "Derived 2026-12-05 by data/build_wiring_datasets.py. From data/final_table.json (take-home, rent, daycare, money left), the calculator workbook (annual income) and script line p1-01 (rounded income).",
+      "license": "derived; underlying sources are US government public data",
+      "sha256": "7ff8f81e5e9d585614d7d66a2310941203fe89d113c98e1aae58cde6a0c316de"
     }
   ]
 }
