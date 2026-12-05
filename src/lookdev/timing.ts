@@ -19,3 +19,6 @@ export const STILLS: ReadonlyArray<{name: string; frame: number}> = [
   {name: 'end-after-tax', frame: Math.round(T.endAfterTax * FPS)},
   {name: 'final', frame: DURATION_FRAMES - 1},
 ];
+
+/** LookDev-Hook: the camera tilt down to the slabs. It starts just before the narrator begins "After rent" (5.94 s) and settles by ~7.3 s. */
+export const TILT = {start: 5.75, response: 1.5} as const;

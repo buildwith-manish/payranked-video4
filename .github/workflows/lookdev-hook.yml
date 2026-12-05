@@ -1,0 +1,79 @@
+name: LookDev Hook
+# Look-dev only. Renders LookDev-Hook in CI (never in a sandbox). A push to main that touches the hook renders the stills;
+# run it by hand (workflow_dispatch) with stage=checks, video or all. Small outputs are published to branch look-dev-hook-out.
+on:
+  push:
+    branches: [main]
+    paths: ['src/lookdev/**', 'scripts/lookdev_hook_*', '.github/workflows/lookdev-hook.yml']
+  workflow_dispatch:
+    inputs:
+      stage: { description: 'stills | checks | video | all', required: false, default: 'all' }
+concurrency:
+  group: lookdev-hook
+  cancel-in-progress: true
+permissions:
+  contents: write
+env:
+  STAGE: ${{ github.event.inputs.stage || 'stills' }}
+jobs:
+  hook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit 2>&1 | tee out-tsc.log | tail -40; test ${PIPESTATUS[0]} -eq 0
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install pillow
+      - name: Render stills (4K)
+        if: env.STAGE == 'stills' || env.STAGE == 'all'
+        run: |
+          set -o pipefail
+          mkdir -p out/hook
+          node scripts/lookdev_hook_render.mjs 2>&1 | tee out/hook/render.log | tail -40
+          python3 scripts/lookdev_hook_sheets.py out/hook/png out/hook/jpg
+      - name: Safe area and contrast (LookDev-Hook)
+        if: always() && (env.STAGE == 'checks' || env.STAGE == 'all')
+        continue-on-error: true
+        run: |
+          mkdir -p out/hook/qa
+          T=0.1,2.4,4.95,5.85,6.2,7.3,9.03,9.68
+          node kit/scripts/kit_safe_area_check.mjs --comp LookDev-Hook --entry src/index.ts --times $T --no-images --out out/hook/qa/safe-area 2>&1 | tee out/hook/qa/safe-area.log | tail -40
+          node kit/scripts/kit_contrast_check.mjs --comp LookDev-Hook --entry src/index.ts --times $T --no-images --out out/hook/qa/contrast 2>&1 | tee out/hook/qa/contrast.log | tail -40
+      - name: Motion test (1080p60 with narration)
+        if: always() && (env.STAGE == 'video' || env.STAGE == 'all')
+        run: |
+          set -o pipefail
+          mkdir -p out/hook
+          node scripts/lookdev_hook_video.mjs 2>&1 | tee out/hook/video.log | tail -30
+      - name: Upload 4K PNGs (artifact; may fail on quota)
+        if: always() && hashFiles('out/hook/png/*') != ''
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with: { name: lookdev-hook-4k-png, path: out/hook/png, retention-days: 7 }
+      - name: Upload 1080p60 motion test (artifact; may fail on quota)
+        if: always() && hashFiles('out/hook/video/*') != ''
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with: { name: lookdev-hook-motion-test, path: out/hook/video/hook_motion_test_1080p60.mp4, retention-days: 7 }
+      - name: Publish small outputs to look-dev-hook-out
+        if: always()
+        run: |
+          set -e
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf /tmp/pub && mkdir -p /tmp/pub
+          cp out/hook/jpg/*.jpg /tmp/pub/ 2>/dev/null || true
+          cp out/hook/report.json out/hook/render.log out/hook/video.log /tmp/pub/ 2>/dev/null || true
+          cp out/hook/video/hook_motion_test_720p60.mp4 /tmp/pub/ 2>/dev/null || true
+          cp -r out/hook/qa /tmp/pub/qa 2>/dev/null || true
+          cp out-tsc.log /tmp/pub/ 2>/dev/null || true
+          cd /tmp/pub && echo "run ${{ github.run_id }} stage $STAGE" > RUN.txt && git init -q && git checkout -q -b look-dev-hook-out && git add -A
+          git commit -qm "look-dev: hook outputs from Actions run ${{ github.run_id }} (stage $STAGE)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" look-dev-hook-out
