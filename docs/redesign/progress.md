@@ -5,9 +5,10 @@ parts so each session finishes cleanly. Do the first unchecked part. One commit 
 
 ## Parts (work in this order)
 - [x] **Part 1. Setup and safety (P1).** Plan, this file, safety tag check, placeholders check, cleanup log, kit notes.
-- [ ] **Part 2. Scene wiring spike and world (P2).** Find how a custom React scene replaces a `takeaway` placeholder (scene type registry in the kit, scenes overlap
-  by a 0.5 s transition). Then `src/redesign/tokens.ts` (extends `src/lookdev/shared.tsx`): palette, type scale, key light, materials, spring presets, "settle";
-  shared pieces Slab, SlabRow, Sliver, FamilyMark (children count from data), HeroNumber, World, Camera (pure function of absolute time). One proof scene.
+- [x] **Part 2a. Scene wiring spike, tokens, first pieces (P2, first half).** Done: `src/redesign/` (scene contract, tokens, Backdrop, HeroNumber, FamilyMark,
+  RedesignSequence wired into Root, registry, `takehome` as the proof scene). Stills and checks below.
+- [ ] **Part 2b. 3D world pieces (P2, second half).** Slab, SlabRow, Sliver, Camera, World surface with shadow and depth of field. Extract them from
+  `src/lookdev/Hook.tsx` (do this as the first step of Part 3, since the hook is their first user).
 - [ ] **Part 3. Hook (P3).** Move LookDev-Hook into the redesign world as the real `hook` scene (fix list in `docs/look-dev/hook-notes.md`: tight end stack,
   empty mid-tilt, leader). Stills, checks.
 - [ ] **Part 4. Acts 1 to 2 (P4).** takehome, budget, cities-dots, method. Stills, CI checks.
@@ -18,12 +19,12 @@ parts so each session finishes cleanly. Do the first unchecked part. One commit 
 - [ ] **Part 9. Sound plan and wiring (P7).** docs/redesign/sound-plan.md, kit cue tooling if clean, else cue sheet only.
 - [ ] **Part 10. Final QA and split preview (P8).** kit:release-check, split preview (120 pieces), length about 527 s with audio, squint and remove-the-logo tests.
 
-**Next step: Part 2.** Start with the scene-wiring spike (read kit/src/kit/scenes and kit/src/kit/project, how `episode.scenes` maps a scene type to a component).
+**Next step: Part 3.** First extract Slab, SlabRow, Sliver and Camera from `src/lookdev/Hook.tsx` into `src/redesign/pieces3d.tsx` (as pure functions of absolute time), then build the real `hook` scene in `src/redesign/scenes/Hook.tsx`, add it to `registry.ts` and to `scripts/redesign_stills.plan.json`.
 
 ## Checklist (status: placeholder / built / checked)
 - [x] Safety tag `legacy-v1` (exists on origin, points at ba3e476)
 - [x] Placeholders: all 41 scenes are `takeaway` placeholders with id, duration, lines unchanged
-- [ ] World tokens (Part 2)
+- [x] World tokens: `src/redesign/tokens.ts` (palette, type, key light, springs, settle). 3D pieces: Part 2b.
 - [ ] Hook (Part 3; built in look-dev, checked there: safe area and contrast pass, see docs/look-dev/hook-notes.md)
 - [ ] 41 scenes (below)
 - [ ] Sound plan
@@ -31,7 +32,7 @@ parts so each session finishes cleanly. Do the first unchecked part. One commit 
 
 ### Act 1
 - [ ] `hook` (9.7 s): built in look-dev (not wired as the real scene yet)
-- [ ] `takehome` (3.1 s): placeholder
+- [x] `takehome` (3.1 s): **built and checked** (proof scene, Part 2a). Stills `docs/redesign/stills/takehome/`; safe area and contrast pass on 4 frames. Re-check with the Act 1 to 2 stills in Part 4
 - [ ] `budget` (17.1 s): placeholder
 
 ### Act 2
@@ -97,3 +98,20 @@ parts so each session finishes cleanly. Do the first unchecked part. One commit 
 ## Rules reminder
 Voiceover, data/, scene ids, durations, lines mapping, kit pin and QA/Preview workflows are not to change. Springs only, tabular numerals, theme tokens only,
 original art, one accent per scene, real numbers from data/ only. Render only in Actions; view a rendered still before calling any look good.
+
+## Part 2a results
+- Wiring (how a custom scene replaces a placeholder): the kit's `SceneSequence` is a fixed switch on scene type with no registry or render hook, and I may not change the kit.
+  Root now renders `RedesignSequence` (src/redesign), which uses the same `layoutSceneSequence` layout (so voiceover timing is unchanged), draws scenes listed in
+  `src/redesign/registry.ts` itself and lets the kit draw every other scene. `video.project.json` is unchanged: owned scenes stay `takeaway` placeholders there, so the kit checks still pass.
+  To add a scene: build it in `src/redesign/scenes/`, register its id in `registry.ts`, add local times to `scripts/redesign_stills.plan.json`.
+- A scene gets absolute time `t`, its `start`/`end`, `layout` and `theme`; local time is `t - start`. Neighbours that are both owned dissolve by the owner on top; an owned scene next to a kit scene dissolves over it.
+- **Frame rate and canvas (decision needed):** the kit's `long` format fixes the real composition at **1920x1080, 30 fps** (`EPISODE_CANVAS`), not 60 fps / 4K as in look-dev.
+  Voice clips are placed on that 30 fps grid. Scenes are written in seconds, so they work at any fps; to get 60 fps the Root `<Composition fps>` and the theme canvas would have to be overridden,
+  which touches how the voiceover frames are rounded. Not done. Final total length is 507.3 s (527.3 s of scene durations minus 40 overlaps of 0.5 s), not 527 s.
+- Family: two adults and two kids (an infant and a four-year-old), from scripts/lines.csv (p1-04, p1-08). FamilyMark is 2 large and 2 small dots.
+- Checks, run 47566494374 on 5d29a2e: typecheck passed; kit safe-area 0 findings and kit contrast 0 findings (7 text runs) on the 4 takehome frames (9.5, 10.2, 10.9, 11.7 s).
+  The first run (47566331104) could not run the kit checks because ffmpeg was not installed; fixed.
+- Viewed rendered stills: takehome at 1.0 s and 2.5 s (both viewed after the fix; the first render showed an off-centre name line, a tiny family mark and a dull numeral shade, all fixed once). 0.3 s and 1.7 s were not viewed.
+- Not verified: motion (the roll uses the kit's iosEase curve and the numeral settle springs; nothing rendered as video), the `style-check`/`ios-check` stance on the soft hero glow, the rest of the Act 1 to 2 look.
+- Build facts: workflow `.github/workflows/redesign.yml` (ours; QA and Preview untouched) renders stills from `PayRanked-Video4`, runs the kit safe-area and contrast checks on those frames, and publishes to branch `redesign-out`.
+
