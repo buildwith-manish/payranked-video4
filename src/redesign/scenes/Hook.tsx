@@ -53,7 +53,7 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
   const P = makeProject(cam, W, H, fit);
   const focusDist = Math.hypot(...[ (xs[2].x0 + xs[2].x1) / 2 - POS[0], DEPTH / 2 - POS[1], 0 - POS[2] ]);
   const boxes: BoxSpec[] = items.map((it, i) => {
-    const b: BoxSpec = {id: it.id, x0: xs[i].x0, x1: xs[i].x1, y0: 0, y1: DEPTH, h: THICK * (it.id === 'left' ? 1 + 0.3 * (land.k - 1) * 3 : 1), color: mixHex(p.neutral, it.band, it.key)};
+    const b: BoxSpec = {id: it.id, x0: xs[i].x0, x1: xs[i].x1, y0: 0, y1: DEPTH, h: THICK, color: mixHex(p.neutral, it.band, it.key)};
     return {...b, blur: dofBlur(cam, b, focusDist, 2.6 * H / 1080)};
   });
   const floor = {x0: -220, x1: ROW + 220, y0: -140, y1: 420};
@@ -99,7 +99,7 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
 
       {/* $93,000, flat, then it steps aside */}
       <div data-safe="num-93000" style={{...centred, top: H * 0.43, transform: `translate(-50%, calc(-50% + ${(1 - in93) * 50 * k - outK * 60 * k}px)) scale(${0.96 + 0.04 * in93 - 0.04 * outK})`, opacity: in93 * (1 - outK)}}>
-        <span style={{...w.ts.hero(1.7 * 0.62), color: p.ink}}>{usd(DATA.annualStated)}</span>
+        <span style={{...w.ts.hero(1.7), color: p.ink}}>{usd(DATA.annualStated)}</span>
         <span style={{...w.ts.label, fontSize: slabName, marginLeft: 36 * k}}>a year</span>
       </div>
 
