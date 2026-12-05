@@ -1,0 +1,49 @@
+{
+  "generatedAt": "2026-12-05T21:05:28.924Z",
+  "settings": {
+    "required": 4.5,
+    "minOpacity": 0.35,
+    "maxBlur": 0.5,
+    "minVisible": 0.6,
+    "minSamples": 2
+  },
+  "compositions": [
+    {
+      "id": "PayRanked-Video4",
+      "width": 1920,
+      "height": 1080,
+      "sampledFrames": 10,
+      "textRunsMeasured": 29,
+      "skippedObservations": {
+        "faint": 64,
+        "blurred": 18,
+        "clipped": 0,
+        "notPainted": 11
+      },
+      "findings": [
+        {
+          "key": "div:23/div:0/div:0/div:1/div:0/div:7",
+          "firstTime": 9.666666666666666,
+          "lastTime": 9.666666666666666,
+          "samples": 1,
+          "worstTime": 9.666666666666666,
+          "worst": {
+            "text": "left a month.",
+            "fontSize": 76,
+            "large": true,
+            "opacity": 1,
+            "ratio": 1.132036128988983,
+            "median": 1.1332785590988241,
+            "background": "#0c2443",
+            "foreground": "#172e4b",
+            "method": "rendered",
+            "pixels": 1016
+          },
+          "stableSamples": 1,
+          "status": "transient"
+        }
+      ],
+      "image": null
+    }
+  ]
+}

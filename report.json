@@ -1,0 +1,77 @@
+{
+ "fps": 30,
+ "width": 1920,
+ "height": 1080,
+ "stills": [
+  {
+   "id": "hook",
+   "local": 0.1,
+   "abs": 0.1,
+   "frame": 3,
+   "seconds": 0.6
+  },
+  {
+   "id": "hook",
+   "local": 2.4,
+   "abs": 2.4,
+   "frame": 72,
+   "seconds": 0.6
+  },
+  {
+   "id": "hook",
+   "local": 4.95,
+   "abs": 4.95,
+   "frame": 149,
+   "seconds": 0.6
+  },
+  {
+   "id": "hook",
+   "local": 5.85,
+   "abs": 5.85,
+   "frame": 176,
+   "seconds": 1.1
+  },
+  {
+   "id": "hook",
+   "local": 6.2,
+   "abs": 6.2,
+   "frame": 186,
+   "seconds": 0.6
+  },
+  {
+   "id": "hook",
+   "local": 7.3,
+   "abs": 7.3,
+   "frame": 219,
+   "seconds": 0.6
+  },
+  {
+   "id": "hook",
+   "local": 9.03,
+   "abs": 9.03,
+   "frame": 271,
+   "seconds": 0.5
+  },
+  {
+   "id": "hook",
+   "local": 9.68,
+   "abs": 9.68,
+   "frame": 290,
+   "seconds": 0.5
+  },
+  {
+   "id": "takehome",
+   "local": 1,
+   "abs": 10.2,
+   "frame": 306,
+   "seconds": 0.6
+  },
+  {
+   "id": "takehome",
+   "local": 2.5,
+   "abs": 11.7,
+   "frame": 351,
+   "seconds": 0.5
+  }
+ ]
+}

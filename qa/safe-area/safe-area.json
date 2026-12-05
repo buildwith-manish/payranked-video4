@@ -1,0 +1,31 @@
+{
+  "generatedAt": "2026-12-05T21:05:06.333Z",
+  "settings": {
+    "kind": "title",
+    "tolerance": 2,
+    "minOpacity": 0.5
+  },
+  "compositions": [
+    {
+      "id": "PayRanked-Video4",
+      "width": 1920,
+      "height": 1080,
+      "safeArea": {
+        "kind": "title",
+        "rect": {
+          "top": 54,
+          "right": 96,
+          "bottom": 54,
+          "left": 96,
+          "width": 1728,
+          "height": 972
+        },
+        "themeName": "midnight",
+        "fromProps": false
+      },
+      "sampledFrames": 10,
+      "findings": [],
+      "image": null
+    }
+  ]
+}

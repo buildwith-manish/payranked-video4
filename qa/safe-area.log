@@ -1,0 +1,10 @@
+bundling src/index.ts ...
+browser: remotion
+PayRanked-Video4: 10 frames, 0 finding(s)
+
+Outside the title-safe area
+composition       type  what        overshoot  seen  samples
+----------------  ----  ----------  ---------  ----  -------
+PayRanked-Video4  -     all inside  -          -     -
+
+JSON: out/redesign/qa/safe-area/safe-area.json

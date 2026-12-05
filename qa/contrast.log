@@ -1,0 +1,10 @@
+bundling src/index.ts ...
+browser: remotion
+PayRanked-Video4: 10 frames, 1 finding(s)
+
+Text below 4.5:1 (10th-percentile pixel)
+composition       status     text           ratio   text on background  size        seen             samples
+----------------  ---------  -------------  ------  ------------------  ----------  ---------------  -------
+PayRanked-Video4  transient  left a month.  1.13:1  #172e4b on #0c2443  76px large  0:09.67-0:09.67  1
+
+JSON: out/redesign/qa/contrast/contrast.json
