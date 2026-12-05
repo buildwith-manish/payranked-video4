@@ -9,6 +9,7 @@ Video repo built on ios-motion-kit (private), added as the `kit/` git submodule 
 ## Layout
 - `video.project.json`: the whole episode (format, look, datasets, scenes or presets, script line ids); see kit/docs/episode.md. `kit:project-check` validates it.
 - `video.project.styled.json`: sample with a non-default pack, skin, layouts and the iOS type system; copy it over `video.project.json` to start from it. Choices are documented in `kit/docs/style-guide.md`; `npm run kit:style-check` warns on mixed packs, more than 2 skins, hard-coded colours.
+- `audio` in `video.project.json`: voiceover clips (one per script line) and their exact lengths; `src/audio/` plays them. After changing clips or the script run `npm run audio:manifest`; `npm run audio:check` must pass before a render.
 - `data/`, `data.manifest.json`: datasets and their source records (kit: `docs/ci-reuse.md`, "Data manifest").
 - `docs/script.md`: the script (`script` key in video.config.json).
 - `video.config.json`: paths and settings (script, fps, canvas, plus keys in `kit/docs/pipeline.md`); validate with `npm run kit:config-check`.

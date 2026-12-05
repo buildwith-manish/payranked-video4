@@ -75,8 +75,11 @@ pack, which would switch `impactAt` off.
 8. waterfall: `startValue` and `end` cannot be bound (treated as numeric fields), so both are literals in the project.
 9. Paired bars: used `chartHeadline` dumbbell (dots joined by a line) for center vs home and infant vs toddler.
 10. longRanking shows 6 rows in 16:9, not 8.
-11. **Audio:** the project format has no audio field and src/Root.tsx plays none, so the composition is silent; the
-    voiceover clips are not in the video. The QA loudness gate is likely to fail for that reason (not yet run).
+11. **Audio:** done outside the kit. `video.project.json` has an `audio.voiceover` field (one clip per script line, exact
+    lengths; `npm run audio:manifest` writes it, `npm run audio:check` verifies it) and `src/Root.tsx` plays the clips
+    through `src/audio/VoiceOver.tsx`. Start times come from the same `layoutSceneSequence` call as the visuals, so the
+    0.5 s transition overlaps are accounted for. The `twist` scene was 10 s for 27.25 s of voiceover and is now 27.9 s.
+    Not yet run in CI: QA loudness gate and a listen-through of the render. No music or SFX yet.
 
 ## MISSING NUMBERS
 - Toddler money left for the other 8 cities: left out of the infant vs toddler chart.

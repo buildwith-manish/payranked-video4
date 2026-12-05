@@ -1,22 +1,38 @@
 import React from 'react';
 import {Composition, useCurrentFrame} from 'remotion';
-import {KitFontGate, SceneSequence, compileEpisodeOrDraft, createTheme, sceneSequenceFrames} from 'ios-motion-kit';
+import {KitFontGate, SceneSequence, compileEpisodeOrDraft, createTheme, layoutSceneSequence, sceneSequenceFrames} from 'ios-motion-kit';
 import project from '../video.project.json';
 import manifest from '../data.manifest.json';
 import datasets from '../data/datasets.bundle.json';
+import {VoiceOver} from './audio/VoiceOver';
+import {planVoiceover} from './audio/voiceover';
+import type {ProjectAudio} from './audio/types';
 
 // The video is data: edit video.project.json, then `npm run kit:episode -- build` after changing a dataset
 // (refreshes data/datasets.bundle.json). An incomplete project (UNKNOWN placeholders) renders a "Project incomplete" card.
 const episode = compileEpisodeOrDraft(project, {file: 'video.project.json', manifest: manifest as never, datasets});
 
+// Voiceover: one clip per script line, placed from the SAME scene layout the visuals use (scenes overlap during transitions,
+// so a scene starts at previous end minus the transition, not at the previous end). Options are shared so they cannot differ.
+const SEQUENCE_OPTIONS = {transitionDuration: 0.5};
+const audio = (project as {audio?: ProjectAudio}).audio;
+const totalFrames = sceneSequenceFrames(episode.scenes, episode.canvas.fps, SEQUENCE_OPTIONS);
+const voice = planVoiceover(audio, layoutSceneSequence(episode.scenes, SEQUENCE_OPTIONS).placements, episode.lineMap, episode.canvas.fps, totalFrames);
+if (!episode.draft && voice.errors.length) throw new Error(`Voiceover does not fit the scenes:\n${voice.errors.join('\n')}`);
+
 const Video: React.FC = () => {
   const frame = useCurrentFrame();
   const theme = createTheme({canvas: episode.canvas});
-  return <SceneSequence frame={frame} theme={theme} scenes={episode.scenes} atmosphere={episode.atmosphere} finish={episode.finish} />;
+  return (
+    <>
+      <SceneSequence frame={frame} theme={theme} scenes={episode.scenes} atmosphere={episode.atmosphere} finish={episode.finish} {...SEQUENCE_OPTIONS} />
+      {audio && !episode.draft ? <VoiceOver spec={audio.voiceover} clips={voice.clips} /> : null}
+    </>
+  );
 };
 
 export const Root: React.FC = () => (
   <KitFontGate>
-    <Composition id="PayRanked-Video4" component={Video} durationInFrames={sceneSequenceFrames(episode.scenes, episode.canvas.fps)} width={episode.canvas.width} height={episode.canvas.height} fps={episode.canvas.fps} />
+    <Composition id="PayRanked-Video4" component={Video} durationInFrames={totalFrames} width={episode.canvas.width} height={episode.canvas.height} fps={episode.canvas.fps} />
   </KitFontGate>
 );

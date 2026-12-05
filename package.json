@@ -32,7 +32,9 @@
     "kit:scene-stills": "node kit/scripts/pipeline/scene_stills.mjs",
     "kit:dump-cues": "node kit/scripts/pipeline/dump_cues.mjs",
     "kit:project-check": "node kit/scripts/kit_project_check.mjs",
-    "kit:episode": "node kit/scripts/kit_episode.mjs"
+    "kit:episode": "node kit/scripts/kit_episode.mjs",
+    "audio:manifest": "node scripts/audio_manifest.mjs",
+    "audio:check": "node scripts/audio_manifest.mjs --check"
   },
   "dependencies": {
     "@fontsource/inter": "5.3.0",
