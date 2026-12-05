@@ -211,6 +211,30 @@
       "lines": ["p2-15"]
     },
     {
+      "id": "toddler",
+      "type": "chartHeadline",
+      "duration": 17.3,
+      "props": {"title": "A toddler instead of an infant: more left", "subtitle": "Money left a month, Washington and New York"},
+      "bind": {"chart": "toddler_change.moneyLeftChart"},
+      "lines": ["p2-16", "p2-17"]
+    },
+    {
+      "id": "toddler-savings",
+      "type": "chartHeadline",
+      "duration": 21.0,
+      "props": {"title": "Houston saves the least", "subtitle": "Monthly saving, infant to toddler"},
+      "bind": {"chart": "toddler_change.savingsChart"},
+      "lines": ["p3-01"]
+    },
+    {
+      "id": "houston-rank",
+      "type": "rankChange",
+      "duration": 6.9,
+      "props": {"title": "Houston: 5th-worst to 3rd-worst", "stages": ["With an infant", "With a toddler"], "highlight": "houston"},
+      "bind": {"items": "toddler_change.houstonRanks"},
+      "lines": ["p3-02"]
+    },
+    {
       "id": "end",
       "type": "endCard",
       "duration": 5,
