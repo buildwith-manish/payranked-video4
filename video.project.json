@@ -39,6 +39,14 @@
       "lines": ["p1-06"]
     },
     {
+      "id": "method",
+      "type": "method",
+      "duration": 21.5,
+      "props": {"title": "How these numbers are built", "bullets": ["One infant plus one preschooler, center care, same in every city", "Daycare: Labor Department county prices, 2022, adjusted to 2025", "Philadelphia: 2020 prices (no 2021 or 2022 data)", "Rent: Census ACS 2025, metro area", "Federal and payroll tax, married filing jointly, 2026 rules, two children. No state tax"]},
+      "sources": ["money_left_after_tax"],
+      "lines": ["p1-07", "p1-08"]
+    },
+    {
       "id": "countdown",
       "preset": "countdown-short",
       "params": {"title": "Money left after tax, 10 US cities", "rows": "money_left_after_tax.rows", "count": 10, "format": "usd", "closing": "Which city leaves the least? You already know. Which leaves the most?"},
