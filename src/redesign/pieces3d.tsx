@@ -109,7 +109,7 @@ export const dofBlur = (cam: Cam, b: BoxSpec, focusDist: number, maxPx: number):
  * The surface with its boxes: a dark matte floor fading into the far distance, one light pool, then each box with a soft cast shadow,
  * a tight contact shadow, a faint reflection of its side faces, and faces shaded by the key light. Draws far boxes first.
  */
-export const SlabStage: React.FC<{w: World; cam: Cam; fit: Fit; boxes: BoxSpec[]; floor: {x0: number; x1: number; y0: number; y1: number}; pool?: V3; unitPx: number}> = ({w, cam, fit, boxes, floor, pool, unitPx}) => {
+export const SlabStage: React.FC<{w: World; cam: Cam; fit: Fit; boxes: BoxSpec[]; floor: {x0: number; x1: number; y0: number; y1: number}; pool?: V3; unitPx: number; floorOpacity?: number}> = ({w, cam, fit, boxes, floor, pool, unitPx, floorOpacity = 1}) => {
   const {p} = w;
   const P = makeProject(cam, w.W, w.H, fit);
   const poly = (pts: V3[]): string => pts.map((q) => { const a = P(q); return `${a.x.toFixed(1)},${a.y.toFixed(1)}`; }).join(' ');
@@ -151,8 +151,8 @@ export const SlabStage: React.FC<{w: World; cam: Cam; fit: Fit; boxes: BoxSpec[]
           </React.Fragment>
         ))}
       </defs>
-      <polygon points={poly([[floor.x0, floor.y0, 0], [floor.x1, floor.y0, 0], [floor.x1, floor.y1, 0], [floor.x0, floor.y1, 0]])} fill="url(#r3-surf)" />
-      {pool ? <polygon points={poly(ell(pool, (floor.x1 - floor.x0) * 0.32, (floor.y1 - floor.y0) * 0.22))} fill="url(#r3-pool)" /> : null}
+      <polygon points={poly([[floor.x0, floor.y0, 0], [floor.x1, floor.y0, 0], [floor.x1, floor.y1, 0], [floor.x0, floor.y1, 0]])} fill="url(#r3-surf)" opacity={floorOpacity} />
+      {pool ? <polygon points={poly(ell(pool, (floor.x1 - floor.x0) * 0.32, (floor.y1 - floor.y0) * 0.22))} fill="url(#r3-pool)" opacity={floorOpacity} /> : null}
       {order.map((b) => {
         const foot: V3[] = [[b.x0, b.y0, 0], [b.x1, b.y0, 0], [b.x1, b.y1, 0], [b.x0, b.y1, 0]];
         const cast = foot.map((q) => add(q, mulV(castShift, b.h * 0.8)));

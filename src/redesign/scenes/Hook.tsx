@@ -56,14 +56,15 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
     const b: BoxSpec = {id: it.id, x0: xs[i].x0, x1: xs[i].x1, y0: 0, y1: DEPTH, h: THICK, color: mixHex(p.neutral, it.band, it.key)};
     return {...b, blur: dofBlur(cam, b, focusDist, 2.6 * H / 1080)};
   });
-  const floor = {x0: -220, x1: ROW + 220, y0: -140, y1: 420};
+  // the floor stays in front of the camera (y0 > camera y) and is wide enough that its side edges are never on screen
+  const floor = {x0: -3000, x1: 3000, y0: -30, y1: 420};
 
   // ---- text layout: start (typography) -> end (slabs revealed) ----
-  const headY = mix(H * 0.17, H * 0.115, kHero);
-  const heroY = mix(H * 0.44, H * 0.265, kHero);
-  const heroScale = mix(1, 0.52, kHero);
+  const headY = mix(H * 0.17, H * 0.105, kHero);
+  const heroY = mix(H * 0.44, H * 0.275, kHero);
+  const heroScale = mix(1, 0.46, kHero);
   const heroFs0 = fitFontSize(w, usd(DATA.left), 0.6);
-  const tailY = mix(H * 0.665, H * 0.385, kHero);
+  const tailY = mix(H * 0.665, H * 0.395, kHero);
   const afterY = mix(H * 0.9, H * 0.485, kCam);
   const centred: React.CSSProperties = {position: 'absolute', left: W / 2, whiteSpace: 'nowrap', textAlign: 'center'};
 
@@ -84,7 +85,7 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
 
   return (
     <Backdrop w={w}>
-      <SlabStage w={w} cam={cam} fit={fit} boxes={boxes} floor={floor} pool={[ROW * 0.45, DEPTH * 0.5, 0]} unitPx={k * 2} />
+      <SlabStage w={w} cam={cam} fit={fit} boxes={boxes} floor={floor} floorOpacity={Math.min(1, kCam * 2.2)} pool={[ROW * 0.45, DEPTH * 0.5, 0]} unitPx={k * 2} />
 
       {/* hero <-> sliver: the same green, joined by a light leader */}
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{position: 'absolute', left: 0, top: 0}}>
