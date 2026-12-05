@@ -349,7 +349,7 @@
       "id": "income-needed",
       "type": "longRanking",
       "duration": 40.1,
-      "props": {"title": "Income so rent plus daycare is half your pay", "format": "usd", "highlight": "houston"},
+      "props": {"title": "Income where rent plus daycare is half your gross pay", "format": "usd", "highlight": "houston"},
       "bind": {"rows": "income_needed.rows"},
       "lines": ["p3-11"]
     },
