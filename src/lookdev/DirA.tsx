@@ -7,8 +7,8 @@ import {land} from './motion';
 import {mixHex, rgba} from './palette';
 import {T} from './timing';
 
-const COL_W = 380;
-const COL_H = 1480;
+const COL_W = 460;
+const COL_H = 1560;
 const GAP = 6;
 
 const Band: React.FC<{c: LookDevCtx; x: number; y: number; h: number; color: string; mix: number; dim: number; round: 'top' | 'bottom' | 'both' | 'none'}> = ({c, x, y, h, color, mix, dim, round}) => {
@@ -80,7 +80,7 @@ export const DirA: React.FC = () => {
 
       {/* $93,000 a year, above the column */}
       <div data-safe="label-93000" style={{position: 'absolute', left: colX + COL_W / 2, top: colTop - 56, transform: `translate(-50%, calc(-100% + ${(1 - label93) * 40}px))`, opacity: label93, textAlign: 'center', whiteSpace: 'nowrap'}}>
-        <span style={{...ts.figure, fontSize: 112}}>{usd(DATA.annualStated)}</span>
+        <span style={{...ts.figure, fontSize: 128}}>{usd(DATA.annualStated)}</span>
         <span style={{...ts.label, marginLeft: 22}}>a year</span>
       </div>
 
@@ -92,7 +92,7 @@ export const DirA: React.FC = () => {
       {/* the story: the sliver and its figure, left of the column */}
       <div style={{position: 'absolute', left: colX - 70 - 700, top: colBottom, width: 700, transform: `translate(${(1 - s316) * -50}px, -100%)`, opacity: s316, textAlign: 'right'}}>
         <div data-safe="label-316" style={{display: 'inline-block', textAlign: 'right'}}>
-          <div style={{...ts.hero(0.62), color: p.leftText, lineHeight: 1}}>{usd(DATA.left)}</div>
+          <div style={{...ts.hero(0.8), color: p.leftText, lineHeight: 1}}>{usd(DATA.left)}</div>
           <div style={{...ts.label, lineHeight: 1.1, marginTop: 6}}>left each month</div>
         </div>
       </div>

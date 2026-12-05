@@ -20,9 +20,9 @@ const norm = (a: V3): V3 => {
 const ROW = 100;
 const GAP_CM = 1.6;
 const DEPTH = 24;
-const THICK = 5;
-const CAM: V3 = [-14, -84, 22];
-const AIM: V3 = [52, 12, 1];
+const THICK = 6;
+const CAM: V3 = [44, -62, 50];
+const AIM: V3 = [52, 12, 0];
 const FOV = 36;
 
 interface Slab {id: 'rent' | 'daycare' | 'tax' | 'left'; value: number; x0: number; x1: number}
@@ -61,8 +61,8 @@ export const DirC: React.FC = () => {
   const by1 = Math.max(...pc.map((q) => q.y));
   const regionX = safe.left;
   const regionW = safe.width;
-  const regionY = 1290;
-  const regionH = 440;
+  const regionY = 1230;
+  const regionH = 520;
   const sc = Math.min(regionW / (bx1 - bx0), regionH / (by1 - by0));
   const ox = regionX + (regionW - (bx1 - bx0) * sc) / 2 - bx0 * sc;
   const oy = regionY + (regionH - (by1 - by0) * sc) / 2 - by0 * sc;
@@ -84,7 +84,7 @@ export const DirC: React.FC = () => {
   const zMid = zOf(slabs[1]);
   const zEnd = zOf(slabs[3]);
   const zf = zMid + (zEnd - zMid) * s316;
-  const blurOf = (s: Slab) => Math.min(34, (Math.abs(zOf(s) - zf) / zf) * 170);
+  const blurOf = (s: Slab) => Math.min(16, (Math.abs(zOf(s) - zf) / zf) * 90);
 
   const order = [...slabs].sort((a, b) => zOf(b) - zOf(a));
   const shadowShift: V3 = [5, -4, 0];
@@ -121,6 +121,7 @@ export const DirC: React.FC = () => {
                 {face(`top-${s.id}`, mixHex(col, p.ink, 0.38), mixHex(col, p.deep, 0.12))}
                 {face(`front-${s.id}`, mixHex(col, p.deep, 0.3), mixHex(col, p.deep, 0.55))}
                 {face(`left-${s.id}`, mixHex(col, p.ink, 0.1), mixHex(col, p.deep, 0.25))}
+                {face(`right-${s.id}`, mixHex(col, p.deep, 0.5), mixHex(col, p.deep, 0.7))}
               </React.Fragment>
             );
           })}
@@ -137,7 +138,8 @@ export const DirC: React.FC = () => {
           return (
             <g key={s.id} opacity={op} filter={blur > 0.3 ? `url(#blur-${s.id})` : undefined}>
               <polygon points={pts([[s.x0, 0, 0], [s.x1, 0, 0], [s.x1, DEPTH, 0], [s.x0, DEPTH, 0]].map((q) => [q[0] + shadowShift[0], q[1] + shadowShift[1], 0] as V3))} fill={rgba(p.deep, 0.6)} style={{filter: 'blur(14px)'}} />
-              <polygon points={pts([[s.x0, 0, 0], [s.x0, DEPTH, 0], [s.x0, DEPTH, h], [s.x0, 0, h]])} fill={`url(#left-${s.id})`} />
+              {CAM[0] < s.x0 ? <polygon points={pts([[s.x0, 0, 0], [s.x0, DEPTH, 0], [s.x0, DEPTH, h], [s.x0, 0, h]])} fill={`url(#left-${s.id})`} /> : null}
+              {CAM[0] > s.x1 ? <polygon points={pts([[s.x1, 0, 0], [s.x1, DEPTH, 0], [s.x1, DEPTH, h], [s.x1, 0, h]])} fill={`url(#right-${s.id})`} /> : null}
               <polygon points={pts([[s.x0, 0, 0], [s.x1, 0, 0], [s.x1, 0, h], [s.x0, 0, h]])} fill={`url(#front-${s.id})`} />
               <polygon points={pts([[s.x0, 0, h], [s.x1, 0, h], [s.x1, DEPTH, h], [s.x0, DEPTH, h]])} fill={`url(#top-${s.id})`} stroke={rgba(p.ink, 0.4)} strokeWidth={HAIR + 1} strokeLinejoin="round" />
             </g>
@@ -150,7 +152,7 @@ export const DirC: React.FC = () => {
 
       {/* $93,000 a year */}
       <div data-safe="label-93000" style={{position: 'absolute', right: W - (safe.left + safe.width), top: safe.top + 120, opacity: label93, transform: `translateY(${(1 - label93) * 40}px)`, textAlign: 'right', whiteSpace: 'nowrap'}}>
-        <span style={{...ts.figure, fontSize: 112}}>{usd(DATA.annualStated)}</span>
+        <span style={{...ts.figure, fontSize: 128}}>{usd(DATA.annualStated)}</span>
         <span style={{...ts.label, marginLeft: 22}}>a year</span>
       </div>
 
@@ -159,7 +161,7 @@ export const DirC: React.FC = () => {
         const k = key[s.id as 'rent' | 'daycare' | 'tax'];
         const name = s.id === 'rent' ? 'Rent' : s.id === 'daycare' ? 'Daycare' : 'Tax';
         return (
-          <div key={s.id} data-safe={`label-${s.id}`} style={{position: 'absolute', left: front.x, top: front.y + 70, transform: `translate(-50%, ${(1 - k) * 40}px)`, opacity: k, textAlign: 'center', whiteSpace: 'nowrap'}}>
+          <div key={s.id} data-safe={`label-${s.id}`} style={{position: 'absolute', left: front.x, top: front.y + 60, transform: `translate(-50%, ${(1 - k) * 40}px)`, opacity: k, textAlign: 'center', whiteSpace: 'nowrap'}}>
             <div style={{margin: '0 auto 14px', width: 56, height: 12, borderRadius: 6, background: bandOf[s.id]}} />
             <div style={{...ts.label, lineHeight: 1.1}}>{name}</div>
             <div style={{...ts.figure, lineHeight: 1.05}}>{`${MINUS}${usd(s.value)}`}</div>
