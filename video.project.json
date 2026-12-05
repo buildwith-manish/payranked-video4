@@ -42,7 +42,7 @@
       "id": "method",
       "type": "method",
       "duration": 21.5,
-      "props": {"title": "How these numbers are built", "bullets": ["One infant plus one preschooler, center care, same in every city", "Daycare: Labor Department county prices, 2022, adjusted to 2025", "Philadelphia: 2020 prices (no 2021 or 2022 data)", "Rent: Census ACS 2025, metro area", "Federal and payroll tax, married filing jointly, 2026 rules, two children. No state tax"]},
+      "props": {"title": "How these numbers are built", "bullets": ["One infant plus one preschooler, center care, same in every city", "Daycare: Labor Department county prices, 2022, adjusted to 2025", "Philadelphia: 2020 prices (no 2021 or 2022 data)", "Rent: Census ACS 2025, metro area", "Federal and payroll tax, married filing jointly, 2026 rules, two children. No state tax"], "source": "Source: DOL NDCP, BLS, Census ACS"},
       "sources": ["money_left_after_tax"],
       "lines": ["p1-07", "p1-08"]
     },
@@ -197,9 +197,8 @@
       "id": "home-care",
       "type": "chartHeadline",
       "duration": 18.6,
-      "props": {"title": "Home care is cheaper everywhere but Los Angeles", "subtitle": "Daycare a month. The change is center price minus home price.", "emphasis": {"steps": [{"at": 11.95, "focus": "Los Angeles"}]}},
+      "props": {"title": "Home care is cheaper everywhere but Los Angeles", "subtitle": "Daycare a month. The change is center price minus home price.", "source": "Source: DOL NDCP prices, BLS day-care index, 2025", "emphasis": {"steps": [{"at": 11.95, "focus": "Los Angeles"}]}},
       "bind": {"chart": "care_costs.chart"},
-      "sources": ["home_saving_monthly"],
       "lines": ["p2-13", "p2-14"]
     },
     {
