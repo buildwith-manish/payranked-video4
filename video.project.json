@@ -31,6 +31,14 @@
       "lines": ["p1-04", "p1-05"]
     },
     {
+      "id": "cities-dots",
+      "type": "dotGrid",
+      "duration": 18.8,
+      "props": {"title": "Daycare costs more than rent. Miami is the exception.", "rows": 1, "cols": 10, "reveal": "rows", "label": "of 10 cities", "format": "int"},
+      "bind": {"lit": "dot_counts.daycareOverRent.lit", "hollow": "dot_counts.daycareOverRent.hollow"},
+      "lines": ["p1-06"]
+    },
+    {
       "id": "countdown",
       "preset": "countdown-short",
       "params": {"title": "Money left after tax, 10 US cities", "rows": "money_left_after_tax.rows", "count": 10, "format": "usd", "closing": "Which city leaves the least? You already know. Which leaves the most?"},
