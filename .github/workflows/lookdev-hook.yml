@@ -27,6 +27,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: npm }
       - run: npm ci
+      - name: Kit dependencies (playwright-core for the kit QA scripts)
+        run: if [ -f kit/package-lock.json ]; then npm ci --prefix kit; fi
       - name: Typecheck
         run: npx tsc --noEmit 2>&1 | tee out-tsc.log | tail -40; test ${PIPESTATUS[0]} -eq 0
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
