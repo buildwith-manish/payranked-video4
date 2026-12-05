@@ -53,8 +53,10 @@ pack, which would switch `impactAt` off.
   scene uses only its current statements and leaves the income basis off screen (narration p1-07 states it).
 - "$93,000" is the rounded form of $93,019.
 - "Income needed to break even" is really the income at which rent plus daycare is 50% of gross; titled that way.
-- Home-care money left: final_table.money_left_home_care is before tax (DC $1,689); the workbook's after-tax
-  figure (DC $895) matches the script and is the one used.
+- Home-care money left: RESOLVED. The video is after tax throughout. final_table.json now has
+  `money_left_home_care_before_tax` (DC $1,689, the old `money_left_home_care`) and `money_left_home_care_after_tax`
+  (DC $895 = money_left_after_tax + home_saving_monthly), which equals the workbook's Cities!P for all 10 cities.
+  Nothing in the video reads the before-tax column.
 
 ## Choices made
 - Countdown: explicit `stat` scenes (the countdown-short preset cannot pass `stack`; the single countdown

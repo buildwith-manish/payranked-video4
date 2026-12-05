@@ -101,7 +101,7 @@
       "id": "method",
       "type": "method",
       "duration": 21.5,
-      "props": {"title": "How these numbers are built", "bullets": ["One infant plus one preschooler, center care, same in every city", "Daycare: Labor Department county prices, 2022, adjusted to 2025", "Philadelphia: 2020 prices (no 2021 or 2022 data)", "Rent: Census ACS 2025, metro area", "Federal and payroll tax, married filing jointly, 2026 rules, two children. No state tax"], "source": "Source: DOL NDCP, BLS, Census ACS"},
+      "props": {"title": "How these numbers are built", "bullets": ["One infant plus one preschooler, center care, same in every city", "Daycare: Labor Department county prices, 2022, adjusted to 2025", "Philadelphia: 2020 prices (no 2021 or 2022 data)", "Rent: Census ACS 2025, metro area", "Money left is after federal and payroll tax (married filing jointly, 2026 rules). No state tax"], "source": "Source: DOL NDCP, BLS, Census ACS"},
       "sources": ["money_left_after_tax"],
       "lines": ["p1-07", "p1-08"]
     },

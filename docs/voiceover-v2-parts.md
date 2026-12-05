@@ -16,7 +16,7 @@
 
 [flat] Income: renter households with a kid under 6, Census data, scaled to this year. Rent: this year's metro median. Daycare: infant plus a four-year-old, center care, Labor Department prices, adjusted for inflation.
 
-[serious] Taxes: married couple, two kids, this year's federal rules. No state tax, no health insurance. This is an order, not a budget.
+[serious] Every money-left figure is after tax: federal income and payroll, married couple, two kids, this year's rules. No state tax, no health insurance. This is an order, not a budget.
 
 [curious] Which city leaves the least? You already know. Which leaves the most?
 

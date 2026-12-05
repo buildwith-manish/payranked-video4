@@ -66,7 +66,7 @@ Center care vs family home care, same data (MFCC columns), 2025 prices.
 - Savings per month: Phoenix $651, Washington $579, New York $552, Philadelphia $456, Chicago $424, Atlanta $340, Miami $329, Dallas $188, Houston $177.
 - Twist inside the twist: Los Angeles home care costs $122 a month MORE than center care in this data.
 - "Home care doesn't fix Washington: still only about $895 left a month after tax, better than center care's $316 but far below the other cities." (money_left_after_tax + home_saving_monthly, DC, 2025)
-- After-tax money left with home care, for reference: Atlanta $2,305, Phoenix $2,125, Dallas $2,070, Miami $1,851, Philadelphia $1,650, Chicago $1,572, New York $1,427, Houston $1,414, Los Angeles $1,271, Washington $895. (Before-tax equivalents are in `money_left_home_care`.)
+- After-tax money left with home care, for reference: Atlanta $2,305, Phoenix $2,125, Dallas $2,070, Miami $1,851, Philadelphia $1,650, Chicago $1,572, New York $1,427, Houston $1,414, Los Angeles $1,271, Washington $895. (Before-tax equivalents are in `money_left_home_care_before_tax`; the after-tax figures above are `money_left_home_care_after_tax` and match the calculator workbook, Cities!P.)
 
 ## 8:30-9:20 What helps (keep it short)
 - Real-world fact (10 s): "Help exists, but it doesn't reach most families. HHS estimated that in fiscal 2022, only 16 percent of children eligible under federal rules, about 1.8 million of 11.8 million, actually received a subsidy." Say "fiscal 2022" on screen. (Under stricter state rules it is 20 percent.) Source: HHS ASPE, "Estimates of Child Care Subsidy Eligibility & Receipt for Fiscal Year 2022" (Rendon and Swenson, July 2026), checked Nov 27, 2026; newest release on the ASPE page.
