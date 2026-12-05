@@ -62,6 +62,19 @@
       "notes": "Derived 2026-12-05 by data/build_wiring_datasets.py. From data/final_table.json (take-home, rent, daycare, money left), the calculator workbook (annual income) and script line p1-01 (rounded income).",
       "license": "derived; underlying sources are US government public data",
       "sha256": "7ff8f81e5e9d585614d7d66a2310941203fe89d113c98e1aae58cde6a0c316de"
+    },
+    {
+      "id": "countdown_cards",
+      "file": "data/countdown_cards.json",
+      "sourceName": "PayRanked video 4 table",
+      "url": "https://github.com/buildwith-manish/payranked-video4/blob/main/data/final_table.json",
+      "retrievedDate": "2026-12-05",
+      "dataYear": 2025,
+      "units": "USD per month",
+      "geography": "10 US metro areas",
+      "notes": "Derived 2026-12-05 by data/build_wiring_datasets.py. From data/final_table.json, ordered by rank_left_after_tax; values checked against money_left_after_tax.json.",
+      "license": "derived; underlying sources are US government public data",
+      "sha256": "8619f83ebfbe44224e667578526f3d54af3e998d0a19e9365e3ce77b34a2a6e1"
     }
   ]
 }

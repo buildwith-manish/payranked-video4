@@ -1,0 +1,94 @@
+{
+  "rows": [
+    {
+      "id": "washington",
+      "label": "#1  Washington",
+      "value": 316.0,
+      "takeHome": 6958.0,
+      "rent": 2168.0,
+      "daycare": 4474.0,
+      "detail": "Left a month · Take-home $6,958 · Rent $2,168 · Daycare $4,474"
+    },
+    {
+      "id": "new-york",
+      "label": "#2  New York",
+      "value": 875.0,
+      "takeHome": 5640.0,
+      "rent": 1932.0,
+      "daycare": 2833.0,
+      "detail": "Left a month · Take-home $5,640 · Rent $1,932 · Daycare $2,833"
+    },
+    {
+      "id": "chicago",
+      "label": "#3  Chicago",
+      "value": 1148.0,
+      "takeHome": 5138.0,
+      "rent": 1620.0,
+      "daycare": 2370.0,
+      "detail": "Left a month · Take-home $5,138 · Rent $1,620 · Daycare $2,370"
+    },
+    {
+      "id": "philadelphia",
+      "label": "#4  Philadelphia",
+      "value": 1194.0,
+      "takeHome": 5140.0,
+      "rent": 1638.0,
+      "daycare": 2308.0,
+      "detail": "Left a month · Take-home $5,140 · Rent $1,638 · Daycare $2,308"
+    },
+    {
+      "id": "houston",
+      "label": "#5  Houston",
+      "value": 1237.0,
+      "takeHome": 4571.0,
+      "rent": 1550.0,
+      "daycare": 1784.0,
+      "detail": "Left a month · Take-home $4,571 · Rent $1,550 · Daycare $1,784"
+    },
+    {
+      "id": "los-angeles",
+      "label": "#6  Los Angeles",
+      "value": 1393.0,
+      "takeHome": 6007.0,
+      "rent": 2170.0,
+      "daycare": 2444.0,
+      "detail": "Left a month · Take-home $6,007 · Rent $2,170 · Daycare $2,444"
+    },
+    {
+      "id": "phoenix",
+      "label": "#7  Phoenix",
+      "value": 1474.0,
+      "takeHome": 5743.0,
+      "rent": 1836.0,
+      "daycare": 2433.0,
+      "detail": "Left a month · Take-home $5,743 · Rent $1,836 · Daycare $2,433"
+    },
+    {
+      "id": "miami",
+      "label": "#8  Miami",
+      "value": 1522.0,
+      "takeHome": 5472.0,
+      "rent": 2151.0,
+      "daycare": 1799.0,
+      "detail": "Left a month · Take-home $5,472 · Rent $2,151 · Daycare $1,799"
+    },
+    {
+      "id": "dallas",
+      "label": "#9  Dallas",
+      "value": 1882.0,
+      "takeHome": 5497.0,
+      "rent": 1744.0,
+      "daycare": 1871.0,
+      "detail": "Left a month · Take-home $5,497 · Rent $1,744 · Daycare $1,871"
+    },
+    {
+      "id": "atlanta",
+      "label": "#10  Atlanta",
+      "value": 1965.0,
+      "takeHome": 5725.0,
+      "rent": 1813.0,
+      "daycare": 1947.0,
+      "detail": "Left a month · Take-home $5,725 · Rent $1,813 · Daycare $1,947"
+    }
+  ]
+}
