@@ -357,5 +357,75 @@
     "youngFamilyIncome": 316,
     "allRenterIncome": -129,
     "change": -445
+  },
+  "care_costs": {
+    "chart": {
+      "kind": "dumbbell",
+      "items": [
+        {
+          "label": "Washington",
+          "from": 3895,
+          "to": 4474
+        },
+        {
+          "label": "New York",
+          "from": 2281,
+          "to": 2833
+        },
+        {
+          "label": "Chicago",
+          "from": 1946,
+          "to": 2370
+        },
+        {
+          "label": "Philadelphia",
+          "from": 1852,
+          "to": 2308
+        },
+        {
+          "label": "Houston",
+          "from": 1607,
+          "to": 1784
+        },
+        {
+          "label": "Los Angeles",
+          "from": 2566,
+          "to": 2444
+        },
+        {
+          "label": "Phoenix",
+          "from": 1782,
+          "to": 2433
+        },
+        {
+          "label": "Miami",
+          "from": 1470,
+          "to": 1799
+        },
+        {
+          "label": "Dallas",
+          "from": 1683,
+          "to": 1871
+        },
+        {
+          "label": "Atlanta",
+          "from": 1607,
+          "to": 1947
+        }
+      ],
+      "fromLabel": "Home care",
+      "toLabel": "Center care",
+      "format": "usd"
+    },
+    "dc": {
+      "center": {
+        "label": "Center care",
+        "value": 316
+      },
+      "home": {
+        "label": "Home care",
+        "value": 895
+      }
+    }
   }
 }

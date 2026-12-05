@@ -114,6 +114,19 @@
       "notes": "Derived 2026-12-05 by data/build_wiring_datasets.py. Young-family figure from final_table.json; all-renter figure from script line p2-12 only (not in data/); change = difference.",
       "license": "derived; underlying sources are US government public data",
       "sha256": "70980c7d413df6bec03b6f43c9fae4e25e207c7b224ef3ea816ac21cbe07b601"
+    },
+    {
+      "id": "care_costs",
+      "file": "data/care_costs.json",
+      "sourceName": "DOL NDCP center and family-home care prices, adjusted with BLS CPI",
+      "url": "https://github.com/buildwith-manish/payranked-video4/blob/main/data/PayRanked_Daycare_Calculator.xlsx",
+      "retrievedDate": "2026-12-05",
+      "dataYear": 2025,
+      "units": "USD per month",
+      "geography": "10 US metro areas",
+      "notes": "Derived 2026-12-05 by data/build_wiring_datasets.py. Cities sheet columns C and D; checked against home_saving_monthly.json. dc.home is money left after tax with home care (column P).",
+      "license": "derived; underlying sources are US government public data",
+      "sha256": "94e2dd77c99e3832a604a5c54ce362ecafe25b4831ecda7703887aa85c04c202"
     }
   ]
 }
