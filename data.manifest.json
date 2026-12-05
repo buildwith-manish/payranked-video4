@@ -140,6 +140,19 @@
       "notes": "Derived 2026-12-05 by data/build_wiring_datasets.py. Script lines p2-17 and p3-01 only; no per-city toddler table is in data/.",
       "license": "derived; underlying sources are US government public data",
       "sha256": "24d28319d358b4f43f07def07a8399d8282ebd4761a9c28d9f5b58db6f15a88c"
+    },
+    {
+      "id": "childcare_help",
+      "file": "data/childcare_help.json",
+      "sourceName": "HHS ASPE subsidy receipt estimate (fiscal 2022); Federal Register 2026-09382; IRS 2026 care benefit rules",
+      "url": "https://github.com/buildwith-manish/payranked-video4/blob/main/scripts/lines.csv",
+      "retrievedDate": "2026-12-05",
+      "dataYear": 2026,
+      "units": "percent; USD per year",
+      "geography": "United States; Washington family for FSA and credit",
+      "notes": "Derived 2026-12-05 by data/build_wiring_datasets.py. Script lines p3-03 to p3-07; fiscal year and sources as recorded in docs/script-v3.md.",
+      "license": "derived; underlying sources are US government public data",
+      "sha256": "83a35b09c6647de8d0fb61e808fbc20199845329874e752ec944e1b3f2a197ff"
     }
   ]
 }

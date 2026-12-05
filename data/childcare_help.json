@@ -1,0 +1,24 @@
+{
+  "subsidyPercent": 16,
+  "subsidyFiscalYear": 2022,
+  "copayCapPercent": 7,
+  "copayGauge": {
+    "kind": "gauge",
+    "shape": "ring",
+    "label": "Old federal cap, share of income",
+    "value": 7,
+    "format": {
+      "suffix": "%"
+    }
+  },
+  "fsaLimit": 7500,
+  "fsa": {
+    "label": "Dependent Care FSA",
+    "value": 1474
+  },
+  "credit": {
+    "label": "Child care credit",
+    "value": 2100
+  },
+  "creditAdvantage": 626
+}
