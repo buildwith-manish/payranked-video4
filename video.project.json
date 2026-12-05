@@ -170,12 +170,20 @@
       "lines": ["p2-06", "p2-07"]
     },
     {
+      "id": "reality-waterfall",
+      "type": "waterfall",
+      "duration": 23.0,
+      "props": {"title": "Washington, DC: before and after tax, per month", "format": "usd", "startValue": {"id": "before", "label": "Before tax", "value": 1110}, "end": {"id": "after", "label": "After tax"}},
+      "bind": {"steps": "dc_waterfall.steps"},
+      "lines": ["p2-08", "p2-09", "p2-10"]
+    },
+    {
       "id": "reality-check",
       "type": "comparison",
-      "duration": 7,
+      "duration": 8.5,
       "props": {"title": "Washington, DC: before and after tax", "format": "usd"},
       "bind": {"left": "dc_reality.left", "right": "dc_reality.right"},
-      "lines": ["p2-08", "p2-09", "p2-10", "p2-11", "p2-12"]
+      "lines": ["p2-11"]
     },
     {
       "id": "home-care",
