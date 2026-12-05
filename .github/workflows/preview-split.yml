@@ -40,7 +40,9 @@ jobs:
             /tmp/chromium
           key: ${{ runner.os }}-kit-chromium-123.0.1-${{ hashFiles('package-lock.json') }}
       - id: plan
-        run: node "$KIT/scripts/kit_ci_plan.mjs" --comp "$COMP" --entry "$ENTRY" --pieces "${{ inputs.pieces }}" --frames "${{ inputs.frames }}"
+        run: |
+          FR=""; if [ -n "${{ inputs.frames }}" ]; then FR="--frames ${{ inputs.frames }}"; fi
+          node "$KIT/scripts/kit_ci_plan.mjs" --comp "$COMP" --entry "$ENTRY" --pieces "${{ inputs.pieces }}" $FR
 
   render:
     needs: plan
