@@ -7,6 +7,7 @@ import datasets from '../data/datasets.bundle.json';
 import {VoiceOver} from './audio/VoiceOver';
 import {planVoiceover} from './audio/voiceover';
 import type {ProjectAudio} from './audio/types';
+import {LookDevCompositions} from './lookdev';
 
 // The video is data: edit video.project.json, then `npm run kit:episode -- build` after changing a dataset
 // (refreshes data/datasets.bundle.json). An incomplete project (UNKNOWN placeholders) renders a "Project incomplete" card.
@@ -33,6 +34,7 @@ const Video: React.FC = () => {
 
 export const Root: React.FC = () => (
   <KitFontGate>
+    <LookDevCompositions />
     <Composition id="PayRanked-Video4" component={Video} durationInFrames={totalFrames} width={episode.canvas.width} height={episode.canvas.height} fps={episode.canvas.fps} />
   </KitFontGate>
 );
