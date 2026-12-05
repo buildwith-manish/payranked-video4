@@ -101,6 +101,19 @@
       "notes": "Derived 2026-12-05 by data/build_wiring_datasets.py. data/dc_reality.json; tax step = before minus after, checked against script line p2-11.",
       "license": "derived; underlying sources are US government public data",
       "sha256": "843c39c97eb6e9130090dd7a43e34da0e5e81d838de07d77af472cdfa978c07f"
+    },
+    {
+      "id": "dc_income_measure",
+      "file": "data/dc_income_measure.json",
+      "sourceName": "PayRanked video 4 script: alternative income measure",
+      "url": "https://github.com/buildwith-manish/payranked-video4/blob/main/scripts/lines.csv",
+      "retrievedDate": "2026-12-05",
+      "dataYear": 2025,
+      "units": "USD per month",
+      "geography": "Washington, DC",
+      "notes": "Derived 2026-12-05 by data/build_wiring_datasets.py. Young-family figure from final_table.json; all-renter figure from script line p2-12 only (not in data/); change = difference.",
+      "license": "derived; underlying sources are US government public data",
+      "sha256": "70980c7d413df6bec03b6f43c9fae4e25e207c7b224ef3ea816ac21cbe07b601"
     }
   ]
 }

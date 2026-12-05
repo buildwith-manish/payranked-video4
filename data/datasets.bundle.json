@@ -352,5 +352,10 @@
       "id": "after",
       "label": "After tax"
     }
+  },
+  "dc_income_measure": {
+    "youngFamilyIncome": 316,
+    "allRenterIncome": -129,
+    "change": -445
   }
 }
