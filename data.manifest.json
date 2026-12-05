@@ -153,6 +153,19 @@
       "notes": "Derived 2026-12-05 by data/build_wiring_datasets.py. Script lines p3-03 to p3-07; fiscal year and sources as recorded in docs/script-v3.md.",
       "license": "derived; underlying sources are US government public data",
       "sha256": "83a35b09c6647de8d0fb61e808fbc20199845329874e752ec944e1b3f2a197ff"
+    },
+    {
+      "id": "income_needed",
+      "file": "data/income_needed.json",
+      "sourceName": "PayRanked video 4 table: income so rent plus daycare is half of gross",
+      "url": "https://github.com/buildwith-manish/payranked-video4/blob/main/data/final_table.json",
+      "retrievedDate": "2026-12-05",
+      "dataYear": 2025,
+      "units": "USD per year",
+      "geography": "10 US metro areas",
+      "notes": "Derived 2026-12-05 by data/build_wiring_datasets.py. income_needed_50pct from final_table.json, highest first; checked against script line p3-11.",
+      "license": "derived; underlying sources are US government public data",
+      "sha256": "74b7ee9a880b3c9936274dfdb615d9dd79b86749b6348489176910bf3a072bd2"
     }
   ]
 }

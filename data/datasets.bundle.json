@@ -500,5 +500,59 @@
       "value": 2100
     },
     "creditAdvantage": 626
+  },
+  "income_needed": {
+    "rows": [
+      {
+        "id": "washington",
+        "label": "Washington",
+        "value": 159400
+      },
+      {
+        "id": "new-york",
+        "label": "New York",
+        "value": 114400
+      },
+      {
+        "id": "los-angeles",
+        "label": "Los Angeles",
+        "value": 110700
+      },
+      {
+        "id": "phoenix",
+        "label": "Phoenix",
+        "value": 102500
+      },
+      {
+        "id": "chicago",
+        "label": "Chicago",
+        "value": 95800
+      },
+      {
+        "id": "miami",
+        "label": "Miami",
+        "value": 94800
+      },
+      {
+        "id": "philadelphia",
+        "label": "Philadelphia",
+        "value": 94700
+      },
+      {
+        "id": "atlanta",
+        "label": "Atlanta",
+        "value": 90200
+      },
+      {
+        "id": "dallas",
+        "label": "Dallas",
+        "value": 86800
+      },
+      {
+        "id": "houston",
+        "label": "Houston",
+        "value": 80000
+      }
+    ]
   }
 }
