@@ -4,7 +4,7 @@
   "format": "long",
   "look": "graphite",
   "script": "scripts/lines.csv",
-  "datasets": ["money_left_after_tax", "home_saving_monthly", "dc_reality", "twist_ranks", "budget_bar", "countdown_cards", "dot_counts", "dc_waterfall", "dc_income_measure", "care_costs"],
+  "datasets": ["money_left_after_tax", "home_saving_monthly", "dc_reality", "twist_ranks", "budget_bar", "countdown_cards", "dot_counts", "dc_waterfall", "dc_income_measure", "care_costs", "toddler_change"],
   "scenes": [
     {
       "id": "hook",

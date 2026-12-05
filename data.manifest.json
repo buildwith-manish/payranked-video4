@@ -127,6 +127,19 @@
       "notes": "Derived 2026-12-05 by data/build_wiring_datasets.py. Cities sheet columns C and D; checked against home_saving_monthly.json. dc.home is money left after tax with home care (column P).",
       "license": "derived; underlying sources are US government public data",
       "sha256": "94e2dd77c99e3832a604a5c54ce362ecafe25b4831ecda7703887aa85c04c202"
+    },
+    {
+      "id": "toddler_change",
+      "file": "data/toddler_change.json",
+      "sourceName": "PayRanked video 4 script: toddler instead of infant",
+      "url": "https://github.com/buildwith-manish/payranked-video4/blob/main/scripts/lines.csv",
+      "retrievedDate": "2026-12-05",
+      "dataYear": 2025,
+      "units": "USD per month; rank",
+      "geography": "Washington, New York, Phoenix, Chicago, Houston",
+      "notes": "Derived 2026-12-05 by data/build_wiring_datasets.py. Script lines p2-17 and p3-01 only; no per-city toddler table is in data/.",
+      "license": "derived; underlying sources are US government public data",
+      "sha256": "24d28319d358b4f43f07def07a8399d8282ebd4761a9c28d9f5b58db6f15a88c"
     }
   ]
 }

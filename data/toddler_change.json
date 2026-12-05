@@ -1,0 +1,49 @@
+{
+  "moneyLeftChart": {
+    "kind": "dumbbell",
+    "items": [
+      {
+        "label": "Washington",
+        "from": 316,
+        "to": 516
+      },
+      {
+        "label": "New York",
+        "from": 875,
+        "to": 990
+      }
+    ],
+    "fromLabel": "Infant",
+    "toLabel": "Toddler",
+    "format": "usd"
+  },
+  "savingsChart": {
+    "kind": "bar",
+    "orientation": "horizontal",
+    "format": "usd",
+    "data": [
+      {
+        "label": "Phoenix",
+        "value": 304
+      },
+      {
+        "label": "Chicago",
+        "value": 296
+      },
+      {
+        "label": "Houston",
+        "value": 65
+      }
+    ]
+  },
+  "houstonRanks": [
+    {
+      "id": "houston",
+      "label": "Houston",
+      "ranks": [
+        5,
+        3
+      ]
+    }
+  ]
+}
