@@ -1,0 +1,10 @@
+bundling src/index.ts ...
+browser: remotion
+LookDev-Hook: 8 frames, 0 finding(s)
+
+Text below 4.5:1 (10th-percentile pixel)
+composition   status  text                    ratio  text on background  size  seen  samples
+------------  ------  ----------------------  -----  ------------------  ----  ----  -------
+LookDev-Hook  pass    19 text run(s) checked  -      -                   -     -     -
+
+JSON: out/hook/qa/contrast/contrast.json

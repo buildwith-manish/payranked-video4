@@ -1,0 +1,10 @@
+bundling src/index.ts ...
+browser: remotion
+LookDev-Hook: 8 frames, 0 finding(s)
+
+Outside the title-safe area
+composition   type  what        overshoot  seen  samples
+------------  ----  ----------  ---------  ----  -------
+LookDev-Hook  -     all inside  -          -     -
+
+JSON: out/hook/qa/safe-area/safe-area.json

@@ -1,0 +1,54 @@
+{
+ "stills": [
+  {
+   "name": "t0.1s",
+   "frame": 6,
+   "seconds": 0.6
+  },
+  {
+   "name": "hit-93000",
+   "frame": 144,
+   "seconds": 0.6
+  },
+  {
+   "name": "hit-316",
+   "frame": 297,
+   "seconds": 1
+  },
+  {
+   "name": "tilt-start",
+   "frame": 351,
+   "seconds": 1
+  },
+  {
+   "name": "tilt-mid",
+   "frame": 372,
+   "seconds": 0.9
+  },
+  {
+   "name": "tilt-end",
+   "frame": 438,
+   "seconds": 0.8
+  },
+  {
+   "name": "end-after-tax",
+   "frame": 542,
+   "seconds": 0.8
+  },
+  {
+   "name": "final",
+   "frame": 581,
+   "seconds": 0.8
+  }
+ ],
+ "safe": [
+  "t0.1s: SAFE-OK frame 6",
+  "hit-93000: SAFE-OK frame 144",
+  "hit-316: SAFE-OK frame 297",
+  "tilt-start: SAFE-OK frame 351",
+  "tilt-mid: SAFE-OK frame 372",
+  "tilt-end: SAFE-OK frame 438",
+  "end-after-tax: SAFE-OK frame 542",
+  "final: SAFE-OK frame 581"
+ ]
+}

@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-12-05T19:59:48.951Z",
+  "settings": {
+    "required": 4.5,
+    "minOpacity": 0.35,
+    "maxBlur": 0.5,
+    "minVisible": 0.6,
+    "minSamples": 2
+  },
+  "compositions": [
+    {
+      "id": "LookDev-Hook",
+      "width": 3840,
+      "height": 2160,
+      "sampledFrames": 8,
+      "textRunsMeasured": 19,
+      "skippedObservations": {
+        "faint": 56,
+        "blurred": 12,
+        "clipped": 0,
+        "notPainted": 0
+      },
+      "findings": [],
+      "image": null
+    }
+  ]
+}

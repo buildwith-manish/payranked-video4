@@ -1,0 +1,31 @@
+Downloading from: https://remotion.media/chromium-headless-shell-linux-x64-158.0.8127.2.zip?clear
+Downloading Chrome Headless Shell https://www.remotion.dev/chrome-headless-shell
+Customize this behavior by adding a onBrowserDownload function to selectComposition().
+Downloading Chrome Headless Shell - 9.6 Mb/102.5 Mb
+Downloading Chrome Headless Shell - 19.1 Mb/102.5 Mb
+Downloading Chrome Headless Shell - 28.6 Mb/102.5 Mb
+Downloading Chrome Headless Shell - 38.2 Mb/102.5 Mb
+Downloading Chrome Headless Shell - 47.7 Mb/102.5 Mb
+Downloading Chrome Headless Shell - 57.3 Mb/102.5 Mb
+Downloading Chrome Headless Shell - 66.8 Mb/102.5 Mb
+Downloading Chrome Headless Shell - 76.4 Mb/102.5 Mb
+Downloading Chrome Headless Shell - 85.9 Mb/102.5 Mb
+Downloading Chrome Headless Shell - 95.5 Mb/102.5 Mb
+Downloading Chrome Headless Shell - 102.5 Mb/102.5 Mb
+rendered t0.1s (frame 6) in 0.6s
+rendered hit-93000 (frame 144) in 0.6s
+rendered hit-316 (frame 297) in 1.0s
+rendered tilt-start (frame 351) in 1.0s
+rendered tilt-mid (frame 372) in 0.9s
+rendered tilt-end (frame 438) in 0.8s
+rendered end-after-tax (frame 542) in 0.8s
+rendered final (frame 581) in 0.8s
+t0.1s: SAFE-OK frame 6
+hit-93000: SAFE-OK frame 144
+hit-316: SAFE-OK frame 297
+tilt-start: SAFE-OK frame 351
+tilt-mid: SAFE-OK frame 372
+tilt-end: SAFE-OK frame 438
+end-after-tax: SAFE-OK frame 542
+final: SAFE-OK frame 581
+done: 8 rendered, 0 failed, 0 safe-area violation logs
