@@ -166,6 +166,19 @@
       "notes": "Derived 2026-12-05 by data/build_wiring_datasets.py. income_needed_50pct from final_table.json, highest first; checked against script line p3-11.",
       "license": "derived; underlying sources are US government public data",
       "sha256": "74b7ee9a880b3c9936274dfdb615d9dd79b86749b6348489176910bf3a072bd2"
+    },
+    {
+      "id": "calculator_example",
+      "file": "data/calculator_example.json",
+      "sourceName": "PayRanked daycare calculator, default example",
+      "url": "https://github.com/buildwith-manish/payranked-video4/blob/main/data/PayRanked_Daycare_Calculator.xlsx",
+      "retrievedDate": "2026-12-05",
+      "dataYear": 2025,
+      "units": "USD",
+      "geography": "Washington, DC",
+      "notes": "Derived 2026-12-05 by data/build_wiring_datasets.py. Calculator sheet default inputs and results (cells B9 to B26).",
+      "license": "derived; underlying sources are US government public data",
+      "sha256": "25061d6d92198f195fff1518f1289cea8aa97dee36d643bf6c5ca0c588671072"
     }
   ]
 }
