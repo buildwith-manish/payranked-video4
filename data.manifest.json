@@ -88,6 +88,19 @@
       "notes": "Derived 2026-12-05 by data/build_wiring_datasets.py. Cities where daycare_monthly_2025 exceeds rent_monthly (final_table.json); subsidy share from script line p3-03.",
       "license": "derived; underlying sources are US government public data",
       "sha256": "bc81c7e653274ad3bbc8e23efbf2df4594991380f366e852a223e7f9756adf83"
+    },
+    {
+      "id": "dc_waterfall",
+      "file": "data/dc_waterfall.json",
+      "sourceName": "PayRanked video 4 table, Washington DC row",
+      "url": "https://github.com/buildwith-manish/payranked-video4/blob/main/data/dc_reality.json",
+      "retrievedDate": "2026-12-05",
+      "dataYear": 2025,
+      "units": "USD per month",
+      "geography": "Washington, DC",
+      "notes": "Derived 2026-12-05 by data/build_wiring_datasets.py. data/dc_reality.json; tax step = before minus after, checked against script line p2-11.",
+      "license": "derived; underlying sources are US government public data",
+      "sha256": "843c39c97eb6e9130090dd7a43e34da0e5e81d838de07d77af472cdfa978c07f"
     }
   ]
 }

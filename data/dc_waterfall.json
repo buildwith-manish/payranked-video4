@@ -1,0 +1,18 @@
+{
+  "start": {
+    "id": "before",
+    "label": "Before tax",
+    "value": 1110
+  },
+  "steps": [
+    {
+      "id": "taxes",
+      "label": "Taxes",
+      "delta": -794
+    }
+  ],
+  "end": {
+    "id": "after",
+    "label": "After tax"
+  }
+}
