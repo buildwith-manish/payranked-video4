@@ -1,0 +1,111 @@
+{
+ "stills": [
+  {
+   "letter": "A",
+   "name": "t0.1s",
+   "frame": 6,
+   "seconds": 0.9
+  },
+  {
+   "letter": "A",
+   "name": "hit-93000",
+   "frame": 144,
+   "seconds": 0.6
+  },
+  {
+   "letter": "A",
+   "name": "hit-316",
+   "frame": 297,
+   "seconds": 0.6
+  },
+  {
+   "letter": "A",
+   "name": "end-after-tax",
+   "frame": 542,
+   "seconds": 0.7
+  },
+  {
+   "letter": "A",
+   "name": "final",
+   "frame": 581,
+   "seconds": 0.7
+  },
+  {
+   "letter": "B",
+   "name": "t0.1s",
+   "frame": 6,
+   "seconds": 0.6
+  },
+  {
+   "letter": "B",
+   "name": "hit-93000",
+   "frame": 144,
+   "seconds": 0.5
+  },
+  {
+   "letter": "B",
+   "name": "hit-316",
+   "frame": 297,
+   "seconds": 0.7
+  },
+  {
+   "letter": "B",
+   "name": "end-after-tax",
+   "frame": 542,
+   "seconds": 0.6
+  },
+  {
+   "letter": "B",
+   "name": "final",
+   "frame": 581,
+   "seconds": 0.7
+  },
+  {
+   "letter": "C",
+   "name": "t0.1s",
+   "frame": 6,
+   "seconds": 0.6
+  },
+  {
+   "letter": "C",
+   "name": "hit-93000",
+   "frame": 144,
+   "seconds": 1.6
+  },
+  {
+   "letter": "C",
+   "name": "hit-316",
+   "frame": 297,
+   "seconds": 0.6
+  },
+  {
+   "letter": "C",
+   "name": "end-after-tax",
+   "frame": 542,
+   "seconds": 0.6
+  },
+  {
+   "letter": "C",
+   "name": "final",
+   "frame": 581,
+   "seconds": 0.6
+  }
+ ],
+ "safe": [
+  "A t0.1s: SAFE-OK frame 6",
+  "A hit-93000: SAFE-OK frame 144",
+  "A hit-316: SAFE-OK frame 297",
+  "A end-after-tax: SAFE-OK frame 542",
+  "A final: SAFE-OK frame 581",
+  "B t0.1s: SAFE-VIOLATION frame 6: title-line1 [0,298 - 3840,464]",
+  "B hit-93000: SAFE-VIOLATION frame 144: title-line1 [0,298 - 3840,464]",
+  "B hit-316: SAFE-VIOLATION frame 297: title-line1 [0,298 - 3840,464] | title-line2 [0,1447 - 3840,1613]",
+  "B end-after-tax: SAFE-VIOLATION frame 542: title-line1 [0,298 - 3840,464] | title-line2 [0,1436 - 3840,1603]",
+  "B final: SAFE-VIOLATION frame 581: title-line1 [0,298 - 3840,464] | title-line2 [0,1436 - 3840,1603]",
+  "C t0.1s: SAFE-OK frame 6",
+  "C hit-93000: SAFE-OK frame 144",
+  "C hit-316: SAFE-OK frame 297",
+  "C end-after-tax: SAFE-OK frame 542",
+  "C final: SAFE-OK frame 581"
+ ]
+}
