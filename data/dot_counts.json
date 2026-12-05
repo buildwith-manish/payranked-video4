@@ -1,0 +1,14 @@
+{
+  "daycareOverRent": {
+    "lit": 9,
+    "total": 10,
+    "hollow": [
+      9
+    ],
+    "exception": "Miami"
+  },
+  "subsidy": {
+    "lit": 16,
+    "total": 100
+  }
+}

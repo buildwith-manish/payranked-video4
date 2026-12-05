@@ -75,6 +75,19 @@
       "notes": "Derived 2026-12-05 by data/build_wiring_datasets.py. From data/final_table.json, ordered by rank_left_after_tax; values checked against money_left_after_tax.json.",
       "license": "derived; underlying sources are US government public data",
       "sha256": "8619f83ebfbe44224e667578526f3d54af3e998d0a19e9365e3ce77b34a2a6e1"
+    },
+    {
+      "id": "dot_counts",
+      "file": "data/dot_counts.json",
+      "sourceName": "PayRanked video 4 table; HHS ASPE subsidy estimate (fiscal 2022)",
+      "url": "https://github.com/buildwith-manish/payranked-video4/blob/main/data/final_table.json",
+      "retrievedDate": "2026-12-05",
+      "dataYear": 2025,
+      "units": "count of cities; percent of eligible children",
+      "geography": "10 US metro areas; United States",
+      "notes": "Derived 2026-12-05 by data/build_wiring_datasets.py. Cities where daycare_monthly_2025 exceeds rent_monthly (final_table.json); subsidy share from script line p3-03.",
+      "license": "derived; underlying sources are US government public data",
+      "sha256": "bc81c7e653274ad3bbc8e23efbf2df4594991380f366e852a223e7f9756adf83"
     }
   ]
 }
