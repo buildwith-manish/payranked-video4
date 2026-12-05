@@ -47,10 +47,119 @@
       "lines": ["p1-07", "p1-08"]
     },
     {
-      "id": "countdown",
-      "preset": "countdown-short",
-      "params": {"title": "Money left after tax, 10 US cities", "rows": "money_left_after_tax.rows", "count": 10, "format": "usd", "closing": "Which city leaves the least? You already know. Which leaves the most?"},
-      "lines": ["p1-09", "p1-10", "p1-11", "p1-12", "p1-13", "p1-14", "p1-15", "p1-16", "p1-17", "p1-18", "p1-19", "p2-01", "p2-02", "p2-03", "p2-04", "p2-05"]
+      "id": "countdown-intro",
+      "type": "takeaway",
+      "duration": 13.3,
+      "props": {"title": "Which city leaves the least? You already know. Which leaves the most?", "eyebrow": "Money left after tax, 10 US cities"},
+      "lines": ["p1-09", "p1-10"]
+    },
+    {
+      "id": "countdown-10",
+      "type": "stat",
+      "duration": 13.8,
+      "props": {"format": "usd", "stack": true, "impactAt": 0.65},
+      "bind": {"label": "countdown_cards.rows.9.label", "value": "countdown_cards.rows.9.value", "delta": "countdown_cards.rows.9.detail"},
+      "lines": ["p1-11"]
+    },
+    {
+      "id": "countdown-9",
+      "type": "stat",
+      "duration": 10.7,
+      "props": {"format": "usd", "stack": true, "impactAt": 0.65},
+      "bind": {"label": "countdown_cards.rows.8.label", "value": "countdown_cards.rows.8.value", "delta": "countdown_cards.rows.8.detail"},
+      "lines": ["p1-12"]
+    },
+    {
+      "id": "countdown-8",
+      "type": "stat",
+      "duration": 14.4,
+      "props": {"format": "usd", "stack": true, "impactAt": 0.65},
+      "bind": {"label": "countdown_cards.rows.7.label", "value": "countdown_cards.rows.7.value", "delta": "countdown_cards.rows.7.detail"},
+      "lines": ["p1-13"]
+    },
+    {
+      "id": "countdown-7",
+      "type": "stat",
+      "duration": 11.4,
+      "props": {"format": "usd", "stack": true, "impactAt": 0.65},
+      "bind": {"label": "countdown_cards.rows.6.label", "value": "countdown_cards.rows.6.value", "delta": "countdown_cards.rows.6.detail"},
+      "lines": ["p1-14"]
+    },
+    {
+      "id": "countdown-6",
+      "type": "stat",
+      "duration": 13.0,
+      "props": {"format": "usd", "stack": true, "impactAt": 0.65},
+      "bind": {"label": "countdown_cards.rows.5.label", "value": "countdown_cards.rows.5.value", "delta": "countdown_cards.rows.5.detail"},
+      "lines": ["p1-15"]
+    },
+    {
+      "id": "countdown-tease",
+      "type": "takeaway",
+      "duration": 5.6,
+      "props": {"title": "The cheapest daycare of all 10. Where does it land?"},
+      "lines": ["p1-16"]
+    },
+    {
+      "id": "countdown-5",
+      "type": "stat",
+      "duration": 17.6,
+      "props": {"format": "usd", "stack": true, "impactAt": 0.65},
+      "bind": {"label": "countdown_cards.rows.4.label", "value": "countdown_cards.rows.4.value", "delta": "countdown_cards.rows.4.detail"},
+      "lines": ["p1-17"]
+    },
+    {
+      "id": "countdown-4",
+      "type": "stat",
+      "duration": 10.2,
+      "props": {"format": "usd", "stack": true, "impactAt": 0.65},
+      "bind": {"label": "countdown_cards.rows.3.label", "value": "countdown_cards.rows.3.value", "delta": "countdown_cards.rows.3.detail"},
+      "lines": ["p1-18"]
+    },
+    {
+      "id": "countdown-halfway",
+      "type": "takeaway",
+      "duration": 8.5,
+      "props": {"title": "The cheapest daycare, yet 5th-least money left", "eyebrow": "Halfway"},
+      "lines": ["p1-19"]
+    },
+    {
+      "id": "countdown-3",
+      "type": "stat",
+      "duration": 14.0,
+      "props": {"format": "usd", "stack": true, "impactAt": 0.65},
+      "bind": {"label": "countdown_cards.rows.2.label", "value": "countdown_cards.rows.2.value", "delta": "countdown_cards.rows.2.detail"},
+      "lines": ["p2-01"]
+    },
+    {
+      "id": "countdown-2",
+      "type": "stat",
+      "duration": 7.2,
+      "props": {"format": "usd", "stack": true, "impactAt": 0.65},
+      "bind": {"label": "countdown_cards.rows.1.label", "value": "countdown_cards.rows.1.value", "delta": "countdown_cards.rows.1.detail"},
+      "lines": ["p2-02"]
+    },
+    {
+      "id": "countdown-flag",
+      "type": "disclaimer",
+      "duration": 11.2,
+      "props": {"title": "One honest flag", "text": "In five of these cities federal tax is negative: the child tax credit is more than the tax owed, so part comes back as a refund."},
+      "lines": ["p2-03"]
+    },
+    {
+      "id": "countdown-guess",
+      "type": "takeaway",
+      "duration": 2.6,
+      "props": {"title": "Think about what you guessed at the start"},
+      "lines": ["p2-04"]
+    },
+    {
+      "id": "countdown-1",
+      "type": "stat",
+      "duration": 13.9,
+      "props": {"format": "usd", "stack": true, "impactAt": 0.65},
+      "bind": {"label": "countdown_cards.rows.0.label", "value": "countdown_cards.rows.0.value", "delta": "countdown_cards.rows.0.detail"},
+      "lines": ["p2-05"]
     },
     {
       "id": "twist",
