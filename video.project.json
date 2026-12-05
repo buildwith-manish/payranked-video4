@@ -164,7 +164,7 @@
     {
       "id": "twist",
       "type": "rankChange",
-      "duration": 10,
+      "duration": 27.9,
       "props": {"title": "Priciest daycare isn't always where it hurts most", "stages": ["Daycare price rank", "Money left after tax rank"]},
       "bind": {"items": "twist_ranks.items"},
       "lines": ["p2-06", "p2-07"]
