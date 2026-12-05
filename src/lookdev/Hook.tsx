@@ -50,7 +50,7 @@ const HeroNum: React.FC<{c: LookDevCtx; text: string; fs: number; size: React.CS
       {/* body: soft gradient along the key light */}
       <div style={{...layer, ...clip, backgroundImage: `linear-gradient(${lit}deg, ${mixHex(p.left, p.ink, 0.5)} 0%, ${p.left} 36%, ${mixHex(p.left, p.deep, 0.42)} 100%)`}}>{text}</div>
       {/* specular: one broad soft highlight on the lit side */}
-      <div style={{...layer, ...clip, backgroundImage: `radial-gradient(ellipse 34% 26% at 26% 20%, ${rgba('#ffffff', 0.5)} 0%, ${rgba('#ffffff', 0.12)} 55%, ${rgba('#ffffff', 0)} 100%)`}}>{text}</div>
+      <div style={{...layer, ...clip, backgroundImage: `radial-gradient(ellipse 40% 30% at 27% 20%, ${rgba('#ffffff', 0.68)} 0%, ${rgba('#ffffff', 0.18)} 55%, ${rgba('#ffffff', 0)} 100%)`}}>{text}</div>
     </div>
   );
 };
@@ -140,17 +140,19 @@ export const Hook: React.FC = () => {
   const headY = mix(H * 0.17, H * 0.14, kHero);
   const heroY = mix(H * 0.44, H * 0.285, kHero);
   const heroS = mix(HERO_PX, HERO_END, kHero);
-  const tailY = mix(H * 0.665, H * 0.42, kHero);
-  const afterY = mix(H * 0.9, H * 0.495, kCam);
+  const tailY = mix(H * 0.665, H * 0.412, kHero);
+  const afterY = mix(H * 0.9, H * 0.508, kCam);
   const heroFs = (ts.hero(1) as {fontSize: number}).fontSize * heroS;
   const heroRight = W / 2 + heroFs * 1.15;
   const heroBase = heroY + heroFs * 0.3;
 
   // leader: hero -> sliver, drawn on as the camera settles
   const lead = from(t, TILT.start + 1.0, 0.9);
-  const sx = sliver.top.x;
-  const sy = sliver.top.y - 6;
-  const lx = Math.min(safe.left + safe.width - 20, sx);
+  // anchor on the green slab's top face, near its right edge, so the leader drops clear of the "After ..." row
+  const tf = P([slabs[3].x1 - 0.5, DEPTH * 0.45, THICK]);
+  const sx = tf.x;
+  const sy = tf.y;
+  const lx = sx;
   const leader = `M ${heroRight} ${heroBase} C ${(heroRight + lx) / 2 + 300} ${heroBase - 40}, ${lx} ${heroBase - 20}, ${lx} ${heroBase + 260} L ${lx} ${sy}`;
 
   const afters = [
@@ -245,7 +247,7 @@ export const Hook: React.FC = () => {
       <div data-safe="title-line2" style={{position: 'absolute', left: W / 2, top: tailY, transform: `translate(-50%, calc(-50% + ${(1 - tail) * 40}px))`, textAlign: 'center', whiteSpace: 'nowrap', ...ts.headline, lineHeight: 1.1, color: p.ink2, opacity: tail}}>left a month.</div>
 
       {/* the three "After ..." lines: centred under the hero, enlarged, each on its spoken word */}
-      <div style={{position: 'absolute', left: safe.left, width: safe.width, top: afterY, transform: 'translateY(-50%)', display: 'flex', justifyContent: 'center', gap: 150}}>
+      <div style={{position: 'absolute', left: safe.left, width: safe.width, top: afterY, transform: 'translateY(-50%)', display: 'flex', justifyContent: 'center', gap: 120}}>
         {afters.map((a) => {
           const k = from(t, a.at, 0.5);
           return (
