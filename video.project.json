@@ -235,6 +235,23 @@
       "lines": ["p3-02"]
     },
     {
+      "id": "subsidy",
+      "type": "dotGrid",
+      "duration": 11.6,
+      "props": {"title": "Eligible children who got a subsidy, fiscal 2022", "rows": 10, "cols": 10, "reveal": "ripple", "label": "of 100", "format": "int"},
+      "bind": {"lit": "dot_counts.subsidy.lit"},
+      "sources": ["childcare_help"],
+      "lines": ["p3-03"]
+    },
+    {
+      "id": "copay-cap",
+      "type": "chartHeadline",
+      "duration": 8.0,
+      "props": {"title": "The 7% copay cap is no longer federally required", "subtitle": "States set their own copay rules from 2026"},
+      "bind": {"chart": "childcare_help.copayGauge"},
+      "lines": ["p3-04"]
+    },
+    {
       "id": "end",
       "type": "endCard",
       "duration": 5,
