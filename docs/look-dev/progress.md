@@ -24,3 +24,12 @@
 - The placeholder background is the look's default (graphite), not a custom neutral colour; long narration lines may
   be tight on the `takeaway` layout.
 - `kit:chapters-check`, `kit:pace-audit` and the `chapter` scene's role were not run; the old chapter scene is now a plain placeholder.
+
+## Session 4 done
+
+- LookDev-Hook exists (src/lookdev/Hook.tsx) and is refined; stills in docs/look-dev/stills/hook/ (8 frames + contact sheet).
+- Kit safe-area and contrast checks pass on LookDev-Hook (run 47562512007); typecheck passes.
+- Motion test: docs/look-dev/motion/hook_motion_test_720p60.mp4 (720p60, 0.58 MB, with narration); 1080p60 artifact upload not confirmed.
+- Details, changes from B and C, and "Built and checked / Not verified": docs/look-dev/hook-notes.md.
+- Workflow .github/workflows/lookdev-hook.yml now runs stills, checks and the motion test on push (default stage `all`) and installs kit deps.
+
