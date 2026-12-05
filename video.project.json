@@ -252,6 +252,35 @@
       "lines": ["p3-04"]
     },
     {
+      "id": "fsa-intro",
+      "type": "takeaway",
+      "duration": 13.7,
+      "props": {"title": "Dependent Care FSA: up to $7,500 pre-tax", "eyebrow": "One real lever", "body": "If your employer offers it. The catch: it eats into the child care credit."},
+      "lines": ["p3-05", "p3-06"]
+    },
+    {
+      "id": "fsa-vs-credit",
+      "type": "versus",
+      "duration": 11.8,
+      "props": {"title": "For this family, the credit wins", "format": "usd"},
+      "bind": {"a": "childcare_help.fsa", "b": "childcare_help.credit"},
+      "lines": ["p3-07"]
+    },
+    {
+      "id": "do-this",
+      "type": "method",
+      "duration": 11.3,
+      "props": {"title": "Do this", "bullets": ["1. No FSA at work? Take the credit.", "2. FSA available and tax near zero? The FSA still saves payroll tax.", "3. Otherwise, do the math or ask a tax pro."]},
+      "lines": ["p3-08"]
+    },
+    {
+      "id": "not-advice",
+      "type": "disclaimer",
+      "duration": 3.0,
+      "props": {"text": "General information. Not tax advice."},
+      "lines": ["p3-09"]
+    },
+    {
       "id": "end",
       "type": "endCard",
       "duration": 5,
