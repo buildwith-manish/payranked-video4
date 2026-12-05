@@ -186,6 +186,14 @@
       "lines": ["p2-11"]
     },
     {
+      "id": "income-measure",
+      "type": "valueChange",
+      "duration": 15.1,
+      "props": {"title": "Swap the income measure", "label": "Washington: money left a month", "format": "usd", "deltaMode": "absolute", "subtitle": "All renters instead of renters with young children. A ranking, not a budget."},
+      "bind": {"from": "dc_income_measure.youngFamilyIncome", "to": "dc_income_measure.allRenterIncome"},
+      "lines": ["p2-12"]
+    },
+    {
       "id": "home-care",
       "type": "longRanking",
       "duration": 9,
