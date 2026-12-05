@@ -66,319 +66,46 @@
   "datasets": ["money_left_after_tax", "home_saving_monthly", "dc_reality", "twist_ranks", "budget_bar", "countdown_cards", "dot_counts", "dc_waterfall", "dc_income_measure", "care_costs", "toddler_daycare", "toddler_money_left", "toddler_savings", "toddler_ranks", "toddler_change", "childcare_help", "income_needed", "calculator_example"],
   "autoSources": false,
   "scenes": [
-    {
-      "id": "hook",
-      "type": "hook",
-      "duration": 9.7,
-      "props": {"eyebrow": "PayRanked", "title": "This family has $316 left a month. After rent. After daycare. After tax."},
-      "lines": ["p1-01", "p1-02"]
-    },
-    {
-      "id": "takehome",
-      "type": "stat",
-      "duration": 3.1,
-      "props": {"label": "Jess and Dan, Washington, DC: take-home a month", "format": "usd"},
-      "bind": {"value": "budget_bar.takeHomeMonthly", "delta": "budget_bar.takeHomeNote"},
-      "lines": ["p1-03"]
-    },
-    {
-      "id": "budget",
-      "type": "budgetBar",
-      "duration": 17.1,
-      "props": {"title": "Washington, DC: where the month goes", "hero": "left", "format": "usd", "magnifier": true, "choreo": true, "totalLabel": "Take-home pay per month"},
-      "bind": {"total": "budget_bar.takeHomeMonthly", "segments": "budget_bar.segments"},
-      "lines": ["p1-04", "p1-05"]
-    },
-    {
-      "id": "cities-dots",
-      "type": "dotGrid",
-      "duration": 18.8,
-      "props": {"title": "Daycare costs more than rent. Miami is the exception.", "rows": 1, "cols": 10, "reveal": "rows", "label": "of 10 cities", "format": "int"},
-      "bind": {"lit": "dot_counts.daycareOverRent.lit", "hollow": "dot_counts.daycareOverRent.hollow"},
-      "lines": ["p1-06"]
-    },
-    {
-      "id": "method",
-      "type": "method",
-      "duration": 21.5,
-      "props": {"title": "How these numbers are built", "bullets": ["One infant plus one preschooler, center care, same in every city", "Daycare: Labor Department county prices, 2022, adjusted to 2025", "Philadelphia: 2020 prices (no 2021 or 2022 data)", "Rent: Census ACS 2025, metro area", "Money left is after federal and payroll tax (married filing jointly, 2026 rules). No state tax"], "source": "Source: DOL NDCP, BLS, Census ACS"},
-      "sources": ["money_left_after_tax"],
-      "lines": ["p1-07", "p1-08"]
-    },
-    {
-      "id": "countdown-intro",
-      "type": "takeaway",
-      "duration": 13.3,
-      "props": {"title": "Which city leaves the least? You already know. Which leaves the most?", "eyebrow": "Money left after tax, 10 US cities"},
-      "lines": ["p1-09", "p1-10"]
-    },
-    {
-      "id": "countdown-10",
-      "type": "stat",
-      "duration": 13.8,
-      "props": {"format": "usd", "stack": true, "impactAt": 0.65},
-      "bind": {"label": "countdown_cards.rows.9.label", "value": "countdown_cards.rows.9.value", "delta": "countdown_cards.rows.9.detail"},
-      "lines": ["p1-11"]
-    },
-    {
-      "id": "countdown-9",
-      "type": "stat",
-      "duration": 10.7,
-      "props": {"format": "usd", "stack": true, "impactAt": 0.65},
-      "bind": {"label": "countdown_cards.rows.8.label", "value": "countdown_cards.rows.8.value", "delta": "countdown_cards.rows.8.detail"},
-      "lines": ["p1-12"]
-    },
-    {
-      "id": "countdown-8",
-      "type": "stat",
-      "duration": 14.4,
-      "props": {"format": "usd", "stack": true, "impactAt": 0.65},
-      "bind": {"label": "countdown_cards.rows.7.label", "value": "countdown_cards.rows.7.value", "delta": "countdown_cards.rows.7.detail"},
-      "lines": ["p1-13"]
-    },
-    {
-      "id": "countdown-7",
-      "type": "stat",
-      "duration": 11.4,
-      "props": {"format": "usd", "stack": true, "impactAt": 0.65},
-      "bind": {"label": "countdown_cards.rows.6.label", "value": "countdown_cards.rows.6.value", "delta": "countdown_cards.rows.6.detail"},
-      "lines": ["p1-14"]
-    },
-    {
-      "id": "countdown-6",
-      "type": "stat",
-      "duration": 13.0,
-      "props": {"format": "usd", "stack": true, "impactAt": 0.65},
-      "bind": {"label": "countdown_cards.rows.5.label", "value": "countdown_cards.rows.5.value", "delta": "countdown_cards.rows.5.detail"},
-      "lines": ["p1-15"]
-    },
-    {
-      "id": "countdown-tease",
-      "type": "takeaway",
-      "duration": 5.6,
-      "props": {"title": "The cheapest daycare of all 10. Where does it land?"},
-      "lines": ["p1-16"]
-    },
-    {
-      "id": "countdown-5",
-      "type": "stat",
-      "duration": 17.6,
-      "props": {"format": "usd", "stack": true, "impactAt": 0.65},
-      "bind": {"label": "countdown_cards.rows.4.label", "value": "countdown_cards.rows.4.value", "delta": "countdown_cards.rows.4.detail"},
-      "lines": ["p1-17"]
-    },
-    {
-      "id": "countdown-4",
-      "type": "stat",
-      "duration": 10.2,
-      "props": {"format": "usd", "stack": true, "impactAt": 0.65},
-      "bind": {"label": "countdown_cards.rows.3.label", "value": "countdown_cards.rows.3.value", "delta": "countdown_cards.rows.3.detail"},
-      "lines": ["p1-18"]
-    },
-    {
-      "id": "countdown-halfway",
-      "type": "takeaway",
-      "duration": 8.5,
-      "props": {"title": "The cheapest daycare, yet 5th-least money left", "eyebrow": "Halfway"},
-      "lines": ["p1-19"]
-    },
-    {
-      "id": "countdown-3",
-      "type": "stat",
-      "duration": 14.0,
-      "props": {"format": "usd", "stack": true, "impactAt": 0.65},
-      "bind": {"label": "countdown_cards.rows.2.label", "value": "countdown_cards.rows.2.value", "delta": "countdown_cards.rows.2.detail"},
-      "lines": ["p2-01"]
-    },
-    {
-      "id": "countdown-2",
-      "type": "stat",
-      "duration": 7.2,
-      "props": {"format": "usd", "stack": true, "impactAt": 0.65},
-      "bind": {"label": "countdown_cards.rows.1.label", "value": "countdown_cards.rows.1.value", "delta": "countdown_cards.rows.1.detail"},
-      "lines": ["p2-02"]
-    },
-    {
-      "id": "countdown-flag",
-      "type": "disclaimer",
-      "duration": 11.2,
-      "props": {"title": "One honest flag", "text": "In five of these cities federal tax is negative: the child tax credit is more than the tax owed, so part comes back as a refund."},
-      "lines": ["p2-03"]
-    },
-    {
-      "id": "countdown-guess",
-      "type": "takeaway",
-      "duration": 2.6,
-      "props": {"title": "Think about what you guessed at the start"},
-      "lines": ["p2-04"]
-    },
-    {
-      "id": "countdown-1",
-      "type": "stat",
-      "duration": 13.9,
-      "props": {"format": "usd", "stack": true, "impactAt": 0.65},
-      "bind": {"label": "countdown_cards.rows.0.label", "value": "countdown_cards.rows.0.value", "delta": "countdown_cards.rows.0.detail"},
-      "lines": ["p2-05"]
-    },
-    {
-      "id": "twist",
-      "type": "rankChange",
-      "duration": 27.9,
-      "props": {"title": "Priciest daycare isn't always where it hurts most", "stages": ["Daycare price rank", "Money left after tax rank"]},
-      "bind": {"items": "twist_ranks.items"},
-      "lines": ["p2-06", "p2-07"]
-    },
-    {
-      "id": "reality-waterfall",
-      "type": "waterfall",
-      "duration": 23.0,
-      "props": {"title": "Washington, DC: before and after tax, per month", "format": "usd", "startValue": {"id": "before", "label": "Before tax", "value": 1110}, "end": {"id": "after", "label": "After tax"}},
-      "bind": {"steps": "dc_waterfall.steps"},
-      "lines": ["p2-08", "p2-09", "p2-10"]
-    },
-    {
-      "id": "reality-check",
-      "type": "comparison",
-      "duration": 8.5,
-      "props": {"title": "Washington, DC: before and after tax", "format": "usd"},
-      "bind": {"left": "dc_reality.left", "right": "dc_reality.right"},
-      "lines": ["p2-11"]
-    },
-    {
-      "id": "income-measure",
-      "type": "valueChange",
-      "duration": 15.1,
-      "props": {"title": "Swap the income measure", "label": "Washington: money left a month", "format": "usd", "deltaMode": "absolute", "subtitle": "All renters instead of renters with young children. A ranking, not a budget."},
-      "bind": {"from": "dc_income_measure.youngFamilyIncome", "to": "dc_income_measure.allRenterIncome"},
-      "lines": ["p2-12"]
-    },
-    {
-      "id": "home-care",
-      "type": "chartHeadline",
-      "duration": 18.6,
-      "props": {"title": "Home care is cheaper everywhere but Los Angeles", "subtitle": "Daycare a month. The change is center price minus home price.", "source": "Source: DOL NDCP prices, BLS day-care index, 2025", "emphasis": {"steps": [{"at": 11.95, "focus": "Los Angeles"}]}},
-      "bind": {"chart": "care_costs.chart"},
-      "lines": ["p2-13", "p2-14"]
-    },
-    {
-      "id": "home-care-dc",
-      "type": "comparison",
-      "duration": 9.5,
-      "props": {"title": "Washington: money left a month", "format": "usd"},
-      "bind": {"left": "care_costs.dc.center", "right": "care_costs.dc.home"},
-      "lines": ["p2-15"]
-    },
-    {
-      "id": "toddler",
-      "type": "chartHeadline",
-      "duration": 17.3,
-      "props": {"title": "A toddler instead of an infant: more left", "subtitle": "Money left a month, all 10 cities"},
-      "bind": {"chart": "toddler_change.moneyLeftChart"},
-      "lines": ["p2-16", "p2-17"]
-    },
-    {
-      "id": "toddler-savings",
-      "type": "chartHeadline",
-      "duration": 21.0,
-      "props": {"title": "Houston saves the least", "subtitle": "Monthly saving, infant to toddler, all 10 cities"},
-      "bind": {"chart": "toddler_change.savingsChart"},
-      "lines": ["p3-01"]
-    },
-    {
-      "id": "houston-rank",
-      "type": "rankChange",
-      "duration": 6.9,
-      "props": {"title": "Houston: 5th-worst to 3rd-worst", "stages": ["With an infant", "With a toddler"], "highlight": "houston"},
-      "bind": {"items": "toddler_ranks.items"},
-      "lines": ["p3-02"]
-    },
-    {
-      "id": "subsidy",
-      "type": "dotGrid",
-      "duration": 11.6,
-      "props": {"title": "Eligible children who got a subsidy, fiscal 2022", "rows": 10, "cols": 10, "reveal": "ripple", "label": "of 100", "format": "int"},
-      "bind": {"lit": "dot_counts.subsidy.lit"},
-      "sources": ["childcare_help"],
-      "lines": ["p3-03"]
-    },
-    {
-      "id": "copay-cap",
-      "type": "chartHeadline",
-      "duration": 8.0,
-      "props": {"title": "The 7% copay cap is no longer federally required", "subtitle": "States set their own copay rules from 2026"},
-      "bind": {"chart": "childcare_help.copayGauge"},
-      "lines": ["p3-04"]
-    },
-    {
-      "id": "fsa-intro",
-      "type": "takeaway",
-      "duration": 13.7,
-      "props": {"title": "Dependent Care FSA: up to $7,500 pre-tax", "eyebrow": "One real lever", "body": "If your employer offers it. The catch: it eats into the child care credit."},
-      "lines": ["p3-05", "p3-06"]
-    },
-    {
-      "id": "fsa-vs-credit",
-      "type": "versus",
-      "duration": 11.8,
-      "props": {"title": "For this family, the credit wins", "format": "usd"},
-      "bind": {"a": "childcare_help.fsa", "b": "childcare_help.credit"},
-      "lines": ["p3-07"]
-    },
-    {
-      "id": "do-this",
-      "type": "method",
-      "duration": 11.3,
-      "props": {"title": "Do this", "bullets": ["1. No FSA at work? Take the credit.", "2. FSA available and tax near zero? The FSA still saves payroll tax.", "3. Otherwise, do the math or ask a tax pro."]},
-      "lines": ["p3-08"]
-    },
-    {
-      "id": "not-advice",
-      "type": "disclaimer",
-      "duration": 3.0,
-      "props": {"text": "General information. Not tax advice."},
-      "lines": ["p3-09"]
-    },
-    {
-      "id": "verdict",
-      "type": "takeaway",
-      "duration": 6.9,
-      "props": {"title": "Washington leaves the least. Atlanta leaves the most.", "body": "Check what's left, not just the daycare bill."},
-      "lines": ["p3-10"]
-    },
-    {
-      "id": "income-needed",
-      "type": "longRanking",
-      "duration": 40.1,
-      "props": {"title": "Income where rent plus daycare is half your gross pay", "format": "usd", "highlight": "houston"},
-      "bind": {"rows": "income_needed.rows"},
-      "lines": ["p3-11"]
-    },
-    {
-      "id": "calculator",
-      "type": "device",
-      "duration": 12.4,
-      "props": {"object": "appScreen", "eyebrow": "Free calculator", "title": "Daycare calculator", "body": "Pick your city or type your own numbers. Link in the description and pinned.", "fields": [{"label": "City", "value": "Washington", "at": 0.8}, {"label": "Income / year", "value": "City default", "at": 1.8}, {"label": "Rent / month", "value": "City default", "at": 2.8}, {"label": "Daycare / month", "value": "City default", "at": 3.8}, {"label": "Type of care", "value": "Center", "at": 4.8}], "result": {"label": "Money left a month", "value": 316, "format": "usd", "at": 6.0}},
-      "sources": ["calculator_example"],
-      "lines": ["p3-12"]
-    },
-    {
-      "id": "next",
-      "type": "chapter",
-      "duration": 13.1,
-      "props": {"kicker": "Next in PayRanked", "chapters": [{"title": "Daycare in 10 cities"}, {"title": "What your salary really buys", "sub": "Every metro: rent, daycare, state tax"}], "current": 2},
-      "lines": ["p3-14"]
-    },
-    {
-      "id": "sources",
-      "type": "method",
-      "duration": 5,
-      "props": {"title": "Sources", "bullets": ["Childcare prices: DOL NDCP, adjusted with the BLS day-care index", "Rent and income: Census ACS and PUMS", "Taxes: estimated, 2026 federal rules", "Subsidy: HHS ASPE, fiscal 2022", "Copay rule: Federal Register 2026-09382"]}
-    },
-    {
-      "id": "end",
-      "type": "endCard",
-      "duration": 5,
-      "props": {"title": "Check what's left, not just the price.", "subtitle": "Free calculator and sources in the description.", "actionLabel": "Subscribe for the next PayRanked ranking"}
-    }
+    {"id": "hook", "type": "takeaway", "duration": 9.7, "props": {"eyebrow": "hook", "title": "This family earns about $93,000 a year. They have $316 left a month. After rent. After daycare. After tax."}, "lines": ["p1-01", "p1-02"]},
+    {"id": "takehome", "type": "takeaway", "duration": 3.1, "props": {"eyebrow": "takehome", "title": "Meet Jess and Dan. Washington, DC."}, "lines": ["p1-03"]},
+    {"id": "budget", "type": "takeaway", "duration": 17.1, "props": {"eyebrow": "budget", "title": "Rent: $2,168. Daycare for two kids: $4,474. Daycare costs twice the rent. What's actually left, after tax: $316. Before food. Before gas. Before health insurance."}, "lines": ["p1-04", "p1-05"]},
+    {"id": "cities-dots", "type": "takeaway", "duration": 18.8, "props": {"eyebrow": "cities-dots", "title": "I ran this same family through 10 US cities. In 9 of them, daycare costs more than rent. Only one city breaks that rule. Two more flip the story completely once you look at what's left. Stick around — I'll show you what actually helps, and I built a free calculator so you can run your own city."}, "lines": ["p1-06"]},
+    {"id": "method", "type": "takeaway", "duration": 21.5, "props": {"eyebrow": "method", "title": "Income: renter households with a kid under 6, Census data, scaled to this year. Rent: this year's metro median. Daycare: infant plus a four-year-old, center care, Labor Department prices, adjusted for inflation. Every money-left figure is after tax: federal income and payroll, married couple, two kids, this year's rules. No state tax, no health insurance. This is an order, not a budget."}, "lines": ["p1-07", "p1-08"]},
+    {"id": "countdown-intro", "type": "takeaway", "duration": 13.3, "props": {"eyebrow": "countdown-intro", "title": "Which city leaves the least? You already know. Which leaves the most? Miami is the one city where daycare costs less than rent. Two cities on this list are about to flip everything you'd expect. Keep watching."}, "lines": ["p1-09", "p1-10"]},
+    {"id": "countdown-10", "type": "takeaway", "duration": 13.8, "props": {"eyebrow": "countdown-10", "title": "Number 10: Atlanta. Rent $1,813. Daycare $1,947. Left after tax: $1,965. Most breathing room of the 10."}, "lines": ["p1-11"]},
+    {"id": "countdown-9", "type": "takeaway", "duration": 10.7, "props": {"eyebrow": "countdown-9", "title": "Number 9: Dallas. Rent $1,744. Daycare $1,871. Left: $1,882."}, "lines": ["p1-12"]},
+    {"id": "countdown-8", "type": "takeaway", "duration": 14.4, "props": {"eyebrow": "countdown-8", "title": "Number 8: Miami. Rent $2,151. Daycare $1,799. The only city where rent costs more than daycare. Left: $1,522."}, "lines": ["p1-13"]},
+    {"id": "countdown-7", "type": "takeaway", "duration": 11.4, "props": {"eyebrow": "countdown-7", "title": "Number 7: Phoenix. Daycare $2,433 — the 4th most expensive of the 10. Left: $1,474."}, "lines": ["p1-14"]},
+    {"id": "countdown-6", "type": "takeaway", "duration": 13.0, "props": {"eyebrow": "countdown-6", "title": "Number 6: Los Angeles. 3rd priciest daycare on the list — but only 6th worst on what's left. Incomes run higher here. Left: $1,393."}, "lines": ["p1-15"]},
+    {"id": "countdown-tease", "type": "takeaway", "duration": 5.6, "props": {"eyebrow": "countdown-tease", "title": "This city has the cheapest daycare of all 10. Where do you think it lands on money left?"}, "lines": ["p1-16"]},
+    {"id": "countdown-5", "type": "takeaway", "duration": 17.6, "props": {"eyebrow": "countdown-5", "title": "Number 5: Houston. Cheapest daycare of the 10 — $1,784. Still 5th worst. Left: $1,237. You'd need to earn 39% more than the typical family here just to break even on half your pay."}, "lines": ["p1-17"]},
+    {"id": "countdown-4", "type": "takeaway", "duration": 10.2, "props": {"eyebrow": "countdown-4", "title": "Number 4: Philadelphia. Left: $1,194. This one's on 2020 prices — Pennsylvania just never published newer numbers."}, "lines": ["p1-18"]},
+    {"id": "countdown-halfway", "type": "takeaway", "duration": 8.5, "props": {"eyebrow": "countdown-halfway", "title": "Halfway. Here's what surprised me most: the cheapest daycare on this entire list is in the city with the 5th-least money left."}, "lines": ["p1-19"]},
+    {"id": "countdown-3", "type": "takeaway", "duration": 14.0, "props": {"eyebrow": "countdown-3", "title": "Number 3: Chicago. 5th priciest daycare — but 3rd worst left. Left: $1,148. A family here needs 46% more than the median income just to stay even."}, "lines": ["p2-01"]},
+    {"id": "countdown-2", "type": "takeaway", "duration": 7.2, "props": {"eyebrow": "countdown-2", "title": "Number 2: New York. 2nd priciest daycare on the list. Left: $875."}, "lines": ["p2-02"]},
+    {"id": "countdown-flag", "type": "takeaway", "duration": 11.2, "props": {"eyebrow": "countdown-flag", "title": "One honest flag: in five of these cities, the math shows negative federal tax. That's not an error — the child tax credit exceeds what's owed, so part of it comes back as a refund."}, "lines": ["p2-03"]},
+    {"id": "countdown-guess", "type": "takeaway", "duration": 2.6, "props": {"eyebrow": "countdown-guess", "title": "Think about what you guessed at the start."}, "lines": ["p2-04"]},
+    {"id": "countdown-1", "type": "takeaway", "duration": 13.9, "props": {"eyebrow": "countdown-1", "title": "Number 1: Washington, DC. Daycare here runs double the rent. Left after tax: $316. You'd need to earn 71% more than the median family here just to keep this to half your pay."}, "lines": ["p2-05"]},
+    {"id": "twist", "type": "takeaway", "duration": 27.9, "props": {"eyebrow": "twist", "title": "Washington is worst on both lists — no surprise there. But Houston: cheapest daycare of all 10, yet 5th worst on money left. Why? Incomes for young families are also the lowest here. And Los Angeles: 3rd most expensive daycare, but only 6th worst — because incomes run higher. The priciest daycare isn't always where it hurts most. The cheapest isn't automatically the easiest. Check what's left — not the price tag."}, "lines": ["p2-06", "p2-07"]},
+    {"id": "reality-waterfall", "type": "takeaway", "duration": 23.0, "props": {"eyebrow": "reality-waterfall", "title": "Same family. DC. Married, two kids, standard 2026 rules. Federal tax: about $2,400. Payroll tax: $7,100. Take-home: just under $7,000 a month. After rent and daycare: $316 left. Before health insurance. Before food. Before transport."}, "lines": ["p2-08", "p2-09", "p2-10"]},
+    {"id": "reality-check", "type": "takeaway", "duration": 8.5, "props": {"eyebrow": "reality-check", "title": "Before tax, this family shows $1,110 left. Taxes alone take $794 of that."}, "lines": ["p2-11"]},
+    {"id": "income-measure", "type": "takeaway", "duration": 15.1, "props": {"eyebrow": "income-measure", "title": "One caution: swap the income measure — use the area's overall renter median instead of families with young kids — and this same family goes negative, about -$129. Treat every number here as a ranking, not a budget."}, "lines": ["p2-12"]},
+    {"id": "home-care", "type": "takeaway", "duration": 18.6, "props": {"eyebrow": "home-care", "title": "Switching to home care instead of a center saves real money almost everywhere — Phoenix $651 a month, Washington $579, New York $552. Twist inside the twist: in Los Angeles, home care costs $122 MORE than a center."}, "lines": ["p2-13", "p2-14"]},
+    {"id": "home-care-dc", "type": "takeaway", "duration": 9.5, "props": {"eyebrow": "home-care-dc", "title": "And it doesn't fix Washington. Still only $895 left a month — better than $316, but still dead last."}, "lines": ["p2-15"]},
+    {"id": "toddler", "type": "takeaway", "duration": 17.3, "props": {"eyebrow": "toddler", "title": "Everything so far assumes an infant and a four-year-old. What if it's a toddler instead of an infant? Washington jumps from $316 left to $516. New York: $875 to $990. Every single city gets some relief."}, "lines": ["p2-16", "p2-17"]},
+    {"id": "toddler-savings", "type": "takeaway", "duration": 21.0, "props": {"eyebrow": "toddler-savings", "title": "But here's the part that surprised me: Houston actually gets RELATIVELY WORSE. It only saves $65 a month moving from infant to toddler — the smallest saving of the 10 — while Chicago saves $296 and Phoenix saves $304. Houston drops from 5th-worst to 3rd-worst, even though its own number went up."}, "lines": ["p3-01"]},
+    {"id": "houston-rank", "type": "takeaway", "duration": 6.9, "props": {"eyebrow": "houston-rank", "title": "Getting older doesn't fix the ranking the same way in every city. The gap between cities is still the real story."}, "lines": ["p3-02"]},
+    {"id": "subsidy", "type": "takeaway", "duration": 11.6, "props": {"eyebrow": "subsidy", "title": "Help exists. It barely reaches anyone. Only 16% of eligible kids actually get a subsidy — about 1.8 million out of 11.8 million."}, "lines": ["p3-03"]},
+    {"id": "copay-cap", "type": "takeaway", "duration": 8.0, "props": {"eyebrow": "copay-cap", "title": "And in 2026, the federal government dropped its rule capping copays at 7% of income. States decide on their own now."}, "lines": ["p3-04"]},
+    {"id": "fsa-intro", "type": "takeaway", "duration": 13.7, "props": {"eyebrow": "fsa-intro", "title": "One real lever: a Dependent Care FSA. Up to $7,500 pre-tax, if your employer offers it. But there's a catch. Put money in the FSA, and it eats into a separate tax credit."}, "lines": ["p3-05", "p3-06"]},
+    {"id": "fsa-vs-credit", "type": "takeaway", "duration": 11.8, "props": {"eyebrow": "fsa-vs-credit", "title": "For this family: FSA saves $1,474. The credit alone saves $2,100. The credit wins here — by $626."}, "lines": ["p3-07"]},
+    {"id": "do-this", "type": "takeaway", "duration": 11.3, "props": {"eyebrow": "do-this", "title": "No FSA at work? Take the credit. FSA available and your tax is near zero already? FSA still saves you payroll tax. Otherwise — do the math, or ask a tax pro."}, "lines": ["p3-08"]},
+    {"id": "not-advice", "type": "takeaway", "duration": 3.0, "props": {"eyebrow": "not-advice", "title": "General information. Not tax advice."}, "lines": ["p3-09"]},
+    {"id": "verdict", "type": "takeaway", "duration": 6.9, "props": {"eyebrow": "verdict", "title": "Washington leaves the least. Atlanta leaves the most. Check what's left — not just the daycare bill."}, "lines": ["p3-10"]},
+    {"id": "income-needed", "type": "takeaway", "duration": 40.1, "props": {"eyebrow": "income-needed", "title": "Here's what you'd need to earn so rent plus daycare is half your paycheck, every city, worst to best: Washington $159,400. New York $114,400. Los Angeles $110,700. Phoenix $102,500. Chicago $95,800. Miami $94,800. Philadelphia $94,700. Atlanta $90,200. Dallas $86,800. Houston $80,000."}, "lines": ["p3-11"]},
+    {"id": "calculator", "type": "takeaway", "duration": 12.4, "props": {"eyebrow": "calculator", "title": "Drop your city in the comments, and tell me what the calculator gave you. I put the numbers from this video into a free calculator. Pick your city or type your own income, rent, and daycare, and see what's actually left. Link's in the description and pinned."}, "lines": ["p3-12"]},
+    {"id": "next", "type": "takeaway", "duration": 13.1, "props": {"eyebrow": "next", "title": "This is part of the PayRanked series. Next: what your salary really buys in every metro — rent, daycare, state tax, everything this video left out — one combined ranking. Subscribe so you catch it."}, "lines": ["p3-14"]},
+    {"id": "sources", "type": "takeaway", "duration": 5, "props": {"eyebrow": "sources", "title": "(no narration)"}},
+    {"id": "end", "type": "takeaway", "duration": 5, "props": {"eyebrow": "end", "title": "(no narration)"}}
   ]
 }
