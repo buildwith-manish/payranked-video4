@@ -15,6 +15,22 @@
       "lines": ["p1-01", "p1-02"]
     },
     {
+      "id": "takehome",
+      "type": "stat",
+      "duration": 3.1,
+      "props": {"label": "Jess and Dan, Washington, DC: take-home a month", "format": "usd"},
+      "bind": {"value": "budget_bar.takeHomeMonthly", "delta": "budget_bar.takeHomeNote"},
+      "lines": ["p1-03"]
+    },
+    {
+      "id": "budget",
+      "type": "budgetBar",
+      "duration": 17.1,
+      "props": {"title": "Washington, DC: where the month goes", "hero": "left", "format": "usd", "magnifier": true, "choreo": true, "totalLabel": "Take-home pay per month"},
+      "bind": {"total": "budget_bar.takeHomeMonthly", "segments": "budget_bar.segments"},
+      "lines": ["p1-04", "p1-05"]
+    },
+    {
       "id": "countdown",
       "preset": "countdown-short",
       "params": {"title": "Money left after tax, 10 US cities", "rows": "money_left_after_tax.rows", "count": 10, "format": "usd", "closing": "Which city leaves the least? You already know. Which leaves the most?"},
