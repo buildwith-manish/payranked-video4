@@ -195,11 +195,20 @@
     },
     {
       "id": "home-care",
-      "type": "longRanking",
-      "duration": 9,
-      "props": {"title": "Switching to home care: monthly savings", "format": "usd", "highlight": "los-angeles"},
-      "bind": {"rows": "home_saving_monthly.rows"},
-      "lines": ["p2-13", "p2-14", "p2-15"]
+      "type": "chartHeadline",
+      "duration": 18.6,
+      "props": {"title": "Home care is cheaper everywhere but Los Angeles", "subtitle": "Daycare a month. The change is center price minus home price.", "emphasis": {"steps": [{"at": 11.95, "focus": "Los Angeles"}]}},
+      "bind": {"chart": "care_costs.chart"},
+      "sources": ["home_saving_monthly"],
+      "lines": ["p2-13", "p2-14"]
+    },
+    {
+      "id": "home-care-dc",
+      "type": "comparison",
+      "duration": 9.5,
+      "props": {"title": "Washington: money left a month", "format": "usd"},
+      "bind": {"left": "care_costs.dc.center", "right": "care_costs.dc.home"},
+      "lines": ["p2-15"]
     },
     {
       "id": "end",
