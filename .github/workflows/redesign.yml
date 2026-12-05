@@ -1,0 +1,58 @@
+name: Redesign stills and checks
+# Redesign only (not the QA or Preview workflows). Renders review stills of redesigned scenes from the real composition, runs the kit
+# safe-area and contrast checks on those frames, and publishes small outputs to the branch redesign-out. Never renders in a sandbox.
+on:
+  push:
+    branches: [main]
+    paths: ['src/redesign/**', 'src/Root.tsx', 'scripts/redesign_*', '.github/workflows/redesign.yml']
+  workflow_dispatch:
+concurrency:
+  group: redesign
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  stills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - name: Kit dependencies (playwright-core for the kit QA scripts)
+        run: if [ -f kit/package-lock.json ]; then npm ci --prefix kit; fi
+      - name: Typecheck
+        run: npx tsc --noEmit 2>&1 | tee out-tsc.log | tail -60; test ${PIPESTATUS[0]} -eq 0
+      - run: pip install pillow
+      - name: Render stills
+        run: |
+          set -o pipefail
+          mkdir -p out/redesign
+          node scripts/redesign_stills.mjs 2>&1 | tee out/redesign/render.log | tail -40
+          python3 scripts/redesign_jpg.py out/redesign/png out/redesign/jpg
+      - name: Safe area and contrast on those frames
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p out/redesign/qa
+          T=$(node -p "require('./out/redesign/times.json').join(',')")
+          node kit/scripts/kit_safe_area_check.mjs --comp PayRanked-Video4 --entry src/index.ts --times $T --no-images --out out/redesign/qa/safe-area 2>&1 | tee out/redesign/qa/safe-area.log | tail -30
+          node kit/scripts/kit_contrast_check.mjs --comp PayRanked-Video4 --entry src/index.ts --times $T --no-images --out out/redesign/qa/contrast 2>&1 | tee out/redesign/qa/contrast.log | tail -30
+      - name: Publish small outputs to redesign-out
+        if: always()
+        run: |
+          set -e
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf /tmp/pub && mkdir -p /tmp/pub
+          cp -r out/redesign/jpg /tmp/pub/jpg 2>/dev/null || true
+          cp out/redesign/report.json out/redesign/render.log /tmp/pub/ 2>/dev/null || true
+          cp -r out/redesign/qa /tmp/pub/qa 2>/dev/null || true
+          cp out-tsc.log /tmp/pub/ 2>/dev/null || true
+          cd /tmp/pub && echo "run ${{ github.run_id }} sha ${{ github.sha }}" > RUN.txt && git init -q && git checkout -q -b redesign-out && git add -A
+          git commit -qm "redesign: outputs from Actions run ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" redesign-out
