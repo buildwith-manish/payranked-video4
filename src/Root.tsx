@@ -1,6 +1,6 @@
 import React from 'react';
 import {Composition, useCurrentFrame} from 'remotion';
-import {KitFontGate, SceneSequence, compileEpisodeOrDraft, createTheme, layoutSceneSequence, sceneSequenceFrames} from 'ios-motion-kit';
+import {KitFontGate, compileEpisodeOrDraft, createTheme, layoutSceneSequence, sceneSequenceFrames} from 'ios-motion-kit';
 import project from '../video.project.json';
 import manifest from '../data.manifest.json';
 import datasets from '../data/datasets.bundle.json';
@@ -8,6 +8,7 @@ import {VoiceOver} from './audio/VoiceOver';
 import {planVoiceover} from './audio/voiceover';
 import type {ProjectAudio} from './audio/types';
 import {LookDevCompositions} from './lookdev';
+import {RedesignSequence} from './redesign/RedesignSequence';
 
 // The video is data: edit video.project.json, then `npm run kit:episode -- build` after changing a dataset
 // (refreshes data/datasets.bundle.json). An incomplete project (UNKNOWN placeholders) renders a "Project incomplete" card.
@@ -26,7 +27,7 @@ const Video: React.FC = () => {
   const theme = createTheme({canvas: episode.canvas});
   return (
     <>
-      <SceneSequence frame={frame} theme={theme} scenes={episode.scenes} atmosphere={episode.atmosphere} finish={episode.finish} {...SEQUENCE_OPTIONS} />
+      <RedesignSequence frame={frame} theme={theme} scenes={episode.scenes} atmosphere={episode.atmosphere} finish={episode.finish} {...SEQUENCE_OPTIONS} />
       {audio && !episode.draft ? <VoiceOver spec={audio.voiceover} clips={voice.clips} /> : null}
     </>
   );
