@@ -24,11 +24,11 @@ const ROW = 100;
 const GAP_CM = 1.6;
 const DEPTH = 24;
 const THICK = 6;
-const CAM: V3 = [44, -62, 44];
+const CAM: V3 = [44, -62, 36];
 const AIM: V3 = [52, 12, 0];
 const FOV = 36;
 const HERO_PX = 2.9; // hero type scale at the opening; it shrinks to HERO_END as the camera tilts
-const HERO_END = 1.45;
+const HERO_END = 1.6;
 // labels: never below 36 px at 1080p = 72 px at 4K
 const NAME_PX = 96;
 const AMOUNT_SCALE = 1.35;
@@ -100,14 +100,14 @@ export const Hook: React.FC = () => {
   const by1 = Math.max(...pc.map((q) => q.y));
   const regionX = safe.left + 40;
   const regionW = safe.width - 80;
-  const regionY = H * 0.585;
-  const regionH = H * 0.2;
+  const regionY = H * 0.565;
+  const regionH = H * 0.215;
   const sc = Math.min(regionW / (bx1 - bx0), regionH / (by1 - by0));
   const ox = regionX + (regionW - (bx1 - bx0) * sc) / 2 - bx0 * sc;
   const oy = regionY + (regionH - (by1 - by0) * sc) / 2 - by0 * sc;
   const pivotY = regionY + regionH; // the tilt squashes about the front edge
   const squash = mix(0.5, 1, kSlab);
-  const rise = (1 - kSlab) * (H - regionY + 120);
+  const rise = (1 - kSlab) * (H - regionY + 700);
   const P = (q: V3) => {
     const a = raw(q);
     const y0 = a.y * sc + oy;
@@ -137,11 +137,11 @@ export const Hook: React.FC = () => {
   const sliver = anchors[3];
 
   // ---- layout: start (B) -> end (slabs revealed) ----
-  const headY = mix(H * 0.17, H * 0.15, kHero);
-  const heroY = mix(H * 0.44, H * 0.3, kHero);
+  const headY = mix(H * 0.17, H * 0.14, kHero);
+  const heroY = mix(H * 0.44, H * 0.285, kHero);
   const heroS = mix(HERO_PX, HERO_END, kHero);
-  const tailY = mix(H * 0.665, H * 0.435, kHero);
-  const afterY = mix(H * 0.9, H * 0.535, kCam);
+  const tailY = mix(H * 0.665, H * 0.42, kHero);
+  const afterY = mix(H * 0.9, H * 0.495, kCam);
   const heroFs = (ts.hero(1) as {fontSize: number}).fontSize * heroS;
   const heroRight = W / 2 + heroFs * 1.15;
   const heroBase = heroY + heroFs * 0.3;
@@ -169,7 +169,7 @@ export const Hook: React.FC = () => {
             <stop offset="0.4" stopColor={mixHex(p.floor, p.base, 0.35)} stopOpacity="0.95" />
             <stop offset="1" stopColor={mixHex(p.floor, p.deep, 0.6)} stopOpacity="1" />
           </linearGradient>
-          <radialGradient id="pool" cx="0.3" cy="0.2" r="0.75">
+          <radialGradient id="pool" cx="0.5" cy="0.5" r="0.5">
             <stop offset="0" stopColor={rgba(p.lift, 0.55)} />
             <stop offset="1" stopColor={rgba(p.lift, 0)} />
           </radialGradient>
@@ -230,7 +230,7 @@ export const Hook: React.FC = () => {
       <div style={{position: 'absolute', left: 0, width: W, top: regionY + regionH - 40 + rise, height: 240, backdropFilter: 'blur(9px)', WebkitBackdropFilter: 'blur(9px)', WebkitMaskImage: 'linear-gradient(to top, #000, transparent)', maskImage: 'linear-gradient(to top, #000, transparent)', opacity: kSlab}} />
 
       <Eyebrow c={c} />
-      <div data-safe="title-line1" style={{position: 'absolute', left: 0, width: W, top: headY, transform: 'translateY(-50%)', textAlign: 'center', ...ts.headline, lineHeight: 1.1, color: p.ink2}}>This family has</div>
+      <div data-safe="title-line1" style={{position: 'absolute', left: W / 2, top: headY, transform: 'translate(-50%, -50%)', textAlign: 'center', whiteSpace: 'nowrap', ...ts.headline, lineHeight: 1.1, color: p.ink2}}>This family has</div>
 
       {/* $93,000, flat, then it steps aside */}
       <div data-safe="num-93000" style={{position: 'absolute', left: W / 2, top: H * 0.43, transform: `translate(-50%, calc(-50% + ${(1 - in93) * 50 - outK * 60}px)) scale(${0.96 + 0.04 * in93 - 0.04 * outK})`, opacity: k93, textAlign: 'center', whiteSpace: 'nowrap'}}>
@@ -242,7 +242,7 @@ export const Hook: React.FC = () => {
       <div data-safe="hero-316" style={{position: 'absolute', left: W / 2, top: heroY, transform: `translate(-50%, -50%) translateY(${(1 - Math.min(1, heroHit)) * 90}px) scale(${(0.9 + 0.1 * heroHit) * (heroS / HERO_PX)})`, opacity: heroOp}}>
         <HeroNum c={c} text={usd(DATA.left)} fs={(ts.hero(1) as {fontSize: number}).fontSize * HERO_PX} size={ts.hero(HERO_PX)} />
       </div>
-      <div data-safe="title-line2" style={{position: 'absolute', left: 0, width: W, top: tailY, transform: `translateY(calc(-50% + ${(1 - tail) * 40}px))`, textAlign: 'center', ...ts.headline, lineHeight: 1.1, color: p.ink2, opacity: tail}}>left a month.</div>
+      <div data-safe="title-line2" style={{position: 'absolute', left: W / 2, top: tailY, transform: `translate(-50%, calc(-50% + ${(1 - tail) * 40}px))`, textAlign: 'center', whiteSpace: 'nowrap', ...ts.headline, lineHeight: 1.1, color: p.ink2, opacity: tail}}>left a month.</div>
 
       {/* the three "After ..." lines: centred under the hero, enlarged, each on its spoken word */}
       <div style={{position: 'absolute', left: safe.left, width: safe.width, top: afterY, transform: 'translateY(-50%)', display: 'flex', justifyContent: 'center', gap: 150}}>
