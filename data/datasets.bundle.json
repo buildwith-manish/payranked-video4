@@ -428,6 +428,376 @@
       }
     }
   },
+  "ndcp_center_prices": {
+    "source": "US Department of Labor, National Database of Childcare Prices (NDCP2022.xlsx, county level), median weekly center-based price, USD",
+    "cities": [
+      {
+        "city": "Washington",
+        "county": "District of Columbia",
+        "state": "DC",
+        "studyYear": 2022,
+        "infantWeekly": 490,
+        "toddlerWeekly": 450.6,
+        "preschoolWeekly": 392.5
+      },
+      {
+        "city": "New York",
+        "county": "Bronx County",
+        "state": "NY",
+        "studyYear": 2022,
+        "infantWeekly": 300,
+        "toddlerWeekly": 277,
+        "preschoolWeekly": 259
+      },
+      {
+        "city": "Chicago",
+        "county": "Cook County",
+        "state": "IL",
+        "studyYear": 2022,
+        "infantWeekly": 278.33,
+        "toddlerWeekly": 220,
+        "preschoolWeekly": 189.17
+      },
+      {
+        "city": "Houston",
+        "county": "Harris County",
+        "state": "TX",
+        "studyYear": 2022,
+        "infantWeekly": 185,
+        "toddlerWeekly": 172,
+        "preschoolWeekly": 167
+      },
+      {
+        "city": "Los Angeles",
+        "county": "Los Angeles County",
+        "state": "CA",
+        "studyYear": 2022,
+        "infantWeekly": 256.98,
+        "toddlerWeekly": 220.77,
+        "preschoolWeekly": 224.99
+      },
+      {
+        "city": "Phoenix",
+        "county": "Maricopa County",
+        "state": "AZ",
+        "studyYear": 2022,
+        "infantWeekly": 270,
+        "toddlerWeekly": 210,
+        "preschoolWeekly": 210
+      },
+      {
+        "city": "Miami",
+        "county": "Miami-Dade County",
+        "state": "FL",
+        "studyYear": 2022,
+        "infantWeekly": 200,
+        "toddlerWeekly": 170,
+        "preschoolWeekly": 155
+      },
+      {
+        "city": "Dallas",
+        "county": "Dallas County",
+        "state": "TX",
+        "studyYear": 2022,
+        "infantWeekly": 194,
+        "toddlerWeekly": 180,
+        "preschoolWeekly": 175
+      },
+      {
+        "city": "Atlanta",
+        "county": "Fulton County",
+        "state": "GA",
+        "studyYear": 2022,
+        "infantWeekly": 205,
+        "toddlerWeekly": 187.8,
+        "preschoolWeekly": 179
+      },
+      {
+        "city": "Philadelphia",
+        "county": "Philadelphia County",
+        "state": "PA",
+        "studyYear": 2020,
+        "infantWeekly": 235,
+        "toddlerWeekly": 205,
+        "preschoolWeekly": 195
+      }
+    ],
+    "cpi": {
+      "series": "CUUR0000SEEB03 (Day care and preschool, U.S. city average, CPI-U, not seasonally adjusted)",
+      "annualAverage": {
+        "2020": 311.888,
+        "2022": 330.305,
+        "2025": 386.417
+      },
+      "note": "2025 is an 11-month average (October 2025 not collected). Values as recorded in docs/script-v3.md (BLS check, Nov 26, 2026); not re-downloaded for this file."
+    }
+  },
+  "toddler_daycare": {
+    "rows": [
+      {
+        "id": "washington",
+        "label": "Washington",
+        "value": 4274,
+        "infant": 4474
+      },
+      {
+        "id": "new-york",
+        "label": "New York",
+        "value": 2718,
+        "infant": 2833
+      },
+      {
+        "id": "chicago",
+        "label": "Chicago",
+        "value": 2074,
+        "infant": 2370
+      },
+      {
+        "id": "philadelphia",
+        "label": "Philadelphia",
+        "value": 2147,
+        "infant": 2308
+      },
+      {
+        "id": "houston",
+        "label": "Houston",
+        "value": 1719,
+        "infant": 1784
+      },
+      {
+        "id": "los-angeles",
+        "label": "Los Angeles",
+        "value": 2260,
+        "infant": 2444
+      },
+      {
+        "id": "phoenix",
+        "label": "Phoenix",
+        "value": 2129,
+        "infant": 2433
+      },
+      {
+        "id": "miami",
+        "label": "Miami",
+        "value": 1647,
+        "infant": 1799
+      },
+      {
+        "id": "dallas",
+        "label": "Dallas",
+        "value": 1799,
+        "infant": 1871
+      },
+      {
+        "id": "atlanta",
+        "label": "Atlanta",
+        "value": 1859,
+        "infant": 1947
+      }
+    ]
+  },
+  "toddler_money_left": {
+    "rows": [
+      {
+        "id": "washington",
+        "label": "#1  Washington",
+        "value": 516,
+        "infant": 316
+      },
+      {
+        "id": "new-york",
+        "label": "#2  New York",
+        "value": 990,
+        "infant": 875
+      },
+      {
+        "id": "houston",
+        "label": "#3  Houston",
+        "value": 1302,
+        "infant": 1237
+      },
+      {
+        "id": "philadelphia",
+        "label": "#4  Philadelphia",
+        "value": 1355,
+        "infant": 1194
+      },
+      {
+        "id": "chicago",
+        "label": "#5  Chicago",
+        "value": 1444,
+        "infant": 1148
+      },
+      {
+        "id": "los-angeles",
+        "label": "#6  Los Angeles",
+        "value": 1577,
+        "infant": 1393
+      },
+      {
+        "id": "miami",
+        "label": "#7  Miami",
+        "value": 1674,
+        "infant": 1522
+      },
+      {
+        "id": "phoenix",
+        "label": "#8  Phoenix",
+        "value": 1778,
+        "infant": 1474
+      },
+      {
+        "id": "dallas",
+        "label": "#9  Dallas",
+        "value": 1954,
+        "infant": 1882
+      },
+      {
+        "id": "atlanta",
+        "label": "#10  Atlanta",
+        "value": 2053,
+        "infant": 1965
+      }
+    ]
+  },
+  "toddler_savings": {
+    "rows": [
+      {
+        "id": "phoenix",
+        "label": "Phoenix",
+        "value": 304
+      },
+      {
+        "id": "chicago",
+        "label": "Chicago",
+        "value": 296
+      },
+      {
+        "id": "washington",
+        "label": "Washington",
+        "value": 200
+      },
+      {
+        "id": "los-angeles",
+        "label": "Los Angeles",
+        "value": 184
+      },
+      {
+        "id": "philadelphia",
+        "label": "Philadelphia",
+        "value": 161
+      },
+      {
+        "id": "miami",
+        "label": "Miami",
+        "value": 152
+      },
+      {
+        "id": "new-york",
+        "label": "New York",
+        "value": 115
+      },
+      {
+        "id": "atlanta",
+        "label": "Atlanta",
+        "value": 88
+      },
+      {
+        "id": "dallas",
+        "label": "Dallas",
+        "value": 72
+      },
+      {
+        "id": "houston",
+        "label": "Houston",
+        "value": 65
+      }
+    ]
+  },
+  "toddler_ranks": {
+    "items": [
+      {
+        "id": "washington",
+        "label": "Washington",
+        "ranks": [
+          1,
+          1
+        ]
+      },
+      {
+        "id": "new-york",
+        "label": "New York",
+        "ranks": [
+          2,
+          2
+        ]
+      },
+      {
+        "id": "chicago",
+        "label": "Chicago",
+        "ranks": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "philadelphia",
+        "label": "Philadelphia",
+        "ranks": [
+          4,
+          4
+        ]
+      },
+      {
+        "id": "houston",
+        "label": "Houston",
+        "ranks": [
+          5,
+          3
+        ]
+      },
+      {
+        "id": "los-angeles",
+        "label": "Los Angeles",
+        "ranks": [
+          6,
+          6
+        ]
+      },
+      {
+        "id": "phoenix",
+        "label": "Phoenix",
+        "ranks": [
+          7,
+          8
+        ]
+      },
+      {
+        "id": "miami",
+        "label": "Miami",
+        "ranks": [
+          8,
+          7
+        ]
+      },
+      {
+        "id": "dallas",
+        "label": "Dallas",
+        "ranks": [
+          9,
+          9
+        ]
+      },
+      {
+        "id": "atlanta",
+        "label": "Atlanta",
+        "ranks": [
+          10,
+          10
+        ]
+      }
+    ]
+  },
   "toddler_change": {
     "moneyLeftChart": {
       "kind": "dumbbell",
@@ -441,6 +811,46 @@
           "label": "New York",
           "from": 875,
           "to": 990
+        },
+        {
+          "label": "Chicago",
+          "from": 1148,
+          "to": 1444
+        },
+        {
+          "label": "Philadelphia",
+          "from": 1194,
+          "to": 1355
+        },
+        {
+          "label": "Houston",
+          "from": 1237,
+          "to": 1302
+        },
+        {
+          "label": "Los Angeles",
+          "from": 1393,
+          "to": 1577
+        },
+        {
+          "label": "Phoenix",
+          "from": 1474,
+          "to": 1778
+        },
+        {
+          "label": "Miami",
+          "from": 1522,
+          "to": 1674
+        },
+        {
+          "label": "Dallas",
+          "from": 1882,
+          "to": 1954
+        },
+        {
+          "label": "Atlanta",
+          "from": 1965,
+          "to": 2053
         }
       ],
       "fromLabel": "Infant",
@@ -461,21 +871,39 @@
           "value": 296
         },
         {
+          "label": "Washington",
+          "value": 200
+        },
+        {
+          "label": "Los Angeles",
+          "value": 184
+        },
+        {
+          "label": "Philadelphia",
+          "value": 161
+        },
+        {
+          "label": "Miami",
+          "value": 152
+        },
+        {
+          "label": "New York",
+          "value": 115
+        },
+        {
+          "label": "Atlanta",
+          "value": 88
+        },
+        {
+          "label": "Dallas",
+          "value": 72
+        },
+        {
           "label": "Houston",
           "value": 65
         }
       ]
-    },
-    "houstonRanks": [
-      {
-        "id": "houston",
-        "label": "Houston",
-        "ranks": [
-          5,
-          3
-        ]
-      }
-    ]
+    }
   },
   "childcare_help": {
     "subsidyPercent": 16,

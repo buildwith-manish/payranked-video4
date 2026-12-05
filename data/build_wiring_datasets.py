@@ -1,6 +1,6 @@
 """Rebuilds the derived datasets used by video.project.json. Run from the repo root:
     python3 data/build_wiring_datasets.py [dataset ...]      (needs openpyxl)
-Inputs: data/final_table.json, data/*.json, data/PayRanked_Daycare_Calculator.xlsx, scripts/lines.csv.
+Inputs: data/final_table.json, data/*.json (incl. ndcp_center_prices.json: DOL weekly prices + BLS index), data/PayRanked_Daycare_Calculator.xlsx, scripts/lines.csv.
 Every figure comes from those files; mismatches stop the build."""
 import csv, json, re, sys
 import openpyxl
@@ -74,18 +74,59 @@ def care_costs():
     return {"chart": {"kind": "dumbbell", "items": rows, "fromLabel": "Home care", "toLabel": "Center care", "format": "usd"}, "dc": {"center": {"label": "Center care", "value": dc["money_left_after_tax"]},
                                   "home": {"label": "Home care", "value": home_left}}}
 
+# --- toddler instead of infant -------------------------------------------------------------------------------------------
+# Daycare = round(round((age price + preschool price) * 52 / 12) * BLS index(2025) / BLS index(study year)). The same rule
+# reproduces every infant figure in final_table.json (asserted below), so the toddler figures use the same basis.
+ndcp = load("ndcp_center_prices"); cpi = ndcp["cpi"]["annualAverage"]
+half_up = lambda x: int(x + 0.5)
+def center_monthly(city, age):
+    r = next(x for x in ndcp["cities"] if x["city"] == city)
+    weekly = r[age + "Weekly"] + r["preschoolWeekly"]
+    return half_up(half_up(weekly * 52 / 12) * cpi["2025"] / cpi[str(r["studyYear"])])
+assert {x["city"] for x in ndcp["cities"]} == set(table)
+for c, r in table.items():
+    assert center_monthly(c, "infant") == r["daycare_monthly_2025"], f"{c}: infant daycare from NDCP prices != final_table"
+
+def toddler_rows():
+    rows = []
+    for r in order:  # worst first (rank_left_after_tax)
+        c = r["city"]; tod = center_monthly(c, "toddler")
+        rows.append({"id": slug(c), "label": c, "infantDaycare": r["daycare_monthly_2025"], "toddlerDaycare": tod,
+                     "saving": r["daycare_monthly_2025"] - tod, "leftInfant": r["money_left_after_tax"],
+                     "leftToddler": r["takehome_monthly"] - r["rent_monthly"] - tod, "rankInfant": r["rank_left_after_tax"]})
+    by_left = sorted(rows, key=lambda x: x["leftToddler"])
+    assert len({x["leftToddler"] for x in rows}) == len(rows), "tie in toddler money left"
+    for n, x in enumerate(by_left, 1): x["rankToddler"] = n
+    # what the narration says (p2-16 to p3-02) must still be true of the data
+    g = {x["label"]: x for x in rows}
+    assert (g["Washington"]["leftInfant"], g["Washington"]["leftToddler"]) == (said("p2-17", r"\$([\d,]+) left to"), said("p2-17", r"left to \$([\d,]+)"))
+    assert (g["New York"]["leftInfant"], g["New York"]["leftToddler"]) == (said("p2-17", r"New York: \$([\d,]+)"), said("p2-17", r"New York: \$875 to \$([\d,]+)"))
+    assert all(x["saving"] > 0 for x in rows), "p2-17 says every city gets relief"
+    assert g["Phoenix"]["saving"] == said("p3-01", r"Phoenix saves \$([\d,]+)") and g["Chicago"]["saving"] == said("p3-01", r"Chicago saves \$([\d,]+)")
+    assert g["Houston"]["saving"] == said("p3-01", r"saves \$([\d,]+) a month") == min(x["saving"] for x in rows), "p3-01: Houston saves the least"
+    assert (g["Houston"]["rankInfant"], g["Houston"]["rankToddler"]) == (said("p3-01", r"from (\d)th-worst"), said("p3-01", r"to (\d)rd-worst"))
+    return rows
+
+def toddler_daycare():
+    return {"rows": [{"id": x["id"], "label": x["label"], "value": x["toddlerDaycare"], "infant": x["infantDaycare"]} for x in toddler_rows()]}
+
+def toddler_money_left():
+    rows = sorted(toddler_rows(), key=lambda x: x["rankToddler"])  # worst first
+    return {"rows": [{"id": x["id"], "label": f"#{x['rankToddler']}  {x['label']}", "value": x["leftToddler"], "infant": x["leftInfant"]} for x in rows]}
+
+def toddler_savings():
+    rows = sorted(toddler_rows(), key=lambda x: (-x["saving"], x["label"]))  # biggest saving first, Houston last
+    return {"rows": [{"id": x["id"], "label": x["label"], "value": x["saving"]} for x in rows]}
+
+def toddler_ranks():
+    return {"items": [{"id": x["id"], "label": x["label"], "ranks": [x["rankInfant"], x["rankToddler"]]} for x in toddler_rows()]}
+
 def toddler_change():
-    def pair(city, a, b): return {"label": city, "from": a, "to": b}
-    dc_to = said("p2-17", r"\$316 left to \$([\d,]+)")
-    ny_from = said("p2-17", r"New York: \$([\d,]+)"); ny_to = said("p2-17", r"New York: \$875 to \$([\d,]+)")
-    assert ny_from == table["New York"]["money_left_after_tax"]
-    left = [pair("Washington", int(dc["money_left_after_tax"]), dc_to), pair("New York", ny_from, ny_to)]
-    savings = [{"label": "Phoenix", "value": said("p3-01", r"Phoenix saves \$([\d,]+)")},
-               {"label": "Chicago", "value": said("p3-01", r"Chicago saves \$([\d,]+)")},
-               {"label": "Houston", "value": said("p3-01", r"saves \$([\d,]+) a month")}]
-    return {"moneyLeftChart": {"kind": "dumbbell", "items": left, "fromLabel": "Infant", "toLabel": "Toddler", "format": "usd"},
-            "savingsChart": {"kind": "bar", "orientation": "horizontal", "format": "usd", "data": savings},
-            "houstonRanks": [{"id": "houston", "label": "Houston", "ranks": [said("p3-01", r"from (\d)th-worst"), said("p3-01", r"to (\d)rd-worst")]}]}
+    rows = toddler_rows()  # worst first with an infant, as in the center vs home chart
+    return {"moneyLeftChart": {"kind": "dumbbell", "items": [{"label": x["label"], "from": x["leftInfant"], "to": x["leftToddler"]} for x in rows],
+                               "fromLabel": "Infant", "toLabel": "Toddler", "format": "usd"},
+            "savingsChart": {"kind": "bar", "orientation": "horizontal", "format": "usd",
+                             "data": [{"label": r["label"], "value": r["value"]} for r in toddler_savings()["rows"]]}}
 
 def childcare_help():
     fsa = said("p3-07", r"FSA saves \$([\d,]+)"); credit = said("p3-07", r"alone saves \$([\d,]+)")
@@ -108,7 +149,7 @@ def calculator_example():
     return {"city": calc["B9"].value, "careType": calc["B13"].value, "income": calc["B16"].value, "rent": calc["B17"].value,
             "daycare": calc["B18"].value, "takeHomeMonthly": calc["B25"].value, "moneyLeft": calc["B26"].value}
 
-BUILDERS = [budget_bar, countdown_cards, dot_counts, dc_waterfall, dc_income_measure, care_costs, toddler_change, childcare_help, income_needed, calculator_example]
+BUILDERS = [budget_bar, countdown_cards, dot_counts, dc_waterfall, dc_income_measure, care_costs, toddler_daycare, toddler_money_left, toddler_savings, toddler_ranks, toddler_change, childcare_help, income_needed, calculator_example]
 if __name__ == "__main__":
     want = sys.argv[1:]
     for f in BUILDERS:

@@ -39,8 +39,8 @@ pack, which would switch `impactAt` off.
 | 9 of 10 cities with daycare above rent (not Miami) | derived from final_table.json |
 | Center vs home care cost per city | calculator workbook, Cities!C and D |
 | DC money left with home care $895 | calculator workbook, Cities!P11; script p2-15 |
-| Infant vs toddler money left | script p2-17 (Washington, New York only) |
-| Toddler savings $65 / $296 / $304; Houston 5th to 3rd | script p3-01 |
+| Infant vs toddler money left, all 10 cities | data/toddler_money_left.json, built from ndcp_center_prices.json + final_table.json; p2-17 ($316 to $516, $875 to $990) is asserted |
+| Toddler savings (10 cities), toddler ranks, toddler daycare | data/toddler_savings.json, toddler_ranks.json, toddler_daycare.json; p3-01 ($65 / $296 / $304, Houston 5th to 3rd, smallest saving) is asserted |
 | Income needed per city | final_table.json: income_needed_50pct |
 | Subsidy 16% | script p3-03; fiscal 2022 from docs/script-v3.md |
 | Copay cap 7% | script p3-04 |
@@ -84,7 +84,6 @@ pack, which would switch `impactAt` off.
     Not yet run in CI: QA loudness gate and a listen-through of the render. No music or SFX yet.
 
 ## MISSING NUMBERS
-- Toddler money left for the other 8 cities: left out of the infant vs toddler chart.
-- Toddler daycare cost per city: not shown.
-- Toddler savings for the other 7 cities: only Phoenix, Chicago and Houston are charted.
-- Toddler ranks for cities other than Houston: the rank chart shows Houston only.
+None for the toddler scenes (resolved Dec 5, 2026). `data/ndcp_center_prices.json` holds the DOL weekly center prices (extracted from NDCP2022.xlsx by
+`data/extract_ndcp_center_prices.py`) and the BLS index values; `data/build_wiring_datasets.py` recomputes all 10 infant daycare figures from them
+and stops if one differs from final_table.json, then builds the toddler datasets. The `toddler`, `toddler-savings` and `houston-rank` scenes show all 10 cities.

@@ -22,3 +22,6 @@ New York = Bronx, Kings, New York, Queens, Richmond (NDCP gives all five the sam
 
 ## Reproducing the final table
 `python3 scripts/video4_build_table.py` rebuilds `video4_final_table.csv` from the raw files in this folder (NDCP rows, BLS CPI export, PUMS medians) and `src/data/acs_extras_2025.json`, including the income scaling and the 2026 tax chain, and checks it against the committed table (money columns within $1, ranks exact). Use `--write` to overwrite the table. This replaces `scripts/video4_recompute.py`, which read an input table that no longer exists and has been removed.
+
+## Toddler prices (added Dec 5, 2026)
+- `data/ndcp_center_prices.json`: weekly median center prices (infant, toddler, preschool) for the 10 counties from NDCP2022.xlsx, plus the BLS day-care CPI annual averages. Rebuild with `python3 data/extract_ndcp_center_prices.py NDCP2022.xlsx`. Rule: round((age + preschool weekly) x 52/12) x CPI(2025) / CPI(study year), rounded; it reproduces all 10 infant figures in final_table.json.

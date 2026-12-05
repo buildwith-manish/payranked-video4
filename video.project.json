@@ -63,7 +63,7 @@
       ]
     }
   },
-  "datasets": ["money_left_after_tax", "home_saving_monthly", "dc_reality", "twist_ranks", "budget_bar", "countdown_cards", "dot_counts", "dc_waterfall", "dc_income_measure", "care_costs", "toddler_change", "childcare_help", "income_needed", "calculator_example"],
+  "datasets": ["money_left_after_tax", "home_saving_monthly", "dc_reality", "twist_ranks", "budget_bar", "countdown_cards", "dot_counts", "dc_waterfall", "dc_income_measure", "care_costs", "toddler_daycare", "toddler_money_left", "toddler_savings", "toddler_ranks", "toddler_change", "childcare_help", "income_needed", "calculator_example"],
   "autoSources": false,
   "scenes": [
     {
@@ -272,7 +272,7 @@
       "id": "toddler",
       "type": "chartHeadline",
       "duration": 17.3,
-      "props": {"title": "A toddler instead of an infant: more left", "subtitle": "Money left a month, Washington and New York"},
+      "props": {"title": "A toddler instead of an infant: more left", "subtitle": "Money left a month, all 10 cities"},
       "bind": {"chart": "toddler_change.moneyLeftChart"},
       "lines": ["p2-16", "p2-17"]
     },
@@ -280,7 +280,7 @@
       "id": "toddler-savings",
       "type": "chartHeadline",
       "duration": 21.0,
-      "props": {"title": "Houston saves the least", "subtitle": "Monthly saving, infant to toddler"},
+      "props": {"title": "Houston saves the least", "subtitle": "Monthly saving, infant to toddler, all 10 cities"},
       "bind": {"chart": "toddler_change.savingsChart"},
       "lines": ["p3-01"]
     },
@@ -289,7 +289,7 @@
       "type": "rankChange",
       "duration": 6.9,
       "props": {"title": "Houston: 5th-worst to 3rd-worst", "stages": ["With an infant", "With a toddler"], "highlight": "houston"},
-      "bind": {"items": "toddler_change.houstonRanks"},
+      "bind": {"items": "toddler_ranks.items"},
       "lines": ["p3-02"]
     },
     {

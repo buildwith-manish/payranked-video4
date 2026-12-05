@@ -1,0 +1,54 @@
+{
+  "rows": [
+    {
+      "id": "phoenix",
+      "label": "Phoenix",
+      "value": 304.0
+    },
+    {
+      "id": "chicago",
+      "label": "Chicago",
+      "value": 296.0
+    },
+    {
+      "id": "washington",
+      "label": "Washington",
+      "value": 200.0
+    },
+    {
+      "id": "los-angeles",
+      "label": "Los Angeles",
+      "value": 184.0
+    },
+    {
+      "id": "philadelphia",
+      "label": "Philadelphia",
+      "value": 161.0
+    },
+    {
+      "id": "miami",
+      "label": "Miami",
+      "value": 152.0
+    },
+    {
+      "id": "new-york",
+      "label": "New York",
+      "value": 115.0
+    },
+    {
+      "id": "atlanta",
+      "label": "Atlanta",
+      "value": 88.0
+    },
+    {
+      "id": "dallas",
+      "label": "Dallas",
+      "value": 72.0
+    },
+    {
+      "id": "houston",
+      "label": "Houston",
+      "value": 65.0
+    }
+  ]
+}

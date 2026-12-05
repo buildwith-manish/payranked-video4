@@ -1,0 +1,104 @@
+{
+  "source": "US Department of Labor, National Database of Childcare Prices (NDCP2022.xlsx, county level), median weekly center-based price, USD",
+  "cities": [
+    {
+      "city": "Washington",
+      "county": "District of Columbia",
+      "state": "DC",
+      "studyYear": 2022,
+      "infantWeekly": 490.0,
+      "toddlerWeekly": 450.6,
+      "preschoolWeekly": 392.5
+    },
+    {
+      "city": "New York",
+      "county": "Bronx County",
+      "state": "NY",
+      "studyYear": 2022,
+      "infantWeekly": 300.0,
+      "toddlerWeekly": 277.0,
+      "preschoolWeekly": 259.0
+    },
+    {
+      "city": "Chicago",
+      "county": "Cook County",
+      "state": "IL",
+      "studyYear": 2022,
+      "infantWeekly": 278.33,
+      "toddlerWeekly": 220.0,
+      "preschoolWeekly": 189.17
+    },
+    {
+      "city": "Houston",
+      "county": "Harris County",
+      "state": "TX",
+      "studyYear": 2022,
+      "infantWeekly": 185.0,
+      "toddlerWeekly": 172.0,
+      "preschoolWeekly": 167.0
+    },
+    {
+      "city": "Los Angeles",
+      "county": "Los Angeles County",
+      "state": "CA",
+      "studyYear": 2022,
+      "infantWeekly": 256.98,
+      "toddlerWeekly": 220.77,
+      "preschoolWeekly": 224.99
+    },
+    {
+      "city": "Phoenix",
+      "county": "Maricopa County",
+      "state": "AZ",
+      "studyYear": 2022,
+      "infantWeekly": 270.0,
+      "toddlerWeekly": 210.0,
+      "preschoolWeekly": 210.0
+    },
+    {
+      "city": "Miami",
+      "county": "Miami-Dade County",
+      "state": "FL",
+      "studyYear": 2022,
+      "infantWeekly": 200.0,
+      "toddlerWeekly": 170.0,
+      "preschoolWeekly": 155.0
+    },
+    {
+      "city": "Dallas",
+      "county": "Dallas County",
+      "state": "TX",
+      "studyYear": 2022,
+      "infantWeekly": 194.0,
+      "toddlerWeekly": 180.0,
+      "preschoolWeekly": 175.0
+    },
+    {
+      "city": "Atlanta",
+      "county": "Fulton County",
+      "state": "GA",
+      "studyYear": 2022,
+      "infantWeekly": 205.0,
+      "toddlerWeekly": 187.8,
+      "preschoolWeekly": 179.0
+    },
+    {
+      "city": "Philadelphia",
+      "county": "Philadelphia County",
+      "state": "PA",
+      "studyYear": 2020,
+      "infantWeekly": 235.0,
+      "toddlerWeekly": 205.0,
+      "preschoolWeekly": 195.0
+    }
+  ],
+  "cpi": {
+    "series": "CUUR0000SEEB03 (Day care and preschool, U.S. city average, CPI-U, not seasonally adjusted)",
+    "annualAverage": {
+      "2020": 311.888,
+      "2022": 330.305,
+      "2025": 386.417
+    },
+    "note": "2025 is an 11-month average (October 2025 not collected). Values as recorded in docs/script-v3.md (BLS check, Nov 26, 2026); not re-downloaded for this file."
+  }
+}

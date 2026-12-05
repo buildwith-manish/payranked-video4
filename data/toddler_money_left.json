@@ -1,0 +1,64 @@
+{
+  "rows": [
+    {
+      "id": "washington",
+      "label": "#1  Washington",
+      "value": 516.0,
+      "infant": 316.0
+    },
+    {
+      "id": "new-york",
+      "label": "#2  New York",
+      "value": 990.0,
+      "infant": 875.0
+    },
+    {
+      "id": "houston",
+      "label": "#3  Houston",
+      "value": 1302.0,
+      "infant": 1237.0
+    },
+    {
+      "id": "philadelphia",
+      "label": "#4  Philadelphia",
+      "value": 1355.0,
+      "infant": 1194.0
+    },
+    {
+      "id": "chicago",
+      "label": "#5  Chicago",
+      "value": 1444.0,
+      "infant": 1148.0
+    },
+    {
+      "id": "los-angeles",
+      "label": "#6  Los Angeles",
+      "value": 1577.0,
+      "infant": 1393.0
+    },
+    {
+      "id": "miami",
+      "label": "#7  Miami",
+      "value": 1674.0,
+      "infant": 1522.0
+    },
+    {
+      "id": "phoenix",
+      "label": "#8  Phoenix",
+      "value": 1778.0,
+      "infant": 1474.0
+    },
+    {
+      "id": "dallas",
+      "label": "#9  Dallas",
+      "value": 1954.0,
+      "infant": 1882.0
+    },
+    {
+      "id": "atlanta",
+      "label": "#10  Atlanta",
+      "value": 2053.0,
+      "infant": 1965.0
+    }
+  ]
+}
