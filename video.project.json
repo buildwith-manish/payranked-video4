@@ -281,11 +281,46 @@
       "lines": ["p3-09"]
     },
     {
+      "id": "verdict",
+      "type": "takeaway",
+      "duration": 6.9,
+      "props": {"title": "Washington leaves the least. Atlanta leaves the most.", "body": "Check what's left, not just the daycare bill."},
+      "lines": ["p3-10"]
+    },
+    {
+      "id": "income-needed",
+      "type": "longRanking",
+      "duration": 40.1,
+      "props": {"title": "Income so rent plus daycare is half your pay", "format": "usd", "highlight": "houston"},
+      "bind": {"rows": "income_needed.rows"},
+      "lines": ["p3-11"]
+    },
+    {
+      "id": "calculator",
+      "type": "device",
+      "duration": 12.4,
+      "props": {"object": "appScreen", "eyebrow": "Free calculator", "title": "Daycare calculator", "body": "Pick your city or type your own numbers. Link in the description and pinned.", "fields": [{"label": "City", "value": "Washington", "at": 0.8}, {"label": "Income / year", "value": "City default", "at": 1.8}, {"label": "Rent / month", "value": "City default", "at": 2.8}, {"label": "Daycare / month", "value": "City default", "at": 3.8}, {"label": "Type of care", "value": "Center", "at": 4.8}], "result": {"label": "Money left a month", "value": 316, "format": "usd", "at": 6.0}},
+      "sources": ["calculator_example"],
+      "lines": ["p3-12"]
+    },
+    {
+      "id": "next",
+      "type": "chapter",
+      "duration": 13.1,
+      "props": {"kicker": "Next in PayRanked", "chapters": [{"title": "Daycare in 10 cities"}, {"title": "What your salary really buys", "sub": "Every metro: rent, daycare, state tax"}], "current": 2},
+      "lines": ["p3-14"]
+    },
+    {
+      "id": "sources",
+      "type": "method",
+      "duration": 5,
+      "props": {"title": "Sources", "bullets": ["Childcare prices: DOL NDCP, adjusted with the BLS day-care index", "Rent and income: Census ACS and PUMS", "Taxes: estimated, 2026 federal rules", "Subsidy: HHS ASPE, fiscal 2022", "Copay rule: Federal Register 2026-09382"]}
+    },
+    {
       "id": "end",
       "type": "endCard",
       "duration": 5,
-      "props": {"title": "Check what's left, not just the price.", "subtitle": "Free calculator and sources in the description.", "actionLabel": "Subscribe for the next PayRanked ranking"},
-      "lines": ["p3-10", "p3-11", "p3-12", "p3-14"]
+      "props": {"title": "Check what's left, not just the price.", "subtitle": "Free calculator and sources in the description.", "actionLabel": "Subscribe for the next PayRanked ranking"}
     }
   ]
 }
