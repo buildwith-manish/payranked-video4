@@ -1,5 +1,5 @@
 // Shared by A, B and C so the comparison is fair: one theme, one palette, one light direction, one type system.
-import React, {useEffect, useMemo, type CSSProperties, type ReactNode} from 'react';
+import React, {useEffect, useMemo, useRef, type CSSProperties, type ReactNode, type RefObject} from 'react';
 import {useCurrentFrame} from 'remotion';
 import {createTheme, glassAngleDeg, lookOf, safeRect, scaleStyle, shadowOffset, type Theme} from 'ios-motion-kit';
 import {assertContrast, makePalette, rgba, type Palette} from './palette';
@@ -22,7 +22,7 @@ export const typeSystem = (theme: Theme, p: Palette) => ({
   eyebrow: {...scaleStyle(theme, 'label', {color: p.ink2, weight: 'bold'}), letterSpacing: '0.02em'} as CSSProperties,
   headline: scaleStyle(theme, 'title', {scale: 1.35, color: p.ink, weight: 'bold'}) as CSSProperties,
   after: scaleStyle(theme, 'title', {scale: 1.0, color: p.ink2, weight: 'bold'}) as CSSProperties,
-  figure: scaleStyle(theme, 'stat', {scale: 1.1, color: p.ink, tabular: true, moneyCase: true}) as CSSProperties,
+  figure: scaleStyle(theme, 'stat', {scale: 1.25, color: p.ink, tabular: true, moneyCase: true}) as CSSProperties,
   label: scaleStyle(theme, 'label', {color: p.ink2}) as CSSProperties,
   hero: (scale: number): CSSProperties => scaleStyle(theme, 'hero', {scale, tabular: true, moneyCase: true, weight: 'bold'}),
 });
@@ -44,10 +44,11 @@ export const Stage: React.FC<{c: LookDevCtx; children: ReactNode}> = ({c, childr
   const a = (lookOf(c.theme).lightDir.angleDeg * Math.PI) / 180;
   const lx = 50 + Math.sin(a) * 55;
   const ly = 50 - Math.cos(a) * 55;
+  const ref = useRef<HTMLDivElement>(null);
   return (
-    <div style={{position: 'absolute', inset: 0, overflow: 'hidden', background: `radial-gradient(120% 130% at ${lx}% ${ly}%, ${rgba(c.p.lift, 0.85)} 0%, ${c.p.base} 46%, ${c.p.deep} 100%)`}}>
+    <div ref={ref} style={{position: 'absolute', left: 0, top: 0, width: c.theme.canvas.width, height: c.theme.canvas.height, overflow: 'hidden', background: `radial-gradient(120% 130% at ${lx}% ${ly}%, ${rgba(c.p.lift, 0.85)} 0%, ${c.p.base} 46%, ${c.p.deep} 100%)`}}>
       {children}
-      <SafeCheck c={c} />
+      <SafeCheck c={c} root={ref} />
     </div>
   );
 };
@@ -60,12 +61,15 @@ export const Eyebrow: React.FC<{c: LookDevCtx}> = ({c}) => (
 export const HAIR = 2;
 
 /** Safe-area check on the rendered DOM: every visible [data-safe] box must sit inside the title-safe rectangle. */
-const SafeCheck: React.FC<{c: LookDevCtx}> = ({c}) => {
+const SafeCheck: React.FC<{c: LookDevCtx; root: RefObject<HTMLDivElement>}> = ({c, root}) => {
   useEffect(() => {
     const bad: string[] = [];
+    const o = root.current?.getBoundingClientRect();
+    if (!o) return;
     document.querySelectorAll<HTMLElement>('[data-safe]').forEach((el) => {
       if (Number(getComputedStyle(el).opacity) < 0.05) return;
-      const r = el.getBoundingClientRect();
+      const b = el.getBoundingClientRect();
+      const r = {left: b.left - o.left, right: b.right - o.left, top: b.top - o.top, bottom: b.bottom - o.top};
       const tol = 1;
       const inside = r.left >= c.safe.left - tol && r.top >= c.safe.top - tol && r.right <= c.theme.canvas.width - c.safe.right + tol && r.bottom <= c.theme.canvas.height - c.safe.bottom + tol;
       if (!inside) bad.push(`${el.dataset.safe} [${Math.round(r.left)},${Math.round(r.top)} - ${Math.round(r.right)},${Math.round(r.bottom)}]`);
