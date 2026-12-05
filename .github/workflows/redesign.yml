@@ -27,6 +27,7 @@ jobs:
         run: if [ -f kit/package-lock.json ]; then npm ci --prefix kit; fi
       - name: Typecheck
         run: npx tsc --noEmit 2>&1 | tee out-tsc.log | tail -60; test ${PIPESTATUS[0]} -eq 0
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: pip install pillow
       - name: Render stills
         run: |
