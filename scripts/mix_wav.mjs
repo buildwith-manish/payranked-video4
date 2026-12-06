@@ -79,11 +79,17 @@ const volume = ep.project.audio.voiceover.volume ?? 1;
 for (const c of clips) c.seconds = wavFormat(resolve(dir, c.file)).seconds;
 
 // One WAV of the exact format, from a list: [silence][clip][silence][clip]...
-mkdirSync(resolve(OUT, '..'), {recursive: true});
-const silence = resolve(resolve(OUT, '..'), 'silence.wav');
+// Every silence gets its own file: the concat demuxer may open its inputs up front, so a single reused path would give every
+// gap the length of the last one written.
+const outDir = resolve(OUT, '..');
+mkdirSync(outDir, {recursive: true});
+const silenceFiles = [];
+let silIdx = 0;
 const silenceOf = (samples) => {
-  execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', `anullsrc=r=${fmt.rate}:cl=${fmt.ch === 1 ? 'mono' : 'stereo'}`, '-t', (samples / fmt.rate).toFixed(6), '-c:a', 'pcm_s16le', silence]);
-  return silence;
+  const file = resolve(outDir, `sil-${silIdx++}-${samples}.wav`);
+  silenceFiles.push(file);
+  execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', `anullsrc=r=${fmt.rate}:cl=${fmt.ch === 1 ? 'mono' : 'stereo'}`, '-t', (samples / fmt.rate).toFixed(6), '-c:a', 'pcm_s16le', file]);
+  return file;
 };
 const lines = [];
 let prev = 0;
@@ -95,8 +101,9 @@ for (const c of clips) {
 }
 const tail = Math.round((totalSeconds - prev) * fmt.rate);
 if (tail > 0) lines.push(`file '${silenceOf(tail)}'`);
-const list = resolve(resolve(OUT, '..'), 'concat.txt');
+const list = resolve(outDir, 'concat.txt');
 writeFileSync(list, `${lines.join('\n')}\n`);
+console.log(`concat: ${lines.length} entries, ${silenceFiles.length} silences`);
 execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-af', `volume=${volume}`, '-ar', String(RATE), '-c:a', 'pcm_s16le', OUT]);
 
 const got = wavFormat(OUT);

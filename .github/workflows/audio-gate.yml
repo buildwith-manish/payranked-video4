@@ -34,7 +34,9 @@ jobs:
       - run: npm ci
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Build the mix from the voiceover plan (ffmpeg, no browser)
-        run: node scripts/mix_wav.mjs --out out/mix/vo-mix.wav
+        run: |
+          mkdir -p out/qa/loudness
+          node scripts/mix_wav.mjs --out out/mix/vo-mix.wav 2>&1 | tee out/qa/loudness/mix.log | tail -30
       - name: Loudness (-14 LUFS, -1 dBTP) on that WAV
         run: |
           mkdir -p out/qa/loudness
@@ -47,7 +49,7 @@ jobs:
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm -rf /tmp/pub && mkdir -p /tmp/pub
           mkdir -p /tmp/pub/loudness
-          cp out/qa/loudness/loudness.json out/qa/loudness/loudness.log /tmp/pub/loudness/ 2>/dev/null || true
+          cp out/qa/loudness/*.json out/qa/loudness/*.log /tmp/pub/loudness/ 2>/dev/null || true
           cd /tmp/pub && echo "run ${{ github.run_id }} sha ${{ github.sha }}" > RUN.txt && git init -q && git checkout -q -b audio-out && git add -A
           git commit -qm "audio gate: numbers from run ${{ github.run_id }}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" audio-out
