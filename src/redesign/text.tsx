@@ -36,15 +36,28 @@ export const KLine: React.FC<{
   mode?: 'words' | 'lines';
   role?: Role;
   gap?: number;
-}> = ({w, top, at, text, size, color, maxWidth, anchor = 'center', out = 1, mode = 'words', role = 'title', gap}) => {
+  /**
+   * Forced line breaks (kit gap #3): each entry is one line, revealed in order, never re-flowed by the width table. Use it when
+   * the text sits on something of a known width (a plate, a slab top edge) and a wrap would break the composition.
+   */
+  lines?: string[];
+}> = ({w, top, at, text, size, color, maxWidth, anchor = 'center', out = 1, mode = 'words', role = 'title', gap, lines}) => {
   const clock = useClock();
   const width = maxWidth ?? w.safe.width;
   const box: CSSProperties =
     anchor === 'center'
       ? {position: 'absolute', left: w.W / 2, top, transform: 'translate(-50%, -50%)', width}
       : {position: 'absolute', left: w.safe.left, top, transform: 'translateY(-50%)', width};
+  const at0 = clock.t0 + at;
   return (
     <div style={{...box, opacity: out}}>
+      {lines ? (
+        lines.map((line, i) => (
+          <div key={i}>
+            <RevealText text={line} frame={nowFrame(clock)} start={at0} mode="lines" align={anchor === 'center' ? 'center' : 'start'} role={role} color={color} fontSize={Number(size.fontSize)} maxWidth={width} />
+          </div>
+        ))
+      ) : (
       <RevealText
         text={text}
         frame={nowFrame(clock)}
@@ -57,6 +70,7 @@ export const KLine: React.FC<{
         maxWidth={width}
         {...(gap === undefined ? {} : {gap})}
       />
+      )}
     </div>
   );
 };

@@ -12,8 +12,8 @@ import {resolve} from 'node:path';
 const root = resolve('.');
 const FPS = 30; // EPISODE_CANVAS.long in the kit
 const TRANSITION = 0.5; // SEQUENCE_OPTIONS in src/Root.tsx
-const EXPECTED_SUM = 527.3; // sum of the scene durations in video.project.json
-const EXPECTED_TIMELINE = 507.3; // sum minus the transitions the sequence overlaps
+const EXPECTED_SUM = 527.3; // SCENE SUM: the durations added up, before the 40 transition overlaps (not a playable length)
+const EXPECTED_TIMELINE = 507.3; // the merged timeline: what plays, and what the soundtrack is built to
 const TOLERANCE = 1 / FPS;
 /** Scene ids that are deliberately still the kit placeholder. Empty: all 41 are drawn by the redesign. */
 const PLACEHOLDER = [];
@@ -88,7 +88,7 @@ const line = (c) => c.map((v, i) => String(v).padEnd(w[i] ?? 0)).join(' ');
 console.log(line(['scene', 'drawn by', 'dur']));
 for (const r of rows) console.log(line(r.slice(0, 3)) + '  ' + r[3]);
 console.log(`\n${scenes.length} scenes, ${owned.length} in the redesign, ${PLACEHOLDER.length} on PLACEHOLDER`);
-console.log(`durations ${sum.toFixed(3)} s, timeline ${timeline.toFixed(3)} s (expected ${EXPECTED_SUM} / ${EXPECTED_TIMELINE} +/- ${TOLERANCE.toFixed(4)} s)`);
+console.log(`scene sum ${sum.toFixed(3)} s, merged timeline ${timeline.toFixed(3)} s (expected ${EXPECTED_SUM} / ${EXPECTED_TIMELINE} +/- ${TOLERANCE.toFixed(4)} s; the timeline is authoritative)`);
 for (const n of notes) console.log(`NOTE ${n}`);
 for (const p of problems)	console.log(`FAIL ${p}`);
 console.log(problems.length ? `\nFAILED: ${problems.length} problem(s)` : '\nOK: registry, timeline and lines agree');

@@ -17,6 +17,9 @@ const episode = compileEpisodeOrDraft(project, {file: 'video.project.json', mani
 // Voiceover: one clip per script line, placed from the SAME scene layout the visuals use (scenes overlap during transitions,
 // so a scene starts at previous end minus the transition, not at the previous end). Options are shared so they cannot differ.
 const SEQUENCE_OPTIONS = {transitionDuration: 0.5};
+// One grade for the whole film, decided here rather than inherited from the look preset: `graphite` maps to finish 'off', and the
+// redesign's navy needs the kit's light grade (a subtle curve, no visible grain on text) to keep the background from banding.
+const FINISH = 'light' as const;
 const audio = (project as {audio?: ProjectAudio}).audio;
 const totalFrames = sceneSequenceFrames(episode.scenes, episode.canvas.fps, SEQUENCE_OPTIONS);
 const voice = planVoiceover(audio, layoutSceneSequence(episode.scenes, SEQUENCE_OPTIONS).placements, episode.lineMap, episode.canvas.fps, totalFrames);
@@ -27,7 +30,7 @@ const Video: React.FC = () => {
   const theme = createTheme({canvas: episode.canvas});
   return (
     <>
-      <RedesignSequence frame={frame} theme={theme} scenes={episode.scenes} atmosphere={episode.atmosphere} finish={episode.finish} {...SEQUENCE_OPTIONS} />
+      <RedesignSequence frame={frame} theme={theme} scenes={episode.scenes} atmosphere={episode.atmosphere} finish={FINISH} {...SEQUENCE_OPTIONS} />
       {audio && !episode.draft ? <VoiceOver spec={audio.voiceover} clips={voice.clips} /> : null}
     </>
   );

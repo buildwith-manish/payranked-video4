@@ -6,7 +6,8 @@ import React from 'react';
 import {iosSpring} from 'ios-motion-kit';
 import {DATA, MINUS, usd} from '../../lookdev/data';
 import {T, TILT} from '../../lookdev/timing';
-import {Backdrop, FamilyMark, HeroNumber, fitFontSize} from '../pieces';
+import {Backdrop, FamilyMark, fitFontSize} from '../pieces';
+import {HeroNumeral} from '../HeroNumeral';
 import {SlabStage, dofBlur, fitToRegion, layoutRow, makeProject, mix, pitched, type BoxSpec, type Cam, type V3} from '../pieces3d';
 import {SPRINGS, makeWorld, mixHex, rgba, settle, spring} from '../tokens';
 import type {RedesignScene} from '../scene';
@@ -100,13 +101,13 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
 
       {/* $93,000, flat, then it steps aside */}
       <div data-safe="num-93000" style={{...centred, top: H * 0.43, transform: `translate(-50%, calc(-50% + ${(1 - in93) * 50 * k - outK * 60 * k}px)) scale(${0.96 + 0.04 * in93 - 0.04 * outK})`, opacity: in93 * (1 - outK)}}>
-        <span style={{...w.ts.hero(1.7), color: p.ink}}>{usd(DATA.annualStated)}</span>
+        <HeroNumeral w={w} value={DATA.annualStated} at={0} duration={0} fontSize={Number(w.ts.hero(1.7).fontSize)} prefix="$" />
         <span style={{...w.ts.label, fontSize: slabName, marginLeft: 36 * k}}>a year</span>
       </div>
 
       {/* the hero */}
       <div data-safe="hero-316" style={{...centred, top: heroY, transform: `translate(-50%, -50%) translateY(${(1 - Math.min(1, heroHit)) * 90 * k}px) scale(${(0.9 + 0.1 * Math.min(1.05, heroHit)) * heroScale})`, opacity: heroOp}}>
-        <HeroNumber w={w} text={usd(DATA.left)} fontSize={heroFs0} tint="left" sweep={land.sweep} />
+        <HeroNumeral w={w} value={DATA.left} at={T.hit316} duration={0} fontSize={heroFs0} tint="left" sweep={land.sweep} />
       </div>
       <div data-safe="title-line2" style={{...centred, top: tailY, transform: `translate(-50%, calc(-50% + ${(1 - tail) * 40 * k}px))`, ...w.ts.headline, lineHeight: 1.1, color: p.ink2, opacity: tail}}>left a month.</div>
 
