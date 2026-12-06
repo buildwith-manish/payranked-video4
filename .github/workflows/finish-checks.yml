@@ -2,6 +2,8 @@ name: Finish checks (guardrails, project, voice, motion)
 # Everything Phase 0 needs, in Actions only, with the logs published to the branch `checks-out` so they can be read:
 #   guards  - tsc, scripts/redesign_check.mjs, kit project-check, kit config-check, audio:check
 #   motion  - the same command the reusable QA gate's "Motion" step runs, so its failure can finally be read
+# Note: the audit samples at --fps 5 = 5 stills per second of film, so the sample count does not change with the
+# composition's fps; only the frame indices it renders (and therefore the render cost per sample) double.
 on:
   workflow_dispatch:
   push:
