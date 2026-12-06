@@ -171,3 +171,8 @@ original art, one accent per scene, real numbers from data/ only. Render only in
 - Not verified: motion; estimated phrase times; calculator typing feel; end pull-back.
 - vertical-notes.md extended for Acts 6 and 7.
 - Next step: view the Act 6 re-render and the Act 7 stills from redesign-out, fix once, then Part 9 (sound plan).
+
+## Part 8 re-check (run 47616195245 on 0c7d882)
+- Typecheck clean, safe area 0 findings. Contrast: transients at scene dissolves (3:47.7, 5:19.2, 6:53.2, 6:55.0, 7:13.8) plus one real-ish one at 7:51.7: income-needed value labels at 4.27 to 4.42:1 while dimmed (text dim reduced afterwards).
+- Viewed: Act 6 fixes hold (copay-cap, fsa-intro). Act 7 viewed: verdict fine; calculator works but small; **income-needed was empty for about 15 s (first city is said late) and its labels collided with each other and the closing caption**; **next was empty for 5 s**. Fixed once: ghost stubs and city names from 0.8 s, base moved up, alternate value-label heights, next shows dim ghost slabs; calculator panel 60% wide. These fixes are NOT yet re-rendered.
+- Verdict note: Washington's sliver is start-aligned with Atlanta's, so it sits left of its numeral. Left as is (honest comparison); judge in motion.
