@@ -50,8 +50,8 @@ export const IncomeNeeded: RedesignScene = ({t, start, theme, layout}) => {
           const dim = 1 - 0.55 * hou * (isH ? 0 : 1);
           const ghost = spring(local, 0.8 + i * 0.12, 0.6);
           const txDim = 1 - 0.2 * hou * (isH ? 0 : 1);
-          const v = rollValueAt(local, buildRollSegments({from: 0, to: r.value, start: at, duration: 0.9}));
-          const land = settle(local, at + 0.9);
+          const v = rollValueAt(local, buildRollSegments({from: 0, to: r.value, start: at, duration: 0.65}));
+          const land = settle(local, at + 0.65);
           const x = x0 + i * pitch;
           const h = Math.max(ghostH * ghost, r.value * u * grow);
           const col = isH ? p.ink : p.neutral;
@@ -65,7 +65,7 @@ export const IncomeNeeded: RedesignScene = ({t, start, theme, layout}) => {
           );
         })}
       </div>
-      <div data-safe="assumption" style={{position: 'absolute', left: W / 2, top: H * 0.93, transform: `translate(-50%, -50%) translateY(${(1 - half) * w.px(24)}px)`, whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink2, opacity: half}}>Half is our assumption, not a rule.</div>
+      <div data-safe="assumption" style={{position: 'absolute', left: W / 2, top: H * 0.91, transform: `translate(-50%, -50%) translateY(${(1 - half) * w.px(24)}px)`, whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink2, opacity: half}}>Half is our assumption, not a rule.</div>
     </Backdrop>
   );
 };
