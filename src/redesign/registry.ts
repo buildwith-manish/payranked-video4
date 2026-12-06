@@ -9,6 +9,7 @@ import {makeCity} from './scenes/CountdownCity';
 import {Hook} from './scenes/Hook';
 import {Method} from './scenes/Method';
 import {Takehome} from './scenes/Takehome';
+import {Twist} from './scenes/Twist';
 
 export const OWNED: Readonly<Record<string, RedesignScene>> = {
   hook: Hook,
@@ -31,4 +32,5 @@ export const OWNED: Readonly<Record<string, RedesignScene>> = {
   'countdown-flag': CountdownFlag,
   'countdown-guess': CountdownGuess,
   'countdown-1': makeCity(9),
+  twist: Twist,
 };
