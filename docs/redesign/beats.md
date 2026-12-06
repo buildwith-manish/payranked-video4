@@ -162,3 +162,69 @@ Every city scene keeps its beat list from the Act 3 build (hero roll, leader lin
 | 3.05 | (same sentence) | A magnitude bar fills under each city, 0.14 s apart (length = the size of the hole, from data/final_table.json) |
 | 5.22 | "That's not an error" | "Not an error:" arrives |
 | 6.32 | "the child tax credit" | The credit ripples back along the bars: each bar pulls back 62 % and the row shifts 14 px, then returns, 0.55 s apart |
+
+## Part 11 reworks - the four scenes still flagged
+
+These four were reworked earlier in the session but the source was reverted by the workspace rollback, so they are re-derived here from their measured phrase times and rebuilt with a visible object move on every beat.
+
+### reality-waterfall (23.0 s) - the family facts land while the gross column stands
+
+| t (s) | spoken | what moves |
+|---|---|---|
+| 0.03 | "Same family" | The gross column rises out of the baseline (spring, 1.0 s) |
+| 1.19 | "DC." | Fact plate 1 "Washington, DC" slides in from the left, top row |
+| 2.10 | "Married" | Fact plate 2 "married" slides in beside it |
+| 2.72 | "two kids" | Fact plate 3 "two kids" slides in |
+| 3.50 | "standard 2026 rules" | Fact plate 4 "2026 tax rules"; the row hands over and slides up away as the taxes start |
+| 5.37 | "Federal tax" | Federal slab peels out to the right; its amount label follows |
+| 7.60 | "Payroll tax" | Payroll slab peels out to the right (slightly less far) |
+| 9.90 | "Take-home" | Take-home bracket appears on the left, number rolls 0 -> $6,9xx |
+| 15.10 | "After rent and daycare" | Rent slides left, daycare slides right, taxes fade; the hero $316 rolls and its sliver is all that is left lit |
+| 17.50 | "Before health insurance" | Overlay line 1 |
+| 19.20 | "Before food" | Overlay line 2 |
+| 20.90 | "Before transport" | Overlay line 3 |
+
+### toddler (17.3 s) - infant tags, then the swap, then ten cities
+
+| t (s) | spoken | what moves |
+|---|---|---|
+| 0.3 | (open) | Both columns rise |
+| 0.95 | "assumes an infant" | An "infant" tag slides onto each daycare slab |
+| 2.17 | "four-year-old" | A second tag "and a four-year-old" slides under each city name |
+| 2.91 | "What if it's a toddler" | Fast hand-over: "infant" out (up), "toddler" in (from below) on both slabs |
+| 4.17 | "instead of an infant" | The swap starts here rather than on the next sentence: daycare slab shrinks, green sliver grows, column top stays put |
+| 5.21 | "Washington jumps" | Washington's hero rolls $316 -> $516 and settles |
+| 7.00 | (same sentence) | A "+$200 a month" bracket draws over Washington's green sliver |
+| 8.70 | | Both heroes re-land: 3 % scale pop plus a light pass, so the long sentence still moves |
+| 10.11 | "New York:" | New York swaps the same way; hero rolls $875 -> $990 |
+| 12.30 | | Ten city markers pop in a row under the columns, 0.06 s apart (data/toddler_change.json) |
+| 13.60 | | A "+$115 a month" bracket draws over New York's sliver |
+| 14.37 | "Every single city" | Closing line |
+
+### toddler-savings (21.0 s) - rows that dip when named, then the compare rail
+
+| t (s) | spoken | what moves |
+|---|---|---|
+| 0.5 | "But here's the part" | Ten rows appear 0.12 s apart, bars morph 0 -> value |
+| 2.0 | "Houston actually" | Houston lit; caption "the smallest saving of the 10" |
+| 10.42 | "while Chicago" | Chicago's bar dips 25 % and grows back (spring out, spring back) while its number follows |
+| 13.16 | "and Phoenix" | Phoenix's bar does the same |
+| 17.20 | "Houston drops from 5th-worst" | A compare rail draws across the rows from Houston's bar end to Phoenix's bar end, labelled "$65 to $304 a month" |
+| 18.99 | "its own number went up" | Caption hands over to "5th worst to 3rd worst"; the rail leaves |
+
+### twist (27.9 s) - the two rank chips, made into objects
+
+| t (s) | spoken | what moves |
+|---|---|---|
+| 0.04 | "Washington is worst" | Rows appear, bars grow 0.08 s apart; Washington lit |
+| 3.34 | "But Houston" | Houston lit; a rank pill "10th" lands on its row |
+| 6.79 | "yet 5th worst" | All rows re-sort to money-left order (springs); Houston's pill travels 10 -> 5 |
+| 9.54 | "Incomes for young families" | A take-home rail grows under every row, 0.12 s apart |
+| 11.60 | "lowest here" | Houston's rail lights; "take-home $4,571" rolls |
+| 12.61 | "And Los Angeles" | Los Angeles lit |
+| 13.79 | "3rd most expensive" | A second rank pill "3rd" lands on Los Angeles' row, and that row's bar lifts 45 % (an emphasis, spring up and back) |
+| 15.63 | "only 6th worst" | The pill travels 3 -> 6 along a dotted track that draws behind it |
+| 16.94 | "because incomes run higher" | Los Angeles' rail lights; "take-home $6,007" rolls |
+| 18.62 | "The priciest" | Rows re-sort back to daycare order; camera push-in 4 % |
+| 21.91 | "The cheapest" | Houston lit at the bottom; camera eases out |
+| 24.78 | "Check what's left" | Rows re-sort forward to money-left order again |

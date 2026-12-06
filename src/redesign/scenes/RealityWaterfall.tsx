@@ -25,6 +25,10 @@ export const RealityWaterfall: RedesignScene = ({t, start, theme, layout}) => {
   const k = H / 2160;
   const local = t - start;
   const tSame = said('reality-waterfall', 0, L0, 'Same family');
+  const tDC = said('reality-waterfall', 0, L0, 'DC.');
+  const tMarr = said('reality-waterfall', 0, L0, 'Married');
+  const tKids = said('reality-waterfall', 0, L0, 'two kids');
+  const tRules = said('reality-waterfall', 0, L0, 'standard 2026 rules');
   const tFed = said('reality-waterfall', 1, L1, 'Federal tax');
   const tPay = said('reality-waterfall', 1, L1, 'Payroll tax');
   const tTake = said('reality-waterfall', 1, L1, 'Take-home');
@@ -79,6 +83,14 @@ export const RealityWaterfall: RedesignScene = ({t, start, theme, layout}) => {
   const chips = [{at: tHealth, text: 'Before health insurance'}, {at: tFood, text: 'Before food'}, {at: tTrans, text: 'Before transport'}];
   const chip = [...chips].reverse().find((c) => local >= c.at - 0.1);
   const midY = (b: number, h: number): number => b - h / 2;
+  // the opening sentence has no object in it, so the family facts land one at a time as plates; they leave when the taxes start
+  const facts = [
+    {at: tDC, text: 'Washington, DC'},
+    {at: tMarr, text: 'married'},
+    {at: tKids, text: 'two kids'},
+    {at: tRules, text: '2026 tax rules'},
+  ];
+  const factOut = spring(local, tFed - 0.15, 0.45);
   const colTop = fedB - u * FED;
   return (
     <Backdrop w={w}>
@@ -87,6 +99,16 @@ export const RealityWaterfall: RedesignScene = ({t, start, theme, layout}) => {
         {blocks.map((b) => <LitBar key={b.key} w={w} x={b.x} y={b.bottom - b.h} width={cw} height={Math.max(b.h, w.px(8))} color={b.color} opacity={b.op} glow={b.key === 'left' ? hero.k : 0} />)}
       </div>
       <Chrome w={w} local={local} title="Same family. Washington, DC" />
+      {/* the facts stack down the empty left field (the take-home bracket only arrives after they have gone) */}
+      {facts.map((f, i) => {
+        const a = spring(local, f.at, 0.5);
+        return (
+          <div key={f.text} data-safe={`fact-${i}`} style={{position: 'absolute', left: w.safe.left - (1 - a) * W * 0.04, top: H * (0.375 + i * 0.072), whiteSpace: 'nowrap',
+            borderRadius: w.px(999), border: `${w.px(1.5)}px solid ${rgba(p.ink, 0.16)}`, background: `linear-gradient(${w.lit}deg, ${rgba(p.lift, 0.5)}, ${rgba(p.base, 0.32)})`,
+            boxShadow: `0 ${w.px(12)}px ${w.px(30)}px ${rgba(p.deep, 0.35)}`, padding: `${w.px(10)}px ${w.px(28)}px`,
+            opacity: a * (1 - factOut), transform: `translateY(${(1 - a) * H * 0.012}px)`, ...w.ts.label, lineHeight: 1.1, color: p.ink}}>{f.text}</div>
+        );
+      })}
       {side('fed', 'Federal tax', `${usd(dc.fed_tax_annual)} a year`, tFed, cx + cw / 2 + pf * sx + W * 0.02, midY(fedB - pf * H * 0.08, u * FED), p.taxText, 1 - fade)}
       {side('pay', 'Payroll tax', `${usd(dc.fica_annual)} a year`, tPay, cx + cw / 2 + pp * sx + W * 0.02, midY(payB, u * PAY), p.taxText, 1 - fade)}
       <div data-safe="take" style={{position: 'absolute', left: cx - cw / 2 - W * 0.02, top: (colTop + u * (FED + PAY) + yb) / 2 + H * 0.02, transform: 'translate(-100%, -50%)', textAlign: 'right', whiteSpace: 'nowrap', opacity: bracket, ...w.ts.label, lineHeight: 1.1, color: p.ink2}}>
