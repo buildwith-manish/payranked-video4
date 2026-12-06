@@ -43,7 +43,7 @@ export const Budget: RedesignScene = ({t, start, theme, layout}) => {
   // camera: wide and drifting, then it moves in toward the sliver when the money left is said
   const wideA: Cam = {pos: [26, -78, 40], aim: [48, 10, 0], fov: 34};
   const wideB: Cam = {pos: [38, -72, 38], aim: [54, 10, 0], fov: 34};
-  const close: Cam = {pos: [72, -44, 30], aim: [78, 10, 0], fov: 34};
+  const close: Cam = {pos: [72, -44, 34], aim: [78, 10, 8], fov: 34};
   const drift = spring(local, 0, 5);
   const toClose = spring(local, tLeft - 0.3, 1.5);
   const cam = lerpCam(lerpCam(wideA, wideB, drift), close, toClose);
@@ -81,8 +81,8 @@ export const Budget: RedesignScene = ({t, start, theme, layout}) => {
     <Backdrop w={w}>
       <SlabStage w={w} cam={cam} fit={fit} boxes={boxes} floor={{x0: -3000, x1: 3000, y0: -30, y1: 4000}} pool={[45, DEPTH * 0.5, 0]} unitPx={k * 2} />
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{position: 'absolute', left: 0, top: 0}}>
-        <path d={leader} fill="none" stroke={rgba(p.leftText, 0.9)} strokeWidth={5 * k} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - lead} />
-        <circle cx={sliverTop.x} cy={sliverTop.y} r={16 * k} fill={p.leftText} opacity={lead} />
+        <path d={leader} fill="none" stroke={rgba(p.leftText, 0.9)} strokeWidth={9 * k} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - lead} />
+        <circle cx={sliverTop.x} cy={sliverTop.y} r={22 * k} fill={p.leftText} opacity={lead} />
       </svg>
       <div data-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
       <div data-safe="title" style={{...centred, top: H * 0.13, transform: `translate(-50%, calc(-50% + ${(1 - title) * 40 * k}px))`, ...w.ts.headline, lineHeight: 1.1, opacity: title}}>Washington, DC: where the month goes</div>

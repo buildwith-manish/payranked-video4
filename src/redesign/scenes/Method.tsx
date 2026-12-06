@@ -36,7 +36,7 @@ export const Method: RedesignScene = ({t, start, theme, layout}) => {
           const seen = spring(local, r.at, 0.5);
           const lit = Math.max(on, 0.35 * seen);
           return (
-            <div key={r.id} data-safe={`row-${r.id}`} style={{position: 'absolute', left: w.px(40), right: w.px(40), top: w.px(20) + i * rowH, height: rowH, display: 'flex', alignItems: 'center', gap: w.px(28), opacity: 0.4 + 0.6 * lit}}>
+            <div key={r.id} data-safe={`row-${r.id}`} style={{position: 'absolute', left: w.px(40), right: w.px(40), top: w.px(20) + i * rowH, height: rowH, display: 'flex', alignItems: 'center', gap: w.px(28), opacity: 0.84 + 0.16 * lit}}>
               <div style={{width: w.px(10), height: rowH * 0.6, borderRadius: w.px(5), flex: 'none', background: `linear-gradient(${w.lit}deg, ${mixHex(r.col, p.ink, 0.3)}, ${r.col})`, opacity: 0.4 + 0.6 * seen}} />
               <div style={{width: w.px(330), flex: 'none', ...w.ts.headline, lineHeight: 1.1, whiteSpace: 'nowrap', color: r.tx}}>{r.name}</div>
               <div style={{...w.ts.label, lineHeight: 1.25, color: p.ink}}>{r.text}</div>

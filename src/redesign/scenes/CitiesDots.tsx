@@ -44,7 +44,7 @@ export const CitiesDots: RedesignScene = ({t, start, theme, layout}) => {
   const cam = lerpCam(lerpCam(lerpCam(wide, wide2, spring(local, 0, 6)), onMiami, toMiami), pull, back);
   const corners: V3[] = [];
   for (let i = 0; i < 10; i++) for (const px of [i * PITCH, i * PITCH + 2 * BAR + 0.2]) for (const py of [0, BAR]) for (const pz of [0, MAXH]) corners.push([px, py, pz]);
-  const fit = fitToRegion(makeProject(wide, W, H), corners, {x: w.safe.left, y: H * 0.3, w: w.safe.width, h: H * 0.42});
+  const fit = fitToRegion(makeProject(wide, W, H), corners, {x: w.safe.left, y: H * 0.35, w: w.safe.width, h: H * 0.38});
   const P = makeProject(cam, W, H, fit);
   const focus = Math.hypot(cam.aim[0] - cam.pos[0], cam.aim[1] - cam.pos[1], cam.aim[2] - cam.pos[2]);
   const dim = toMiami * (1 - back);
@@ -92,10 +92,10 @@ export const CitiesDots: RedesignScene = ({t, start, theme, layout}) => {
         const kr = spring(local, tTen + i * 0.11 + 0.2, 0.6);
         const isM = i === mi;
         return (
-          <div key={r.city} data-safe={`city-${i}`} style={{position: 'absolute', left: front.x, top: front.y + (28 + (i % 2) * 64) * k, transform: 'translateX(-50%)', ...w.ts.label, lineHeight: 1.1, whiteSpace: 'nowrap', color: isM ? p.ink : p.ink2, opacity: kr * (isM ? 1 : 1 - 0.65 * dim)}}>{r.city}</div>
+          <div key={r.city} data-safe={`city-${i}`} style={{position: 'absolute', left: Math.min(w.safe.left + w.safe.width - w.px(120), Math.max(w.safe.left + w.px(120), front.x)), top: front.y + (28 + (i % 2) * 64) * k, transform: 'translateX(-50%)', ...w.ts.label, lineHeight: 1.1, whiteSpace: 'nowrap', color: isM ? p.ink : p.ink2, opacity: kr * (isM ? 1 : 1 - 0.28 * dim)}}>{r.city}</div>
         );
       })}
-      <div data-safe="legend" style={{position: 'absolute', left: w.safe.left, bottom: H * 0.04, display: 'flex', gap: 48 * k, ...w.ts.label, lineHeight: 1}}>
+      <div data-safe="legend" style={{position: 'absolute', left: w.safe.left, bottom: H * 0.075, display: 'flex', gap: 48 * k, ...w.ts.label, lineHeight: 1}}>
         <span style={{color: p.rentText}}>■ Rent</span><span style={{color: p.daycareText}}>■ Daycare</span>
       </div>
     </Backdrop>
