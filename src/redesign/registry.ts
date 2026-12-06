@@ -8,6 +8,8 @@ import {CountdownTease} from './scenes/CountdownTease';
 import {makeCity} from './scenes/CountdownCity';
 import {Hook} from './scenes/Hook';
 import {Method} from './scenes/Method';
+import {IncomeMeasure} from './scenes/IncomeMeasure';
+import {RealityCheck} from './scenes/RealityCheck';
 import {RealityWaterfall} from './scenes/RealityWaterfall';
 import {Takehome} from './scenes/Takehome';
 import {Twist} from './scenes/Twist';
@@ -35,4 +37,6 @@ export const OWNED: Readonly<Record<string, RedesignScene>> = {
   'countdown-1': makeCity(9),
   twist: Twist,
   'reality-waterfall': RealityWaterfall,
+  'reality-check': RealityCheck,
+  'income-measure': IncomeMeasure,
 };
