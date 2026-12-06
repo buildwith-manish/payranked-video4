@@ -38,7 +38,8 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p out/redesign
-          node scripts/redesign_stills.mjs 2>&1 | tee out/redesign/render.log | tail -40
+          PLAN=scripts/redesign_stills.plan.json; if [ -f scripts/redesign_stills.focus.json ]; then PLAN=scripts/redesign_stills.focus.json; fi
+          node scripts/redesign_stills.mjs --plan=$PLAN 2>&1 | tee out/redesign/render.log | tail -40
           python3 scripts/redesign_jpg.py out/redesign/png out/redesign/jpg
       - name: Motion audit (scenes in scripts/redesign_motion.scenes on push; the dispatch input otherwise)
         if: always()
