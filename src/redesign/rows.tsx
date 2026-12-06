@@ -56,7 +56,8 @@ export const RankRows: React.FC<{
   w: World; items: RankItem[]; colA: string; colB: string; maxA: number; maxB: number;
   appear: (it: RankItem) => number; morph: (it: RankItem) => number; hi: (it: RankItem) => number; focus: number;
   fmt?: (v: number) => string; ranks?: boolean; top?: number; pitch?: number; rollIn?: boolean;
-}> = ({w, items, colA, colB, maxA, maxB, appear, morph, hi, focus, fmt = usd, ranks = true, top, pitch, rollIn = false}) => {
+  regrow?: (it: RankItem) => number; lift?: (it: RankItem) => number;
+}> = ({w, items, colA, colB, maxA, maxB, appear, morph, hi, focus, fmt = usd, ranks = true, top, pitch, rollIn = false, regrow, lift}) => {
   const {p, W, H} = w;
   const pt = pitch ?? H * 0.065;
   const y0 = top ?? H * 0.19;
@@ -71,7 +72,9 @@ export const RankRows: React.FC<{
         const h = hi(it);
         const rank = lerp(it.rankA, it.rankB, s);
         const cy = y0 + (rank - 1) * pt + pt / 2;
-        const len = Math.max(w.px(12), lerp((it.valA / maxA) * barMax, (it.valB / maxB) * barMax, s) * Math.min(1, a));
+        const rg = regrow ? regrow(it) : 1;
+        const bh = barH * (lift ? lift(it) : 1);
+        const len = Math.max(w.px(12), lerp((it.valA / maxA) * barMax, (it.valB / maxB) * barMax, s) * Math.min(1, a) * rg);
         const op = a * (1 - 0.6 * focus * (1 - h));
         const opT = a * (1 - 0.22 * focus * (1 - h));
         const row: React.CSSProperties = {position: 'absolute', top: cy, transform: 'translateY(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, opacity: opT};
@@ -79,8 +82,8 @@ export const RankRows: React.FC<{
           <React.Fragment key={it.id}>
             {ranks ? <div data-safe={`rank-${it.id}`} style={{...row, left: w.safe.left, color: p.ink2}}>{`#${Math.round(rank)}`}</div> : null}
             <div data-safe={`city-${it.id}`} style={{...row, left: w.safe.left + (ranks ? W * 0.06 : 0), color: mixHex(p.ink2, p.ink, h)}}>{it.label}</div>
-            <LitBar w={w} x={barX} y={cy - barH / 2} width={len} height={barH} color={mixHex(colA, colB, s)} opacity={op} glow={h} />
-            <div data-safe={`value-${it.id}`} style={{...row, left: barX + len + W * 0.012, color: p.ink}}>{fmt(lerp(it.valA, it.valB, s) * (rollIn ? Math.min(1, a) : 1))}</div>
+            <LitBar w={w} x={barX} y={cy - bh / 2} width={len} height={bh} color={mixHex(colA, colB, s)} opacity={op} glow={h} />
+            <div data-safe={`value-${it.id}`} style={{...row, left: barX + len + W * 0.012, color: p.ink}}>{fmt(lerp(it.valA, it.valB, s) * (rollIn ? Math.min(1, a) : 1) * rg)}</div>
           </React.Fragment>
         );
       })}

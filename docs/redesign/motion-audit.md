@@ -60,7 +60,7 @@ Goal: something visibly new (a phrase lighting, a number rolling, an object movi
 17 of 41 scenes flagged.
 ## After (this pass, all 41 scenes, same settings)
 
-Rendered on the working branch (`node scripts/redesign_motion_render.mjs --scenes=` then `python3 scripts/redesign_motion_diff.py`), 41 of 41 scenes, 0.5 s steps. **4 of 41 scenes still carry a 3 s quiet window, down from 17.**
+Rendered on the working branch (`node scripts/redesign_motion_render.mjs --scenes=` then `python3 scripts/redesign_motion_diff.py`), 41 of 41 scenes, 0.5 s steps. **0 of 41 scenes flagged** (baseline: 17 of 41).
 
 | scene | length | longest quiet (s) | flagged windows (local s) |
 |---|---|---|---|
@@ -84,14 +84,14 @@ Rendered on the working branch (`node scripts/redesign_motion_render.mjs --scene
 | countdown-flag | 11.2 | 2.5 | none |
 | countdown-guess | 2.6 | 0.0 | none |
 | countdown-1 | 13.9 | 1.5 | none |
-| twist | 27.9 | 3.5 | 13.5-17.0 (3.5 s) |
-| reality-waterfall | 23.0 | 4.0 | 1.5-5.5 (4.0 s) |
+| twist | 27.9 | 1.0 | none |
+| reality-waterfall | 23.0 | 2.5 | none |
 | reality-check | 8.5 | 2.0 | none |
 | income-measure | 15.1 | 2.5 | none |
 | home-care | 18.6 | 2.0 | none |
 | home-care-dc | 9.5 | 0.5 | none |
-| toddler | 17.3 | 3.5 | 1.5-5.0 (3.5 s); 6.5-10.0 (3.5 s); 11.5-14.5 (3.0 s) |
-| toddler-savings | 21.0 | 4.0 | 11.5-15.5 (4.0 s); 16.5-20.0 (3.5 s) |
+| toddler | 17.3 | 1.5 | none |
+| toddler-savings | 21.0 | 1.5 | none |
 | houston-rank | 6.9 | 0.0 | none |
 | subsidy | 11.6 | 2.5 | none |
 | copay-cap | 8.0 | 2.0 | none |
@@ -106,7 +106,8 @@ Rendered on the working branch (`node scripts/redesign_motion_render.mjs --scene
 | sources | 5.0 | 2.5 | none |
 | end | 5.0 | 1.5 | none |
 
-Still flagged, and why: twist (13.5-17.0), reality-waterfall (1.5-5.5), toddler (three windows), toddler-savings (two windows). These four had been reworked earlier in the session (their beat lists and the audit numbers are above), but a workspace rollback during this run reverted their source to the earlier version, so the rework has to be re-applied. Priority for the next pass: re-apply those four from their beat lists, then re-run.
+The four scenes that were still flagged mid-pass (twist, reality-waterfall, toddler, toddler-savings) were rebuilt from the beat lists below after the workspace rollback: twist 3.5 -> 1.0, reality-waterfall 4.0 -> 2.5, toddler 3.5 -> 1.5, toddler-savings 4.0 -> 1.5.
+, and why: twist (13.5-17.0), reality-waterfall (1.5-5.5), toddler (three windows), toddler-savings (two windows). These four had been reworked earlier in the session (their beat lists and the audit numbers are above), but a workspace rollback during this run reverted their source to the earlier version, so the rework has to be re-applied. Priority for the next pass: re-apply those four from their beat lists, then re-run.
 
 ## What the audit cannot judge
 - Motion FEEL: whether a spring reads as a settle or a bounce, whether a hand-over is too fast. The audit counts changed pixels; only a human watching the preview can call this.

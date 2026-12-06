@@ -8,7 +8,7 @@ import table from '../../../data/final_table.json';
 import twist from '../../../data/twist_ranks.json';
 import {Backdrop} from '../pieces';
 import {Chrome, RankRows, Say, driftStyle, highlights, lerp, usd, type RankItem} from '../rows';
-import {makeWorld, mixHex, spring} from '../tokens';
+import {makeWorld, mixHex, rgba, spring} from '../tokens';
 import {said} from '../voice';
 import type {RedesignScene} from '../scene';
 
@@ -98,7 +98,7 @@ export const Twist: RedesignScene = ({t, start, theme, layout}) => {
   const railLabel = (it: RankItem, at: number, value: number) => {
     const v = rollValueAt(local, buildRollSegments({from: 0, to: value, start: at, duration: 0.8}));
     const a = spring(local, at, 0.5);
-    return <div key={`rl-${it.id}`} data-safe={`take-${it.id}`} style={{position: 'absolute', left: barX + (value / maxT) * barMax + W * 0.012, top: cyOf(it) + barH / 2 + w.px(8), transform: 'translateY(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink, opacity: a * (1 - spring(local, tPri, 0.5))}}>{`take-home ${usd(v)}`}</div>;
+    return <div key={`rl-${it.id}`} data-safe={`take-${it.id}`} style={{position: 'absolute', right: w.safe.right, top: cyOf(it), transform: 'translate(0, -50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink, opacity: a * (1 - spring(local, tPri, 0.5))}}>{`take-home ${usd(v)}`}</div>;
   };
   // rank chip: Houston (10th -> 5th) and Los Angeles (3rd -> 6th)
   const chipX = W * 0.9;
@@ -111,17 +111,24 @@ export const Twist: RedesignScene = ({t, start, theme, layout}) => {
   const chipLy = lerp(slotY(la.rankA), slotY(la.rankB), moveL);
   const chipStyle: React.CSSProperties = {position: 'absolute', left: chipX, transform: 'translate(-50%, -50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, fontWeight: 700, color: p.ink};
   const push = spring(local, tPri + 1.8, 1.5) * (1 - spring(local, tChe + 1.4, 1.5));
+  // "3rd most expensive" lifts that row 45 % (a spring up and back); "only 6th worst" walks its pill down a drawn track
+  const liftLA = spring(local, t3, 0.5) * (1 - spring(local, t6 - 0.3, 0.5));
+  const trackK = spring(local, t3 + 0.15, 0.7) * (1 - spring(local, tHigh, 0.5));
+  const chipPad = {padding: `${w.px(9)}px ${w.px(20)}px`, borderRadius: w.px(999), background: `linear-gradient(${w.lit}deg, ${rgba(p.lift, 0.55)}, ${rgba(p.base, 0.4)})`, border: `${w.px(1.5)}px solid ${rgba(p.ink, 0.2)}`};
   return (
     <Backdrop w={w}>
       <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: '50% 50%', transform: `scale(${1 + 0.04 * push})`}}>
         <div style={driftStyle(w, local)}>
           <RankRows w={w} items={items} colA={p.daycare} colB={p.left} maxA={Math.max(...items.map((i) => i.valA))} maxB={Math.max(...items.map((i) => i.valB))} rollIn
-            appear={(it) => spring(local, 0.3 + (it.rankA - 1) * 0.08, 0.9)} morph={mOf} hi={(it) => hi(it.id)} focus={focus} />
+            appear={(it) => spring(local, 0.3 + (it.rankA - 1) * 0.08, 0.9)} morph={mOf} hi={(it) => hi(it.id)} focus={focus}
+            lift={(it) => (it.id === 'los-angeles' ? 1 + 0.45 * liftLA : 1)} />
           {items.map((it, i) => rail(it, i))}
           {railLabel(hou, tLow, take('Houston'))}
           {railLabel(la, tHigh, take('Los Angeles'))}
-          <div data-safe="chip-hou" style={{...chipStyle, top: chipHy, opacity: chipH}}>{moveH > 0.5 ? ord(hou.rankB) : ord(hou.rankA)}</div>
-          <div data-safe="chip-la" style={{...chipStyle, top: chipLy, opacity: chipL}}>{moveL > 0.5 ? ord(la.rankB) : ord(la.rankA)}</div>
+          {/* the track the second pill walks down, drawn on "3rd most expensive" */}
+          <div style={{position: 'absolute', left: chipX, top: slotY(la.rankA), width: w.px(3), height: (slotY(la.rankB) - slotY(la.rankA)) * trackK, transform: 'translateX(-50%)', background: `repeating-linear-gradient(180deg, ${rgba(p.ink2, 0.5)} 0 ${w.px(10)}px, transparent ${w.px(10)}px ${w.px(20)}px)`, opacity: trackK}} />
+          <div data-safe="chip-hou" style={{...chipStyle, ...chipPad, top: chipHy, opacity: chipH}}>{moveH > 0.5 ? ord(hou.rankB) : ord(hou.rankA)}</div>
+          <div data-safe="chip-la" style={{...chipStyle, ...chipPad, top: chipLy, opacity: chipL}}>{moveL > 0.5 ? ord(la.rankB) : ord(la.rankA)}</div>
         </div>
       </div>
       <Chrome w={w} local={local} mark />
