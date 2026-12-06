@@ -1,0 +1,129 @@
+name: Finish checks (guardrails, project, voice, motion)
+# Everything Phase 0 needs, in Actions only, with the logs published to the branch `checks-out` so they can be read:
+#   guards  - tsc, scripts/redesign_check.mjs, kit project-check, kit config-check, audio:check
+#   motion  - the same command the reusable QA gate's "Motion" step runs, so its failure can finally be read
+on:
+  workflow_dispatch:
+  push:
+    branches: [finish, main]
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'video.project.json'
+      - 'data/**'
+      - '.github/workflows/finish-checks.yml'
+concurrency:
+  group: finish-checks
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - name: Typecheck
+        id: tsc
+        continue-on-error: true
+        run: npx tsc --noEmit 2>&1 | tee out-tsc.log | tail -60; exit ${PIPESTATUS[0]}
+      - name: Redesign guardrails
+        id: guard
+        continue-on-error: true
+        run: |
+          mkdir -p out/checks
+          node scripts/redesign_check.mjs --json out/checks/redesign_check.json 2>&1 | tee out/checks/redesign_check.log | tail -40; exit ${PIPESTATUS[0]}
+      - name: Kit project check
+        id: project
+        continue-on-error: true
+        run: |
+          mkdir -p out/checks
+          node kit/scripts/kit_project_check.mjs 2>&1 | tee out/checks/project_check.log | tail -40; exit ${PIPESTATUS[0]}
+      - name: Kit config check
+        id: config
+        continue-on-error: true
+        run: |
+          mkdir -p out/checks
+          node kit/scripts/pipeline/config_check.mjs 2>&1 | tee out/checks/config_check.log | tail -40; exit ${PIPESTATUS[0]}
+      - name: Voice check
+        id: audio
+        continue-on-error: true
+        run: |
+          mkdir -p out/checks
+          node scripts/audio_manifest.mjs --check 2>&1 | tee out/checks/audio_check.log | tail -40; exit ${PIPESTATUS[0]}
+      - name: Status
+        if: always()
+        run: |
+          mkdir -p out/checks
+          {
+            echo "| check | result |"
+            echo "|---|---|"
+            echo "| tsc --noEmit | ${{ steps.tsc.outcome }} |"
+            echo "| redesign_check | ${{ steps.guard.outcome }} |"
+            echo "| kit project-check | ${{ steps.project.outcome }} |"
+            echo "| kit config-check | ${{ steps.config.outcome }} |"
+            echo "| audio:check | ${{ steps.audio.outcome }} |"
+          } | tee out/checks/guards-status.md
+          test "${{ steps.tsc.outcome }}${{ steps.guard.outcome }}${{ steps.project.outcome }}${{ steps.config.outcome }}${{ steps.audio.outcome }}" = "successsuccesssuccesssuccesssuccess"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: guards, path: out/checks, retention-days: 7, if-no-files-found: ignore }
+
+  motion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/remotion
+          key: ${{ runner.os }}-remotion-chromium-${{ hashFiles('package-lock.json') }}
+      - name: Motion audit (the QA gate's own flags)
+        id: motion
+        continue-on-error: true
+        run: |
+          mkdir -p out/checks
+          node kit/scripts/kit_motion_audit.mjs --comp PayRanked-Video4 --entry src/index.ts --fps 5 --scale 0.15 --min-static 2 --out out/checks/motion 2>&1 | tee out/checks/motion.log | tail -80; exit ${PIPESTATUS[0]}
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "motion audit: ${{ steps.motion.outcome }}"
+            echo
+            echo '```'
+            tail -60 out/checks/motion.log 2>/dev/null || echo 'no log'
+            echo '```'
+          } > out/checks/motion-summary.md; cat out/checks/motion-summary.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: motion, path: out/checks, retention-days: 7, if-no-files-found: ignore }
+
+  publish:
+    needs: [guards, motion]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out/checks }
+      - name: Publish to checks-out
+        run: |
+          set -e
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf /tmp/pub && mkdir -p /tmp/pub && cp -r out/checks/* /tmp/pub/ 2>/dev/null || true
+          cd /tmp/pub && echo "run ${{ github.run_id }} sha ${{ github.sha }} branch ${{ github.ref_name }}" > RUN.txt && git init -q && git checkout -q -b checks-out && git add -A
+          git commit -qm "finish checks: run ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" checks-out
