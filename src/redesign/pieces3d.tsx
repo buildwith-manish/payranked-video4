@@ -115,6 +115,8 @@ export const SlabStage: React.FC<{w: World; cam: Cam; fit: Fit; boxes: BoxSpec[]
   const poly = (pts: V3[]): string => pts.map((q) => { const a = P(q); return `${a.x.toFixed(1)},${a.y.toFixed(1)}`; }).join(' ');
   const order = [...boxes].sort((a, b) => boxDepth(cam, b) - boxDepth(cam, a)); // far first
   const ell = (c: V3, rx: number, ry: number): V3[] => Array.from({length: 40}, (_, i) => [c[0] + Math.cos((i / 40) * 2 * Math.PI) * rx, c[1] + Math.sin((i / 40) * 2 * Math.PI) * ry, 0] as V3);
+  const qb = (b: BoxSpec): number => ((b.blur ?? 0) > 0.3 ? Math.max(1, Math.round((b.blur ?? 0) * 2)) : 0); // blur in half-px steps
+  const blurs = [...new Set(order.map(qb).filter((q) => q > 0))];
   const castShift: V3 = [-KEY_LIGHT[0] / KEY_LIGHT[2], -KEY_LIGHT[1] / KEY_LIGHT[2], 0];
   return (
     <svg width={w.W} height={w.H} viewBox={`0 0 ${w.W} ${w.H}`} style={{position: 'absolute', left: 0, top: 0}}>
@@ -150,12 +152,12 @@ export const SlabStage: React.FC<{w: World; cam: Cam; fit: Fit; boxes: BoxSpec[]
                 </linearGradient>
               );
             })}
-            {(b.blur ?? 0) > 0.3 ? (
-              <filter id={`r3-blur-${b.id}`} filterUnits="userSpaceOnUse" x={0} y={0} width={w.W} height={w.H}>
-                <feGaussianBlur stdDeviation={b.blur} />
-              </filter>
-            ) : null}
           </React.Fragment>
+        ))}
+        {blurs.map((q) => (
+          <filter key={q} id={`r3-blur-${q}`} filterUnits="userSpaceOnUse" x={0} y={0} width={w.W} height={w.H}>
+            <feGaussianBlur stdDeviation={q / 2} />
+          </filter>
         ))}
       </defs>
       <g mask="url(#r3-mask)">
@@ -169,9 +171,9 @@ export const SlabStage: React.FC<{w: World; cam: Cam; fit: Fit; boxes: BoxSpec[]
         const mirrored = (f: Face): V3[] => f.pts.map((q) => [q[0], q[1], -q[2] * 0.9] as V3);
         const visible = facesOf(b).filter((f) => dot(f.n, sub(cam.pos, centre(f.pts))) > 0);
         return (
-          <g key={b.id} opacity={b.opacity ?? 1} filter={(b.blur ?? 0) > 0.3 ? `url(#r3-blur-${b.id})` : undefined}>
-            <polygon points={poly(cast)} fill={rgba(p.deep, 0.55)} style={{filter: `blur(${unitPx * 13}px)`}} />
-            <polygon points={poly(contact)} fill={rgba(p.deep, 0.75)} style={{filter: `blur(${unitPx * 4}px)`}} />
+          <g key={b.id} opacity={b.opacity ?? 1} filter={qb(b) > 0 ? `url(#r3-blur-${qb(b)})` : undefined}>
+            <polygon points={poly(cast)} fill={rgba(p.deep, 0.55)} style={boxDepth(cam, b) < 170 ? {filter: `blur(${unitPx * 13}px)`} : undefined} />
+            <polygon points={poly(contact)} fill={rgba(p.deep, 0.75)} style={boxDepth(cam, b) < 170 ? {filter: `blur(${unitPx * 4}px)`} : undefined} />
             {visible.filter((f) => f.name !== 'top').map((f) => <polygon key={`m-${f.name}`} points={poly(mirrored(f))} fill={`url(#r3-rf-${b.id})`} />)}
             {visible.map((f) => (
               <polygon key={f.name} points={poly(f.pts)} fill={`url(#r3-${b.id}-${f.name})`} stroke={f.name === 'top' ? rgba(p.ink, 0.35) : undefined} strokeWidth={f.name === 'top' ? unitPx * 1.5 : undefined} strokeLinejoin="round" />
