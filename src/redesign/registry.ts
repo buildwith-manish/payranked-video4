@@ -22,6 +22,12 @@ import {FsaIntro} from './scenes/FsaIntro';
 import {FsaVsCredit} from './scenes/FsaVsCredit';
 import {DoThis} from './scenes/DoThis';
 import {NotAdvice} from './scenes/NotAdvice';
+import {Verdict} from './scenes/Verdict';
+import {IncomeNeeded} from './scenes/IncomeNeeded';
+import {Calculator} from './scenes/Calculator';
+import {Next} from './scenes/Next';
+import {Sources} from './scenes/Sources';
+import {End} from './scenes/End';
 import {Takehome} from './scenes/Takehome';
 import {Twist} from './scenes/Twist';
 
@@ -61,4 +67,10 @@ export const OWNED: Readonly<Record<string, RedesignScene>> = {
   'fsa-vs-credit': FsaVsCredit,
   'do-this': DoThis,
   'not-advice': NotAdvice,
+  verdict: Verdict,
+  'income-needed': IncomeNeeded,
+  calculator: Calculator,
+  next: Next,
+  sources: Sources,
+  end: End,
 };

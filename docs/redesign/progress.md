@@ -70,20 +70,20 @@ parts so each session finishes cleanly. Do the first unchecked part. One commit 
 - [x] `houston-rank` (6.9 s): **built, stills viewed, fixed once; the post-fix re-render is not yet viewed** (Part 7)
 
 ### Act 6
-- [~] `subsidy` (11.6 s): built, stills not yet viewed
-- [~] `copay-cap` (8.0 s): built, stills not yet viewed
-- [~] `fsa-intro` (13.7 s): built, stills not yet viewed
-- [~] `fsa-vs-credit` (11.8 s): built, stills not yet viewed
-- [~] `do-this` (11.3 s): built, stills not yet viewed
-- [~] `not-advice` (3.0 s): built, stills not yet viewed
+- [x] `subsidy` (11.6 s): built, viewed once, fixed once (re-render pending)
+- [x] `copay-cap` (8.0 s): built, viewed once, fixed once (re-render pending)
+- [x] `fsa-intro` (13.7 s): built, viewed once, fixed once (re-render pending)
+- [x] `fsa-vs-credit` (11.8 s): built, viewed once, fixed once (re-render pending)
+- [x] `do-this` (11.3 s): built, viewed once, fixed once (re-render pending)
+- [x] `not-advice` (3.0 s): built, viewed once, fixed once (re-render pending)
 
 ### Act 7
-- [ ] `verdict` (6.9 s): placeholder
-- [ ] `income-needed` (40.1 s): placeholder
-- [ ] `calculator` (12.4 s): placeholder
-- [ ] `next` (13.1 s): placeholder
-- [ ] `sources` (5 s): placeholder
-- [ ] `end` (5 s): placeholder
+- [~] `verdict` (6.9 s): built, stills not yet viewed
+- [~] `income-needed` (40.1 s): built, stills not yet viewed
+- [~] `calculator` (12.4 s): built, stills not yet viewed
+- [~] `next` (13.1 s): built, stills not yet viewed
+- [~] `sources` (5 s): built, stills not yet viewed
+- [~] `end` (5 s): built, stills not yet viewed
 
 ## Findings (read in Part 1)
 - Scenes overlap: Root uses `SceneSequence` with `transitionDuration: 0.5`, so a scene starts at previous end minus 0.5 s. A continuous camera path
@@ -163,3 +163,11 @@ original art, one accent per scene, real numbers from data/ only. Render only in
 - Act 6 built and pushed in one push (one commit per scene). Not yet viewed or checked; the next step is to view the Act 6 stills from the redesign-out branch, fix once, then build Act 7 (verdict, income-needed, calculator, next, sources, end) and docs/redesign/vertical-notes.md.
 - subsidy shows "1.8 million of 11.8 million" from the locked script text, not from data/ (data only has 16 of 100).
 - Typecheck was not run locally (no npm install); CI decides.
+
+## Part 8 results (Acts 6 and 7)
+- Act 6 run 47613927574 (93 frames): typecheck clean; safe area 0 findings; contrast 19 findings, all single-sample transients at scene dissolves (6:25.5, 6:53.2, 6:55.0 and the earlier 3:47.7).
+- Found by viewing and fixed once: copay-cap `7%` collided with the title and label (moved to a left column, slab taller); fsa-intro `pre-tax` caption sat under the giant $7,500; fsa-vs-credit closing line crowded the column labels. Fixes are NOT yet re-rendered.
+- Act 7 built (verdict, income-needed, calculator, next, sources, end), pushed together with the Act 6 fixes. Not yet viewed. income-needed checks order, values and the spoken line against data/ in code.
+- Not verified: motion; estimated phrase times; calculator typing feel; end pull-back.
+- vertical-notes.md extended for Acts 6 and 7.
+- Next step: view the Act 6 re-render and the Act 7 stills from redesign-out, fix once, then Part 9 (sound plan).
