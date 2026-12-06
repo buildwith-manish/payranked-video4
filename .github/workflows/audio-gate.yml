@@ -1,0 +1,53 @@
+name: Audio gate (loudness, no Chromium)
+# The QA gate's loudness step renders the whole composition through Chromium to get its audio (~528 s / 15 819 frames),
+# which cannot finish inside the job's 60 min. This gate measures the same signal built with ffmpeg from the voiceover plan
+# (scripts/mix_wav.mjs) in about a minute, and publishes the numbers. Chromium and frames: never.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/mix_wav.mjs'
+      - 'src/audio/**'
+      - 'video.project.json'
+      - 'public/voiceover/**'
+      - '.github/workflows/audio-gate.yml'
+concurrency:
+  group: audio-gate
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  loudness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      KIT: kit
+      KIT_NO_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Build the mix from the voiceover plan (ffmpeg, no browser)
+        run: node scripts/mix_wav.mjs --out out/mix/vo-mix.wav
+      - name: Loudness (-14 LUFS, -1 dBTP) on that WAV
+        run: |
+          mkdir -p out/qa/loudness
+          node kit/scripts/kit_loudness.mjs out/mix/vo-mix.wav --out out/qa/loudness --no-fail | tee out/qa/loudness/loudness.log
+      - name: Publish the numbers
+        if: always()
+        run: |
+          set -e
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf /tmp/pub && mkdir -p /tmp/pub
+          mkdir -p /tmp/pub/loudness
+          cp out/qa/loudness/loudness.json out/qa/loudness/loudness.log /tmp/pub/loudness/ 2>/dev/null || true
+          cd /tmp/pub && echo "run ${{ github.run_id }} sha ${{ github.sha }}" > RUN.txt && git init -q && git checkout -q -b audio-out && git add -A
+          git commit -qm "audio gate: numbers from run ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" audio-out

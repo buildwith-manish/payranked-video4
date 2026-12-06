@@ -1,0 +1,67 @@
+name: Clip (a short range of the real composition)
+# A few seconds of the real composition, rendered in Actions (never in a sandbox) and published to the branch `clip-out`, so a
+# motion change can be looked at without rendering the whole video. Defaults to 7 s of reality-waterfall (scene starts at 255.0 s
+# at 30 fps, so frames 7662-7872), half scale.
+on:
+  # also on its own first push, so the clip exists without anyone clicking Run
+  push:
+    branches: [main]
+    paths: ['.github/workflows/clip.yml']
+  workflow_dispatch:
+    inputs:
+      comp:
+        description: 'Composition id'
+        default: 'PayRanked-Video4'
+      from:
+        description: 'First second (composition time)'
+        default: '255.4'
+      seconds:
+        description: 'Length in seconds (max 12)'
+        default: '7'
+      name:
+        description: 'Output file name (no extension)'
+        default: 'reality-waterfall-7s'
+concurrency:
+  group: clip
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  clip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/remotion
+          key: ${{ runner.os }}-remotion-chromium-${{ hashFiles('package-lock.json') }}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Render the range
+        run: |
+          set -o pipefail
+          FPS=30
+          FROM=$(node -p "Math.round(${{ github.event.inputs.from || 255.4 }} * $FPS)")
+          SECS=${{ github.event.inputs.seconds || 7 }}
+          TO=$(node -p "$FROM + Math.round($SECS * $FPS) - 1")
+          mkdir -p out/clip
+          npx remotion render src/index.ts "${{ github.event.inputs.comp || 'PayRanked-Video4' }}" "out/clip/${{ github.event.inputs.name || 'reality-waterfall-7s' }}.mp4" \
+            --frames=$FROM-$TO --scale=0.5 --crf=28 --concurrency=2 2>&1 | tail -30
+          ls -lh out/clip
+      - name: Publish
+        if: always()
+        run: |
+          set -e
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf /tmp/pub && mkdir -p /tmp/pub
+          cp out/clip/*.mp4 /tmp/pub/ 2>/dev/null || true
+          cd /tmp/pub && echo "run ${{ github.run_id }} sha ${{ github.sha }}" > RUN.txt && git init -q && git checkout -q -b clip-out && git add -A
+          git commit -qm "clip: from run ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" clip-out
