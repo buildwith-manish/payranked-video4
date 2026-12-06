@@ -8,6 +8,8 @@ import {CountdownTease} from './scenes/CountdownTease';
 import {makeCity} from './scenes/CountdownCity';
 import {Hook} from './scenes/Hook';
 import {Method} from './scenes/Method';
+import {HomeCare} from './scenes/HomeCare';
+import {HomeCareDc} from './scenes/HomeCareDc';
 import {IncomeMeasure} from './scenes/IncomeMeasure';
 import {RealityCheck} from './scenes/RealityCheck';
 import {RealityWaterfall} from './scenes/RealityWaterfall';
@@ -39,4 +41,6 @@ export const OWNED: Readonly<Record<string, RedesignScene>> = {
   'reality-waterfall': RealityWaterfall,
   'reality-check': RealityCheck,
   'income-measure': IncomeMeasure,
+  'home-care': HomeCare,
+  'home-care-dc': HomeCareDc,
 };
