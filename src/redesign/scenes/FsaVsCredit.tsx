@@ -20,7 +20,7 @@ export const FsaVsCredit: RedesignScene = ({t, start, theme, layout}) => {
   const tCredit = said('fsa-vs-credit', 0, L, 'The credit alone');
   const tWins = said('fsa-vs-credit', 0, L, 'The credit wins');
   const tBy = said('fsa-vs-credit', 0, L, 'by $626');
-  const base = H * 0.78;
+  const base = H * 0.73;
   const u = (H * 0.38) / help.credit.value;
   const bw = W * 0.2;
   const xF = W * 0.3 - bw / 2;

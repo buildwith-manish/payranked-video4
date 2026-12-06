@@ -25,7 +25,7 @@ export const FsaIntro: RedesignScene = ({t, start, theme, layout}) => {
   const land = settle(local, tUpTo + 1.0);
   const move = spring(local, t2 - 0.2, 0.9);
   const fs = lerp(fitFontSize(w, '$7,500', 0.5), fitFontSize(w, '$7,500', 0.22), move);
-  const y = lerp(H * 0.45, H * 0.27, move);
+  const y = lerp(H * 0.4, H * 0.27, move);
   const slabsIn = spring(local, t2 + 0.3, 0.7);
   const bite = spring(local, tEats, 0.8);
   const sw = W * 0.3;
@@ -45,7 +45,7 @@ export const FsaIntro: RedesignScene = ({t, start, theme, layout}) => {
       <div data-safe="fsa-hero" style={{position: 'absolute', left: W / 2, top: y, transform: `translate(-50%, -50%) scale(${0.92 + 0.08 * Math.min(1.04, land.k)})`, opacity: spring(local, tUpTo - 0.2, 0.5)}}>
         <HeroNumber w={w} text={`$${Math.round(v).toLocaleString('en-US')}`} reserve="$7,500" fontSize={fs} sweep={land.sweep} />
       </div>
-      <Say w={w} top={H * 0.4} a={spring(local, tPre, 0.6) * (1 - move)} color={p.ink}>pre-tax, if your employer offers it</Say>
+      <Say w={w} top={H * 0.68} a={spring(local, tPre, 0.6) * (1 - move)} color={p.ink}>pre-tax, if your employer offers it</Say>
       <div data-safe="fsa-label" style={{position: 'absolute', left: fsaX + sw / 2, top: sy + sh + w.px(60), transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.taxText, opacity: slabsIn}}>FSA</div>
       <div data-safe="credit-label" style={{position: 'absolute', left: creditX + creditShift + creditW / 2, top: sy + sh + w.px(60), transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink2, opacity: slabsIn}}>Child care credit</div>
       <Say w={w} top={H * 0.9} a={spring(local, t2, 0.6)} color={p.ink}>There’s a catch.</Say>
