@@ -47,9 +47,9 @@ export const Next: RedesignScene = ({t, start, theme, layout}) => {
           
           const wj = (it.w / total) * rowW;
           const xj = W / 2 - rowW / 2 + items.slice(0, j).reduce((acc, o) => acc + (o.w / total) * rowW, 0);
-          return <div key={`slot-${it.id}`} data-safe={`slot-${it.id}`} style={{position: 'absolute', left: xj - (1 - spring(local, tSeries + 2.0 + j * 0.7, 0.55)) * W * 0.065, top: y, width: wj, height: barH,
+          return <div key={`slot-${it.id}`} data-safe={`slot-${it.id}`} style={{position: 'absolute', left: xj - (1 - spring(local, tSeries + 2.0 + j * 0.7, 0.55)) * W * 0.09, top: y - (1 - spring(local, tSeries + 2.0 + j * 0.7, 0.55)) * H * 0.028, width: wj, height: barH,
             boxSizing: 'border-box', border: `${w.px(3)}px dashed ${mixHex(p.ink2, p.deep, 0.3)}`, borderRadius: w.px(10),
-            background: `linear-gradient(${w.lit}deg, ${rgba_(it.col, 0.2)}, ${rgba_(it.col, 0.1)})`, opacity: a2}} />;
+            background: `linear-gradient(${w.lit}deg, ${rgba_(it.col, 0.16)}, ${rgba_(it.col, 0.08)})`, opacity: a2}} />;
         })}
         {items.map((it, i) => {
           const cue = spring(local, it.at - 0.1, 0.7);
@@ -65,7 +65,7 @@ export const Next: RedesignScene = ({t, start, theme, layout}) => {
             </React.Fragment>
           );
         })}
-        <div data-safe="combined" style={{position: 'absolute', left: W / 2, top: y + barH + H * 0.07, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.headline, lineHeight: 1.1, color: p.ink, opacity: merge}}>One combined ranking</div>
+        <div data-safe="combined" style={{position: 'absolute', left: W / 2, top: y + barH + H * 0.125, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.headline, lineHeight: 1.1, color: p.ink, opacity: merge}}>One combined ranking</div>
       </div>
       <Say w={w} top={H * 0.9} a={spring(local, tSub, 0.6)} color={p.ink}>Subscribe so you catch it.</Say>
     </Backdrop>

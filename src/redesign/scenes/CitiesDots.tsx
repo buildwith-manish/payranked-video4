@@ -39,7 +39,7 @@ export const CitiesDots: RedesignScene = ({t, start, theme, layout}) => {
   const wide2: Cam = {pos: [56, -112, 58], aim: [50, 0, 12], fov: 32};
   const onMiami: Cam = {pos: [mx + 8, -76, 30], aim: [mx - 6, 0, 8], fov: 32};
   const pull: Cam = {pos: [50, -126, 66], aim: [50, 0, 12], fov: 32};
-  const toMiami = spring(local, tOne - 0.2, 1.3);
+  const toMiami = spring(local, tOne - 0.1, 0.85);
   const back = spring(local, tStick - 0.3, 1.6);
   // open on the whole row (all ten cities are on screen from the first beat), then creep in; the Miami move comes later
   const cam = lerpCam(lerpCam(lerpCam(wide2, wide, spring(local, 0.6, 9)), onMiami, toMiami), pull, back);

@@ -60,7 +60,7 @@ Goal: something visibly new (a phrase lighting, a number rolling, an object movi
 17 of 41 scenes flagged.
 ## After (this pass, all 41 scenes, same settings)
 
-Rendered on the working branch with `node scripts/redesign_motion_render.mjs --scenes=` then `python3 scripts/redesign_motion_diff.py --dir out/motion-final`. 4 of 41 scenes still carry a 3 s quiet window (down from 17).
+Rendered on the working branch (`node scripts/redesign_motion_render.mjs --scenes=` then `python3 scripts/redesign_motion_diff.py`), 41 of 41 scenes, 0.5 s steps. **4 of 41 scenes still carry a 3 s quiet window, down from 17.**
 
 | scene | length | longest quiet (s) | flagged windows (local s) |
 |---|---|---|---|
@@ -102,7 +102,7 @@ Rendered on the working branch with `node scripts/redesign_motion_render.mjs --s
 | verdict | 6.9 | 0.0 | none |
 | income-needed | 40.1 | 2.5 | none |
 | calculator | 12.4 | 2.0 | none |
-| next | 13.1 | 1.0 | none |
+| next | 13.1 | 2.0 | none |
 | sources | 5.0 | 2.5 | none |
 | end | 5.0 | 1.5 | none |
 
