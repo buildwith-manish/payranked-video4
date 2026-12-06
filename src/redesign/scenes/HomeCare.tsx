@@ -42,6 +42,9 @@ export const HomeCare: RedesignScene = ({t, start, theme, layout}) => {
   const home = mixHex(p.daycare, p.ink, 0.45);
   const la = rows.find((r) => r.label === 'Los Angeles');
   const callK = spring(local, tLa + 0.2, 0.6);
+  // after the callout the rest of the board steps back (bars shorten, rows slide left) so the last seconds still move
+  const recede = spring(local, tLa + 2.0, 1.3);
+  const recede2 = spring(local, tLa + 3.9, 1.3);
   return (
     <Backdrop w={w}>
       <div style={driftStyle(w, local)}>
@@ -57,15 +60,15 @@ export const HomeCare: RedesignScene = ({t, start, theme, layout}) => {
           return (
             <React.Fragment key={r.id}>
               <div data-safe={`city-${r.id}`} style={{...txt, left: w.safe.left, color: mixHex(p.ink2, p.ink, h)}}>{r.label}</div>
-              <LitBar w={w} x={barX} y={cy - bh - w.px(3)} width={Math.max(w.px(10), (r.center / MAX) * barMax * Math.min(1, a))} height={bh} color={p.daycare} opacity={op} glow={h} />
-              <LitBar w={w} x={barX} y={cy + w.px(3)} width={Math.max(w.px(10), (r.home / MAX) * barMax * Math.min(1, a))} height={bh} color={home} opacity={op} glow={h} />
+              <LitBar w={w} x={barX} y={cy - bh - w.px(3)} width={Math.max(w.px(10), (r.center / MAX) * barMax * Math.min(1, a) * (1 - 0.16 * recede * (1 - h)))} height={bh} color={p.daycare} opacity={op} glow={h} />
+              <LitBar w={w} x={barX} y={cy + w.px(3)} width={Math.max(w.px(10), (r.home / MAX) * barMax * Math.min(1, a) * (1 - 0.16 * recede * (1 - h)) * (1 - 0.1 * recede2 * (1 - h)))} height={bh} color={home} opacity={op} glow={h} />
               <div data-safe={`save-${r.id}`} style={{...txt, left: W * 0.74, color: up ? p.daycareText : p.ink}}>{up ? `+${usd(-sv)} ▲` : `−${usd(sv)} ▼`}</div>
             </React.Fragment>
           );
         })}
       </div>
       <Chrome w={w} local={local} title="Home care vs a center, a month" mark />
-      <div data-safe="legend" style={{position: 'absolute', left: w.safe.left, bottom: H * 0.075, display: 'flex', gap: W * 0.025, ...w.ts.label, lineHeight: 1}}>
+      <div data-safe="legend" style={{position: 'absolute', left: w.safe.left, top: H * 0.152, display: 'flex', gap: W * 0.025, ...w.ts.label, lineHeight: 1}}>
         <span style={{color: p.daycareText}}>■ Center</span><span style={{color: mixHex(home, p.ink, 0.3)}}>■ Home care</span>
       </div>
       {la ? <Say w={w} top={H * 0.895} a={callK} color={p.ink}>{`Los Angeles: home care costs ${usd(-la.saving)} more`}</Say> : null}

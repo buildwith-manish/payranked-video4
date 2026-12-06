@@ -55,6 +55,20 @@ export const makeCity = (i: number): RedesignScene => {
     const callouts = (CALLOUTS[i] ?? []).map((c) => ({...c, t: said(CITY_SCENES[i].scene, 0, text, c.at)}));
     const active = [...callouts].reverse().find((c) => local >= c.t - 0.1);
     const cs = active ? spring(local, active.t, 0.6) : 0;
+    // every callout also lands on the objects: the city's daycare slab lifts and sets back down, and a band of light
+    // crosses the big number. Both are objects moving, so a long sentence between callouts is never a still frame.
+    // the last callout is often 3 s before the scene ends, so the sentence gets two more beats after it: the slab lifts
+    // again and the number takes another pass of light (a beat past the end simply never fires)
+    const lastAt = callouts.length ? callouts[callouts.length - 1].t : r.cue.left;
+    const beats = [...callouts.map((c) => c.t), lastAt + 2.3, lastAt + 4.8];
+    const liftK = Math.max(0, ...beats.map((bt) => {
+      const dt = local - bt - 0.1;
+      return 0.55 * spring(dt, 0.3) * (1 - spring(dt - 0.8, 0.55));
+    }));
+    const beatsForLight = beats.filter((bt) => local >= bt);
+    const lastBeat = beatsForLight.length ? beatsForLight[beatsForLight.length - 1] : -9;
+    const reSweep = local < 0 ? 1 : Math.min(1, Math.max(0, (local - lastBeat) / 0.55));
+    const pop = local >= lastBeat ? spring(local, lastBeat, 0.4) * (1 - spring(local, lastBeat + 0.5, 0.45)) : 0;
     const label = (x0: number, x1: number, name: string, amount: number, kk: number, key: string) => {
       const front = P([(x0 + x1) / 2, r.y, 0]);
       return (
@@ -66,7 +80,7 @@ export const makeCity = (i: number): RedesignScene => {
     };
     return (
       <Backdrop w={w}>
-        <CountdownStage w={w} t={t} />
+        <CountdownStage w={w} t={t} lift={{row: r.i, k: liftK}} />
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{position: 'absolute', left: 0, top: 0}}>
           <path d={leader} fill="none" stroke={p.leftText} strokeOpacity={0.9} strokeWidth={9 * k} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - lead} />
           <circle cx={sliver.x} cy={sliver.y} r={22 * k} fill={p.leftText} opacity={lead} />
@@ -76,8 +90,8 @@ export const makeCity = (i: number): RedesignScene => {
           <span style={{...w.ts.hero(0.6), color: p.ink2}}>{`#${r.rank}`}</span>
           <span style={{...w.ts.hero(0.5), color: p.ink}}>{r.city}</span>
         </div>
-        <div data-safe="hero-left" style={{...centred, top: heroY, transform: `translate(-50%, -50%) scale(${0.92 + 0.08 * Math.min(1.04, roll.k)})`, opacity: heroIn}}>
-          <HeroNumber w={w} text={roll.text} reserve={usd(r.left)} fontSize={fs} tint="left" sweep={roll.sweep} />
+        <div data-safe="hero-left" style={{...centred, top: heroY, transform: `translate(-50%, -50%) scale(${(0.92 + 0.08 * Math.min(1.04, roll.k)) * (1 + 0.035 * pop)})`, opacity: heroIn}}>
+          <HeroNumber w={w} text={roll.text} reserve={usd(r.left)} fontSize={fs} tint="left" sweep={Math.min(roll.sweep, reSweep)} />
         </div>
         <div data-safe="hero-left-label" style={{...centred, top: heroY + fs * 0.5 + w.px(18), transform: 'translateX(-50%)', ...w.ts.label, lineHeight: 1.1, opacity: heroIn}}>left a month, after tax</div>
         {label(r.x[0].x0, r.x[0].x1, 'Rent', r.rent, labelRent, 'rent')}

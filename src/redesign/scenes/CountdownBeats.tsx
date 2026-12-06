@@ -88,9 +88,16 @@ export const CountdownFlag: RedesignScene = ({t, start, theme, layout}) => {
         <div data-safe="flag-five" style={{position: 'absolute', left: 0, right: 0, top: w.px(118), textAlign: 'center', ...w.ts.label, lineHeight: 1.2, color: p.ink2, opacity: five}}>{`${negative.length} of 10 cities show negative federal tax`}</div>
         {negative.map((r, i) => {
           const kk = spring(local, tFive + 0.3 + i * 0.12, 0.5);
+          // the size of each hole, then the part that comes back: two moves per row, one on the list, one on the credit
+          const fill = spring(local, tFive + 1.5 + i * 0.14, 0.7);
+          const back = spring(local, tCredit + 0.8 + i * 0.55, 0.5) * (1 - spring(local, tCredit + 1.5 + i * 0.55, 0.55));
+          const mag = -r.fed_tax_annual / Math.max(...negative.map((o) => -o.fed_tax_annual));
           return (
-            <div key={r.city} data-safe={`neg-${i}`} style={{position: 'absolute', left: w.px(120), right: w.px(120), top: w.px(190) + i * rowH, height: rowH, display: 'flex', justifyContent: 'space-between', alignItems: 'center', opacity: kk, transform: `translateY(${(1 - kk) * 20 * k}px)`, ...w.ts.label, lineHeight: 1.1, color: p.ink}}>
-              <span>{r.city}</span>
+            <div key={r.city} data-safe={`neg-${i}`} style={{position: 'absolute', left: w.px(120), right: w.px(120), top: w.px(190) + i * rowH, height: rowH, display: 'flex', justifyContent: 'space-between', alignItems: 'center', opacity: kk, transform: `translateY(${(1 - kk) * 20 * k}px) translateX(${-back * w.px(14)}px)`, ...w.ts.label, lineHeight: 1.1, color: p.ink}}>
+              <span style={{width: w.px(300)}}>{r.city}</span>
+              <div style={{position: 'absolute', left: w.px(310), width: w.px(260), height: rowH * 0.34, borderRadius: w.px(6), overflow: 'hidden'}}>
+                <div style={{width: w.px(260) * mag * fill * (1 - 0.62 * back), height: '100%', borderRadius: w.px(6), background: `linear-gradient(${w.lit}deg, ${p.tax}, ${rgba(p.tax, 0.55)})`, boxShadow: `0 0 ${w.px(18)}px ${rgba(p.tax, 0.5)}`}} />
+              </div>
               <span style={{...w.ts.figure, fontSize: (w.ts.label as {fontSize: number}).fontSize, color: p.taxText}}>{`−${usd(-r.fed_tax_annual)} a year`}</span>
             </div>
           );
