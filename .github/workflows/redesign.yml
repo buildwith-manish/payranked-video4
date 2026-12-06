@@ -42,19 +42,8 @@ jobs:
           PLAN=scripts/redesign_stills.plan.json; if [ -f scripts/redesign_stills.focus.json ]; then PLAN=scripts/redesign_stills.focus.json; fi
           node scripts/redesign_stills.mjs --plan=$PLAN 2>&1 | tee out/redesign/render.log | tail -40
           python3 scripts/redesign_jpg.py out/redesign/png out/redesign/jpg
-          # 1:1 crops of every still (central half, no downscale) so fine detail — motion blur, extrusion, type — can be judged
-          python3 - <<'PY'
-import pathlib
-from PIL import Image
-src, dst = pathlib.Path('out/redesign/png'), pathlib.Path('out/redesign/crop')
-for p in sorted(src.glob('*/*.png')):
-    im = Image.open(p)
-    w, h = im.size
-    box = (int(w * 0.18), int(h * 0.18), int(w * 0.82), int(h * 0.82))
-    out = dst / p.parent.name
-    out.mkdir(parents=True, exist_ok=True)
-    im.crop(box).save(out / f'{p.stem}-crop.png')
-PY
+          # 1:1 crops of every still (central 64 %, no downscale) so fine detail — motion blur, extrusion, type — can be judged
+          python3 scripts/redesign_crop.py out/redesign/png out/redesign/crop
       - name: Motion audit (scenes in scripts/redesign_motion.scenes on push; the dispatch input otherwise)
         if: always()
         continue-on-error: true
