@@ -124,6 +124,13 @@ export const SlabStage: React.FC<{w: World; cam: Cam; fit: Fit; boxes: BoxSpec[]
           <stop offset="0.35" stopColor={mixHex(p.floor, p.base, 0.35)} stopOpacity="0.95" />
           <stop offset="1" stopColor={mixHex(p.floor, p.deep, 0.6)} stopOpacity="1" />
         </linearGradient>
+        <linearGradient id="r3-mfade" gradientUnits="userSpaceOnUse" x1="0" y1={w.H * 0.42} x2="0" y2={w.H * 0.62}>
+          <stop offset="0" stopColor="#000" />
+          <stop offset="1" stopColor="#fff" />
+        </linearGradient>
+        <mask id="r3-mask" maskUnits="userSpaceOnUse" x="0" y="0" width={w.W} height={w.H}>
+          <rect x="0" y="0" width={w.W} height={w.H} fill="url(#r3-mfade)" />
+        </mask>
         <radialGradient id="r3-pool" cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" stopColor={rgba(p.lift, 0.55)} />
           <stop offset="1" stopColor={rgba(p.lift, 0)} />
@@ -151,8 +158,10 @@ export const SlabStage: React.FC<{w: World; cam: Cam; fit: Fit; boxes: BoxSpec[]
           </React.Fragment>
         ))}
       </defs>
+      <g mask="url(#r3-mask)">
       <polygon points={poly([[floor.x0, floor.y0, 0], [floor.x1, floor.y0, 0], [floor.x1, floor.y1, 0], [floor.x0, floor.y1, 0]])} fill="url(#r3-surf)" opacity={floorOpacity} />
       {pool ? <polygon points={poly(ell(pool, (floor.x1 - floor.x0) * 0.32, (floor.y1 - floor.y0) * 0.22))} fill="url(#r3-pool)" opacity={floorOpacity} /> : null}
+      </g>
       {order.map((b) => {
         const foot: V3[] = [[b.x0, b.y0, 0], [b.x1, b.y0, 0], [b.x1, b.y1, 0], [b.x0, b.y1, 0]];
         const cast = foot.map((q) => add(q, mulV(castShift, b.h * 0.8)));

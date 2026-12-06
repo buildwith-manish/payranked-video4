@@ -7,9 +7,9 @@ parts so each session finishes cleanly. Do the first unchecked part. One commit 
 - [x] **Part 1. Setup and safety (P1).** Plan, this file, safety tag check, placeholders check, cleanup log, kit notes.
 - [x] **Part 2a. Scene wiring spike, tokens, first pieces (P2, first half).** Done: `src/redesign/` (scene contract, tokens, Backdrop, HeroNumber, FamilyMark,
   RedesignSequence wired into Root, registry, `takehome` as the proof scene). Stills and checks below.
-- [ ] **Part 2b. 3D world pieces (P2, second half).** Slab, SlabRow, Sliver, Camera, World surface with shadow and depth of field. Extract them from
+- [x] **Part 2b. 3D world pieces (P2, second half).** Slab, SlabRow, Sliver, Camera, World surface with shadow and depth of field. Extract them from
   `src/lookdev/Hook.tsx` (do this as the first step of Part 3, since the hook is their first user).
-- [ ] **Part 3. Hook (P3).** Move LookDev-Hook into the redesign world as the real `hook` scene (fix list in `docs/look-dev/hook-notes.md`: tight end stack,
+- [x] **Part 3. Hook (P3).** Move LookDev-Hook into the redesign world as the real `hook` scene (fix list in `docs/look-dev/hook-notes.md`: tight end stack,
   empty mid-tilt, leader). Stills, checks.
 - [ ] **Part 4. Acts 1 to 2 (P4).** takehome, budget, cities-dots, method. Stills, CI checks.
 - [ ] **Part 5. Act 3 camera path and first half (P5a).** Absolute-time path over ten slab rows; countdown-intro, countdown-10 to countdown-6, countdown-tease.
@@ -19,19 +19,19 @@ parts so each session finishes cleanly. Do the first unchecked part. One commit 
 - [ ] **Part 9. Sound plan and wiring (P7).** docs/redesign/sound-plan.md, kit cue tooling if clean, else cue sheet only.
 - [ ] **Part 10. Final QA and split preview (P8).** kit:release-check, split preview (120 pieces), length about 527 s with audio, squint and remove-the-logo tests.
 
-**Next step: Part 3.** First extract Slab, SlabRow, Sliver and Camera from `src/lookdev/Hook.tsx` into `src/redesign/pieces3d.tsx` (as pure functions of absolute time), then build the real `hook` scene in `src/redesign/scenes/Hook.tsx`, add it to `registry.ts` and to `scripts/redesign_stills.plan.json`.
+**Next step: Part 4 (Acts 1 to 2: budget, cities-dots, method; takehome and hook are built). Previous next step, done:** First extract Slab, SlabRow, Sliver and Camera from `src/lookdev/Hook.tsx` into `src/redesign/pieces3d.tsx` (as pure functions of absolute time), then build the real `hook` scene in `src/redesign/scenes/Hook.tsx`, add it to `registry.ts` and to `scripts/redesign_stills.plan.json`.
 
 ## Checklist (status: placeholder / built / checked)
 - [x] Safety tag `legacy-v1` (exists on origin, points at ba3e476)
 - [x] Placeholders: all 41 scenes are `takeaway` placeholders with id, duration, lines unchanged
 - [x] World tokens: `src/redesign/tokens.ts` (palette, type, key light, springs, settle). 3D pieces: Part 2b.
-- [ ] Hook (Part 3; built in look-dev, checked there: safe area and contrast pass, see docs/look-dev/hook-notes.md)
+- [x] Hook (Part 3): `src/redesign/scenes/Hook.tsx`, stills `docs/redesign/stills/hook/`
 - [ ] 41 scenes (below)
 - [ ] Sound plan
 - [ ] Final QA
 
 ### Act 1
-- [ ] `hook` (9.7 s): built in look-dev (not wired as the real scene yet)
+- [x] `hook` (9.7 s): **built, stills viewed** (real scene, Part 3). Safe area passes, contrast one transient (the dissolve into takehome). Motion not verified
 - [x] `takehome` (3.1 s): **built and checked** (proof scene, Part 2a). Stills `docs/redesign/stills/takehome/`; safe area and contrast pass on 4 frames. Re-check with the Act 1 to 2 stills in Part 4
 - [ ] `budget` (17.1 s): placeholder
 
@@ -114,4 +114,13 @@ original art, one accent per scene, real numbers from data/ only. Render only in
 - Viewed rendered stills: takehome at 1.0 s and 2.5 s (both viewed after the fix; the first render showed an off-centre name line, a tiny family mark and a dull numeral shade, all fixed once). 0.3 s and 1.7 s were not viewed.
 - Not verified: motion (the roll uses the kit's iosEase curve and the numeral settle springs; nothing rendered as video), the `style-check`/`ios-check` stance on the soft hero glow, the rest of the Act 1 to 2 look.
 - Build facts: workflow `.github/workflows/redesign.yml` (ours; QA and Preview untouched) renders stills from `PayRanked-Video4`, runs the kit safe-area and contrast checks on those frames, and publishes to branch `redesign-out`.
+
+## Part 3 results (hook, pieces3d)
+- `src/redesign/pieces3d.tsx`: a real perspective camera (`Cam`, `makeProject`, `pitched`, `fitToRegion`), boxes shaded by one key light (`KEY_LIGHT`), a matte floor fading to the horizon,
+  soft cast shadow plus tight contact shadow, a faint reflection of side faces, per-box depth of field (`dofBlur`). Units are cm; a camera is a pure function of its pose, so a path can be a function of absolute time.
+  `SlabStage` draws a list of `BoxSpec`; `layoutRow` makes a row with widths proportional to values. Slab, SlabRow and Sliver are `BoxSpec` lists built by each scene (no separate component needed).
+- `scenes/Hook.tsx` is the real hook (registered). The tilt is a real camera pitch (44 degrees down to the settled pose), not a 2D squash. Fixed from look-dev: spacing of the end stack, the hero joined to the green sliver by a leader, family mark added, all sizes scale from the 1080p canvas.
+- Checks, run 47608686681 (10 frames): typecheck clean; safe area 0 findings; contrast 1 transient: "left a month." 1.13:1 at 9.67 s, which is the hook being covered by the takehome dissolve (the check sees a half-covered scene).
+- Fixes after viewing: diagonal floor wedges (floor passed behind the camera) fixed by keeping it in front and wide; hard horizon band fixed by running the floor to the horizon. A faint horizon streak behind the numeral was still visible at 9.03 s; a screen-space fade mask was added afterwards and is **not yet viewed**: check hook at 9.03 s in the next render.
+- Not verified: motion; whether the tilt feels right; the empty lower half at about 6.2 s (slabs are still neutral grey there, colours arrive on the spoken words); soft glow vs `kit:style-check`.
 
