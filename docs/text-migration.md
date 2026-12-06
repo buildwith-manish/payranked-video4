@@ -6,8 +6,12 @@ Status key: todo / migrated / checked. Timing never changes: each text keeps its
 
 | File | Current approach | Planned replacement | Status |
 |---|---|---|---|
-| src/redesign/pieces.tsx `HeroNumber`, `rollingText` | gradient-clipped numeral with blurred copies, hand light sweep; counter text from `rollValueAt` rendered as plain text (no odometer, no blur) | `NumberText` (motionBlur on) via adapter `KNumber`; glow as text-shadow; sweep and settle-scale dropped (kit-gaps) | todo |
-| src/redesign/rows.tsx `Say`, `Chrome`, `RankRows` labels | opacity + translateY from `spring()` | `RevealText` lines via adapter `KText` | todo |
+| src/redesign/pieces.tsx `HeroNumber`, `rollingText` | gradient-clipped numeral with blurred copies, hand light sweep; counter text from `rollValueAt` rendered as plain text (no odometer, no blur) | `NumberText` (motionBlur on) via adapter `KNumber`; the lit body is a kit gap (`docs/kit-gaps.md` #1/#2) | todo (17 call sites) |
+| src/redesign/rows.tsx `Say` | opacity + translateY + 30 px rise from `spring()` | `RevealText` per word, kit default blur, `at` is the same start time; `out` keeps the old fade-out (kit gap #3) | **migrated** (16 scenes) |
+| src/redesign/rows.tsx `Chrome` title | opacity + translateY from `spring()` | `RevealText` per word, same `at` | **migrated** (19 scenes) |
+| src/redesign/rows.tsx `RankRows` labels | opacity + translateY from `spring()` | `RevealText` / `NumberText` per call site | todo |
+| src/redesign/text.tsx `KLine`, `KNumber` | new: adapters, seconds -> frames, world tokens -> kit props | — | **added** |
+| src/redesign/clock.tsx `ClockProvider` | new: absolute time + scene start for the kit components | — | **added**, provided per scene in RedesignSequence |
 | src/redesign/act3.tsx | camera and world only; the countdown text sits in CountdownCity/Beats | none here | n/a |
 
 ## Scenes
@@ -53,4 +57,27 @@ Status key: todo / migrated / checked. Timing never changes: each text keeps its
 
 ## Deletions
 
-(none yet)
+(none yet — `Say` and the `Chrome` title path were rewritten in place, not deleted. `rollingText` stays until the last
+`HeroNumber` call site is gone.)
+
+## Progress log
+
+| Step | Commit | What changed |
+|---|---|---|
+| Adapters | `text:` 2a3bf75 | `src/redesign/text.tsx` (`KLine` -> RevealText, `KNumber` -> NumberText with motionBlur), `src/redesign/clock.tsx` (`ClockProvider`), World carries `fps`. |
+| Say + titles | `text:` 2a3bf75 | `Say` takes `at` (scene-local start seconds) instead of a spring value, and renders through `KLine`; `Chrome`'s title renders through `KLine`. All 16 `<Say>` and 19 `Chrome title` call sites updated. Scene geometry, ids, starts and durations untouched. |
+| Theme | `text:` 6ba6dda | The scenes are always inside `ThemeProvider` now: with `finish` off the provider had gone away with the grade, and the kit text components silently rendered nothing (found in the CI stills, not in a sandbox). |
+| Gaps | `text:` 38d06b1 | `docs/kit-gaps.md` written. |
+
+## Next step (start here)
+
+1. Re-render the stills plan and confirm the Say/title lines appear with blur at the mid-animation time and are sharp at the
+   settle time (`docs/text-migration/stills/<scene>/`).
+2. Migrate the hero figures, scene by scene, starting with `Hook` and `IncomeNeeded` (the two biggest counters): replace
+   `rollingText(...)` + `<HeroNumber text={rt.text} .../>` with `KNumber` (`to`, `at`, `duration`, `prefix`, `size={w.ts.hero(1)}`).
+   One commit per scene, and check `docs/kit-gaps.md` #1 first: `NumberText` has no lit body, so the numeral will read flat
+   unless the kit grows a `lit` variant. Decide flat-vs-old before touching 17 scenes.
+3. Then the per-scene labels (the `N labels with hand-written spring opacity/translate` rows below): `KLine` for text,
+   `KNumber` for value labels, one commit per scene.
+4. After all scenes: delete `rollingText`, the `sweep`/`settle` plumbing and the remaining `spring()` text wrappers, and log
+   the deletions above.
