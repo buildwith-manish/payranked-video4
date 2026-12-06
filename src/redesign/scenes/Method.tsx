@@ -43,6 +43,7 @@ export const Method: RedesignScene = ({t, start, theme, layout}) => {
   const tEvery = said('method', 1, L8, 'Every money-left');
   const tFed = said('method', 1, L8, 'federal income');
   const tPay = said('method', 1, L8, 'and payroll');
+  const tTicks = said('method', 0, L7, 'scaled to this year');
   const tNoTax = said('method', 1, L8, 'No state tax');
   const tNoIns = said('method', 1, L8, 'no health insurance');
   const tOrder = said('method', 1, L8, 'This is an order');
@@ -51,8 +52,8 @@ export const Method: RedesignScene = ({t, start, theme, layout}) => {
   const u = (H * 0.5) / GROSS;
   const yb = H * 0.8;
   const cw = W * 0.15;
-  const x1 = W * 0.3 - cw / 2; // income column
-  const x2 = W * 0.54 - cw / 2; // rent + daycare column
+  const x1 = W * 0.34 - cw / 2; // income column
+  const x2 = W * 0.6 - cw / 2; // rent + daycare column
   const rise = spring(local, tInc + 0.05, 1.2);
   const sRent = spring(local, tRent, 0.9);
   const sDay = spring(local, tDay, 0.9);
@@ -90,11 +91,11 @@ export const Method: RedesignScene = ({t, start, theme, layout}) => {
   );
   const chip = (text: string, at: number, y: number) => {
     const a = spring(local, at, 0.6);
-    return <div key={text} data-safe={`chip-${text}`} style={{position: 'absolute', left: W * 0.66, top: y, transform: `translate(0, -50%) translateY(${(1 - a) * 50 * (H / 2160)}px)`, whiteSpace: 'nowrap', opacity: a, ...w.ts.label, lineHeight: 1.1, color: p.ink2}}>{text}</div>;
+    return <div key={text} data-safe={`chip-${text}`} style={{position: 'absolute', left: W * 0.7, top: y, transform: `translate(0, -50%) translateY(${(1 - a) * 50 * (H / 2160)}px)`, whiteSpace: 'nowrap', opacity: a, ...w.ts.label, lineHeight: 1.1, color: p.ink2}}>{text}</div>;
   };
   const stageStyle: React.CSSProperties = {position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: `${W * 0.45}px ${H * 0.55}px`, transform: `translateX(${-exit * W * 1.05}px) scale(${1 + 0.07 * push})`};
   const rankA = (it: RankItem): number => spring(local, tOrder + 0.2 + (it.rankA - 1) * 0.05, 0.6);
-  const sort = spring(local, tBudget - 0.1, 1.0);
+  const sort = spring(local, tOrder + 0.45, 0.75);
   const incomeRoll = roll(local, GROSS, tInc + 0.3, 1.3);
   const capIn = spring(local, 0.3, 0.6);
   const ord = spring(local, tBudget, 0.6);
@@ -108,28 +109,38 @@ export const Method: RedesignScene = ({t, start, theme, layout}) => {
         <div style={{position: 'absolute', left: W * 0.16, width: W * 0.5, top: yb, height: H * 0.02, background: `radial-gradient(ellipse at 50% 0%, ${w.p.deep}, transparent 70%)`, opacity: 0.6}} />
         {/* income slab: take-home part, then the two tax layers on top */}
         <LitBar w={w} x={x1} y={takeTop} width={cw} height={Math.max(w.px(8), TAKE * u * rise)} color={p.neutral} glow={bump(tCensus)} />
-        <LitBar w={w} x={x1 + flyX(pPay, W * 0.14)} y={payY - pPay * H * 0.14} width={cw} height={Math.max(0, payH)} color={taxColor} opacity={1 - 0.15 * pPay} />
-        <LitBar w={w} x={x1 + flyX(pFed, W * 0.2)} y={fedY - pFed * H * 0.2} width={cw} height={Math.max(0, fedH)} color={taxColor} opacity={1 - 0.15 * pFed} />
+        <LitBar w={w} x={x1 - flyX(pPay, W * 0.19)} y={payY - pPay * H * 0.06} width={cw} height={Math.max(0, payH)} color={taxColor} opacity={1 - 0.15 * pPay} />
+        <LitBar w={w} x={x1 - flyX(pFed, W * 0.19)} y={fedY - pFed * H * 0.11} width={cw} height={Math.max(0, fedH)} color={taxColor} opacity={1 - 0.15 * pFed} />
         <div data-safe="family-mark" style={{position: 'absolute', left: x1 + cw / 2, top: incTop - w.px(60), transform: `translate(-50%, ${(1 - spring(local, tKid, 0.5)) * w.px(20)}px)`}}>
           <FamilyMark w={w} t={local} at={tKid} size={w.px(34)} />
         </div>
         {/* rent and daycare stack */}
-        <LitBar w={w} x={x2 + (1 - sRent) * W * 0.4} y={yb - rentH} width={cw} height={rentH} color={p.rent} />
-        <LitBar w={w} x={x2 + (1 - sDay) * W * 0.4} y={stackTop} width={cw} height={dayH} color={p.daycare} glow={bump(tLabor)} />
+        <LitBar w={w} x={x2 + (1 - sRent) * W * 0.75} y={yb - rentH} width={cw} height={rentH} color={p.rent} />
+        <LitBar w={w} x={x2 + (1 - sDay) * W * 0.75} y={stackTop} width={cw} height={dayH} color={p.daycare} glow={bump(tLabor)} />
         {/* the gap: dashed outline, then the green sliver */}
-        <div style={{position: 'absolute', left: x2, width: cw, top: stackTop - gapH, height: gapH, boxSizing: 'border-box', border: `${w.px(3)}px dashed ${mixHex(p.ink2, p.deep, 0.35)}`, borderRadius: w.px(10), opacity: 1 - peeled}} />
+        <div style={{position: 'absolute', left: x2, width: cw, top: stackTop - gapH, height: gapH, boxSizing: 'border-box', border: `${w.px(3)}px dashed ${mixHex(p.ink2, p.deep, 0.35)}`, borderRadius: w.px(10), opacity: gapIn * (1 - peeled)}} />
         <LitBar w={w} x={x2} y={stackTop - gapH} width={cw} height={gapH} color={p.left} opacity={peeled} glow={leftV.k > 1 ? Math.min(1, leftV.k - 1) * 4 : 0} />
+        {/* ruler: scale ticks, staggered in from the floor (beat at 'scaled to this year') */}
+        {[2000, 4000, 6000, 8000].map((v, i) => {
+          const a = spring(local, tTicks + i * 0.4, 0.6);
+          const y = yb - v * u;
+          return (
+            <div key={v} data-safe={`tick-${v}`} style={{position: 'absolute', left: x1 + cw + W * 0.012, top: y, transform: `translate(${(a - 1) * W * 0.03}px, -50%)`, opacity: a, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: W * 0.006, ...w.ts.label, lineHeight: 1, color: p.ink2}}>
+              <div style={{width: W * 0.02, height: w.px(3), background: mixHex(p.ink2, p.deep, 0.4), flex: 'none'}} />{usd(v)}
+            </div>
+          );
+        })}
         {/* labels */}
-        {label('Income', usd(incomeRoll), W * 0.3 - cw / 2 - W * 0.015, (incTop + yb) / 2, p.ink, bump(tCensus), 'right', Math.min(1, rise * 3))}
+        {label('Income', usd(incomeRoll), x1 - W * 0.015, (incTop + yb) / 2, p.ink, bump(tCensus), 'right', Math.min(1, rise * 3))}
         {label('Rent', usd(roll(local, dc.rent_monthly, tRent + 0.15)), x2 + cw + W * 0.02, yb - rentH / 2, p.rentText, 0, 'left', sRent)}
         {label('Daycare', usd(roll(local, dc.daycare_monthly_2025, tDay + 0.15)), x2 + cw + W * 0.02, stackTop + dayH / 2, p.daycareText, bump(tLabor), 'left', sDay)}
-        {label('Left', leftShow, x2 + cw + W * 0.02, stackTop - Math.max(gapH, 1) / 2, p.leftText, 0, 'left', gapIn)}
-        <div data-safe="tax-tag" style={{position: 'absolute', left: x1 + W * 0.26, top: H * 0.24, opacity: Math.min(1, pFed * 3), ...w.ts.label, lineHeight: 1.1, color: p.taxText, whiteSpace: 'nowrap', transform: 'translate(0, -50%)'}}>Tax <span style={{...w.ts.figure, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.1}}>{usd(FED + PAY)}</span></div>
+        {label('Left', peeled > 0.5 ? '' : leftShow, x2 + cw + W * 0.02, stackTop - Math.max(gapH, 1) / 2, p.leftText, 0, 'left', gapIn)}
+        <div data-safe="tax-tag" style={{position: 'absolute', left: x1 - W * 0.19, top: H * 0.285, opacity: Math.min(1, pFed * 3), ...w.ts.label, lineHeight: 1.1, color: p.taxText, whiteSpace: 'nowrap', transform: 'translate(0, -50%)'}}>Tax <span style={{...w.ts.figure, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.1}}>{usd(FED + PAY)}</span></div>
         {chip('State tax: none', tNoTax, H * 0.62)}
         {chip('Health insurance: none', tNoIns, H * 0.7)}
       </div>
       {/* the accent: the sliver's number */}
-      <div data-safe="hero-left" style={{position: 'absolute', left: W * 0.8, top: H * 0.4, transform: `translate(-50%, -50%) translateX(${-exit * W * 1.05}px) scale(${0.92 + 0.08 * Math.min(1.04, leftV.k)})`, opacity: spring(local, tPay + 0.3, 0.6) * (1 - exit)}}>
+      <div data-safe="hero-left" style={{position: 'absolute', left: W * 0.835, top: H * 0.3, transform: `translate(-50%, -50%) translateX(${-exit * W * 1.05}px) scale(${0.92 + 0.08 * Math.min(1.04, leftV.k)})`, opacity: spring(local, tPay + 0.3, 0.6) * (1 - exit)}}>
         <HeroNumber w={w} text={leftV.text} reserve="$316" fontSize={fs} tint="left" sweep={leftV.sweep} />
       </div>
       {/* the closing order */}
