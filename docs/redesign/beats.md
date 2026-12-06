@@ -70,3 +70,95 @@ Longest planned gap: 2.9 s, between Atlanta and Dallas cues, with the step line 
 | 25.0 | "Check what's left" | Rows re-sort forward to money-left order again; Houston lit |
 
 Longest planned gap: 2.6 s (22.1 -> 25.0 has the 23.5 camera beat inside).
+
+## cities-dots (18.8 s) - ten cities as slab pairs, the one that breaks the rule gets the camera
+
+| t (s) | spoken | what moves |
+|---|---|---|
+| 0.7 | (open) | Whole row already in frame: the camera opens wide on all ten pairs, then creeps 4 % closer over 9 s |
+| 2.0 | "10 US cities" | The ten pairs rise 0.11 s apart, left to right |
+| 3.35 | "In 9 of them" | Caption "9 of 10" rises; each rent slab turns blue in turn |
+| 4.41 | "daycare costs more than rent" | The daycare slab of every city crosses its rent slab (heights already show it; the caption lands) |
+| 6.67 | "Only one city" | Camera springs onto Miami (1.3 s); far-away city names step aside |
+| 8.78 | "Two more flip" | Caption hands over to "Two more flip once you look at what's left" |
+| 12.38 | "Stick around" | Camera pulls back off Miami (1.6 s) |
+| 15.54 | "I built a free calculator" | Closing caption rises at the foot |
+
+Names are set on three staggered rows so none collide at any camera distance.
+
+## income-measure (15.1 s) - the same family measured against all renters instead
+
+| t (s) | spoken | what moves |
+|---|---|---|
+| 0.3 | (open) | The green slab grows out of the baseline; the number rolls up to $316 |
+| 1.11 | "swap the income measure" | The label "Families with young kids" slides left out, "All renters in the area" slides in from the right |
+| 2.76 | "use the area" | First measure struck: the slab falls back to the baseline and the number rolls $316 -> $0 |
+| 5.68 | (before "goes negative") | Second measure: the slab descends below the baseline and the number rolls through zero |
+| 7.58 | "goes negative" | The negative slab colours; the arrow and "a month, after tax" land |
+| 9.08 | "about -$129" | A dashed ghost of the family-measure bar slides in beside it, labelled "$316 on the family measure": the loss is legible |
+| 11.36 | "Treat every number" | Closing caption rises |
+
+## do-this (11.3 s) - three cases as plates, each answer slides out from under its plate
+
+| t (s) | spoken | what moves |
+|---|---|---|
+| 0.01 | "No FSA" | Case plate 1 slides in from the left |
+| 1.34 | "Take the credit" | The answer slides out under plate 1; its green rule grows beside it |
+| 2.39 | "FSA available" | Case plate 2 slides in |
+| 5.86 | "still saves you payroll tax" | Answer 2 slides out; rule 1 hands over |
+| 7.84 | "Otherwise" | Case plate 3 slides in |
+| 9.69 | "ask a tax pro" | Answer 3 slides out |
+
+## home-care (18.6 s) - center vs home care per city, Los Angeles the one that costs more
+
+| t (s) | spoken | what moves |
+|---|---|---|
+| 0.5 | "home care" | The ten rows arrive 0.16 s apart, bars growing with them |
+| 1.5 | "a center" | The second bar of each pair (center) grows in |
+| 13.5 | "Los Angeles" | The last row lights; its pair is the only one that turns coral (home care costs more) |
+| 14.3 | "home care costs $122 more" | Closing line rises; the legend has moved under the title so nothing collides |
+| 15.5 | (after the callout) | The rest of the board steps back: every other pair shortens 16 % (spring, 1.3 s) |
+| 17.4 | | A second, smaller step back (10 %) so the last seconds still move |
+
+## next (13.1 s) - the series: four slabs merge into one combined ranking
+
+| t (s) | spoken | what moves |
+|---|---|---|
+| 0.03 | "This is part" | Title; the mark |
+| 1.73 | "Next: what your salary really buys" | Four dashed slots slide in one at a time (0.7 s apart), outlining the combined bar before it exists |
+| 5.78 | "rent," | The rent slab slides into slot 1 |
+| 6.30 | "daycare," | Daycare slab into slot 2 |
+| 6.92 | "state tax" | State tax slab into slot 3 |
+| 7.96 | "everything this video left out" | The neutral slab into slot 4 |
+| 9.58 | "one combined" | The gaps close (spring, 0.9 s) and the four slabs read as one bar; "One combined ranking" |
+| 11.12 | "Subscribe" | Closing line |
+
+## countdown-intro (13.3 s) - the ten rows as a stack, the questions over them
+
+| t (s) | spoken | what moves |
+|---|---|---|
+| 0.34 | "Which city leaves the least" | Question 1 lands (slide + fade) |
+| 3.17 | "Which leaves the most" | Question 2 hands over |
+| 4.57 | "Miami is the one city" | Miami caption; the camera looks down the stack |
+| 5.90 | (same sentence) | The real figure rolls in under the caption: 0 -> 84 %, "of Miami rent, on daycare" (data/final_table.json) |
+| 7.20 | | A rule draws under that number; the Miami row lifts (countdown stage lift) |
+| 8.52 | "Two cities on this list" | Caption hands over |
+| 11.97 | "Keep watching" | Closing caption |
+
+## countdown city family (countdown-10 ... countdown-1) - one city per scene, five callouts
+
+Every city scene keeps its beat list from the Act 3 build (hero roll, leader line, slab labels). Added in this pass, so no sentence leaves the frame still:
+
+- Each callout also lifts that city's daycare slab (spring up 1.2 s, back down) and sends a band of light across the big number, then the number re-settles 3.5 %.
+- Two tail beats after the last callout (+2.3 s and +4.8 s) repeat the lift and the light pass, so a long closing sentence is never a still frame.
+- Callout times (measured): countdown-5 1.93 / 6.48 / 10.54; countdown-4 4.35; countdown-3 1.76 / 3.64 / 8.58; countdown-2 1.61; countdown-1 2.37 / 7.82.
+
+## countdown-flag (11.2 s) - five cities show negative federal tax
+
+| t (s) | spoken | what moves |
+|---|---|---|
+| 0.04 | "One honest flag" | Panel rises |
+| 1.50 | "in five of these cities" | The five cities arrive 0.12 s apart |
+| 3.05 | (same sentence) | A magnitude bar fills under each city, 0.14 s apart (length = the size of the hole, from data/final_table.json) |
+| 5.22 | "That's not an error" | "Not an error:" arrives |
+| 6.32 | "the child tax credit" | The credit ripples back along the bars: each bar pulls back 62 % and the row shifts 14 px, then returns, 0.55 s apart |
