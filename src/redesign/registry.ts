@@ -8,6 +8,7 @@ import {CountdownTease} from './scenes/CountdownTease';
 import {makeCity} from './scenes/CountdownCity';
 import {Hook} from './scenes/Hook';
 import {Method} from './scenes/Method';
+import {RealityWaterfall} from './scenes/RealityWaterfall';
 import {Takehome} from './scenes/Takehome';
 import {Twist} from './scenes/Twist';
 
@@ -33,4 +34,5 @@ export const OWNED: Readonly<Record<string, RedesignScene>> = {
   'countdown-guess': CountdownGuess,
   'countdown-1': makeCity(9),
   twist: Twist,
+  'reality-waterfall': RealityWaterfall,
 };

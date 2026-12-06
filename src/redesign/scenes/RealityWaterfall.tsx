@@ -1,0 +1,96 @@
+// reality-waterfall (23.0 s): the gross column loses a layer. Federal tax peels off, then payroll tax, leaving take-home. Then rent and daycare
+// slide away from the column and only the green sliver ($316) is left on the floor. Heights share one scale (dollars a month).
+// Phrase times are ESTIMATED (src/redesign/voice.ts). Numbers: data/final_table.json (Washington).
+import React from 'react';
+import table from '../../../data/final_table.json';
+import {Backdrop, HeroNumber, fitFontSize, rollingText} from '../pieces';
+import {Chrome, LitBar, Say, driftStyle, usd} from '../rows';
+import {makeWorld, mixHex, rgba, spring} from '../tokens';
+import {said} from '../voice';
+import type {RedesignScene} from '../scene';
+
+const L0 = 'Same family. DC. Married, two kids, standard 2026 rules.';
+const L1 = 'Federal tax: about $2,400. Payroll tax: $7,100. Take-home: just under $7,000 a month.';
+const L2 = 'After rent and daycare: $316 left. Before health insurance. Before food. Before transport.';
+const dc = table.find((r) => r.city === 'Washington');
+if (!dc) throw new Error('reality-waterfall: no Washington row');
+if (Math.round(dc.fed_tax_annual / 100) * 100 !== 2400 || Math.round(dc.fica_annual / 100) * 100 !== 7100 || Math.round(dc.money_left_after_tax) !== 316) throw new Error('reality-waterfall: data no longer matches the script');
+const FED = dc.fed_tax_annual / 12;
+const PAY = dc.fica_annual / 12;
+const GROSS = dc.takehome_monthly + FED + PAY;
+
+export const RealityWaterfall: RedesignScene = ({t, start, theme, layout}) => {
+  const w = makeWorld(theme, layout);
+  const {p, W, H} = w;
+  const k = H / 2160;
+  const local = t - start;
+  const tSame = said('reality-waterfall', 0, L0, 'Same family');
+  const tFed = said('reality-waterfall', 1, L1, 'Federal tax');
+  const tPay = said('reality-waterfall', 1, L1, 'Payroll tax');
+  const tTake = said('reality-waterfall', 1, L1, 'Take-home');
+  const tAfter = said('reality-waterfall', 2, L2, 'After rent and daycare');
+  const tHealth = said('reality-waterfall', 2, L2, 'Before health insurance');
+  const tFood = said('reality-waterfall', 2, L2, 'Before food');
+  const tTrans = said('reality-waterfall', 2, L2, 'Before transport');
+
+  const u = (H * 0.5) / GROSS; // px per dollar a month
+  const yb = H * 0.8;
+  const cx = W / 2;
+  const cw = W * 0.2;
+  const grow = spring(local, tSame, 1.0);
+  const pf = spring(local, tFed, 0.8);
+  const pp = spring(local, tPay, 0.8);
+  const pr = spring(local, tAfter, 0.9);
+  const fade = spring(local, tAfter - 0.1, 0.5);
+  const bracket = spring(local, tTake, 0.6) * (1 - pr);
+  const left = dc.money_left_after_tax;
+  const dayB = yb - u * left; // bottom of daycare while stacked
+  const rentB = dayB - u * dc.daycare_monthly_2025;
+  const payB = rentB - u * dc.rent_monthly;
+  const fedB = payB - u * PAY;
+  const sx = W * 0.27;
+  const blocks: Array<{key: string; x: number; bottom: number; h: number; color: string; op: number}> = [
+    {key: 'left', x: cx - cw / 2, bottom: yb, h: u * left * grow, color: p.left, op: 1},
+    {key: 'day', x: cx - cw / 2 + pr * sx, bottom: dayB + pr * (yb - dayB), h: u * dc.daycare_monthly_2025 * grow, color: p.daycare, op: 1},
+    {key: 'rent', x: cx - cw / 2 - pr * sx, bottom: rentB + pr * (yb - rentB), h: u * dc.rent_monthly * grow, color: p.rent, op: 1},
+    {key: 'pay', x: cx - cw / 2 + pp * sx, bottom: payB, h: u * PAY * grow, color: p.tax, op: 1 - fade},
+    {key: 'fed', x: cx - cw / 2 + pf * sx, bottom: fedB - pf * H * 0.055, h: u * FED * grow, color: p.tax, op: 1 - fade},
+  ];
+  const side = (key: string, name: string, amount: string, at: number, x: number, y: number, color: string, vis: number) => {
+    const a = spring(local, at, 0.6) * vis;
+    return (
+      <div key={key} data-safe={`lab-${key}`} style={{position: 'absolute', left: x, top: y, transform: `translate(0, -50%) translateX(${(1 - a) * 30 * k}px)`, opacity: a, whiteSpace: 'nowrap', lineHeight: 1.05}}>
+        <span style={{...w.ts.label, color}}>{name} </span><span style={{...w.ts.figure, fontSize: (w.ts.label as {fontSize: number}).fontSize}}>{amount}</span>
+      </div>
+    );
+  };
+  const take = rollingText(local, {from: 0, to: dc.takehome_monthly, start: tTake, duration: 0.9, prefix: '$'});
+  const hero = rollingText(local, {from: 0, to: left, start: tAfter + 0.6, duration: 0.7, prefix: '$'});
+  const fs = fitFontSize(w, usd(left), 0.2);
+  const heroIn = spring(local, tAfter + 0.4, 0.6);
+  const chips = [{at: tHealth, text: 'Before health insurance'}, {at: tFood, text: 'Before food'}, {at: tTrans, text: 'Before transport'}];
+  const chip = [...chips].reverse().find((c) => local >= c.at - 0.1);
+  const midY = (b: number, h: number): number => b - h / 2;
+  const colTop = fedB - u * FED;
+  return (
+    <Backdrop w={w}>
+      <div style={driftStyle(w, local)}>
+        <div style={{position: 'absolute', left: cx - cw * 0.8, width: cw * 1.6, top: yb, height: H * 0.02, background: `radial-gradient(ellipse at 50% 0%, ${rgba(p.deep, 0.7)}, ${rgba(p.deep, 0)} 70%)`}} />
+        {blocks.map((b) => <LitBar key={b.key} w={w} x={b.x} y={b.bottom - b.h} width={cw} height={Math.max(b.h, w.px(8))} color={b.color} opacity={b.op} glow={b.key === 'left' ? hero.k : 0} />)}
+      </div>
+      <Chrome w={w} local={local} title="Same family. Washington, DC" />
+      {side('fed', 'Federal tax', `${usd(dc.fed_tax_annual)} a year`, tFed, cx + cw / 2 + pf * sx + W * 0.02, midY(fedB - pf * H * 0.055, u * FED), p.taxText, 1 - fade)}
+      {side('pay', 'Payroll tax', `${usd(dc.fica_annual)} a year`, tPay, cx + cw / 2 + pp * sx + W * 0.02, midY(payB, u * PAY), p.taxText, 1 - fade)}
+      <div data-safe="take" style={{position: 'absolute', left: cx - cw / 2 - W * 0.02, top: (colTop + u * (FED + PAY) + yb) / 2 + H * 0.02, transform: 'translate(-100%, -50%)', textAlign: 'right', whiteSpace: 'nowrap', opacity: bracket, ...w.ts.label, lineHeight: 1.1, color: p.ink2}}>
+        Take-home<br /><span style={{...w.ts.figure, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.1, color: p.ink}}>{`${take.text} a month`}</span>
+      </div>
+      {side('rent', 'Rent', usd(dc.rent_monthly), tAfter + 0.4, cx - cw / 2 - sx - W * 0.02, yb + H * 0.045, p.rentText, 1)}
+      {side('day', 'Daycare', usd(dc.daycare_monthly_2025), tAfter + 0.5, cx + cw / 2 + sx - W * 0.1, yb + H * 0.045, p.daycareText, 1)}
+      <div data-safe="hero-left" style={{position: 'absolute', left: cx, top: H * 0.5, transform: `translate(-50%, -50%) scale(${0.92 + 0.08 * Math.min(1.04, hero.k)})`, opacity: heroIn}}>
+        <HeroNumber w={w} text={hero.text} reserve={usd(left)} fontSize={fs} tint="left" sweep={hero.sweep} />
+      </div>
+      <div data-safe="hero-label" style={{position: 'absolute', left: cx, top: H * 0.5 + fs * 0.62, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.leftText, opacity: heroIn}}>left a month</div>
+      {chip ? <Say w={w} top={H * 0.915} a={spring(local, chip.at, 0.6)} color={p.ink}>{chip.text}</Say> : null}
+    </Backdrop>
+  );
+};
