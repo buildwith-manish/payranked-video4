@@ -4,7 +4,7 @@
 import project from '../../video.project.json';
 
 const vo = project.audio.voiceover;
-const clipSeconds = new Map<string, number>(vo.clips.map((c: {line: string; seconds: number}) => [c.line, c.seconds]));
+const clipSeconds = new Map<string, number>(vo.clips.map((c: {line: string; seconds: number}) => [c.line, c.seconds] as [string, number]));
 const scenes = project.scenes as unknown as Array<{id: string; duration: number; lines: string[]}>;
 
 export const lineWindow = (sceneId: string, idx: number): {start: number; dur: number; end: number} => {
