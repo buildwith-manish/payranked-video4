@@ -33,8 +33,8 @@ export const RealityWaterfall: RedesignScene = ({t, start, theme, layout}) => {
   const tFood = said('reality-waterfall', 2, L2, 'Before food');
   const tTrans = said('reality-waterfall', 2, L2, 'Before transport');
 
-  const u = (H * 0.5) / GROSS; // px per dollar a month
-  const yb = H * 0.8;
+  const u = (H * 0.46) / GROSS; // px per dollar a month
+  const yb = H * 0.74;
   const cx = W * 0.42;
   const cw = W * 0.15;
   const grow = spring(local, tSame, 1.0);
@@ -54,7 +54,7 @@ export const RealityWaterfall: RedesignScene = ({t, start, theme, layout}) => {
     {key: 'day', x: cx - cw / 2 + pr * sx, bottom: dayB + pr * (yb - dayB), h: u * dc.daycare_monthly_2025 * grow, color: p.daycare, op: 1},
     {key: 'rent', x: cx - cw / 2 - pr * sx, bottom: rentB + pr * (yb - rentB), h: u * dc.rent_monthly * grow, color: p.rent, op: 1},
     {key: 'pay', x: cx - cw / 2 + pp * sx, bottom: payB, h: u * PAY * grow, color: p.tax, op: 1 - fade},
-    {key: 'fed', x: cx - cw / 2 + pf * sx, bottom: fedB - pf * H * 0.09, h: u * FED * grow, color: p.tax, op: 1 - fade},
+    {key: 'fed', x: cx - cw / 2 + pf * sx, bottom: fedB - pf * H * 0.08, h: u * FED * grow, color: p.tax, op: 1 - fade},
   ];
   const side = (key: string, name: string, amount: string, at: number, x: number, y: number, color: string, vis: number) => {
     const a = spring(local, at, 0.6) * vis;
@@ -87,7 +87,7 @@ export const RealityWaterfall: RedesignScene = ({t, start, theme, layout}) => {
         {blocks.map((b) => <LitBar key={b.key} w={w} x={b.x} y={b.bottom - b.h} width={cw} height={Math.max(b.h, w.px(8))} color={b.color} opacity={b.op} glow={b.key === 'left' ? hero.k : 0} />)}
       </div>
       <Chrome w={w} local={local} title="Same family. Washington, DC" />
-      {side('fed', 'Federal tax', `${usd(dc.fed_tax_annual)} a year`, tFed, cx + cw / 2 + pf * sx + W * 0.02, midY(fedB - pf * H * 0.09, u * FED), p.taxText, 1 - fade)}
+      {side('fed', 'Federal tax', `${usd(dc.fed_tax_annual)} a year`, tFed, cx + cw / 2 + pf * sx + W * 0.02, midY(fedB - pf * H * 0.08, u * FED), p.taxText, 1 - fade)}
       {side('pay', 'Payroll tax', `${usd(dc.fica_annual)} a year`, tPay, cx + cw / 2 + pp * sx + W * 0.02, midY(payB, u * PAY), p.taxText, 1 - fade)}
       <div data-safe="take" style={{position: 'absolute', left: cx - cw / 2 - W * 0.02, top: (colTop + u * (FED + PAY) + yb) / 2 + H * 0.02, transform: 'translate(-100%, -50%)', textAlign: 'right', whiteSpace: 'nowrap', opacity: bracket, ...w.ts.label, lineHeight: 1.1, color: p.ink2}}>
         Take-home<br /><span style={{...w.ts.figure, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.1, color: p.ink}}>{`${take.text} a month`}</span>
