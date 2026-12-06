@@ -22,8 +22,8 @@ const TAKE = dc.takehome_monthly;
 const GROSS = TAKE + FED + PAY;
 const LEFT = dc.money_left_after_tax;
 if (Math.round(dc.rent_monthly + dc.daycare_monthly_2025 + LEFT) !== Math.round(TAKE)) throw new Error('method: rent + daycare + left is not take-home');
-const BEFORE_TAX_LEFT = GROSS - dc.rent_monthly - dc.daycare_monthly_2025; // 1,110 in data (money_left_2025)
-if (Math.round(BEFORE_TAX_LEFT) !== Math.round(dc.money_left_2025)) throw new Error('method: gap before tax does not match money_left_2025');
+if (Math.abs(GROSS - dc.rent_monthly - dc.daycare_monthly_2025 - dc.money_left_2025) > 2) throw new Error('method: gap before tax does not match money_left_2025'); // data rounds to whole dollars
+const BEFORE_TAX_LEFT = dc.money_left_2025; // 1,110
 const items: RankItem[] = table.map((r, i) => ({id: r.city.toLowerCase().replace(/ /g, '-'), label: r.city, rankA: i + 1, rankB: r.rank_left_after_tax, valA: r.money_left_after_tax, valB: r.money_left_after_tax}));
 
 const roll = (local: number, to: number, at: number, dur = 0.8): number => rollValueAt(local, buildRollSegments({from: 0, to, start: at, duration: dur}));
