@@ -110,8 +110,10 @@ export const IncomeNeeded: RedesignScene = ({t, start, theme, layout}) => {
                 const x2 = xs[i] + bw / 2;
                 return (
                   <>
-                    <div style={{position: 'absolute', left: x1, top: prevTop - w.px(1.5), width: (x2 - x1) * hz, height: w.px(3), background: mixHex(p.ink2, p.deep, 0.3)}} />
-                    <div style={{position: 'absolute', left: x2 - w.px(1.5), top: prevTop, width: w.px(3), height: Math.max(0, (curTop - prevTop) * vt), background: mixHex(p.ink2, p.deep, 0.3)}} />
+                    {/* clearance of 8 px (drawing units) at both ends: the elbow used to start on the previous bar's edge
+                        and finish on the current bar's centre line, so it read as a strike through both bars */}
+                    <div style={{position: 'absolute', left: x1 + w.px(8), top: prevTop - w.px(1.5), width: Math.max(0, (x2 - x1) * hz - w.px(8)), height: w.px(3), background: mixHex(p.ink2, p.deep, 0.3)}} />
+                    <div style={{position: 'absolute', left: x2 - w.px(1.5), top: prevTop, width: w.px(3), height: Math.max(0, (curTop - prevTop) * vt - w.px(8)), background: mixHex(p.ink2, p.deep, 0.3)}} />
                   </>
                 );
               })() : null}
@@ -130,9 +132,12 @@ export const IncomeNeeded: RedesignScene = ({t, start, theme, layout}) => {
           return (
             <>
               <LitBar w={w} x={x} y={base - ghostH * spring(local, tEarn, 0.6) * (1 - sRent)} width={bw} height={ghostH * spring(local, tEarn, 0.6) * (1 - sRent)} color={p.neutral} opacity={0.3} />
-              <LitBar w={w} x={x - (1 - sRent) * W * 0.12} y={rentY} width={bw} height={rentH * sRent} color={rentCol} />
-              <LitBar w={w} x={x - (1 - sDay) * W * 0.12} y={dayTop} width={bw} height={dayH * sDay} color={dayCol} />
-              <LitBar w={w} x={x} y={base - rentH - dayH - otherH * sOther} width={bw} height={otherH * sOther} color={mixHex(p.neutral, col0, merge)} glow={0.8 * spring(local, cue[0], 0.5) * (1 - spring(local, cue[1] - 0.1, 0.5))} />
+              <LitBar w={w} x={x - (1 - sRent) * W * 0.12} y={rentY} width={bw} height={rentH * sRent} color={rentCol} opacity={1 - merge} />
+              <LitBar w={w} x={x - (1 - sDay) * W * 0.12} y={dayTop} width={bw} height={dayH * sDay} color={dayCol} opacity={1 - merge} />
+              <LitBar w={w} x={x} y={base - rentH - dayH - otherH * sOther} width={bw} height={otherH * sOther} color={mixHex(p.neutral, col0, merge)} opacity={1 - merge} glow={0.8 * spring(local, cue[0], 0.5) * (1 - spring(local, cue[1] - 0.1, 0.5))} />
+              {/* once the three costs are one neutral column, draw it as ONE bar: stacking three rounded bars left two seams
+                  at the hero column that every other city (a single LitBar) does not have */}
+              <LitBar w={w} x={x} y={base - (rentH + dayH + otherH) * sOther} width={bw} height={(rentH + dayH + otherH) * sOther} color={mixHex(p.neutral, p.ink, 0.55 * spring(local, cue[0], 0.5) * (1 - spring(local, cue[1] - 0.1, 0.5)))} opacity={merge} glow={0.8 * merge * spring(local, cue[0], 0.5)} />
               <div style={{position: 'absolute', left: x - bw * 0.3, width: bw * 1.6, top: base - rentH - dayH - w.px(1.5), height: w.px(3), background: p.ink, opacity: half * demoA}} />
               {tag('rent', 'Rent', usd(dc.rent_monthly), x + bw + W * 0.015, base - rentH / 2, p.rentText, sRent * (1 - demoOut))}
               {tag('day', 'Daycare', usd(dc.daycare_monthly_2025), x + bw + W * 0.015, base - rentH - dayH / 2, p.daycareText, sDay * (1 - demoOut))}

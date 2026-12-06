@@ -16,7 +16,9 @@ on:
       - '.github/workflows/finish-checks.yml'
 concurrency:
   group: finish-checks
-  cancel-in-progress: true
+  # Never cancel: a push used to kill an in-flight motion audit (60 fps run 47673779219 was cancelled this way).
+  # A newer run now queues behind the one in flight instead of replacing it.
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:

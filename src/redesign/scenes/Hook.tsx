@@ -102,7 +102,9 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
 
       {/* $93,000, flat, then it steps aside */}
       <div data-safe="num-93000" style={{...centred, top: H * 0.43, transform: `translate(-50%, calc(-50% + ${(1 - in93) * 50 * k - outK * 60 * k}px)) scale(${0.96 + 0.04 * in93 - 0.04 * outK})`, opacity: in93 * (1 - outK)}}>
-        <HeroNumeral w={w} value={DATA.annualStated} at={0} duration={0} fontSize={Number(w.ts.hero(1.7).fontSize)} prefix="$" />
+        {/* lit, not invisible: the flat ink fill sat at about 7 % contrast on the navy ground. The lit body (sweep 0, no roll)
+            puts the numeral at ~6:1 against the backdrop while staying quiet next to the $316 hero that follows. */}
+        <HeroNumeral w={w} value={DATA.annualStated} at={0} duration={0} fontSize={Number(w.ts.hero(1.7).fontSize)} prefix="$" sweep={0} />
         <span style={{...w.ts.label, fontSize: slabName, marginLeft: 36 * k}}>a year</span>
       </div>
 
