@@ -1,0 +1,169 @@
+time_s,scene,kind,sound,token
+2.16,hook,number-roll,"soft ticks (number-tick), about 0.9 s","$93,000"
+3.06,hook,landing,"low hit (impact-soft), the settle","$93,000"
+4.39,hook,number-roll,"soft ticks (number-tick), about 0.9 s",$316
+5.29,hook,landing,"low hit (impact-soft), the settle",$316
+8.95,takehome,pull-through,"airy whoosh (soft), enters the next scene",
+11.55,budget,pull-through,"airy whoosh (soft), enters the next scene",
+12.66,budget,number-roll,"soft ticks (number-tick), about 0.9 s","$2,168"
+13.56,budget,landing,"low hit (impact-soft), the settle","$2,168"
+16.47,budget,number-roll,"soft ticks (number-tick), about 0.9 s","$4,474"
+17.37,budget,landing,"low hit (impact-soft), the settle","$4,474"
+23.88,budget,number-roll,"soft ticks (number-tick), about 0.9 s",$316
+24.78,budget,landing,"low hit (impact-soft), the settle",$316
+28.15,cities-dots,pull-through,"airy whoosh (soft), enters the next scene",
+46.45,method,pull-through,"airy whoosh (soft), enters the next scene",
+67.45,countdown-intro,pull-through,"airy whoosh (soft), enters the next scene",
+80.25,countdown-10,pull-through,"airy whoosh (soft), enters the next scene",
+83.81,countdown-10,number-roll,"soft ticks (number-tick), about 0.9 s","$1,813"
+84.71,countdown-10,landing,"low hit (impact-soft), the settle","$1,813"
+85.87,countdown-10,number-roll,"soft ticks (number-tick), about 0.9 s","$1,947"
+86.77,countdown-10,landing,"low hit (impact-soft), the settle","$1,947"
+88.95,countdown-10,number-roll,"soft ticks (number-tick), about 0.9 s","$1,965"
+89.85,countdown-10,landing,"low hit (impact-soft), the settle","$1,965"
+93.55,countdown-9,pull-through,"airy whoosh (soft), enters the next scene",
+97.75,countdown-9,number-roll,"soft ticks (number-tick), about 0.9 s","$1,744"
+98.65,countdown-9,landing,"low hit (impact-soft), the settle","$1,744"
+100.44,countdown-9,number-roll,"soft ticks (number-tick), about 0.9 s","$1,871"
+101.34,countdown-9,landing,"low hit (impact-soft), the settle","$1,871"
+102.78,countdown-9,number-roll,"soft ticks (number-tick), about 0.9 s","$1,882"
+103.68,countdown-9,landing,"low hit (impact-soft), the settle","$1,882"
+103.75,countdown-8,pull-through,"airy whoosh (soft), enters the next scene",
+106.89,countdown-8,number-roll,"soft ticks (number-tick), about 0.9 s","$2,151"
+107.79,countdown-8,landing,"low hit (impact-soft), the settle","$2,151"
+108.92,countdown-8,number-roll,"soft ticks (number-tick), about 0.9 s","$1,799"
+109.82,countdown-8,landing,"low hit (impact-soft), the settle","$1,799"
+117.03,countdown-8,number-roll,"soft ticks (number-tick), about 0.9 s","$1,522"
+117.65,countdown-7,pull-through,"airy whoosh (soft), enters the next scene",
+117.93,countdown-8,landing,"low hit (impact-soft), the settle","$1,522"
+121.5,countdown-7,number-roll,"soft ticks (number-tick), about 0.9 s","$2,433"
+122.4,countdown-7,landing,"low hit (impact-soft), the settle","$2,433"
+127.86,countdown-7,number-roll,"soft ticks (number-tick), about 0.9 s","$1,474"
+128.55,countdown-6,pull-through,"airy whoosh (soft), enters the next scene",
+128.76,countdown-7,landing,"low hit (impact-soft), the settle","$1,474"
+140.61,countdown-6,number-roll,"soft ticks (number-tick), about 0.9 s","$1,393"
+141.05,countdown-tease,pull-through,"airy whoosh (soft), enters the next scene",
+141.51,countdown-6,landing,"low hit (impact-soft), the settle","$1,393"
+146.15,countdown-5,pull-through,"airy whoosh (soft), enters the next scene",
+151.04,countdown-5,number-roll,"soft ticks (number-tick), about 0.9 s","$1,784"
+151.94,countdown-5,landing,"low hit (impact-soft), the settle","$1,784"
+153.97,countdown-5,number-roll,"soft ticks (number-tick), about 0.9 s","$1,237"
+154.87,countdown-5,landing,"low hit (impact-soft), the settle","$1,237"
+156.52,countdown-5,number-roll,"soft ticks (number-tick), about 0.9 s",39%
+157.42,countdown-5,landing,"low hit (impact-soft), the settle",39%
+163.25,countdown-4,pull-through,"airy whoosh (soft), enters the next scene",
+166.13,countdown-4,number-roll,"soft ticks (number-tick), about 0.9 s","$1,194"
+167.03,countdown-4,landing,"low hit (impact-soft), the settle","$1,194"
+172.95,countdown-halfway,pull-through,"airy whoosh (soft), enters the next scene",
+180.95,countdown-3,pull-through,"airy whoosh (soft), enters the next scene",
+187.52,countdown-3,number-roll,"soft ticks (number-tick), about 0.9 s","$1,148"
+188.42,countdown-3,landing,"low hit (impact-soft), the settle","$1,148"
+190.08,countdown-3,number-roll,"soft ticks (number-tick), about 0.9 s",46%
+190.98,countdown-3,landing,"low hit (impact-soft), the settle",46%
+194.45,countdown-2,pull-through,"airy whoosh (soft), enters the next scene",
+200.88,countdown-2,number-roll,"soft ticks (number-tick), about 0.9 s",$875
+201.15,countdown-flag,pull-through,"airy whoosh (soft), enters the next scene",
+201.78,countdown-2,landing,"low hit (impact-soft), the settle",$875
+211.85,countdown-guess,pull-through,"airy whoosh (soft), enters the next scene",
+213.95,countdown-1,pull-through,"airy whoosh (soft), enters the next scene",
+220.19,countdown-1,number-roll,"soft ticks (number-tick), about 0.9 s",$316
+221.09,countdown-1,landing,"low hit (impact-soft), the settle",$316
+222.11,countdown-1,number-roll,"soft ticks (number-tick), about 0.9 s",71%
+223.01,countdown-1,landing,"low hit (impact-soft), the settle",71%
+227.35,twist,pull-through,"airy whoosh (soft), enters the next scene",
+254.75,reality-waterfall,pull-through,"airy whoosh (soft), enters the next scene",
+262.64,reality-waterfall,number-roll,"soft ticks (number-tick), about 0.9 s","$2,400"
+263.54,reality-waterfall,landing,"low hit (impact-soft), the settle","$2,400"
+265.05,reality-waterfall,number-roll,"soft ticks (number-tick), about 0.9 s","$7,100"
+265.95,reality-waterfall,landing,"low hit (impact-soft), the settle","$7,100"
+268.48,reality-waterfall,number-roll,"soft ticks (number-tick), about 0.9 s","$7,000"
+269.38,reality-waterfall,landing,"low hit (impact-soft), the settle","$7,000"
+272.15,reality-waterfall,number-roll,"soft ticks (number-tick), about 0.9 s",$316
+273.05,reality-waterfall,landing,"low hit (impact-soft), the settle",$316
+277.25,reality-check,pull-through,"airy whoosh (soft), enters the next scene",
+280.83,reality-check,number-roll,"soft ticks (number-tick), about 0.9 s","$1,110"
+281.73,reality-check,landing,"low hit (impact-soft), the settle","$1,110"
+284.06,reality-check,number-roll,"soft ticks (number-tick), about 0.9 s",$794
+284.96,reality-check,landing,"low hit (impact-soft), the settle",$794
+285.25,income-measure,pull-through,"airy whoosh (soft), enters the next scene",
+296.24,income-measure,number-roll,"soft ticks (number-tick), about 0.9 s",$129
+297.14,income-measure,landing,"low hit (impact-soft), the settle",$129
+299.85,home-care,pull-through,"airy whoosh (soft), enters the next scene",
+307.97,home-care,number-roll,"soft ticks (number-tick), about 0.9 s",$651
+308.87,home-care,landing,"low hit (impact-soft), the settle",$651
+310.18,home-care,number-roll,"soft ticks (number-tick), about 0.9 s","$579,"
+311.08,home-care,landing,"low hit (impact-soft), the settle","$579,"
+311.51,home-care,number-roll,"soft ticks (number-tick), about 0.9 s",$552
+312.41,home-care,landing,"low hit (impact-soft), the settle",$552
+316.29,home-care,number-roll,"soft ticks (number-tick), about 0.9 s",$122
+317.19,home-care,landing,"low hit (impact-soft), the settle",$122
+317.95,home-care-dc,pull-through,"airy whoosh (soft), enters the next scene",
+322.02,home-care-dc,number-roll,"soft ticks (number-tick), about 0.9 s",$895
+322.92,home-care-dc,landing,"low hit (impact-soft), the settle",$895
+324.85,home-care-dc,number-roll,"soft ticks (number-tick), about 0.9 s","$316,"
+325.75,home-care-dc,landing,"low hit (impact-soft), the settle","$316,"
+326.95,toddler,pull-through,"airy whoosh (soft), enters the next scene",
+335.01,toddler,number-roll,"soft ticks (number-tick), about 0.9 s",$316
+335.91,toddler,landing,"low hit (impact-soft), the settle",$316
+336.51,toddler,number-roll,"soft ticks (number-tick), about 0.9 s",$516
+337.41,toddler,landing,"low hit (impact-soft), the settle",$516
+338.35,toddler,number-roll,"soft ticks (number-tick), about 0.9 s",$875
+339.25,toddler,landing,"low hit (impact-soft), the settle",$875
+339.27,toddler,number-roll,"soft ticks (number-tick), about 0.9 s",$990
+340.17,toddler,landing,"low hit (impact-soft), the settle",$990
+343.75,toddler-savings,pull-through,"airy whoosh (soft), enters the next scene",
+350.5,toddler-savings,number-roll,"soft ticks (number-tick), about 0.9 s",$65
+351.4,toddler-savings,landing,"low hit (impact-soft), the settle",$65
+357.11,toddler-savings,number-roll,"soft ticks (number-tick), about 0.9 s",$296
+358.01,toddler-savings,landing,"low hit (impact-soft), the settle",$296
+358.7,toddler-savings,number-roll,"soft ticks (number-tick), about 0.9 s",$304
+359.6,toddler-savings,landing,"low hit (impact-soft), the settle",$304
+364.25,houston-rank,pull-through,"airy whoosh (soft), enters the next scene",
+370.65,subsidy,pull-through,"airy whoosh (soft), enters the next scene",
+374.79,subsidy,number-roll,"soft ticks (number-tick), about 0.9 s",16%
+375.69,subsidy,landing,"low hit (impact-soft), the settle",16%
+379.26,subsidy,number-roll,"soft ticks (number-tick), about 0.9 s",1.8 million
+380.16,subsidy,landing,"low hit (impact-soft), the settle",1.8 million
+380.9,subsidy,number-roll,"soft ticks (number-tick), about 0.9 s",11.8 million
+381.75,copay-cap,pull-through,"airy whoosh (soft), enters the next scene",
+381.8,subsidy,landing,"low hit (impact-soft), the settle",11.8 million
+386.66,copay-cap,number-roll,"soft ticks (number-tick), about 0.9 s",7%
+387.56,copay-cap,landing,"low hit (impact-soft), the settle",7%
+389.25,fsa-intro,pull-through,"airy whoosh (soft), enters the next scene",
+393.62,fsa-intro,number-roll,"soft ticks (number-tick), about 0.9 s","$7,500"
+394.52,fsa-intro,landing,"low hit (impact-soft), the settle","$7,500"
+402.45,fsa-vs-credit,pull-through,"airy whoosh (soft), enters the next scene",
+405.92,fsa-vs-credit,number-roll,"soft ticks (number-tick), about 0.9 s","$1,474"
+406.82,fsa-vs-credit,landing,"low hit (impact-soft), the settle","$1,474"
+409.49,fsa-vs-credit,number-roll,"soft ticks (number-tick), about 0.9 s","$2,100"
+410.39,fsa-vs-credit,landing,"low hit (impact-soft), the settle","$2,100"
+413.42,fsa-vs-credit,number-roll,"soft ticks (number-tick), about 0.9 s",$626
+413.75,do-this,pull-through,"airy whoosh (soft), enters the next scene",
+414.32,fsa-vs-credit,landing,"low hit (impact-soft), the settle",$626
+424.55,not-advice,pull-through,"airy whoosh (soft), enters the next scene",
+427.05,verdict,pull-through,"airy whoosh (soft), enters the next scene",
+433.45,income-needed,pull-through,"airy whoosh (soft), enters the next scene",
+449.45,income-needed,number-roll,"soft ticks (number-tick), about 0.9 s","$159,400"
+450.35,income-needed,landing,"low hit (impact-soft), the settle","$159,400"
+452.08,income-needed,number-roll,"soft ticks (number-tick), about 0.9 s","$114,400"
+452.98,income-needed,landing,"low hit (impact-soft), the settle","$114,400"
+455.12,income-needed,number-roll,"soft ticks (number-tick), about 0.9 s","$110,700"
+456.02,income-needed,landing,"low hit (impact-soft), the settle","$110,700"
+457.61,income-needed,number-roll,"soft ticks (number-tick), about 0.9 s","$102,500"
+458.51,income-needed,landing,"low hit (impact-soft), the settle","$102,500"
+460.11,income-needed,number-roll,"soft ticks (number-tick), about 0.9 s","$95,800"
+461.01,income-needed,landing,"low hit (impact-soft), the settle","$95,800"
+462.18,income-needed,number-roll,"soft ticks (number-tick), about 0.9 s","$94,800"
+463.08,income-needed,landing,"low hit (impact-soft), the settle","$94,800"
+465.23,income-needed,number-roll,"soft ticks (number-tick), about 0.9 s","$94,700"
+466.13,income-needed,landing,"low hit (impact-soft), the settle","$94,700"
+467.58,income-needed,number-roll,"soft ticks (number-tick), about 0.9 s","$90,200"
+468.48,income-needed,landing,"low hit (impact-soft), the settle","$90,200"
+469.8,income-needed,number-roll,"soft ticks (number-tick), about 0.9 s","$86,800"
+470.7,income-needed,landing,"low hit (impact-soft), the settle","$86,800"
+472.15,income-needed,number-roll,"soft ticks (number-tick), about 0.9 s","$80,000"
+473.05,calculator,pull-through,"airy whoosh (soft), enters the next scene",
+473.05,income-needed,landing,"low hit (impact-soft), the settle","$80,000"
+484.95,next,pull-through,"airy whoosh (soft), enters the next scene",
+497.55,sources,pull-through,"airy whoosh (soft), enters the next scene",
+502.05,end,pull-through,"airy whoosh (soft), enters the next scene",
