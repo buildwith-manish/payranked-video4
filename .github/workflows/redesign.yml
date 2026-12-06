@@ -6,6 +6,11 @@ on:
     branches: [main]
     paths: ['src/redesign/**', 'src/Root.tsx', 'scripts/redesign_*', '.github/workflows/redesign.yml']
   workflow_dispatch:
+    inputs:
+      motion:
+        description: 'Motion audit scenes: "all", a comma list of scene ids, or empty for none'
+        required: false
+        default: ''
 concurrency:
   group: redesign
   cancel-in-progress: true
@@ -28,13 +33,25 @@ jobs:
       - name: Typecheck
         run: npx tsc --noEmit 2>&1 | tee out-tsc.log | tail -60; test ${PIPESTATUS[0]} -eq 0
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - run: pip install pillow
+      - run: pip install pillow numpy
       - name: Render stills
         run: |
           set -o pipefail
           mkdir -p out/redesign
           node scripts/redesign_stills.mjs 2>&1 | tee out/redesign/render.log | tail -40
           python3 scripts/redesign_jpg.py out/redesign/png out/redesign/jpg
+      - name: Motion audit (scenes in scripts/redesign_motion.scenes on push; the dispatch input otherwise)
+        if: always()
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          SC="${{ github.event.inputs.motion }}"
+          if [ -z "$SC" ] && [ -f scripts/redesign_motion.scenes ]; then SC=$(tr -d ' \n' < scripts/redesign_motion.scenes); fi
+          if [ -z "$SC" ]; then echo "motion audit: no scenes requested"; exit 0; fi
+          if [ "$SC" = "all" ]; then SC=""; fi
+          mkdir -p out/motion
+          node scripts/redesign_motion_render.mjs --scenes="$SC" 2>&1 | tee out/motion/render.log | tail -60
+          python3 scripts/redesign_motion_diff.py --md out/motion/motion-audit.md --json out/motion/audit.json | tee out/motion/diff.log
       - name: Safe area and contrast on those frames
         if: always()
         continue-on-error: true
@@ -53,6 +70,7 @@ jobs:
           cp -r out/redesign/jpg /tmp/pub/jpg 2>/dev/null || true
           cp out/redesign/report.json out/redesign/render.log /tmp/pub/ 2>/dev/null || true
           cp -r out/redesign/qa /tmp/pub/qa 2>/dev/null || true
+          mkdir -p /tmp/pub/motion && cp out/motion/motion-audit.md out/motion/audit.json out/motion/meta.json out/motion/render.log /tmp/pub/motion/ 2>/dev/null || true
           cp out-tsc.log /tmp/pub/ 2>/dev/null || true
           cd /tmp/pub && echo "run ${{ github.run_id }} sha ${{ github.sha }}" > RUN.txt && git init -q && git checkout -q -b redesign-out && git add -A
           git commit -qm "redesign: outputs from Actions run ${{ github.run_id }}"
