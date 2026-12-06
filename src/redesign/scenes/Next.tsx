@@ -38,7 +38,8 @@ export const Next: RedesignScene = ({t, start, theme, layout}) => {
       <Chrome w={w} local={local} title="Next in the PayRanked series" mark at={tSeries} />
       <div style={driftStyle(w, local)}>
         {items.map((it, i) => {
-          const a = spring(local, it.at - 0.1, 0.7);
+          const cue = spring(local, it.at - 0.1, 0.7);
+          const a = Math.max(0.28 * spring(local, tSeries + 0.4 + i * 0.12, 0.6), cue);
           const width = (it.w / total) * rowW;
           const x1 = x;
           x += width + gap;

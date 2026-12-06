@@ -27,12 +27,12 @@ export const Calculator: RedesignScene = ({t, start, theme, layout}) => {
     {id: 'daycare', label: 'Daycare', text: `${usd(ex.daycare)} a month`, at: tType + 1.4},
   ];
   const panelIn = spring(local, tPanel - 0.3, 0.8);
-  const pw = W * 0.5;
+  const pw = W * 0.6;
   const px0 = W / 2 - pw / 2;
   const py0 = H * 0.2;
   const rowH = H * 0.095;
   const res = rollingText(local, {from: 0, to: ex.moneyLeft, start: tLeft, duration: 0.9, prefix: '$'});
-  const fs = fitFontSize(w, '$316', 0.14);
+  const fs = fitFontSize(w, '$316', 0.18);
   return (
     <Backdrop w={w}>
       <Chrome w={w} local={local} title="Drop your city in the comments" at={tDrop} />

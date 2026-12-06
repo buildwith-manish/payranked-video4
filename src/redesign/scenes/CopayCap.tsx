@@ -39,7 +39,7 @@ export const CopayCap: RedesignScene = ({t, start, theme, layout}) => {
       <div data-safe="cap" style={{position: 'absolute', left: W * 0.24, top: H * 0.42, transform: `translate(-50%, -50%) scale(${0.92 + 0.08 * Math.min(1.04, land.k)})`, opacity: line * (1 - 0.2 * gone)}}>
         <HeroNumber w={w} text="7%" fontSize={fs} sweep={land.sweep} />
       </div>
-      <div data-safe="cap-label" style={{position: 'absolute', left: W * 0.24, top: H * 0.55, transform: 'translate(-50%, -50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink2, opacity: line}}>of income, the old federal cap</div>
+      <div data-safe="cap-label" style={{position: 'absolute', left: W * 0.24, top: H * 0.61, transform: 'translate(-50%, -50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink2, opacity: line}}>of income, the old federal cap</div>
       <Say w={w} top={H * 0.9} a={spring(local, tStates, 0.6)} color={p.ink}>States decide on their own now.</Say>
     </Backdrop>
   );

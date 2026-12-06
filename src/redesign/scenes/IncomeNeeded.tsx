@@ -26,11 +26,12 @@ export const IncomeNeeded: RedesignScene = ({t, start, theme, layout}) => {
   const {p, W, H} = w;
   const k = H / 2160;
   const local = t - start;
-  const pitch = W * 0.085;
-  const bw = W * 0.06;
+  const pitch = W * 0.09;
+  const bw = W * 0.055;
   const x0 = W / 2 - (pitch * 9 + bw) / 2;
-  const base = H * 0.8;
-  const u = (H * 0.46) / MAX;
+  const base = H * 0.72;
+  const u = (H * 0.4) / MAX;
+  const ghostH = H * 0.03;
   const tTitle = spring(local, 0.2, 0.6);
   const tHalf = said('income-needed', 0, L, 'half your paycheck');
   const half = spring(local, tHalf, 0.6);
@@ -47,22 +48,24 @@ export const IncomeNeeded: RedesignScene = ({t, start, theme, layout}) => {
           const grow = spring(local, at, 1.0);
           const isH = r.label === 'Houston';
           const dim = 1 - 0.55 * hou * (isH ? 0 : 1);
+          const ghost = spring(local, 0.8 + i * 0.12, 0.6);
+          const txDim = 1 - 0.2 * hou * (isH ? 0 : 1);
           const v = rollValueAt(local, buildRollSegments({from: 0, to: r.value, start: at, duration: 0.9}));
           const land = settle(local, at + 0.9);
           const x = x0 + i * pitch;
-          const h = Math.max(w.px(8), r.value * u * grow);
+          const h = Math.max(ghostH * ghost, r.value * u * grow);
           const col = isH ? p.ink : p.neutral;
           const nameX = Math.min(w.safe.left + w.safe.width - w.px(130), Math.max(w.safe.left + w.px(130), x + bw / 2));
           return (
             <React.Fragment key={r.id}>
-              <LitBar w={w} x={x} y={base - h} width={bw} height={h} color={col} opacity={dim * Math.min(1, grow * 4)} glow={isH ? hou : 0} />
-              <div data-safe={`val-${r.id}`} style={{position: 'absolute', left: x + bw / 2, top: base - h - w.px(44) * (1 + 0.04 * Math.max(0, land.k - 1)), transform: 'translate(-50%, -50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink, opacity: Math.min(1, grow * 3) * dim}}>{usd(v)}</div>
-              <div data-safe={`city-${r.id}`} style={{position: 'absolute', left: nameX, top: base + (28 + (i % 2) * 64) * k * 2, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: isH ? p.ink : p.ink2, opacity: Math.min(1, grow * 3)}}>{r.label}</div>
+              <LitBar w={w} x={x} y={base - h} width={bw} height={h} color={col} opacity={dim * (0.3 * ghost + 0.7 * Math.min(1, grow * 4))} glow={isH ? hou : 0} />
+              <div data-safe={`val-${r.id}`} style={{position: 'absolute', left: x + bw / 2, top: base - h - w.px(44) * (1 + 0.04 * Math.max(0, land.k - 1)) - (i % 2) * H * 0.045, transform: 'translate(-50%, -50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink, opacity: Math.min(1, grow * 3) * txDim}}>{usd(v)}</div>
+              <div data-safe={`city-${r.id}`} style={{position: 'absolute', left: nameX, top: base + (28 + (i % 2) * 64) * k * 2, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: isH ? p.ink : p.ink2, opacity: ghost}}>{r.label}</div>
             </React.Fragment>
           );
         })}
       </div>
-      <div data-safe="assumption" style={{position: 'absolute', left: W / 2, top: H * 0.915, transform: `translate(-50%, -50%) translateY(${(1 - half) * w.px(24)}px)`, whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink2, opacity: half}}>Half is our assumption, not a rule.</div>
+      <div data-safe="assumption" style={{position: 'absolute', left: W / 2, top: H * 0.93, transform: `translate(-50%, -50%) translateY(${(1 - half) * w.px(24)}px)`, whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink2, opacity: half}}>Half is our assumption, not a rule.</div>
     </Backdrop>
   );
 };
