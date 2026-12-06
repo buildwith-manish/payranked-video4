@@ -4,6 +4,7 @@ import React from 'react';
 import {FamilyMark} from './pieces';
 import {mixHex, rgba, spring, type World} from './tokens';
 import {dofBlur2d} from './pieces3d';
+import {KLine, toText} from './text';
 
 export const usd = (n: number): string => `${n < 0 ? '−' : ''}$${Math.abs(Math.round(n)).toLocaleString('en-US')}`;
 export const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
@@ -34,14 +35,16 @@ export const Chrome: React.FC<{w: World; local: number; title?: React.ReactNode;
     <>
       {brand ? <div data-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div> : null}
       {mark ? <div style={{position: 'absolute', right: w.safe.right, top: w.safe.top}}><FamilyMark w={w} t={local} at={at} size={w.px(26)} /></div> : null}
-      {title ? <div data-safe="title" style={{position: 'absolute', left: w.W / 2, top: w.H * 0.125, whiteSpace: 'nowrap', textAlign: 'center', transform: `translate(-50%, -50%) translateY(${(1 - a) * 40 * k}px)`, ...w.ts.headline, lineHeight: 1.1, opacity: a}}>{title}</div> : null}
+      {title ? <div data-safe="title"><KLine w={w} top={w.H * 0.125} at={at} text={toText(title)} size={w.ts.headline} color={w.p.ink} /></div> : null}
     </>
   );
 };
 
-/** One line of text centred at a height, rising in on a spring. */
-export const Say: React.FC<{w: World; top: number; a: number; color?: string; children: React.ReactNode; hero?: boolean}> = ({w, top, a, color, children, hero}) => (
-  <div data-safe="say" style={{position: 'absolute', left: w.W / 2, top, whiteSpace: 'nowrap', textAlign: 'center', transform: `translate(-50%, -50%) translateY(${(1 - a) * 30 * (w.H / 2160)}px)`, ...(hero ? w.ts.hero(0.7) : w.ts.headline), lineHeight: 1.1, color: color ?? w.p.ink2, opacity: a}}>{children}</div>
+/** One line of text centred at a height, revealed word by word by the kit (rise + blur on a spring). */
+export const Say: React.FC<{w: World; top: number; at: number; out?: number; color?: string; children: React.ReactNode}> = ({w, top, at, out = 1, color, children}) => (
+  <div data-safe="say">
+    <KLine w={w} top={top} at={at} text={toText(children)} size={w.ts.headline} color={color ?? w.p.ink2} out={out} />
+  </div>
 );
 
 /** A slow constant camera move: the whole stage creeps in so nothing is ever still. */

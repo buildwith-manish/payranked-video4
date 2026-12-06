@@ -48,7 +48,7 @@ export const Subsidy: RedesignScene = ({t, start, theme, layout}) => {
         <HeroNumber w={w} text={`${Math.round(rollV)}%`} reserve="16%" fontSize={fs} sweep={land.sweep} />
       </div>
       <div data-safe="mil" style={{position: 'absolute', left: W * 0.27, top: H * 0.62, transform: `translate(-50%, -50%) translateY(${(1 - mil) * w.px(30)}px)`, textAlign: 'center', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.3, color: p.ink, opacity: mil}}>about 1.8 million<br />of 11.8 million kids</div>
-      <Say w={w} top={H * 0.9} a={spring(local, tBarely, 0.6)} color={p.ink}>Help exists. It barely reaches anyone.</Say>
+      <Say w={w} top={H * 0.9} at={tBarely} color={p.ink}>Help exists. It barely reaches anyone.</Say>
     </Backdrop>
   );
 };

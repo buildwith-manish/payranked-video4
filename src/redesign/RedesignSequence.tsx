@@ -2,6 +2,7 @@
 // every other scene by the kit. The kit sequence is only rendered while a non-owned scene is on screen.
 import React from 'react';
 import {Finish, SceneSequence, ThemeProvider, iosSpring, layoutSceneSequence, type SceneSequenceProps} from 'ios-motion-kit';
+import {ClockProvider} from './clock';
 import {makeWorld} from './tokens';
 import {OWNED} from './registry';
 import type {Layout} from './scene';
@@ -34,7 +35,9 @@ export const RedesignSequence: React.FC<Props> = ({layout = 'landscape', ...prop
     const kout = outTr && next && !OWNED[next.scene.id] ? 1 - clamp01(iosSpring(t - outTr.start, outTr.duration * 0.6)) : 1;
     return (
       <div key={pl.scene.id} style={{position: 'absolute', left: 0, top: 0, width: theme.canvas.width, height: theme.canvas.height, overflow: 'hidden', opacity: kin * kout}}>
-        <Scene id={pl.scene.id} t={t} start={pl.start} end={pl.end} duration={pl.scene.duration} layout={layout} theme={theme} />
+        <ClockProvider t={t} t0={pl.start} fps={theme.canvas.fps}>
+          <Scene id={pl.scene.id} t={t} start={pl.start} end={pl.end} duration={pl.scene.duration} layout={layout} theme={theme} />
+        </ClockProvider>
       </div>
     );
   });

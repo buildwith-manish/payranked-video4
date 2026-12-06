@@ -68,12 +68,12 @@ export const Twist: RedesignScene = ({t, start, theme, layout}) => {
   const mOf = (it: RankItem): number => Math.min(1, Math.max(0, spring(local, tSort + stag(it), 1.0) * (1 - spring(local, tPri + stag(it), 1.0)) + spring(local, tCheck + stag(it), 1.0)));
   const sortedG = Math.min(1, spring(local, tSort, 0.8) * (1 - spring(local, tPri, 0.8)) + spring(local, tCheck, 0.8));
   const calls = [
-    {at: tWash, node: <>{wash.label} is worst on both lists</>},
-    {at: tHou, node: <>{hou.label}: cheapest, yet {ord(hou.rankB)} worst</>},
-    {at: tLA, node: <>{la.label}: {ord(la.rankA)} priciest daycare, only {ord(la.rankB)} worst</>},
-    {at: tPri, node: <>The priciest isn’t always the hardest</>},
-    {at: tChe, node: <>The cheapest isn’t automatically the easiest</>},
-    {at: tCheck, node: <>Check what’s left, not the price tag</>},
+    {at: tWash, node: `${wash.label} is worst on both lists`},
+    {at: tHou, node: `${hou.label}: cheapest, yet ${ord(hou.rankB)} worst`},
+    {at: tLA, node: `${la.label}: ${ord(la.rankA)} priciest daycare, only ${ord(la.rankB)} worst`},
+    {at: tPri, node: 'The priciest isn’t always the hardest'},
+    {at: tChe, node: 'The cheapest isn’t automatically the easiest'},
+    {at: tCheck, node: 'Check what’s left, not the price tag'},
   ];
   const active = [...calls].reverse().find((c) => local >= c.at - 0.1);
   const cs = active ? spring(local, active.at, 0.6) : 0;
@@ -134,7 +134,7 @@ export const Twist: RedesignScene = ({t, start, theme, layout}) => {
       <Chrome w={w} local={local} mark brand />
       <div data-safe="cap-a" style={{...cap, opacity: capIn * (1 - sortedG)}}>Daycare a month, priciest first</div>
       <div data-safe="cap-b" style={{...cap, opacity: sortedG}}>Money left after tax, least first</div>
-      {active ? <Say w={w} top={H * 0.895} a={cs} color={p.ink}>{active.node}</Say> : null}
+      {active ? <Say w={w} top={H * 0.895} at={active.at} color={p.ink}>{active.node}</Say> : null}
     </Backdrop>
   );
 };

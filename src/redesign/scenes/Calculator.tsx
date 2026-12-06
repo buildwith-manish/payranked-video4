@@ -56,7 +56,7 @@ export const Calculator: RedesignScene = ({t, start, theme, layout}) => {
           </div>
         </div>
       </div>
-      <Say w={w} top={H * 0.9} a={spring(local, tLink, 0.6)} color={p.ink}>Link in the description and pinned.</Say>
+      <Say w={w} top={H * 0.9} at={tLink} color={p.ink}>Link in the description and pinned.</Say>
     </Backdrop>
   );
 };

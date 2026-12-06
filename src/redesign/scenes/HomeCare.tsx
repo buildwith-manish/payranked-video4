@@ -71,7 +71,7 @@ export const HomeCare: RedesignScene = ({t, start, theme, layout}) => {
       <div data-safe="legend" style={{position: 'absolute', right: w.safe.right, top: H * 0.155, display: 'flex', gap: W * 0.018, ...w.ts.label, lineHeight: 1}}>
         <span style={{color: p.daycareText}}>■ Center</span><span style={{color: mixHex(home, p.ink, 0.3)}}>■ Home care</span>
       </div>
-      {la ? <Say w={w} top={H * 0.895} a={callK} color={p.ink}>{`Los Angeles: home care costs ${usd(-la.saving)} more`}</Say> : null}
+      {la ? <Say w={w} top={H * 0.895} at={tLa + 0.2} color={p.ink}>{`Los Angeles: home care costs ${usd(-la.saving)} more`}</Say> : null}
     </Backdrop>
   );
 };

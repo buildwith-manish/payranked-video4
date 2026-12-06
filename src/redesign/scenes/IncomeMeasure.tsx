@@ -60,7 +60,7 @@ export const IncomeMeasure: RedesignScene = ({t, start, theme, layout}) => {
       {/* what the first measure gave: the old bar stays as a dashed comparison, so the fall is legible */}
       <div style={{position: 'absolute', left: cx - cw / 2 - cw - W * 0.02 + (1 - spring(local, tNeg + 1.5, 0.8)) * -W * 0.04, top: yb - A * u, width: cw, height: A * u, boxSizing: 'border-box', border: `${w.px(3)}px dashed ${mixHex(p.leftText, p.deep, 0.35)}`, borderRadius: w.px(12), opacity: 0.9 * spring(local, tNeg + 1.5, 0.8)}} />
       <div style={{position: 'absolute', left: cx - cw / 2 - cw - W * 0.02, top: yb + H * 0.052, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1, color: p.ink2, opacity: 0.85 * spring(local, tNeg + 1.7, 0.7)}}>{`on the family measure: ${usd(A)}`}</div>
-      <Say w={w} top={H * 0.895} a={rank} color={p.ink}>A ranking, not a budget</Say>
+      <Say w={w} top={H * 0.895} at={tRank} color={p.ink}>A ranking, not a budget</Say>
     </Backdrop>
   );
 };

@@ -67,7 +67,7 @@ export const Next: RedesignScene = ({t, start, theme, layout}) => {
         })}
         <div data-safe="combined" style={{position: 'absolute', left: W / 2, top: y + barH + H * 0.125, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.headline, lineHeight: 1.1, color: p.ink, opacity: merge}}>One combined ranking</div>
       </div>
-      <Say w={w} top={H * 0.9} a={spring(local, tSub, 0.6)} color={p.ink}>Subscribe so you catch it.</Say>
+      <Say w={w} top={H * 0.9} at={tSub} color={p.ink}>Subscribe so you catch it.</Say>
     </Backdrop>
   );
 };

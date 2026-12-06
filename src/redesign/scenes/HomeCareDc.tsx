@@ -58,7 +58,7 @@ export const HomeCareDc: RedesignScene = ({t, start, theme, layout}) => {
       <div data-safe="hero-left" style={{position: 'absolute', left: W / 2, top: H * 0.28, transform: `translate(-50%, -50%) scale(${0.92 + 0.08 * Math.min(1.04, land.k)})`, opacity: spring(local, tStill - 0.2, 0.6)}}>
         <HeroNumber w={w} text={hero} reserve="$895" fontSize={fs} tint="left" sweep={land.sweep} />
       </div>
-      <Say w={w} top={H * 0.425} a={last} color={p.ink}>{`${dc.city}: still last of 10`}</Say>
+      <Say w={w} top={H * 0.425} at={tLast} color={p.ink}>{`${dc.city}: still last of 10`}</Say>
     </Backdrop>
   );
 };

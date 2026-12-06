@@ -58,7 +58,7 @@ export const FsaVsCredit: RedesignScene = ({t, start, theme, layout}) => {
       <div data-safe="fsa-name" style={{position: 'absolute', left: W * 0.3, top: base + H * 0.04, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.taxText, opacity: gF}}>Dependent Care FSA</div>
       <div data-safe="credit-name" style={{position: 'absolute', left: W * 0.7, top: base + H * 0.04, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.leftText, opacity: gC}}>Child care credit</div>
       <div data-safe="by" style={{position: 'absolute', left: W * 0.5, top: lerp(yTopF, yTopF - H * 0.0, 1) - H * 0.05, transform: `translate(-50%, -50%) scale(${0.9 + 0.1 * Math.min(1.04, lw.k)})`, whiteSpace: 'nowrap', ...w.ts.headline, lineHeight: 1.1, color: p.leftText, opacity: by}}>{`+${usd(help.creditAdvantage)}`}</div>
-      <Say w={w} top={H * 0.915} a={win} color={p.ink}>The credit wins here.</Say>
+      <Say w={w} top={H * 0.915} at={tWins} color={p.ink}>The credit wins here.</Say>
     </Backdrop>
   );
 };

@@ -58,7 +58,7 @@ export const ToddlerSavings: RedesignScene = ({t, start, theme, layout}) => {
           background: `linear-gradient(${w.lit}deg, ${rgba(p.deep, 0.92)}, ${rgba(p.base, 0.92)})`, border: `${w.px(1.5)}px solid ${rgba(p.ink, 0.18)}`, borderRadius: w.px(999), padding: `${w.px(8)}px ${w.px(20)}px`}}>$65 to $304 a month</div>
       </div>
       <Chrome w={w} local={local} title="Saved a month, infant to toddler" />
-      <Say w={w} top={H * 0.895} a={Math.max(small, drop)} color={p.ink}>{drop > small ? 'Houston: 5th worst to 3rd worst' : `Houston: the smallest saving of the 10`}</Say>
+      <Say w={w} top={H * 0.895} at={tHou + 0.8} out={1 - spring(local, tChi - 0.1, 0.5)} color={p.ink}>{drop > small ? 'Houston: 5th worst to 3rd worst' : `Houston: the smallest saving of the 10`}</Say>
     </Backdrop>
   );
 };

@@ -120,7 +120,7 @@ export const RealityWaterfall: RedesignScene = ({t, start, theme, layout}) => {
         <HeroNumber w={w} text={hero.text} reserve={usd(left)} fontSize={fs} tint="left" sweep={hero.sweep} />
       </div>
       <div data-safe="hero-label" style={{position: 'absolute', left: cx, top: H * 0.5 + fs * 0.62, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.leftText, opacity: heroIn}}>left a month</div>
-      {chip ? <Say w={w} top={H * 0.895} a={spring(local, chip.at, 0.6)} color={p.ink}>{chip.text}</Say> : null}
+      {chip ? <Say w={w} top={H * 0.895} at={chip.at} color={p.ink}>{chip.text}</Say> : null}
     </Backdrop>
   );
 };

@@ -47,7 +47,7 @@ export const Verdict: RedesignScene = ({t, start, theme, layout}) => {
         {col(W * 0.73, 'Atlanta', tHi, b, HI, '$1,965')}
       </div>
       <Chrome w={w} local={local} title="Money left after tax: least and most" />
-      <Say w={w} top={H * 0.87} a={spring(local, tCheck, 0.6)} color={p.ink}>Check what’s left, not just the daycare bill.</Say>
+      <Say w={w} top={H * 0.87} at={tCheck} color={p.ink}>Check what’s left, not just the daycare bill.</Say>
     </Backdrop>
   );
 };

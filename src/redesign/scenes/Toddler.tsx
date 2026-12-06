@@ -119,7 +119,7 @@ export const Toddler: RedesignScene = ({t, start, theme, layout}) => {
       })}
       </div>
       <Chrome w={w} local={local} title="Infant or toddler: money left a month" />
-      <Say w={w} top={H * 0.895} a={spring(local, tAll, 0.6)} color={p.ink}>All 10 cities: more money left ▲</Say>
+      <Say w={w} top={H * 0.895} at={tAll} color={p.ink}>All 10 cities: more money left ▲</Say>
     </Backdrop>
   );
 };
