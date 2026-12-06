@@ -48,10 +48,19 @@ export const Say: React.FC<{w: World; top: number; at: number; out?: number; col
 );
 
 /** A slow constant camera move: the whole stage creeps in so nothing is ever still. */
-/** A slow, monotone breathing push over a whole scene: one camera move, spring-eased, tied to the scene's own beat. */
-export const breathe = (w: World, local: number, at = 1.8, amount = 0.02, response = 6): React.CSSProperties => ({
-  position: 'absolute', left: 0, top: 0, width: w.W, height: w.H, transform: `scale(${1 + amount * spring(local, at, response)})`, transformOrigin: '50% 50%',
+/**
+ * A slow push over a whole scene, made of moves that each start on a narration beat. One camera move per scene: the moves are
+ * summed into a single scale, so the viewer reads one continuous push that speeds up on the beat and eases off after it —
+ * a move on the named number, never uniform drift.
+ */
+export const pushStyle = (w: World, local: number, moves: ReadonlyArray<{at: number; amount?: number; response?: number}>): React.CSSProperties => ({
+  position: 'absolute', left: 0, top: 0, width: w.W, height: w.H,
+  transform: `scale(${1 + moves.reduce((a, m) => a + (m.amount ?? 0.02) * spring(local, m.at, m.response ?? 3.6), 0)})`,
+  transformOrigin: '50% 50%',
 });
+
+/** One beat-tied push: shorthand for `pushStyle` with a single move. */
+export const breathe = (w: World, local: number, at = 1.8, amount = 0.02, response = 6): React.CSSProperties => pushStyle(w, local, [{at, amount, response}]);
 
 export const driftStyle = (w: World, local: number, amount = 0.02): React.CSSProperties => ({position: 'absolute', left: 0, top: 0, width: w.W, height: w.H, transform: `scale(${1 - amount * spring(local, 0, 14)})`, transformOrigin: '50% 50%'});
 

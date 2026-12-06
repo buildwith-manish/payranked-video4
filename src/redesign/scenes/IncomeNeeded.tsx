@@ -7,7 +7,7 @@ import React from 'react';
 import need from '../../../data/income_needed.json';
 import table from '../../../data/final_table.json';
 import {Backdrop} from '../pieces';
-import {LitBar, driftStyle, usd} from '../rows';
+import {LitBar, usd, pushStyle} from '../rows';
 import {buildRollSegments, rollValueAt} from 'ios-motion-kit';
 import {makeWorld, mixHex, settle, spring} from '../tokens';
 import {said} from '../voice';
@@ -75,9 +75,10 @@ export const IncomeNeeded: RedesignScene = ({t, start, theme, layout}) => {
 
   return (
     <Backdrop w={w}>
+      <div style={pushStyle(w, local, [{at: tHalf, amount: 0.016}, {at: tOrder, amount: 0.016}])}>
       <div data-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
       <div data-safe="title" style={{position: 'absolute', left: W / 2, top: H * 0.15, textAlign: 'center', whiteSpace: 'nowrap', transform: `translate(-50%, -50%) translateY(${(1 - tTitle) * 40 * k}px)`, ...w.ts.headline, lineHeight: 1.12, opacity: tTitle}}>Income where rent plus daycare<br />is half your gross pay</div>
-      <div style={driftStyle(w, local)}>
+      <div style={{position: 'absolute', inset: 0}}>
         <div style={{position: 'absolute', left: x0 - bw, width: pitch * 9 + bw * 3, top: base, height: w.px(3), background: mixHex(p.ink2, p.deep, 0.5)}} />
         {rows.map((r, i) => {
           const at = cue[i];
@@ -143,6 +144,7 @@ export const IncomeNeeded: RedesignScene = ({t, start, theme, layout}) => {
         <div style={{position: 'absolute', left: ptrX - w.px(14), top: base + w.px(6), width: w.px(28), height: w.px(18), background: p.ink, clipPath: 'polygon(50% 0, 0 100%, 100% 100%)', opacity: ptrA}} />
       </div>
       <div data-safe="assumption" style={{position: 'absolute', left: W / 2, top: H * 0.91, transform: `translate(-50%, -50%) translateX(${(1 - half) * -W * 0.12}px)`, whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink2, opacity: half}}>Half is our assumption, not a rule.</div>
+      </div>
     </Backdrop>
   );
 };

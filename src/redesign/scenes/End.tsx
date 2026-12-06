@@ -31,7 +31,7 @@ export const End: RedesignScene = ({t, start, theme, layout}) => {
   return (
     <Backdrop w={w}>
       <div style={{position: 'absolute', left: cx, top: H * 0.2, transform: 'translateX(-50%)'}}><FamilyMark w={w} t={local} at={0.2} size={w.px(90)} /></div>
-      <div style={breathe(w, local, 2.2, 0.018, 4.5)}>
+      <div style={breathe(w, local, 1.55, 0.022, 3.2)}>
         <LitBar w={w} x={x0} y={y} width={wr} height={barH} color={p.rent} opacity={spring(local, 0.3, 0.7)} />
         <LitBar w={w} x={x0 + wr + w.px(20)} y={y} width={wd} height={barH} color={p.daycare} opacity={spring(local, 0.45, 0.7)} />
         <LitBar w={w} x={x0 + wr + wd + w.px(40)} y={y} width={ws} height={barH} color={p.left} glow={Math.max(0, Math.min(1, land.k))} opacity={spring(local, 0.9, 0.7)} />

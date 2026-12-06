@@ -4,7 +4,7 @@
 import React from 'react';
 import measure from '../../../data/dc_income_measure.json';
 import {Backdrop, HeroNumber, fitFontSize} from '../pieces';
-import {Chrome, LitBar, Say, driftStyle, lerp, usd} from '../rows';
+import {Chrome, LitBar, Say, lerp, usd, pushStyle} from '../rows';
 import {buildRollSegments, rollValueAt} from 'ios-motion-kit';
 import {makeWorld, mixHex, settle, spring} from '../tokens';
 import {said} from '../voice';
@@ -46,7 +46,8 @@ export const IncomeMeasure: RedesignScene = ({t, start, theme, layout}) => {
   const lab: React.CSSProperties = {position: 'absolute', left: cx, whiteSpace: 'nowrap', textAlign: 'center', transform: 'translateX(-50%)', ...w.ts.label, lineHeight: 1.1};
   return (
     <Backdrop w={w}>
-      <div style={driftStyle(w, local)}>
+      <div style={pushStyle(w, local, [{at: tRank + 0.3, amount: 0.022, response: 4.2}])}>
+      <div style={{position: 'absolute', inset: 0}}>
         <div style={{position: 'absolute', left: cx - cw * 0.9, width: cw * 1.8, top: yb - w.px(2), height: w.px(4), borderRadius: w.px(2), background: p.ink2, opacity: 0.7}} />
         <LitBar w={w} x={cx - cw / 2} y={neg ? yb : yb - Math.max(h, w.px(10))} width={cw} height={Math.max(Math.abs(h), w.px(10))} color={color} glow={neg ? 0 : 0.4} />
       </div>
@@ -61,6 +62,7 @@ export const IncomeMeasure: RedesignScene = ({t, start, theme, layout}) => {
       <div style={{position: 'absolute', left: cx - cw / 2 - cw - W * 0.02 + (1 - spring(local, tNeg + 1.5, 0.8)) * -W * 0.04, top: yb - A * u, width: cw, height: A * u, boxSizing: 'border-box', border: `${w.px(3)}px dashed ${mixHex(p.leftText, p.deep, 0.35)}`, borderRadius: w.px(12), opacity: 0.9 * spring(local, tNeg + 1.5, 0.8)}} />
       <div style={{position: 'absolute', left: cx - cw / 2 - cw - W * 0.02, top: yb + H * 0.052, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1, color: p.ink2, opacity: 0.85 * spring(local, tNeg + 1.7, 0.7)}}>{`on the family measure: ${usd(A)}`}</div>
       <Say w={w} top={H * 0.895} at={tRank} color={p.ink}>A ranking, not a budget</Say>
+      </div>
     </Backdrop>
   );
 };

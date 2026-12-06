@@ -4,7 +4,7 @@
 import React from 'react';
 import table from '../../../data/final_table.json';
 import {Backdrop, HeroNumber, fitFontSize, rollingText} from '../pieces';
-import {Chrome, LitBar, Say, driftStyle, usd} from '../rows';
+import {Chrome, LitBar, Say, usd, pushStyle} from '../rows';
 import {makeWorld, mixHex, rgba, spring} from '../tokens';
 import {said} from '../voice';
 import type {RedesignScene} from '../scene';
@@ -94,7 +94,8 @@ export const RealityWaterfall: RedesignScene = ({t, start, theme, layout}) => {
   const colTop = fedB - u * FED;
   return (
     <Backdrop w={w}>
-      <div style={driftStyle(w, local)}>
+      <div style={pushStyle(w, local, [{at: 11.0, amount: 0.022, response: 5}])}>
+      <div style={{position: 'absolute', inset: 0}}>
         <div style={{position: 'absolute', left: cx - cw * 0.8, width: cw * 1.6, top: yb, height: H * 0.02, background: `radial-gradient(ellipse at 50% 0%, ${rgba(p.deep, 0.7)}, ${rgba(p.deep, 0)} 70%)`}} />
         {blocks.map((b) => <LitBar key={b.key} w={w} x={b.x} y={b.bottom - b.h} width={cw} height={Math.max(b.h, w.px(8))} color={b.color} opacity={b.op} glow={b.key === 'left' ? hero.k : 0} />)}
       </div>
@@ -121,6 +122,7 @@ export const RealityWaterfall: RedesignScene = ({t, start, theme, layout}) => {
       </div>
       <div data-safe="hero-label" style={{position: 'absolute', left: cx, top: H * 0.5 + fs * 0.62, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.leftText, opacity: heroIn}}>left a month</div>
       {chip ? <Say w={w} top={H * 0.895} at={chip.at} color={p.ink}>{chip.text}</Say> : null}
+      </div>
     </Backdrop>
   );
 };

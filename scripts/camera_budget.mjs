@@ -16,6 +16,7 @@ const SOURCES = [
   {name: '3d-camera', family: '3d', re: /SlabStage|CountdownStage|actView\(|const cam\s*=/g, move: true},
   {name: 'drift', family: 'push', re: /driftStyle\(/g, move: true},
   {name: 'breathe', family: 'push', re: /\bbreathe\(/g, move: true},
+  {name: 'push', family: 'push', re: /pushStyle\(/g, move: true},
   {name: 'accent-breathe', re: /breatheK|pop\b/g, move: false},
 ];
 /** Files that are not scenes but supply the one shared camera path. */
@@ -29,7 +30,9 @@ for (const file of files) {
   const accents = found.filter((s) => !s.move).map((s) => s.name);
   // Distinct families, not distinct spellings: SlabStage + a spring camera is still one 3D move.
   const families = [...new Set(found.filter((s) => s.move).map((s) => s.family))];
-  rows.push({file, scene: !SHARED.has(file), moves, accents, families});
+  // two pushes are two moves even though they share a family
+  const pushInstances = found.filter((s) => s.family === 'push').reduce((a, s) => a + s.n, 0);
+  rows.push({file, scene: !SHARED.has(file), moves, accents, families, pushInstances});
 }
 
 const w = 26;
@@ -38,7 +41,7 @@ for (const r of rows) {
   if (!r.moves.length && !r.accents.length) continue;
   console.log(`${r.file.padEnd(w)} ${(r.moves.join(', ') || '-').padEnd(34)} ${r.accents.join(', ') || '-'}`);
 }
-const over = rows.filter((r) => r.scene && r.families.length > 1);
+const over = rows.filter((r) => r.scene && (r.families.length > 1 || r.pushInstances > 1));
 console.log(`\n${rows.filter((r) => r.scene).length} scene file(s) scanned; ${over.length} with more than one camera move (families: 3d-camera / push)`);
 for (const r of over) console.log(`OVER BUDGET ${r.file}: ${r.moves.join(', ')}`);
 process.exit(over.length ? 1 : 0);

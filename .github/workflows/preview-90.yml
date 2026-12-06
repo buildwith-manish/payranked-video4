@@ -1,0 +1,62 @@
+name: Preview 90 s (with audio)
+# A 90 s real-time cut of the film, for reviewing feel and sound by eye and ear. Rendered in Actions at half scale with the
+# voiceover, published to the branch `preview-out` together with its measured length. Not a master: it is 960x540, 30 fps.
+on:
+  # on its own first push, so the cut exists without anyone clicking Run
+  push:
+    branches: [finish]
+    paths: ['.github/workflows/preview-90.yml']
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: 'Length in seconds'
+        default: '90'
+concurrency:
+  group: preview-90
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/remotion
+          key: ${{ runner.os }}-remotion-chromium-${{ hashFiles('package-lock.json') }}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Render
+        run: |
+          set -o pipefail
+          FPS=30
+          SECS=${{ github.event.inputs.seconds || 90 }}
+          TO=$(node -p "$FPS * $SECS - 1")
+          mkdir -p out/preview
+          npx remotion render src/index.ts PayRanked-Video4 out/preview/preview-${SECS}s.mp4 \
+            --frames=0-$TO --scale=0.5 --crf=22 --concurrency=4 2>&1 | tail -20
+      - name: Measure (length and audio)
+        run: |
+          F=$(ls out/preview/*.mp4 | head -1)
+          {
+            echo "file: $F"
+            echo "sha: ${{ github.sha }}"
+            ffprobe -v error -show_entries format=duration,size:stream=index,codec_type,codec_name,sample_rate,channels -of default=noprint_wrappers=1 "$F"
+          } | tee out/preview/measure.txt
+      - name: Publish
+        if: always()
+        run: |
+          set -e
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf /tmp/pub && mkdir -p /tmp/pub && cp -r out/preview/* /tmp/pub/ 2>/dev/null || true
+          cd /tmp/pub && echo "run ${{ github.run_id }} sha ${{ github.sha }}" > RUN.txt && git init -q && git checkout -q -b preview-out && git add -A
+          git commit -qm "preview: from run ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" preview-out
