@@ -57,7 +57,7 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
     return {...b, blur: dofBlur(cam, b, focusDist, 2.6 * H / 1080)};
   });
   // the floor stays in front of the camera (y0 > camera y) and is wide enough that its side edges are never on screen
-  const floor = {x0: -3000, x1: 3000, y0: -30, y1: 420};
+  const floor = {x0: -3000, x1: 3000, y0: -30, y1: 4000};
 
   // ---- text layout: start (typography) -> end (slabs revealed) ----
   const headY = mix(H * 0.17, H * 0.105, kHero);
