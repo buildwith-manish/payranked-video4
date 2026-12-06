@@ -90,11 +90,11 @@ const buildWaypoints = (w: World): Waypoint[] => {
     return {cam, fit: fitToRegion(makeProject(cam, W, H), rowCorners(r), region)};
   };
   const S = SCENE_START;
-  const stack = wide(0, 9, [62, -190, 140], [50, 230, 0], 40, reg);
+  const stack = wide(0, 9, [-170, -80, 150], [60, 250, 0], 38, {x: w.safe.left, y: H * 0.26, w: w.safe.width, h: H * 0.62});
   const list: Waypoint[] = [{at: S['countdown-intro'], r: 1, pose: stack, wide: true}];
   const push = (id: string, i: number, r: number) => list.push({at: S[id] - 0.3, r, pose: approach(i), wide: false});
   CITY_SCENES.slice(0, 5).forEach((c, i) => push(c.scene, i, mix(1.3, 1.1, i / 9)));
-  list.push({at: S['countdown-tease'] - 0.3, r: 1.2, pose: wide(5, 9, [50, ROWS[5].y - 170, 120], [50, ROWS[5].y + 170, 0], 38, reg), wide: true});
+  list.push({at: S['countdown-tease'] - 0.3, r: 1.2, pose: wide(5, 9, [-120, ROWS[5].y - 80, 130], [55, ROWS[5].y + 170, 0], 38, {x: w.safe.left, y: H * 0.27, w: w.safe.width, h: H * 0.6}), wide: true});
   push('countdown-5', 5, 1.0);
   push('countdown-4', 6, 0.95);
   list.push({at: S['countdown-halfway'] - 0.3, r: 1.2, pose: wide(6, 9, [50, ROWS[6].y - 160, 110], [50, ROWS[6].y + 160, 0], 38, reg), wide: true});

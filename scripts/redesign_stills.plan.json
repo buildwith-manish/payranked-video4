@@ -1,9 +1,5 @@
 {
-  "countdown-intro": [0.8, 4.0, 8.5, 12.5],
-  "countdown-10": [0.8, 3.0, 6.0, 11.0],
-  "countdown-9": [1.5, 5.0, 9.0],
-  "countdown-8": [1.5, 6.0, 12.0],
-  "countdown-7": [1.5, 5.0, 9.0],
-  "countdown-6": [1.5, 6.0, 11.0],
+  "countdown-intro": [4.0, 8.5, 12.5],
+  "countdown-10": [0.8],
   "countdown-tease": [0.8, 2.5, 4.8]
 }
