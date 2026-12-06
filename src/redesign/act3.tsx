@@ -7,7 +7,7 @@ import {iosSpring} from 'ios-motion-kit';
 import table from '../../data/final_table.json';
 import {SlabStage, dofBlur, fitToRegion, layoutRow, makeProject, mix, type BoxSpec, type Cam, type Fit, type V3} from './pieces3d';
 import {mixHex, type World} from './tokens';
-import {SCENE_START} from './timeline';
+import {SCENE_ORDER, SCENE_START} from './timeline';
 import {said} from './voice';
 
 export const ROW_Y = 60;
@@ -69,7 +69,7 @@ const rowCorners = (r: Row): V3[] => {
 };
 
 interface Pose { cam: Cam; fit: Fit }
-interface Waypoint { at: number; r: number; pose: Pose }
+interface Waypoint { at: number; r: number; pose: Pose; wide: boolean }
 const HEIGHT = [40, 30, 46, 34, 50, 28, 44, 32, 38, 26];
 
 const buildWaypoints = (w: World): Waypoint[] => {
@@ -91,17 +91,17 @@ const buildWaypoints = (w: World): Waypoint[] => {
   };
   const S = SCENE_START;
   const stack = wide(0, 9, [62, -190, 140], [50, 230, 0], 40, reg);
-  const list: Waypoint[] = [{at: S['countdown-intro'], r: 1, pose: stack}];
-  const push = (id: string, i: number, r: number) => list.push({at: S[id] - 0.3, r, pose: approach(i)});
+  const list: Waypoint[] = [{at: S['countdown-intro'], r: 1, pose: stack, wide: true}];
+  const push = (id: string, i: number, r: number) => list.push({at: S[id] - 0.3, r, pose: approach(i), wide: false});
   CITY_SCENES.slice(0, 5).forEach((c, i) => push(c.scene, i, mix(1.3, 1.1, i / 9)));
-  list.push({at: S['countdown-tease'] - 0.3, r: 1.2, pose: wide(5, 9, [50, ROWS[5].y - 170, 120], [50, ROWS[5].y + 170, 0], 38, reg)});
+  list.push({at: S['countdown-tease'] - 0.3, r: 1.2, pose: wide(5, 9, [50, ROWS[5].y - 170, 120], [50, ROWS[5].y + 170, 0], 38, reg), wide: true});
   push('countdown-5', 5, 1.0);
   push('countdown-4', 6, 0.95);
-  list.push({at: S['countdown-halfway'] - 0.3, r: 1.2, pose: wide(6, 9, [50, ROWS[6].y - 160, 110], [50, ROWS[6].y + 160, 0], 38, reg)});
+  list.push({at: S['countdown-halfway'] - 0.3, r: 1.2, pose: wide(6, 9, [50, ROWS[6].y - 160, 110], [50, ROWS[6].y + 160, 0], 38, reg), wide: true});
   push('countdown-3', 7, 0.9);
   push('countdown-2', 8, 0.85);
-  list.push({at: S['countdown-flag'] - 0.3, r: 1.2, pose: wide(8, 9, [50, ROWS[8].y - 150, 100], [50, ROWS[8].y + 150, 0], 38, reg)});
-  list.push({at: S['countdown-guess'] - 0.3, r: 1.0, pose: stack});
+  list.push({at: S['countdown-flag'] - 0.3, r: 1.2, pose: wide(8, 9, [50, ROWS[8].y - 150, 100], [50, ROWS[8].y + 150, 0], 38, reg), wide: true});
+  list.push({at: S['countdown-guess'] - 0.3, r: 1.0, pose: stack, wide: true});
   push('countdown-1', 9, 0.8);
   return list;
 };
@@ -112,28 +112,38 @@ const cache = new WeakMap<World, Waypoint[]>();
 const waypointsFor = (w: World): Waypoint[] => { let l = cache.get(w); if (!l) { l = buildWaypoints(w); cache.set(w, l); } return l; };
 
 /** The camera and lens at absolute time t: the first pose plus every later move, each a spring from its own start (pure function of t). */
-export const actView = (w: World, t: number): {cam: Cam; fit: Fit; P: ReturnType<typeof makeProject>} => {
+export const actView = (w: World, t: number): {cam: Cam; fit: Fit; wide: number; P: ReturnType<typeof makeProject>} => {
   const wp = waypointsFor(w);
   let cam = wp[0].pose.cam;
   let fit = wp[0].pose.fit;
+  let wide = wp[0].wide ? 1 : 0;
   for (let j = 1; j < wp.length; j++) {
     const k = spr(t, wp[j].at, wp[j].r);
     if (k <= 0) break;
     cam = addCam(cam, wp[j - 1].pose.cam, wp[j].pose.cam, k);
+    wide += ((wp[j].wide ? 1 : 0) - (wp[j - 1].wide ? 1 : 0)) * k;
     fit = {sc: fit.sc + (wp[j].pose.fit.sc - wp[j - 1].pose.fit.sc) * k, ox: fit.ox + (wp[j].pose.fit.ox - wp[j - 1].pose.fit.ox) * k, oy: fit.oy + (wp[j].pose.fit.oy - wp[j - 1].pose.fit.oy) * k};
   }
-  return {cam, fit, P: makeProject(cam, w.W, w.H, fit)};
+  return {cam, fit, wide: Math.min(1, Math.max(0, wide)), P: makeProject(cam, w.W, w.H, fit)};
 };
 
 /** The world at absolute time t: rows rise in the intro, take their colours on their own spoken cues. `lift` lifts one row's daycare slab (the tease). */
 export const CountdownStage: React.FC<{w: World; t: number; lift?: {row: number; k: number}}> = ({w, t, lift}) => {
   const {p, H} = w;
-  const {cam, fit} = actView(w, t);
+  const {cam, fit, wide} = actView(w, t);
   const S = SCENE_START;
+  const cur = ROWS.reduce((a, r) => (t >= S[r.scene] - 0.3 ? r.i : a), -1);
+  const guessK = spr(t, S['countdown-guess'] - 0.2, 0.8) * (1 - spr(t, S['countdown-1'] - 0.2, 0.6));
   const focus = Math.hypot(cam.aim[0] - cam.pos[0], cam.aim[1] - cam.pos[1], cam.aim[2] - cam.pos[2]);
   const boxes: BoxSpec[] = [];
   ROWS.forEach((r) => {
-    if (r.y < cam.pos[1] - 20 || r.y > cam.pos[1] + 420) return; // behind the camera or too far away
+    if (r.y < cam.pos[1] - 20 || r.y > cam.pos[1] + 900) return; // behind the camera or too far away
+    // a row leaves when the story moves on from it (the next scene on the timeline); rows ahead sit back as a faint ghost unless the camera is pulled back
+    const nextScene = SCENE_ORDER[SCENE_ORDER.indexOf(r.scene) + 1];
+    const gone = r.i < 9 ? spr(t, S[nextScene] - 0.2, 0.5) : 0;
+    let vis = Math.max(1 - gone, guessK);
+    if (r.i > cur) vis *= mix(0.16, 1, wide);
+    if (vis < 0.02) return;
     const cityStart = S[r.scene];
     const rise = spr(t, S['countdown-intro'] + 1.2 + r.i * 0.18, 0.8);
     const cols = [p.rent, p.daycare, p.tax, p.left];
@@ -141,7 +151,7 @@ export const CountdownStage: React.FC<{w: World; t: number; lift?: {row: number;
     r.x.forEach((x, j) => {
       const ids = ['rent', 'day', 'tax', 'left'];
       const lifted = lift && lift.row === r.i && j === 1 ? 1 + 0.9 * lift.k : 1;
-      const b: BoxSpec = {id: `${r.scene}-${ids[j]}`, x0: x.x0, x1: x.x1, y0: r.y, y1: r.y + DEPTH, h: Math.max(0.05, THICK * rise * lifted), color: mixHex(p.neutral, cols[j], spr(t, keys[j] - 0.3, 0.6)), opacity: Math.min(1, rise * 3)};
+      const b: BoxSpec = {id: `${r.scene}-${ids[j]}`, x0: x.x0, x1: x.x1, y0: r.y, y1: r.y + DEPTH, h: Math.max(0.05, THICK * rise * lifted), color: mixHex(p.neutral, cols[j], spr(t, keys[j] - 0.3, 0.6)), opacity: Math.min(1, rise * 3) * vis};
       boxes.push({...b, blur: dofBlur(cam, b, focus, (2.4 * H) / 1080)});
     });
   });
