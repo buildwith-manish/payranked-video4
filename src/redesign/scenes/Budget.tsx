@@ -1,0 +1,117 @@
+// budget (17.1 s): "Washington, DC: where the month goes". The take-home month is carved into slabs in the order they are said:
+// rent, daycare, and last a thin green sliver. Daycare is twice the rent (a typographic beat), then the hero $316 joins the sliver.
+// Numbers: data/budget_bar.json. Phrase times are ESTIMATED (src/redesign/voice.ts).
+import React from 'react';
+import budget from '../../../data/budget_bar.json';
+import {Backdrop, HeroNumber, fitFontSize, rollingText} from '../pieces';
+import {SlabStage, dofBlur, fitToRegion, layoutRow, lerpCam, makeProject, type BoxSpec, type Cam, type V3} from '../pieces3d';
+import {makeWorld, mixHex, rgba, spring} from '../tokens';
+import {said} from '../voice';
+import type {RedesignScene} from '../scene';
+
+const L4 = 'Rent: $2,168. Daycare for two kids: $4,474. Daycare costs twice the rent.';
+const L5 = "What's actually left, after tax: $316. Before food. Before gas. Before health insurance.";
+const usd = (n: number): string => `$${Math.round(n).toLocaleString('en-US')}`;
+const DEPTH = 24;
+const THICK = 6;
+
+export const Budget: RedesignScene = ({t, start, theme, layout}) => {
+  const w = makeWorld(theme, layout);
+  const {p, W, H} = w;
+  const k = H / 2160;
+  const local = t - start;
+  const {rent, daycare, left} = budget;
+  if (Math.round(rent + daycare + left) !== Math.round(budget.takeHomeMonthly)) throw new Error('budget: bands do not sum to take-home');
+
+  const tRent = said('budget', 0, L4, 'Rent:');
+  const tDay = said('budget', 0, L4, 'Daycare for two');
+  const tTwice = said('budget', 0, L4, 'Daycare costs twice');
+  const tLeft = said('budget', 1, L5, "What's actually left");
+  const tNum = said('budget', 1, L5, '$316');
+  const tFood = said('budget', 1, L5, 'Before food');
+  const tGas = said('budget', 1, L5, 'Before gas');
+  const tIns = said('budget', 1, L5, 'Before health');
+
+  const rise = (at: number) => spring(local, at, 0.7);
+  const kRent = rise(tRent);
+  const kDay = rise(tDay);
+  const kLeft = rise(tLeft + 0.2);
+  const xs = layoutRow([rent, daycare, left], 100, 1.6);
+  const corners: V3[] = [];
+  for (const x of xs) for (const px of [x.x0, x.x1]) for (const py of [0, DEPTH]) for (const pz of [0, THICK]) corners.push([px, py, pz]);
+
+  // camera: wide and drifting, then it moves in toward the sliver when the money left is said
+  const wideA: Cam = {pos: [26, -78, 40], aim: [48, 10, 0], fov: 34};
+  const wideB: Cam = {pos: [38, -72, 38], aim: [54, 10, 0], fov: 34};
+  const close: Cam = {pos: [66, -40, 22], aim: [66, 8, 1], fov: 34};
+  const drift = spring(local, 0, 5);
+  const toClose = spring(local, tLeft - 0.3, 1.5);
+  const cam = lerpCam(lerpCam(wideA, wideB, drift), close, toClose);
+  const region = {x: w.safe.left, y: H * 0.36, w: w.safe.width, h: H * 0.26};
+  const fit = fitToRegion(makeProject(wideA, W, H), corners, region);
+  const P = makeProject(cam, W, H, fit);
+  const focus = Math.hypot(cam.aim[0] - cam.pos[0], cam.aim[1] - cam.pos[1], cam.aim[2] - cam.pos[2]);
+  const specs = [
+    {id: 'rent', k: kRent, color: p.rent, i: 0},
+    {id: 'daycare', k: kDay, color: p.daycare, i: 1},
+    {id: 'left', k: kLeft, color: p.left, i: 2},
+  ];
+  const boxes: BoxSpec[] = specs.map((s) => {
+    const b: BoxSpec = {id: s.id, x0: xs[s.i].x0, x1: xs[s.i].x1, y0: 0, y1: DEPTH, h: Math.max(0.05, THICK * s.k), color: mixHex(p.neutral, s.color, Math.min(1, s.k)), opacity: Math.min(1, s.k * 3)};
+    return {...b, blur: dofBlur(cam, b, focus, (2.4 * H) / 1080)};
+  });
+
+  // typography
+  const title = spring(local, 0.25, 0.6);
+  const twice = spring(local, tTwice, 0.6) * (1 - spring(local, tNum - 0.5, 0.5));
+  const num = rollingText(local, {from: 0, to: left, start: tNum, duration: 0.7, prefix: '$'});
+  const heroFs = fitFontSize(w, usd(left), 0.3);
+  const heroIn = spring(local, tNum - 0.1, 0.6);
+  const centred: React.CSSProperties = {position: 'absolute', left: W / 2, whiteSpace: 'nowrap', textAlign: 'center'};
+  const sliverTop = P([xs[2].x0 + (xs[2].x1 - xs[2].x0) / 2, DEPTH * 0.5, THICK]);
+  const heroBottom = H * 0.3 + heroFs * 0.42;
+  const lead = spring(local, tNum + 0.5, 0.9);
+  const leader = `M ${W / 2} ${heroBottom} C ${W / 2} ${heroBottom + 140 * k}, ${sliverTop.x} ${heroBottom + 60 * k}, ${sliverTop.x} ${sliverTop.y}`;
+  const before = [{at: tFood, s: 'Before food.'}, {at: tGas, s: 'Before gas.'}, {at: tIns, s: 'Before health insurance.'}];
+  const slabName = 96 * k;
+  const slabAmount = (w.ts.figure as {fontSize: number}).fontSize * 1.08;
+  const labelFade = 1 - toClose * 0.85;
+
+  return (
+    <Backdrop w={w}>
+      <SlabStage w={w} cam={cam} fit={fit} boxes={boxes} floor={{x0: -3000, x1: 3000, y0: -30, y1: 4000}} pool={[45, DEPTH * 0.5, 0]} unitPx={k * 2} />
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{position: 'absolute', left: 0, top: 0}}>
+        <path d={leader} fill="none" stroke={rgba(p.leftText, 0.9)} strokeWidth={5 * k} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - lead} />
+        <circle cx={sliverTop.x} cy={sliverTop.y} r={16 * k} fill={p.leftText} opacity={lead} />
+      </svg>
+      <div data-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
+      <div data-safe="title" style={{...centred, top: H * 0.1, transform: `translate(-50%, calc(-50% + ${(1 - title) * 40 * k}px))`, ...w.ts.headline, lineHeight: 1.1, opacity: title}}>Washington, DC: where the month goes</div>
+
+      {/* "twice the rent" beat, then the hero $316 takes the same place */}
+      <div data-safe="twice" style={{...centred, top: H * 0.25, transform: `translate(-50%, -50%) scale(${0.94 + 0.06 * twice})`, opacity: twice}}>
+        <span style={{...w.ts.hero(1.1), color: p.daycareText}}>2×</span>
+        <span style={{...w.ts.headline, color: p.ink2, marginLeft: 40 * k}}>the rent</span>
+      </div>
+      <div data-safe="hero-316" style={{...centred, top: H * 0.27, transform: `translate(-50%, -50%) scale(${0.92 + 0.08 * Math.min(1.04, num.k)})`, opacity: heroIn}}>
+        <HeroNumber w={w} text={num.text} reserve={usd(left)} fontSize={heroFs} tint="left" sweep={num.sweep} />
+      </div>
+
+      {specs.slice(0, 2).map((s) => {
+        const front = P([(xs[s.i].x0 + xs[s.i].x1) / 2, 0, 0]);
+        return (
+          <div key={s.id} data-safe={`label-${s.id}`} style={{position: 'absolute', left: front.x, top: front.y + 36 * k, transform: `translate(-50%, ${(1 - s.k) * 30 * k}px)`, opacity: s.k * labelFade, textAlign: 'center', whiteSpace: 'nowrap'}}>
+            <div style={{...w.ts.label, fontSize: slabName, lineHeight: 1.1, color: p.ink2}}>{s.id === 'rent' ? 'Rent' : 'Daycare'}</div>
+            <div style={{...w.ts.figure, fontSize: slabAmount, lineHeight: 1.05}}>{usd(s.id === 'rent' ? rent : daycare)}</div>
+          </div>
+        );
+      })}
+
+      <div data-safe="before" style={{position: 'absolute', left: w.safe.left, width: w.safe.width, top: H * 0.86, display: 'flex', justifyContent: 'center', gap: 56 * k}}>
+        {before.map((b) => {
+          const kk = spring(local, b.at, 0.5);
+          return <div key={b.s} style={{...w.ts.after, lineHeight: 1.1, whiteSpace: 'nowrap', opacity: kk, transform: `translateY(${(1 - kk) * 36 * k}px)`}}>{b.s}</div>;
+        })}
+      </div>
+    </Backdrop>
+  );
+};

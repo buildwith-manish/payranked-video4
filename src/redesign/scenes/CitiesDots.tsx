@@ -1,0 +1,103 @@
+// cities-dots (18.8 s): the same family in 10 US cities. Each city is a pair of bars, rent (blue) beside daycare (coral), height = dollars a month.
+// Daycare is taller in 9 of 10. Miami flips: the camera finds it and its pair is the only one left lit. Numbers: data/final_table.json.
+// Phrase times are ESTIMATED (src/redesign/voice.ts). Act 2 opens with the family mark.
+import React from 'react';
+import table from '../../../data/final_table.json';
+import {Backdrop, FamilyMark} from '../pieces';
+import {SlabStage, dofBlur, fitToRegion, lerpCam, makeProject, type BoxSpec, type Cam, type V3} from '../pieces3d';
+import {makeWorld, mixHex, spring} from '../tokens';
+import {said} from '../voice';
+import type {RedesignScene} from '../scene';
+
+const L = "I ran this same family through 10 US cities. In 9 of them, daycare costs more than rent. Only one city breaks that rule. Two more flip the story completely once you look at what's left. Stick around — I'll show you what actually helps, and I built a free calculator so you can run your own city.";
+const PITCH = 10;
+const BAR = 3.6;
+const MAXH = 42;
+
+export const CitiesDots: RedesignScene = ({t, start, theme, layout}) => {
+  const w = makeWorld(theme, layout);
+  const {p, W, H} = w;
+  const k = H / 2160;
+  const local = t - start;
+  const rows = [...table].sort((a, b) => b.daycare_monthly_2025 - a.daycare_monthly_2025);
+  const more = rows.filter((r) => r.daycare_monthly_2025 > r.rent_monthly).length;
+  const flips = rows.filter((r) => r.daycare_monthly_2025 <= r.rent_monthly);
+  if (rows.length !== 10 || more !== 9 || flips.length !== 1) throw new Error('cities-dots: data no longer says 9 of 10');
+  const maxV = Math.max(...rows.map((r) => r.daycare_monthly_2025));
+  const mi = rows.findIndex((r) => r.city === flips[0].city);
+  const miami = rows[mi];
+
+  const tTen = said('cities-dots', 0, L, '10 US cities');
+  const tNine = said('cities-dots', 0, L, 'In 9 of them');
+  const tOne = said('cities-dots', 0, L, 'Only one city');
+  const tTwo = said('cities-dots', 0, L, 'Two more flip');
+  const tStick = said('cities-dots', 0, L, 'Stick around');
+  const tCalc = said('cities-dots', 0, L, 'I built a free calculator');
+
+  const mx = mi * PITCH + BAR + 0.1;
+  const wide: Cam = {pos: [48, -118, 62], aim: [48, 0, 12], fov: 32};
+  const wide2: Cam = {pos: [56, -112, 58], aim: [50, 0, 12], fov: 32};
+  const onMiami: Cam = {pos: [mx + 6, -68, 26], aim: [mx, 0, 10], fov: 32};
+  const pull: Cam = {pos: [50, -126, 66], aim: [50, 0, 12], fov: 32};
+  const toMiami = spring(local, tOne - 0.2, 1.3);
+  const back = spring(local, tStick - 0.3, 1.6);
+  const cam = lerpCam(lerpCam(lerpCam(wide, wide2, spring(local, 0, 6)), onMiami, toMiami), pull, back);
+  const corners: V3[] = [];
+  for (let i = 0; i < 10; i++) for (const px of [i * PITCH, i * PITCH + 2 * BAR + 0.2]) for (const py of [0, BAR]) for (const pz of [0, MAXH]) corners.push([px, py, pz]);
+  const fit = fitToRegion(makeProject(wide, W, H), corners, {x: w.safe.left, y: H * 0.3, w: w.safe.width, h: H * 0.36});
+  const P = makeProject(cam, W, H, fit);
+  const focus = Math.hypot(cam.aim[0] - cam.pos[0], cam.aim[1] - cam.pos[1], cam.aim[2] - cam.pos[2]);
+  const dim = toMiami * (1 - back);
+  const boxes: BoxSpec[] = [];
+  rows.forEach((r, i) => {
+    const kr = spring(local, tTen + i * 0.11, 0.7);
+    const isM = i === mi;
+    const op = Math.min(1, kr * 3) * (isM ? 1 : 1 - 0.7 * dim);
+    const mk = (id: string, x0: number, v: number, col: string): BoxSpec => {
+      const b: BoxSpec = {id: `${id}-${i}`, x0, x1: x0 + BAR, y0: 0, y1: BAR, h: Math.max(0.05, (v / maxV) * MAXH * kr), color: mixHex(p.neutral, col, Math.min(1, kr)), opacity: op};
+      return {...b, blur: dofBlur(cam, b, focus, (2.4 * H) / 1080)};
+    };
+    boxes.push(mk('rent', i * PITCH, r.rent_monthly, p.rent), mk('day', i * PITCH + BAR + 0.2, r.daycare_monthly_2025, p.daycare));
+  });
+
+  const title = spring(local, 0.2, 0.6);
+  const nine = spring(local, tNine, 0.6) * (1 - spring(local, tOne - 0.1, 0.5));
+  const one = spring(local, tOne + 0.2, 0.6) * (1 - back);
+  const two = spring(local, tTwo, 0.6) * (1 - spring(local, tStick - 0.1, 0.5));
+  const calc = spring(local, tCalc - 0.3, 0.6);
+  const centred: React.CSSProperties = {position: 'absolute', left: W / 2, whiteSpace: 'nowrap', textAlign: 'center'};
+  const rise = (kk: number, d = 40) => `translateY(${(1 - kk) * d * k}px)`;
+
+  return (
+    <Backdrop w={w}>
+      <SlabStage w={w} cam={cam} fit={fit} boxes={boxes} floor={{x0: -3000, x1: 3000, y0: -30, y1: 4000}} pool={[48, 2, 0]} unitPx={k * 2} />
+      <div data-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
+      <div style={{position: 'absolute', right: w.safe.right, top: w.safe.top}}><FamilyMark w={w} t={local} at={0.2} size={w.px(26)} /></div>
+      <div data-safe="title" style={{...centred, top: H * 0.1, transform: `translate(-50%, -50%) ${rise(title)}`, ...w.ts.headline, lineHeight: 1.1, opacity: title}}>The same family, 10 US cities</div>
+
+      <div data-safe="nine" style={{...centred, top: H * 0.2, transform: `translate(-50%, -50%) ${rise(nine)}`, opacity: nine}}>
+        <span style={{...w.ts.hero(0.9), color: p.daycareText}}>9 of 10</span>
+        <span style={{...w.ts.headline, color: p.ink2, marginLeft: 36 * k}}>daycare costs more than rent</span>
+      </div>
+      <div data-safe="one" style={{...centred, top: H * 0.2, transform: `translate(-50%, -50%) ${rise(one)}`, opacity: one}}>
+        <span style={{...w.ts.hero(0.9), color: p.rentText}}>{miami.city}</span>
+        <span style={{...w.ts.headline, color: p.ink2, marginLeft: 36 * k}}>{`daycare is ${Math.round(miami.daycare_pct_of_rent_2025)}% of rent`}</span>
+      </div>
+      <div data-safe="two" style={{...centred, top: H * 0.2, transform: `translate(-50%, -50%) ${rise(two)}`, ...w.ts.headline, color: p.ink, opacity: two}}>Two more flip once you look at what’s left</div>
+      <div data-safe="calc" style={{...centred, top: H * 0.86, transform: `translate(-50%, -50%) ${rise(calc)}`, ...w.ts.headline, color: p.ink2, opacity: calc}}>A free calculator to run your own city</div>
+
+      {/* city names at 36 px (1080p) or more, staggered on two rows so none collide */}
+      {rows.map((r, i) => {
+        const front = P([i * PITCH + BAR + 0.1, 0, 0]);
+        const kr = spring(local, tTen + i * 0.11 + 0.2, 0.6);
+        const isM = i === mi;
+        return (
+          <div key={r.city} data-safe={`city-${i}`} style={{position: 'absolute', left: front.x, top: front.y + (28 + (i % 2) * 64) * k, transform: 'translateX(-50%)', ...w.ts.label, lineHeight: 1.1, whiteSpace: 'nowrap', color: isM ? p.ink : p.ink2, opacity: kr * (isM ? 1 : 1 - 0.65 * dim)}}>{r.city}</div>
+        );
+      })}
+      <div data-safe="legend" style={{position: 'absolute', left: w.safe.left, bottom: H * 0.04, display: 'flex', gap: 48 * k, ...w.ts.label, lineHeight: 1}}>
+        <span style={{color: p.rentText}}>■ Rent</span><span style={{color: p.daycareText}}>■ Daycare</span>
+      </div>
+    </Backdrop>
+  );
+};
