@@ -19,32 +19,36 @@ export const RedesignSequence: React.FC<Props> = ({layout = 'landscape', ...prop
   const live = active.length ? active : [t < placements[0].start ? placements[0] : last];
   const needKit = live.some((p) => !OWNED[p.scene.id]);
   const bg = makeWorld(theme, layout).p.deep;
-  const grade = props.finish && props.finish !== 'off' ? props.finish : 'light';
+  // 'off' means off: no grade, no grain, no dither. Only an absent value falls back to 'light'.
+  const grade = props.finish ?? 'light';
+  const owned = live.map((pl) => {
+    const Scene = OWNED[pl.scene.id];
+    if (!Scene) return null;
+    const i = placements.indexOf(pl);
+    const prev = placements[i - 1];
+    const next = placements[i + 1];
+    const inTr = prev?.transition;
+    const outTr = pl.transition;
+    // a dissolve in over the previous scene; a dissolve out only when the next scene is not ours (an owned neighbour covers us)
+    const kin = inTr ? clamp01(iosSpring(t - pl.start, inTr.duration * 0.6)) : 1;
+    const kout = outTr && next && !OWNED[next.scene.id] ? 1 - clamp01(iosSpring(t - outTr.start, outTr.duration * 0.6)) : 1;
+    return (
+      <div key={pl.scene.id} style={{position: 'absolute', left: 0, top: 0, width: theme.canvas.width, height: theme.canvas.height, overflow: 'hidden', opacity: kin * kout}}>
+        <Scene id={pl.scene.id} t={t} start={pl.start} end={pl.end} duration={pl.scene.duration} layout={layout} theme={theme} />
+      </div>
+    );
+  });
   return (
     <>
       {needKit ? <SceneSequence {...props} /> : <div style={{position: 'absolute', inset: 0, background: bg}} />}
       {live.length ? (
-      <ThemeProvider theme={theme}>
-        <Finish level={grade} dither="banding-safe" frame={frame} style={{position: 'absolute', inset: 0}}>
-      {live.map((pl) => {
-        const Scene = OWNED[pl.scene.id];
-        if (!Scene) return null;
-        const i = placements.indexOf(pl);
-        const prev = placements[i - 1];
-        const next = placements[i + 1];
-        const inTr = prev?.transition;
-        const outTr = pl.transition;
-        // a dissolve in over the previous scene; a dissolve out only when the next scene is not ours (an owned neighbour covers us)
-        const kin = inTr ? clamp01(iosSpring(t - pl.start, inTr.duration * 0.6)) : 1;
-        const kout = outTr && next && !OWNED[next.scene.id] ? 1 - clamp01(iosSpring(t - outTr.start, outTr.duration * 0.6)) : 1;
-        return (
-          <div key={pl.scene.id} style={{position: 'absolute', left: 0, top: 0, width: theme.canvas.width, height: theme.canvas.height, overflow: 'hidden', opacity: kin * kout}}>
-            <Scene id={pl.scene.id} t={t} start={pl.start} end={pl.end} duration={pl.scene.duration} layout={layout} theme={theme} />
-          </div>
-        );
-      })}
-        </Finish>
-      </ThemeProvider>
+        grade === 'off' ? (
+          <div style={{position: 'absolute', inset: 0}}>{owned}</div>
+        ) : (
+          <ThemeProvider theme={theme}>
+            <Finish level={grade} dither="banding-safe" frame={frame} style={{position: 'absolute', inset: 0}}>{owned}</Finish>
+          </ThemeProvider>
+        )
       ) : null}
     </>
   );

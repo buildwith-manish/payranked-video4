@@ -81,7 +81,8 @@ export const RankRows: React.FC<{
         const bh = barH * (lift ? lift(it) : 1);
         const len = Math.max(w.px(12), lerp((it.valA / maxA) * barMax, (it.valB / maxB) * barMax, s) * Math.min(1, a) * rg);
         // defocus, don't dim: a row away from the one being talked about takes depth-of-field blur, the same measure as dofBlur
-        const blurPx = dofBlur2d(h, 1, 2.4 * focus);
+        // cap is 4 px at 1080p, in world px like every other measurement, so it scales with the canvas
+        const blurPx = dofBlur2d(h, 1, Math.max(0, 4 * (w.H / 1080) * focus));
         const op = a * (1 - 0.3 * focus * (1 - h));
         const opT = a * (1 - 0.16 * focus * (1 - h));
         const row: React.CSSProperties = {position: 'absolute', top: cy, transform: 'translateY(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, opacity: opT, filter: blurPx > 0.01 ? `blur(${blurPx}px)` : undefined};

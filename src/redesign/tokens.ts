@@ -15,6 +15,8 @@ export interface World {
   px: (n: number) => number;
   W: number;
   H: number;
+  /** Composition frame rate, for kit text components that take a frame number. */
+  fps: number;
   safe: ReturnType<typeof safeRect>;
   /** CSS gradient angle (deg) of surfaces lit by the key light. */
   lit: number;
@@ -34,6 +36,7 @@ export const makeWorld = (theme: Theme, layout: Layout = 'landscape'): World => 
     theme, layout, p,
     px: (n) => px(theme, n),
     W: theme.canvas.width, H: theme.canvas.height,
+    fps: theme.canvas.fps,
     safe: safeRect(theme, 'title'),
     lit: glassAngleDeg(look),
     cast: shadowOffset(look.lightDir, 1),

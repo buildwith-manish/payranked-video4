@@ -109,7 +109,7 @@ export const dofBlur = (cam: Cam, b: BoxSpec, focusDist: number, maxPx: number):
  * The same measure for flat rows: blur grows with a row's distance from the focus plane, clamped at `maxPx`. `dist` is 1 on the
  * focus plane and 0 at the far edge, so a row that is not being talked about defocuses instead of fading out.
  */
-export const dofBlur2d = (dist: number, focus = 1, maxPx = 5): number => Math.min(maxPx, (Math.abs(dist - focus) / Math.max(focus, 1e-6)) * maxPx);
+export const dofBlur2d = (dist: number, focus = 1, maxPxPx = 5): number => Math.min(maxPxPx, (Math.abs(dist - focus) / Math.max(focus, 1e-6)) * maxPxPx);
 
 /**
  * The surface with its boxes: a dark matte floor fading into the far distance, one light pool, then each box with a soft cast shadow,
