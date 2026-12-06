@@ -131,7 +131,7 @@ export const Twist: RedesignScene = ({t, start, theme, layout}) => {
           <div data-safe="chip-la" style={{...chipStyle, ...chipPad, top: chipLy, opacity: chipL}}>{moveL > 0.5 ? ord(la.rankB) : ord(la.rankA)}</div>
         </div>
       </div>
-      <Chrome w={w} local={local} mark />
+      <Chrome w={w} local={local} mark brand />
       <div data-safe="cap-a" style={{...cap, opacity: capIn * (1 - sortedG)}}>Daycare a month, priciest first</div>
       <div data-safe="cap-b" style={{...cap, opacity: sortedG}}>Money left after tax, least first</div>
       {active ? <Say w={w} top={H * 0.895} a={cs} color={p.ink}>{active.node}</Say> : null}

@@ -60,14 +60,14 @@ export const HomeCare: RedesignScene = ({t, start, theme, layout}) => {
           return (
             <React.Fragment key={r.id}>
               <div data-safe={`city-${r.id}`} style={{...txt, left: w.safe.left, color: mixHex(p.ink2, p.ink, h)}}>{r.label}</div>
-              <LitBar w={w} x={barX} y={cy - bh - w.px(3)} width={Math.max(w.px(10), (r.center / MAX) * barMax * Math.min(1, a) * (1 - 0.16 * recede * (1 - h)))} height={bh} color={p.daycare} opacity={op} glow={h} />
-              <LitBar w={w} x={barX} y={cy + w.px(3)} width={Math.max(w.px(10), (r.home / MAX) * barMax * Math.min(1, a) * (1 - 0.16 * recede * (1 - h)) * (1 - 0.1 * recede2 * (1 - h)))} height={bh} color={home} opacity={op} glow={h} />
+              <LitBar w={w} x={barX} y={cy - bh - w.px(3)} width={Math.max(w.px(10), (r.center / MAX) * barMax * Math.min(1, a) * (1 - 0.24 * recede * (1 - h)))} height={bh} color={p.daycare} opacity={op} glow={h} />
+              <LitBar w={w} x={barX} y={cy + w.px(3)} width={Math.max(w.px(10), (r.home / MAX) * barMax * Math.min(1, a) * (1 - 0.24 * recede * (1 - h)) * (1 - 0.1 * recede2 * (1 - h)))} height={bh} color={home} opacity={op} glow={h} />
               <div data-safe={`save-${r.id}`} style={{...txt, left: W * 0.74, color: up ? p.daycareText : p.ink}}>{up ? `+${usd(-sv)} ▲` : `−${usd(sv)} ▼`}</div>
             </React.Fragment>
           );
         })}
       </div>
-      <Chrome w={w} local={local} title="Home care vs a center, a month" mark />
+      <Chrome w={w} local={local} title="Home care vs a center, a month" mark brand />
       <div data-safe="legend" style={{position: 'absolute', right: w.safe.right, top: H * 0.155, display: 'flex', gap: W * 0.018, ...w.ts.label, lineHeight: 1}}>
         <span style={{color: p.daycareText}}>■ Center</span><span style={{color: mixHex(home, p.ink, 0.3)}}>■ Home care</span>
       </div>

@@ -1,7 +1,7 @@
 // Drop-in for the kit's SceneSequence. Same layout (so voiceover timing is untouched); scenes in OWNED are drawn by the redesign,
 // every other scene by the kit. The kit sequence is only rendered while a non-owned scene is on screen.
 import React from 'react';
-import {SceneSequence, iosSpring, layoutSceneSequence, type SceneSequenceProps} from 'ios-motion-kit';
+import {Finish, SceneSequence, ThemeProvider, iosSpring, layoutSceneSequence, type SceneSequenceProps} from 'ios-motion-kit';
 import {makeWorld} from './tokens';
 import {OWNED} from './registry';
 import type {Layout} from './scene';
@@ -19,9 +19,13 @@ export const RedesignSequence: React.FC<Props> = ({layout = 'landscape', ...prop
   const live = active.length ? active : [t < placements[0].start ? placements[0] : last];
   const needKit = live.some((p) => !OWNED[p.scene.id]);
   const bg = makeWorld(theme, layout).p.deep;
+  const grade = props.finish && props.finish !== 'off' ? props.finish : 'light';
   return (
     <>
       {needKit ? <SceneSequence {...props} /> : <div style={{position: 'absolute', inset: 0, background: bg}} />}
+      {live.length ? (
+      <ThemeProvider theme={theme}>
+        <Finish level={grade} dither="banding-safe" frame={frame} style={{position: 'absolute', inset: 0}}>
       {live.map((pl) => {
         const Scene = OWNED[pl.scene.id];
         if (!Scene) return null;
@@ -39,6 +43,9 @@ export const RedesignSequence: React.FC<Props> = ({layout = 'landscape', ...prop
           </div>
         );
       })}
+        </Finish>
+      </ThemeProvider>
+      ) : null}
     </>
   );
 };

@@ -3,31 +3,36 @@
 import React from 'react';
 import {FamilyMark} from './pieces';
 import {mixHex, rgba, spring, type World} from './tokens';
+import {dofBlur2d} from './pieces3d';
 
 export const usd = (n: number): string => `${n < 0 ? '−' : ''}$${Math.abs(Math.round(n)).toLocaleString('en-US')}`;
 export const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
 
 /** A slab lit by the key light: gradient along the light, a bright top edge, a contact shadow and a soft cast shadow. */
-export const LitBar: React.FC<{w: World; x: number; y: number; width: number; height: number; color: string; opacity?: number; glow?: number}> = ({w, x, y, width, height, color, opacity = 1, glow = 0}) => {
+export const LitBar: React.FC<{w: World; x: number; y: number; width: number; height: number; color: string; opacity?: number; glow?: number; blur?: number}> = ({w, x, y, width, height, color, opacity = 1, glow = 0, blur = 0}) => {
   const {p, lit, cast} = w;
   const wd = Math.max(0, width);
   const ht = Math.max(0, height);
   const r = Math.min(w.px(14), ht / 2, wd / 2);
+  // light instead of borders: a specular edge along the key light, an inner shade at the foot, a tight contact shadow on the
+  // surface and one soft thrown shadow. Same geometry, no outline.
   const shadows = [
-    `inset 0 ${w.px(2)}px 0 ${rgba('#ffffff', 0.28)}`,
-    `${cast.x * w.px(14)}px ${cast.y * w.px(14) + w.px(6)}px ${w.px(22)}px ${rgba(p.deep, 0.55)}`,
+    `inset 0 ${w.px(2)}px 0 ${rgba('#ffffff', 0.34)}`,
+    `inset 0 ${-w.px(8)}px ${w.px(18)}px ${rgba(p.deep, 0.34)}`,
+    `0 ${w.px(2)}px ${w.px(5)}px ${rgba(p.deep, 0.5)}`,
+    `${cast.x * w.px(11)}px ${cast.y * w.px(11) + w.px(9)}px ${w.px(26)}px ${rgba(p.deep, 0.45)}`,
   ];
   if (glow > 0) shadows.push(`0 0 ${w.px(40)}px ${rgba(color, 0.45 * glow)}`);
-  return <div style={{position: 'absolute', left: x, top: y, width: wd, height: ht, borderRadius: r, opacity, background: `linear-gradient(${lit}deg, ${mixHex(color, p.ink, 0.3)} 0%, ${color} 46%, ${mixHex(color, p.deep, 0.45)} 100%)`, boxShadow: shadows.join(', ')}} />;
+  return <div style={{position: 'absolute', left: x, top: y, width: wd, height: ht, borderRadius: r, opacity, background: `linear-gradient(${lit}deg, ${mixHex(color, p.ink, 0.34)} 0%, ${color} 46%, ${mixHex(color, p.deep, 0.5)} 100%)`, boxShadow: shadows.join(', '), filter: blur > 0.01 ? `blur(${blur}px)` : undefined}} />;
 };
 
 /** Brand, optional family mark (start of an act), optional centred title. */
-export const Chrome: React.FC<{w: World; local: number; title?: React.ReactNode; at?: number; mark?: boolean}> = ({w, local, title, at = 0.2, mark}) => {
+export const Chrome: React.FC<{w: World; local: number; title?: React.ReactNode; at?: number; mark?: boolean; brand?: boolean}> = ({w, local, title, at = 0.2, mark, brand = false}) => {
   const k = w.H / 2160;
   const a = spring(local, at, 0.6);
   return (
     <>
-      <div data-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
+      {brand ? <div data-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div> : null}
       {mark ? <div style={{position: 'absolute', right: w.safe.right, top: w.safe.top}}><FamilyMark w={w} t={local} at={at} size={w.px(26)} /></div> : null}
       {title ? <div data-safe="title" style={{position: 'absolute', left: w.W / 2, top: w.H * 0.125, whiteSpace: 'nowrap', textAlign: 'center', transform: `translate(-50%, -50%) translateY(${(1 - a) * 40 * k}px)`, ...w.ts.headline, lineHeight: 1.1, opacity: a}}>{title}</div> : null}
     </>
@@ -75,14 +80,16 @@ export const RankRows: React.FC<{
         const rg = regrow ? regrow(it) : 1;
         const bh = barH * (lift ? lift(it) : 1);
         const len = Math.max(w.px(12), lerp((it.valA / maxA) * barMax, (it.valB / maxB) * barMax, s) * Math.min(1, a) * rg);
-        const op = a * (1 - 0.6 * focus * (1 - h));
-        const opT = a * (1 - 0.22 * focus * (1 - h));
-        const row: React.CSSProperties = {position: 'absolute', top: cy, transform: 'translateY(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, opacity: opT};
+        // defocus, don't dim: a row away from the one being talked about takes depth-of-field blur, the same measure as dofBlur
+        const blurPx = dofBlur2d(h, 1, 2.4 * focus);
+        const op = a * (1 - 0.3 * focus * (1 - h));
+        const opT = a * (1 - 0.16 * focus * (1 - h));
+        const row: React.CSSProperties = {position: 'absolute', top: cy, transform: 'translateY(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, opacity: opT, filter: blurPx > 0.01 ? `blur(${blurPx}px)` : undefined};
         return (
           <React.Fragment key={it.id}>
             {ranks ? <div data-safe={`rank-${it.id}`} style={{...row, left: w.safe.left, color: p.ink2}}>{`#${Math.round(rank)}`}</div> : null}
             <div data-safe={`city-${it.id}`} style={{...row, left: w.safe.left + (ranks ? W * 0.06 : 0), color: mixHex(p.ink2, p.ink, h)}}>{it.label}</div>
-            <LitBar w={w} x={barX} y={cy - bh / 2} width={len} height={bh} color={mixHex(colA, colB, s)} opacity={op} glow={h} />
+            <LitBar w={w} x={barX} y={cy - bh / 2} width={len} height={bh} color={mixHex(colA, colB, s)} opacity={op} glow={h} blur={blurPx} />
             <div data-safe={`value-${it.id}`} style={{...row, left: barX + len + W * 0.012, color: p.ink}}>{fmt(lerp(it.valA, it.valB, s) * (rollIn ? Math.min(1, a) : 1) * rg)}</div>
           </React.Fragment>
         );

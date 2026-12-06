@@ -1,7 +1,7 @@
 // Shared by A, B and C so the comparison is fair: one theme, one palette, one light direction, one type system.
 import React, {useEffect, useMemo, useRef, type CSSProperties, type ReactNode, type RefObject} from 'react';
 import {useCurrentFrame} from 'remotion';
-import {createTheme, glassAngleDeg, lookOf, safeRect, scaleStyle, shadowOffset, type Theme} from 'ios-motion-kit';
+import {createTheme, glassAngleDeg, iosTracking, lookOf, safeRect, scaleStyle, shadowOffset, typeScaleOf, weightOf, type Theme, type TypeScaleRole} from 'ios-motion-kit';
 import {assertContrast, makePalette, rgba, type Palette} from './palette';
 import {FPS} from './timing';
 
@@ -17,14 +17,23 @@ export interface LookDevCtx {
   ts: ReturnType<typeof typeSystem>;
 }
 
+/**
+ * Optical tracking from the kit, never hand-set: one table, tightened as the type grows. `iosTracking` reads the kit's face
+ * (display above 20 pt, text below) and weight; `scaleStyle`'s own tracking is used for hero/number/figure via autoTracking.
+ */
+const trackEm = (theme: Theme, role: TypeScaleRole, scale = 1, face: 'display' | 'text' = 'display'): string => {
+  const t = typeScaleOf(theme)[role];
+  return `${iosTracking(t.size * scale, face, weightOf(theme, t.weight))}em`;
+};
+
 /** The type system, identical in all three directions. Inter / Inter Display, tabular figures on every number. */
 export const typeSystem = (theme: Theme, p: Palette) => ({
-  eyebrow: {...scaleStyle(theme, 'label', {color: p.ink2, weight: 'bold'}), letterSpacing: '0.02em'} as CSSProperties,
-  headline: scaleStyle(theme, 'title', {scale: 1.35, color: p.ink, weight: 'bold'}) as CSSProperties,
-  after: scaleStyle(theme, 'title', {scale: 1.0, color: p.ink2, weight: 'bold'}) as CSSProperties,
-  figure: scaleStyle(theme, 'stat', {scale: 1.25, color: p.ink, tabular: true, moneyCase: true}) as CSSProperties,
-  label: scaleStyle(theme, 'label', {color: p.ink2}) as CSSProperties,
-  hero: (scale: number): CSSProperties => scaleStyle(theme, 'hero', {scale, tabular: true, moneyCase: true, weight: 'bold'}),
+  eyebrow: {...scaleStyle(theme, 'label', {color: p.ink2, weight: 'bold'}), letterSpacing: trackEm(theme, 'label', 1, 'text')} as CSSProperties,
+  headline: {...scaleStyle(theme, 'title', {scale: 1.35, color: p.ink, weight: 'bold'}), letterSpacing: trackEm(theme, 'title', 1.35)} as CSSProperties,
+  after: {...scaleStyle(theme, 'title', {scale: 1.0, color: p.ink2, weight: 'bold'}), letterSpacing: trackEm(theme, 'title', 1)} as CSSProperties,
+  figure: {...scaleStyle(theme, 'stat', {scale: 1.25, color: p.ink, tabular: true, moneyCase: true}), letterSpacing: trackEm(theme, 'stat', 1.25)} as CSSProperties,
+  label: {...scaleStyle(theme, 'label', {color: p.ink2}), letterSpacing: trackEm(theme, 'label', 1, 'text')} as CSSProperties,
+  hero: (scale: number): CSSProperties => scaleStyle(theme, 'hero', {scale, tabular: true, moneyCase: true, weight: 'bold', autoTracking: true}),
 });
 
 export const useLookDev = (): LookDevCtx => {

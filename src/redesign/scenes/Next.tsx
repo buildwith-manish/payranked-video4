@@ -39,7 +39,7 @@ export const Next: RedesignScene = ({t, start, theme, layout}) => {
   void slots;
   return (
     <Backdrop w={w}>
-      <Chrome w={w} local={local} title="Next in the PayRanked series" mark at={tSeries} />
+      <Chrome w={w} local={local} title="Next in the PayRanked series" mark brand at={tSeries} />
       <div style={driftStyle(w, local)}>
         {/* the four parts of the combined bar are outlined before they arrive, one at a time, so the plate is never still */}
         {items.map((it, j) => {
@@ -49,7 +49,7 @@ export const Next: RedesignScene = ({t, start, theme, layout}) => {
           const xj = W / 2 - rowW / 2 + items.slice(0, j).reduce((acc, o) => acc + (o.w / total) * rowW, 0);
           return <div key={`slot-${it.id}`} data-safe={`slot-${it.id}`} style={{position: 'absolute', left: xj - (1 - spring(local, tSeries + 2.0 + j * 0.7, 0.55)) * W * 0.09, top: y - (1 - spring(local, tSeries + 2.0 + j * 0.7, 0.55)) * H * 0.028, width: wj, height: barH,
             boxSizing: 'border-box', border: `${w.px(3)}px dashed ${mixHex(p.ink2, p.deep, 0.3)}`, borderRadius: w.px(10),
-            background: `linear-gradient(${w.lit}deg, ${rgba_(it.col, 0.16)}, ${rgba_(it.col, 0.08)})`, opacity: a2}} />;
+            background: `linear-gradient(${w.lit}deg, ${rgba_(it.col, 0.22)}, ${rgba_(it.col, 0.12)})`, opacity: a2}} />;
         })}
         {items.map((it, i) => {
           const cue = spring(local, it.at - 0.1, 0.7);
