@@ -22,7 +22,7 @@ const CALLOUTS: Record<number, Callout[]> = {
 const needed = (city: string, spoken: string): string => {
   const pct = NEEDED[city];
   if (!spoken.includes(`${pct}%`)) throw new Error(`countdown: data says ${city} needs ${pct}% but the script does not say so`);
-  return `You'd need ${pct}% more income to break even on half your pay`;
+  return `Needs ${pct}% more income to break even`;
 };
 const cityText = (i: number): string => CITY_SCENES[i].text;
 CALLOUTS[5] = [{at: 'Cheapest daycare', node: () => 'Cheapest daycare of the 10'}, {at: 'Still 5th worst', node: () => 'Still 5th worst on money left'}, {at: "You'd need to earn", node: () => needed('Houston', cityText(5))}];

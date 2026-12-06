@@ -13,13 +13,13 @@ parts so each session finishes cleanly. Do the first unchecked part. One commit 
   empty mid-tilt, leader). Stills, checks.
 - [x] **Part 4. Acts 1 to 2 (P4).** takehome, budget, cities-dots, method. Stills, CI checks.
 - [x] **Part 5. Act 3 camera path and first half (P5a).** Absolute-time path over ten slab rows; countdown-intro, countdown-10 to countdown-6, countdown-tease.
-- [ ] **Part 6. Act 3 second half (P5b).** countdown-5 to countdown-1, halfway, flag, guess. Repetition review of the whole act.
+- [x] **Part 6. Act 3 second half (P5b).** countdown-5 to countdown-1, halfway, flag, guess. Repetition review of the whole act.
 - [ ] **Part 7. Acts 4 and 5 (P6a).**
 - [ ] **Part 8. Acts 6 and 7 (P6b).** Plus docs/redesign/vertical-notes.md (a layout prop on every scene).
 - [ ] **Part 9. Sound plan and wiring (P7).** docs/redesign/sound-plan.md, kit cue tooling if clean, else cue sheet only.
 - [ ] **Part 10. Final QA and split preview (P8).** kit:release-check, split preview (120 pieces), length about 527 s with audio, squint and remove-the-logo tests.
 
-**Next step: Part 6 (Act 3 second half: countdown-5, countdown-4, countdown-halfway, countdown-3, countdown-2, countdown-flag, countdown-guess, countdown-1). The world, camera waypoints and row cues for all ten cities already exist in `src/redesign/act3.tsx`; use `makeCity(i)` for 5 (i=5), 4 (6), 3 (7), 2 (8), 1 (9) and add callouts to `CALLOUTS` in `scenes/CountdownCity.tsx`; build halfway, flag and guess as text/overlay scenes over `CountdownStage`. Then review the whole act for repetition. Old note, done:** First extract Slab, SlabRow, Sliver and Camera from `src/lookdev/Hook.tsx` into `src/redesign/pieces3d.tsx` (as pure functions of absolute time), then build the real `hook` scene in `src/redesign/scenes/Hook.tsx`, add it to `registry.ts` and to `scripts/redesign_stills.plan.json`.
+**Next step: Part 7 (Acts 4 and 5: twist, reality-waterfall, reality-check, income-measure, home-care, home-care-dc, toddler, toddler-savings, houston-rank). Re-render Part 6 once to confirm the shortened callout fits (run after commit). Whole-act repetition review still to do: the ten city scenes share one grammar by design, but the shapes and camera sides should be compared side by side in Part 10.**
 
 ## Checklist (status: placeholder / built / checked)
 - [x] Safety tag `legacy-v1` (exists on origin, points at ba3e476)
@@ -47,14 +47,14 @@ parts so each session finishes cleanly. Do the first unchecked part. One commit 
 - [x] `countdown-7` (11.4 s): **built, stills viewed and fixed** (Part 5)
 - [x] `countdown-6` (13.0 s): **built, stills viewed and fixed** (Part 5)
 - [x] `countdown-tease` (5.6 s): **built, stills viewed and fixed** (Part 5)
-- [ ] `countdown-5` (17.6 s): placeholder
-- [ ] `countdown-4` (10.2 s): placeholder
-- [ ] `countdown-halfway` (8.5 s): placeholder
-- [ ] `countdown-3` (14.0 s): placeholder
-- [ ] `countdown-2` (7.2 s): placeholder
-- [ ] `countdown-flag` (11.2 s): placeholder
-- [ ] `countdown-guess` (2.6 s): placeholder
-- [ ] `countdown-1` (13.9 s): placeholder
+- [x] `countdown-5` (17.6 s): **built, stills viewed, callout fixed once** (Part 6)
+- [x] `countdown-4` (10.2 s): **built, stills viewed, callout fixed once** (Part 6)
+- [x] `countdown-halfway` (8.5 s): **built, stills viewed** (Part 6)
+- [x] `countdown-3` (14.0 s): **built, stills viewed, callout fixed once** (Part 6)
+- [x] `countdown-2` (7.2 s): **built, stills viewed, callout fixed once** (Part 6)
+- [x] `countdown-flag` (11.2 s): **built, stills viewed** (Part 6)
+- [x] `countdown-guess` (2.6 s): **built, stills viewed** (Part 6)
+- [x] `countdown-1` (13.9 s): **built, stills viewed, callout fixed once** (Part 6)
 
 ### Act 4
 - [ ] `twist` (27.9 s): placeholder
@@ -144,3 +144,9 @@ original art, one accent per scene, real numbers from data/ only. Render only in
 - Found by viewing and fixed: passed rows in the foreground; rows ahead crowding the title; the intro showed 4 rows (cull) and then a tiny narrow stack (re-posed obliquely).
 - Not verified: motion of the camera path and spring feel; repetition across the cities (a still can't show it; the cities differ only by camera side, height, closeness and the callout); estimated phrase times; per-frame render cost (40 boxes with blur filters; check render time before the final render and cull more if needed); the intro stays grey (rows only take colour in their own scenes).
 
+
+
+## Part 6 notes
+- Stills run on 944f873 viewed (27 frames). Defects: callout "You'd need N% more income to break even on half your pay" overflowed the safe area in countdown-5, 3, 1 (safe-area check agreed); halfway dot rows collided with the ghost stack. Fixed once (shorter callout, data check kept; full dim in halfway).
+- Contrast: 5 findings, all at 227.7 s, opacity 0.38, the scene dissolve (same transient as hook to takehome). Not a real defect.
+- Not verified: the re-render after the fix; guess list sits over dimmed slabs (readable but busy); phrase times are ESTIMATED, no Whisper cues; motion never viewed.

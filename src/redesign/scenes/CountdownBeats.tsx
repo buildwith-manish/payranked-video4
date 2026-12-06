@@ -51,7 +51,7 @@ export const CountdownHalfway: RedesignScene = ({t, start, theme, layout}) => {
   const rowB = spring(local, tFifth + 0.1, 0.7);
   return (
     <Backdrop w={w}>
-      <CountdownStage w={w} t={t} dim={0.85} />
+      <CountdownStage w={w} t={t} dim={1} />
       <div data-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
       <div data-safe="halfway" style={centred(w, H * 0.3, {transform: `translate(-50%, -50%) translateY(${(1 - a) * 40 * k}px)`, ...w.ts.hero(1), opacity: a})}>Halfway</div>
       <div data-safe="surprise" style={centred(w, H * 0.17, {transform: 'translate(-50%, -50%)', ...w.ts.headline, lineHeight: 1.1, opacity: spring(local, tCheap - 0.2, 0.6)})}>What surprised me most</div>
