@@ -12,14 +12,14 @@ parts so each session finishes cleanly. Do the first unchecked part. One commit 
 - [x] **Part 3. Hook (P3).** Move LookDev-Hook into the redesign world as the real `hook` scene (fix list in `docs/look-dev/hook-notes.md`: tight end stack,
   empty mid-tilt, leader). Stills, checks.
 - [x] **Part 4. Acts 1 to 2 (P4).** takehome, budget, cities-dots, method. Stills, CI checks.
-- [ ] **Part 5. Act 3 camera path and first half (P5a).** Absolute-time path over ten slab rows; countdown-intro, countdown-10 to countdown-6, countdown-tease.
+- [x] **Part 5. Act 3 camera path and first half (P5a).** Absolute-time path over ten slab rows; countdown-intro, countdown-10 to countdown-6, countdown-tease.
 - [ ] **Part 6. Act 3 second half (P5b).** countdown-5 to countdown-1, halfway, flag, guess. Repetition review of the whole act.
 - [ ] **Part 7. Acts 4 and 5 (P6a).**
 - [ ] **Part 8. Acts 6 and 7 (P6b).** Plus docs/redesign/vertical-notes.md (a layout prop on every scene).
 - [ ] **Part 9. Sound plan and wiring (P7).** docs/redesign/sound-plan.md, kit cue tooling if clean, else cue sheet only.
 - [ ] **Part 10. Final QA and split preview (P8).** kit:release-check, split preview (120 pieces), length about 527 s with audio, squint and remove-the-logo tests.
 
-**Next step: Part 5 (Act 3 camera path and first half: countdown-intro, countdown-10 to countdown-6, countdown-tease). Read `data/countdown_cards.json` and `scripts/lines.csv` first. Old note, done:** First extract Slab, SlabRow, Sliver and Camera from `src/lookdev/Hook.tsx` into `src/redesign/pieces3d.tsx` (as pure functions of absolute time), then build the real `hook` scene in `src/redesign/scenes/Hook.tsx`, add it to `registry.ts` and to `scripts/redesign_stills.plan.json`.
+**Next step: Part 6 (Act 3 second half: countdown-5, countdown-4, countdown-halfway, countdown-3, countdown-2, countdown-flag, countdown-guess, countdown-1). The world, camera waypoints and row cues for all ten cities already exist in `src/redesign/act3.tsx`; use `makeCity(i)` for 5 (i=5), 4 (6), 3 (7), 2 (8), 1 (9) and add callouts to `CALLOUTS` in `scenes/CountdownCity.tsx`; build halfway, flag and guess as text/overlay scenes over `CountdownStage`. Then review the whole act for repetition. Old note, done:** First extract Slab, SlabRow, Sliver and Camera from `src/lookdev/Hook.tsx` into `src/redesign/pieces3d.tsx` (as pure functions of absolute time), then build the real `hook` scene in `src/redesign/scenes/Hook.tsx`, add it to `registry.ts` and to `scripts/redesign_stills.plan.json`.
 
 ## Checklist (status: placeholder / built / checked)
 - [x] Safety tag `legacy-v1` (exists on origin, points at ba3e476)
@@ -40,13 +40,13 @@ parts so each session finishes cleanly. Do the first unchecked part. One commit 
 - [x] `method` (21.5 s): **built, stills viewed and fixed once** (Part 4)
 
 ### Act 3 (countdown)
-- [ ] `countdown-intro` (13.3 s): placeholder
-- [ ] `countdown-10` (13.8 s): placeholder
-- [ ] `countdown-9` (10.7 s): placeholder
-- [ ] `countdown-8` (14.4 s): placeholder
-- [ ] `countdown-7` (11.4 s): placeholder
-- [ ] `countdown-6` (13.0 s): placeholder
-- [ ] `countdown-tease` (5.6 s): placeholder
+- [x] `countdown-intro` (13.3 s): **built, stills viewed and fixed** (Part 5)
+- [x] `countdown-10` (13.8 s): **built, stills viewed and fixed** (Part 5)
+- [x] `countdown-9` (10.7 s): **built, stills viewed and fixed** (Part 5)
+- [x] `countdown-8` (14.4 s): **built, stills viewed and fixed** (Part 5)
+- [x] `countdown-7` (11.4 s): **built, stills viewed and fixed** (Part 5)
+- [x] `countdown-6` (13.0 s): **built, stills viewed and fixed** (Part 5)
+- [x] `countdown-tease` (5.6 s): **built, stills viewed and fixed** (Part 5)
 - [ ] `countdown-5` (17.6 s): placeholder
 - [ ] `countdown-4` (10.2 s): placeholder
 - [ ] `countdown-halfway` (8.5 s): placeholder
@@ -133,4 +133,14 @@ original art, one accent per scene, real numbers from data/ only. Render only in
 - Found by viewing and fixed once each: budget camera far too close and hero touching the slab; cities chart only 40% wide and two overlapping text beats; method panel sizes were halved twice.
 - Not verified: motion of every move; the phrase times (estimated); budget at 0.6 to 3 s looks sparse (rent alone on an empty floor, by design); the cities beats overlap the title slightly at 3.5 s ("9 of 10" sits just under the title).
 - Note: the hook's transient contrast finding disappears when the next scene is not mid-dissolve; none seen in this run.
+
+## Part 5 results (Act 3 world and first half)
+- `src/redesign/act3.tsx`: ONE world and ONE camera for all 15 countdown scenes. `ROWS` (ten rows from data/final_table.json: rent, daycare, tax = (federal + FICA) / 12, money left; code throws if any is not positive), `CITY_SCENES` (locked spoken text and the phrases that key colours),
+  `actView(w, t)` (camera, lens and a wide/not-wide state as a sum of springs from waypoints, a pure function of absolute time), `CountdownStage` (rows rise in the intro, take colour on their own cues, leave when the story moves on, rows ahead sit back as a faint ghost unless the camera is pulled back, `lift` for the tease).
+  Waypoints for ALL scenes (including halfway, flag, guess, countdown-1) already exist. `src/redesign/timeline.ts` gives absolute scene starts. Because every scene draws the same world, the 0.5 s overlap dissolves only the text (the pull-through).
+- Scenes: `countdown-intro` (ten rows rise as an oblique staircase, typographic questions, family mark), `countdown-10` to `countdown-6` (`makeCity`: rank and name, the hero "left after tax" joined to the green sliver, rent and daycare on their slabs, a callout; alternating camera side, height and closeness), `countdown-tease` (pulled back, Houston's daycare slab lifts without naming it).
+- Row widths are in dollars within a row; each row is framed to fill the frame, so rows differ in length only by that city's gross month, not to scale across cities (this is the honest reading; amounts are printed).
+- Checks, run 47610707943 and the previous full run 47610456724 (23 frames): typecheck clean; safe area 0 findings; contrast pass (17 text runs). The first render had 8 contrast findings from text over bright slabs of passed rows; fixed by fading passed rows.
+- Found by viewing and fixed: passed rows in the foreground; rows ahead crowding the title; the intro showed 4 rows (cull) and then a tiny narrow stack (re-posed obliquely).
+- Not verified: motion of the camera path and spring feel; repetition across the cities (a still can't show it; the cities differ only by camera side, height, closeness and the callout); estimated phrase times; per-frame render cost (40 boxes with blur filters; check render time before the final render and cull more if needed); the intro stays grey (rows only take colour in their own scenes).
 
