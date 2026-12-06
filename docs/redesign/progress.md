@@ -15,8 +15,8 @@ parts so each session finishes cleanly. Do the first unchecked part. One commit 
 - [x] **Part 5. Act 3 camera path and first half (P5a).** Absolute-time path over ten slab rows; countdown-intro, countdown-10 to countdown-6, countdown-tease.
 - [x] **Part 6. Act 3 second half (P5b).** countdown-5 to countdown-1, halfway, flag, guess. Repetition review of the whole act.
 - [x] **Part 7. Acts 4 and 5 (P6a).**
-- [ ] **Part 8. Acts 6 and 7 (P6b).** Plus docs/redesign/vertical-notes.md (a layout prop on every scene).
-- [ ] **Part 9. Sound plan and wiring (P7).** docs/redesign/sound-plan.md, kit cue tooling if clean, else cue sheet only.
+- [x] **Part 8. Acts 6 and 7 (P6b).** Plus docs/redesign/vertical-notes.md (a layout prop on every scene).
+- [x] **Part 9. Sound plan and wiring (P7).** docs/redesign/sound-plan.md, kit cue tooling if clean, else cue sheet only.
 - [ ] **Part 10. Final QA and split preview (P8).** kit:release-check, split preview (120 pieces), length about 527 s with audio, squint and remove-the-logo tests.
 
 **Next step: view the Part 7 re-render (run for the commit after 21f4a34), commit its stills to docs/redesign/stills/, then Part 8 (Acts 6 and 7: subsidy, copay-cap, fsa-intro, fsa-vs-credit, do-this, not-advice, verdict, income-needed, calculator, next, sources, end, plus docs/redesign/vertical-notes.md). Shared pieces for Acts 4 and 5 are in src/redesign/rows.tsx (LitBar, RankRows, Chrome, Say, highlights, driftStyle).**
@@ -27,7 +27,7 @@ parts so each session finishes cleanly. Do the first unchecked part. One commit 
 - [x] World tokens: `src/redesign/tokens.ts` (palette, type, key light, springs, settle). 3D pieces: Part 2b.
 - [x] Hook (Part 3): `src/redesign/scenes/Hook.tsx`, stills `docs/redesign/stills/hook/`
 - [ ] 41 scenes (below)
-- [ ] Sound plan
+- [~] Sound plan (cue sheet only, not wired: no cues.json)
 - [ ] Final QA
 
 ### Act 1
@@ -176,3 +176,7 @@ original art, one accent per scene, real numbers from data/ only. Render only in
 - Typecheck clean, safe area 0 findings. Contrast: transients at scene dissolves (3:47.7, 5:19.2, 6:53.2, 6:55.0, 7:13.8) plus one real-ish one at 7:51.7: income-needed value labels at 4.27 to 4.42:1 while dimmed (text dim reduced afterwards).
 - Viewed: Act 6 fixes hold (copay-cap, fsa-intro). Act 7 viewed: verdict fine; calculator works but small; **income-needed was empty for about 15 s (first city is said late) and its labels collided with each other and the closing caption**; **next was empty for 5 s**. Fixed once: ghost stubs and city names from 0.8 s, base moved up, alternate value-label heights, next shows dim ghost slabs; calculator panel 60% wide. These fixes are NOT yet re-rendered.
 - Verdict note: Washington's sliver is start-aligned with Atlanta's, so it sits left of its numeral. Left as is (honest comparison); judge in motion.
+
+## Part 9
+- docs/redesign/sound-plan.md and sound-cues.csv written. Not wired (estimated times, no cues.json, nothing to listen with). Music, ducking and loudness gate listed as next steps.
+- Next: Part 10: view the re-render of run for 1375df4 (income-needed, next, calculator), then kit:release-check and the split preview.
