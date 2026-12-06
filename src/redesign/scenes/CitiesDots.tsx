@@ -41,7 +41,8 @@ export const CitiesDots: RedesignScene = ({t, start, theme, layout}) => {
   const pull: Cam = {pos: [50, -126, 66], aim: [50, 0, 12], fov: 32};
   const toMiami = spring(local, tOne - 0.2, 1.3);
   const back = spring(local, tStick - 0.3, 1.6);
-  const cam = lerpCam(lerpCam(lerpCam(wide, wide2, spring(local, 0, 6)), onMiami, toMiami), pull, back);
+  // open on the whole row (all ten cities are on screen from the first beat), then creep in; the Miami move comes later
+  const cam = lerpCam(lerpCam(lerpCam(wide2, wide, spring(local, 0.6, 9)), onMiami, toMiami), pull, back);
   const corners: V3[] = [];
   for (let i = 0; i < 10; i++) for (const px of [i * PITCH, i * PITCH + 2 * BAR + 0.2]) for (const py of [0, BAR]) for (const pz of [0, MAXH]) corners.push([px, py, pz]);
   const fit = fitToRegion(makeProject(wide, W, H), corners, {x: w.safe.left, y: H * 0.35, w: w.safe.width, h: H * 0.38});
@@ -91,8 +92,11 @@ export const CitiesDots: RedesignScene = ({t, start, theme, layout}) => {
         const front = P([i * PITCH + BAR + 0.1, 0, 0]);
         const kr = spring(local, tTen + i * 0.11 + 0.2, 0.6);
         const isM = i === mi;
+        // in the close-up on the one city that breaks the rule, names far from the middle step aside
+        const edge = Math.min(1, Math.max(0, (Math.abs(front.x - W / 2) / (W / 2) - 0.18) * 1.8));
+        const nameVis = kr * (1 - toMiami * (1 - back) * edge);
         return (
-          <div key={r.city} data-safe={`city-${i}`} style={{position: 'absolute', left: Math.min(w.safe.left + w.safe.width - w.px(120), Math.max(w.safe.left + w.px(120), front.x)), top: front.y + (28 + (i % 2) * 64) * k, transform: 'translateX(-50%)', ...w.ts.label, lineHeight: 1.1, whiteSpace: 'nowrap', color: isM ? p.ink : p.ink2, opacity: kr * (isM ? 1 : 1 - 0.28 * dim)}}>{r.city}</div>
+          <div key={r.city} data-safe={`city-${i}`} style={{position: 'absolute', left: Math.min(w.safe.left + w.safe.width - w.px(120), Math.max(w.safe.left + w.px(120), front.x)), top: front.y + (26 + (i % 3) * 52) * k, transform: 'translateX(-50%)', ...w.ts.label, fontSize: (w.ts.label as {fontSize: number}).fontSize * 0.92, lineHeight: 1.1, whiteSpace: 'nowrap', color: isM ? p.ink : p.ink2, opacity: nameVis * (isM ? 1 : 1 - 0.28 * dim)}}>{r.city}</div>
         );
       })}
       <div data-safe="legend" style={{position: 'absolute', left: w.safe.left, bottom: H * 0.075, display: 'flex', gap: 48 * k, ...w.ts.label, lineHeight: 1}}>
