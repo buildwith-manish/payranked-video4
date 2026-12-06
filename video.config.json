@@ -1,6 +1,6 @@
 {
   "script": "scripts/lines.csv",
-  "fps": 30,
+  "fps": 60,
   "sections": [
     {
       "id": "part1",

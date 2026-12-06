@@ -59,7 +59,9 @@ if (check) {
   const out = resolve(root, 'node_modules/.cache/audio-check'); mkdirSync(out, {recursive: true});
   await build({entryPoints: [resolve(root, 'src/audio/voiceover.ts')], outfile: resolve(out, 'voiceover.mjs'), bundle: true, format: 'esm', platform: 'node', logLevel: 'error'});
   const {planVoiceover} = await import(`${pathToFileURL(resolve(out, 'voiceover.mjs')).href}?t=${Date.now()}`);
-  const fps = compiled.canvas.fps;
+  // the film's clock (src/canvas.ts); the kit's `long` preset is 30 fps and would bound every clip at 16.7 ms instead of 8.3
+  const canvasSrc = readFileSync(PROJECT.replace('video.project.json', 'src/canvas.ts'), 'utf8');
+  const fps = Number(/fps:\s*(\d+)/.exec(canvasSrc)?.[1] ?? 0) || compiled.canvas.fps;
   const layout = kit.layoutSceneSequence(compiled.scenes, opts);
   const plan = planVoiceover(ep.project.audio, layout.placements, compiled.lineMap, fps, Math.ceil(layout.duration * fps));
   for (const w of plan.warnings) console.log(`WARN ${w}`);

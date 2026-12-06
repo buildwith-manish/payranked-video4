@@ -1,6 +1,7 @@
 name: Preview 90 s (with audio)
 # A 90 s real-time cut of the film, for reviewing feel and sound by eye and ear. Rendered in Actions at half scale with the
-# voiceover, published to the branch `preview-out` together with its measured length. Not a master: it is 960x540, 30 fps.
+# voiceover, published to the branch `preview-out` together with its measured length. Preview quality: 1920x1080 at 60 fps
+# (`--scale=0.5` of the 3840x2160 canvas). The master is a separate split render.
 on:
   # on its own first push, so the cut exists without anyone clicking Run
   push:
@@ -19,7 +20,7 @@ permissions:
 jobs:
   preview:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,12 +37,12 @@ jobs:
       - name: Render
         run: |
           set -o pipefail
-          FPS=30
+          FPS=60
           SECS=${{ github.event.inputs.seconds || 90 }}
           TO=$(node -p "$FPS * $SECS - 1")
           mkdir -p out/preview
           npx remotion render src/index.ts PayRanked-Video4 out/preview/preview-${SECS}s.mp4 \
-            --frames=0-$TO --scale=0.5 --crf=22 --concurrency=4 2>&1 | tail -20
+            --frames=0-$TO --scale=0.5 --crf=20 --concurrency=4 2>&1 | tail -20
       - name: Measure (length and audio)
         run: |
           F=$(ls out/preview/*.mp4 | head -1)

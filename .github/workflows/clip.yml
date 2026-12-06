@@ -1,7 +1,7 @@
 name: Clip (a short range of the real composition)
 # A few seconds of the real composition, rendered in Actions (never in a sandbox) and published to the branch `clip-out`, so a
 # motion change can be looked at without rendering the whole video. Defaults to 7 s of reality-waterfall (scene starts at 255.0 s
-# at 30 fps, so frames 7662-7872), half scale.
+# at 60 fps, so frames 15324-15743 at 60 fps), half scale.
 on:
   # also on its own first push, so the clip exists without anyone clicking Run
   push:
@@ -29,7 +29,7 @@ permissions:
 jobs:
   clip:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -46,7 +46,7 @@ jobs:
       - name: Render the range
         run: |
           set -o pipefail
-          FPS=30
+          FPS=60
           FROM=$(node -p "Math.round(${{ github.event.inputs.from || 255.4 }} * $FPS)")
           SECS=${{ github.event.inputs.seconds || 7 }}
           TO=$(node -p "$FROM + Math.round($SECS * $FPS) - 1")

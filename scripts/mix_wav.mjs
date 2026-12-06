@@ -55,7 +55,10 @@ const ep = loadEpisode(root);
 const kit = await loadKit();
 const compiled = kit.compileEpisode(ep.project, {file: ep.file, manifest: ep.manifest, datasets: ep.datasets, scriptLineIds: ep.scriptLineIds});
 const opts = {transitionDuration: 0.5}; // keep equal to SEQUENCE_OPTIONS in src/Root.tsx
-const fps = compiled.canvas.fps;
+// the film's clock, not the kit preset's
+const canvasSrc = readFileSync(resolve(root, 'src/canvas.ts'), 'utf8');
+const fps = Number(/fps:\s*(\d+)/.exec(canvasSrc)?.[1] ?? 0);
+if (!fps) fail('mix: could not read CANVAS.fps from src/canvas.ts');
 const layout = kit.layoutSceneSequence(compiled.scenes, opts);
 const totalFrames = Math.ceil(layout.duration * fps);
 const totalSeconds = totalFrames / fps;

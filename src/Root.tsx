@@ -8,6 +8,7 @@ import {VoiceOver} from './audio/VoiceOver';
 import {planVoiceover} from './audio/voiceover';
 import type {ProjectAudio} from './audio/types';
 import {LookDevCompositions} from './lookdev';
+import {CANVAS} from './canvas';
 import {RedesignSequence} from './redesign/RedesignSequence';
 
 // The video is data: edit video.project.json, then `npm run kit:episode -- build` after changing a dataset
@@ -24,13 +25,15 @@ const SEQUENCE_OPTIONS = {transitionDuration: 0.5};
 const auditFinish = (getInputProps() as {finish?: 'off' | 'light' | 'full'}).finish;
 const FINISH = auditFinish ?? ('light' as const);
 const audio = (project as {audio?: ProjectAudio}).audio;
-const totalFrames = sceneSequenceFrames(episode.scenes, episode.canvas.fps, SEQUENCE_OPTIONS);
-const voice = planVoiceover(audio, layoutSceneSequence(episode.scenes, SEQUENCE_OPTIONS).placements, episode.lineMap, episode.canvas.fps, totalFrames);
+// fps comes from src/canvas.ts, never from the kit's `long` preset (1080p30): the timeline, the voice plan and the
+// composition must share one clock or the film plays at the wrong speed.
+const totalFrames = sceneSequenceFrames(episode.scenes, CANVAS.fps, SEQUENCE_OPTIONS);
+const voice = planVoiceover(audio, layoutSceneSequence(episode.scenes, SEQUENCE_OPTIONS).placements, episode.lineMap, CANVAS.fps, totalFrames);
 if (!episode.draft && voice.errors.length) throw new Error(`Voiceover does not fit the scenes:\n${voice.errors.join('\n')}`);
 
 const Video: React.FC = () => {
   const frame = useCurrentFrame();
-  const theme = createTheme({canvas: episode.canvas});
+  const theme = createTheme({canvas: CANVAS});
   return (
     <>
       <RedesignSequence frame={frame} theme={theme} scenes={episode.scenes} atmosphere={episode.atmosphere} finish={FINISH} {...SEQUENCE_OPTIONS} />
@@ -42,6 +45,6 @@ const Video: React.FC = () => {
 export const Root: React.FC = () => (
   <KitFontGate>
     <LookDevCompositions />
-    <Composition id="PayRanked-Video4" component={Video} durationInFrames={totalFrames} width={episode.canvas.width} height={episode.canvas.height} fps={episode.canvas.fps} />
+    <Composition id="PayRanked-Video4" component={Video} durationInFrames={totalFrames} width={CANVAS.width} height={CANVAS.height} fps={CANVAS.fps} />
   </KitFontGate>
 );

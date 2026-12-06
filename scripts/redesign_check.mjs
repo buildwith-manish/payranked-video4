@@ -10,7 +10,15 @@ import {readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 
 const root = resolve('.');
-const FPS = 30; // EPISODE_CANVAS.long in the kit
+// The film's canvas (src/canvas.ts). Never the kit's `long` preset: fps decides every frame number in the plan.
+const canvasSrc = readFileSync(resolve(root, 'src/canvas.ts'), 'utf8');
+const CANVAS = {
+  fps: Number(/fps:\s*(\d+)/.exec(canvasSrc)?.[1] ?? 0),
+  width: Number(/width:\s*(\d+)/.exec(canvasSrc)?.[1] ?? 0),
+  height: Number(/height:\s*(\d+)/.exec(canvasSrc)?.[1] ?? 0),
+};
+if (!CANVAS.fps || !CANVAS.width || !CANVAS.height) throw new Error('redesign_check: could not read CANVAS from src/canvas.ts');
+const FPS = CANVAS.fps;
 const TRANSITION = 0.5; // SEQUENCE_OPTIONS in src/Root.tsx
 const EXPECTED_SUM = 527.3; // SCENE SUM: the durations added up, before the 40 transition overlaps (not a playable length)
 const EXPECTED_TIMELINE = 507.3; // the merged timeline: what plays, and what the soundtrack is built to
@@ -87,7 +95,8 @@ const w = [14, 12, 7];
 const line = (c) => c.map((v, i) => String(v).padEnd(w[i] ?? 0)).join(' ');
 console.log(line(['scene', 'drawn by', 'dur']));
 for (const r of rows) console.log(line(r.slice(0, 3)) + '  ' + r[3]);
-console.log(`\n${scenes.length} scenes, ${owned.length} in the redesign, ${PLACEHOLDER.length} on PLACEHOLDER`);
+console.log(`\ncanvas ${CANVAS.width}x${CANVAS.height} @ ${CANVAS.fps} fps, timeline ${Math.round(timeline * CANVAS.fps)} frames`);
+console.log(`${scenes.length} scenes, ${owned.length} in the redesign, ${PLACEHOLDER.length} on PLACEHOLDER`);
 console.log(`scene sum ${sum.toFixed(3)} s, merged timeline ${timeline.toFixed(3)} s (expected ${EXPECTED_SUM} / ${EXPECTED_TIMELINE} +/- ${TOLERANCE.toFixed(4)} s; the timeline is authoritative)`);
 for (const n of notes) console.log(`NOTE ${n}`);
 for (const p of problems)	console.log(`FAIL ${p}`);
