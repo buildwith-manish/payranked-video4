@@ -70,12 +70,12 @@ parts so each session finishes cleanly. Do the first unchecked part. One commit 
 - [x] `houston-rank` (6.9 s): **built, stills viewed, fixed once; the post-fix re-render is not yet viewed** (Part 7)
 
 ### Act 6
-- [ ] `subsidy` (11.6 s): placeholder
-- [ ] `copay-cap` (8.0 s): placeholder
-- [ ] `fsa-intro` (13.7 s): placeholder
-- [ ] `fsa-vs-credit` (11.8 s): placeholder
-- [ ] `do-this` (11.3 s): placeholder
-- [ ] `not-advice` (3.0 s): placeholder
+- [~] `subsidy` (11.6 s): built, stills not yet viewed
+- [~] `copay-cap` (8.0 s): built, stills not yet viewed
+- [~] `fsa-intro` (13.7 s): built, stills not yet viewed
+- [~] `fsa-vs-credit` (11.8 s): built, stills not yet viewed
+- [~] `do-this` (11.3 s): built, stills not yet viewed
+- [~] `not-advice` (3.0 s): built, stills not yet viewed
 
 ### Act 7
 - [ ] `verdict` (6.9 s): placeholder
@@ -158,3 +158,8 @@ original art, one accent per scene, real numbers from data/ only. Render only in
 - Deviation from the brief: scenes were committed one per scene, but pushed once per act, because every push starts a stills run and newer pushes cancel older runs.
 - Not built as the brief wording suggests: twist rows are 2D lit slabs (key-light gradient, contact and cast shadow), not 3D slabs with perspective. Reality-waterfall, toddler and the like also use the 2D lit slabs. The 3D slab stage stays in hook, budget, cities-dots and Act 3. The look is consistent but flatter in Acts 4 and 5.
 - Phrase times are still ESTIMATED. Motion not viewed. Intermediate commits bd6bd71..21f4a34 import scene files that land in the next commit (registry was committed a step ahead), so only the head of main is guaranteed to typecheck.
+
+## Part 8 notes (Act 6, in progress)
+- Act 6 built and pushed in one push (one commit per scene). Not yet viewed or checked; the next step is to view the Act 6 stills from the redesign-out branch, fix once, then build Act 7 (verdict, income-needed, calculator, next, sources, end) and docs/redesign/vertical-notes.md.
+- subsidy shows "1.8 million of 11.8 million" from the locked script text, not from data/ (data only has 16 of 100).
+- Typecheck was not run locally (no npm install); CI decides.
