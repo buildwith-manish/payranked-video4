@@ -81,3 +81,29 @@ Status key: todo / migrated / checked. Timing never changes: each text keeps its
    `KNumber` for value labels, one commit per scene.
 4. After all scenes: delete `rollingText`, the `sweep`/`settle` plumbing and the remaining `spring()` text wrappers, and log
    the deletions above.
+
+## Verification (CI stills, run 47654352084 and the run after it, sha 6ba6dda / stills commit)
+
+Rendered in Actions by `redesign.yml` (never in a sandbox), fetched back from `redesign-out`, and committed at 960x540:
+`docs/text-migration/stills/<scene-id>/`.
+
+| Scene | Mid-animation | Settled | Final | Result |
+|---|---|---|---|---|
+| do-this | `0p22s`, `0p28s`, `0p34s`, `0p42s` | `0p6s`, `1p4s` | `11s` | The title reveals word by word: nothing at 0.22, "What" blurred and faint at 0.28, "What to" while "do" is blurred at 0.42, **completely sharp at 0.6** — blur reaches 0 at rest. |
+| toddler-savings | `6p4s` (rows defocused) | `20p6s` | — | Title and the `Say` line both render, sharp, inside the safe area. |
+| countdown-6 | `1p25s` | `12p6s` | — | Only its own title (CountdownCity draws it, not `Chrome`); unaffected by this step. |
+| hook | `2p55s` | `9p35s` | — | Its own title and the old gradient hero are untouched here. |
+
+Found by these stills and fixed (`6ba6dda`): with `finish` off the `ThemeProvider` had gone away with the grade, and every kit
+text component rendered nothing — the whole title and `Say` layer was missing. Sandbox typecheck could not have caught it.
+
+## QA observed on the same runs
+
+- **Safe area**: one finding, `countdown-6`: the 3D slab label `Daycare` overshoots the title-safe bottom by 54 px at 2:21.40.
+  It is a slab label in the 3D scene, not text from this migration, and it predates this branch — listed, not fixed.
+- **Contrast**: all findings on the sampled frames are classed *transient* (words mid-reveal, opacity below 1) plus the row
+  labels that are intentionally defocused. No settled line is below its threshold.
+- **Motion audit** and **layout lint** run in the kit's reusable QA gate on every push; their logs are not published to a
+  branch, so this session could only read the two checks above (they are published by `redesign.yml`).
+- **Split preview**: `preview-split.yml` is `workflow_dispatch` only, and this session cannot dispatch a run. It needs one
+  click ("Run workflow", defaults are fine) before the merged preview length and its audio can be confirmed.
