@@ -10,9 +10,12 @@ import {Hook} from './scenes/Hook';
 import {Method} from './scenes/Method';
 import {HomeCare} from './scenes/HomeCare';
 import {HomeCareDc} from './scenes/HomeCareDc';
+import {HoustonRank} from './scenes/HoustonRank';
 import {IncomeMeasure} from './scenes/IncomeMeasure';
 import {RealityCheck} from './scenes/RealityCheck';
 import {RealityWaterfall} from './scenes/RealityWaterfall';
+import {Toddler} from './scenes/Toddler';
+import {ToddlerSavings} from './scenes/ToddlerSavings';
 import {Takehome} from './scenes/Takehome';
 import {Twist} from './scenes/Twist';
 
@@ -43,4 +46,7 @@ export const OWNED: Readonly<Record<string, RedesignScene>> = {
   'income-measure': IncomeMeasure,
   'home-care': HomeCare,
   'home-care-dc': HomeCareDc,
+  toddler: Toddler,
+  'toddler-savings': ToddlerSavings,
+  'houston-rank': HoustonRank,
 };
