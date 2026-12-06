@@ -55,8 +55,8 @@ export interface RankItem {id: string; label: string; rankA: number; rankB: numb
 export const RankRows: React.FC<{
   w: World; items: RankItem[]; colA: string; colB: string; maxA: number; maxB: number;
   appear: (it: RankItem) => number; morph: (it: RankItem) => number; hi: (it: RankItem) => number; focus: number;
-  fmt?: (v: number) => string; ranks?: boolean; top?: number; pitch?: number;
-}> = ({w, items, colA, colB, maxA, maxB, appear, morph, hi, focus, fmt = usd, ranks = true, top, pitch}) => {
+  fmt?: (v: number) => string; ranks?: boolean; top?: number; pitch?: number; rollIn?: boolean;
+}> = ({w, items, colA, colB, maxA, maxB, appear, morph, hi, focus, fmt = usd, ranks = true, top, pitch, rollIn = false}) => {
   const {p, W, H} = w;
   const pt = pitch ?? H * 0.065;
   const y0 = top ?? H * 0.19;
@@ -80,7 +80,7 @@ export const RankRows: React.FC<{
             {ranks ? <div data-safe={`rank-${it.id}`} style={{...row, left: w.safe.left, color: p.ink2}}>{`#${Math.round(rank)}`}</div> : null}
             <div data-safe={`city-${it.id}`} style={{...row, left: w.safe.left + (ranks ? W * 0.06 : 0), color: mixHex(p.ink2, p.ink, h)}}>{it.label}</div>
             <LitBar w={w} x={barX} y={cy - barH / 2} width={len} height={barH} color={mixHex(colA, colB, s)} opacity={op} glow={h} />
-            <div data-safe={`value-${it.id}`} style={{...row, left: barX + len + W * 0.012, color: p.ink}}>{fmt(lerp(it.valA, it.valB, s))}</div>
+            <div data-safe={`value-${it.id}`} style={{...row, left: barX + len + W * 0.012, color: p.ink}}>{fmt(lerp(it.valA, it.valB, s) * (rollIn ? Math.min(1, a) : 1))}</div>
           </React.Fragment>
         );
       })}

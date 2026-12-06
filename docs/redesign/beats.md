@@ -28,3 +28,45 @@ Accent: each scene has ONE accent, the element the eye is sent to (lit, glowing 
 | 20.1 | "not a budget" | The ten bars re-sort into rank order, least left first (Washington $316 on top); closing caption |
 
 Longest planned gap between beats: 2.3 s (9.3 -> 11.6 has beats at 10.1 in between).
+
+## income-needed (40.1 s) - ten columns, worst to best; numbers from data/income_needed.json (checked against final_table.json)
+
+The first city is spoken at 14.2 s, so the first 14 s are the idea itself, built on Washington's column (rent + daycare x 12 x 2 = the income needed, checked in code to within $200).
+
+| t (s) | spoken | what moves |
+|---|---|---|
+| 0.1 | "Here's what" | Title rises |
+| 1.8 | "you'd need to earn" | Ten ghost stubs rise on the baseline, 0.45 s apart (to 5.9 s) |
+| 4.8 | "rent plus daycare" | Rent slab slides on at Washington's column, daycare slab slides on and stacks (0.9 s later); $2,168 and $4,474 labels |
+| 7.7 | "half your paycheck" | The upper half of the column rises (the other half), a divider line and "Rent plus daycare is half"; caption "Half is our assumption" slides in from the left |
+| 10.5 | "every city" | A wave runs across the ten stubs, each lifts and settles, 0.18 s apart |
+| 12.2 | "worst to best" | Demo labels slide out; a pointer arrives under Washington |
+| 14.2 | "Washington $159,400" | Slabs merge into the neutral column (lit), number rolls |
+| each city, 2.1 to 3.1 s apart | "<city> $<value>" | Pointer slides to the city (0.15 s early), its column rises, number rolls and settles, column lit while it is the active city |
+| city + 0.9 s and + 1.3 s | | A step line draws from the previous column's top across, then drops to the new top |
+| 37.3 | "Houston $80,000" | Same, then everything else dims and Houston stays lit |
+
+Longest planned gap: 2.9 s, between Atlanta and Dallas cues, with the step line drawing inside it.
+
+## twist (27.9 s) - rows re-sort daycare order -> money-left order -> back -> forward
+
+| t (s) | spoken | what moves |
+|---|---|---|
+| 0.3 | (rows appear) | Ten rows rise 0.08 s apart; values roll up with the bars |
+| 0.1 | "Washington is worst" | Washington lit; caption |
+| 3.8 | "But Houston" | Houston lit; rank chip "10th" appears beside slot 10 |
+| 4.7 | "cheapest daycare" | (hold; 1.9 s) |
+| 6.6 | "yet 5th worst" | Rows re-sort with springs, bars morph coral -> green; the chip slides from slot 10 to slot 5 and reads "5th" |
+| 8.9 | "Incomes for young families" | A thin take-home rail grows under every row, 0.12 s apart |
+| 11.6 | "lowest here" | Houston's rail lights; "take-home $4,571" rolls (the lowest of the ten, checked in code) |
+| 12.4 | "And Los Angeles" | Los Angeles lit |
+| 13.6 | "3rd most expensive" | Chip "3rd" appears at slot 3 |
+| 15.7 | "only 6th worst" | Chip slides from slot 3 to slot 6 and reads "6th" |
+| 16.9 | "because incomes run higher" | Los Angeles' rail lights; "take-home $6,007" rolls |
+| 18.7 | "The priciest" | Rows re-sort back to daycare order (green -> coral), Washington lit |
+| 20.5 | "isn't always where it hurts most" | Camera push-in (spring, 4 %) |
+| 22.1 | "The cheapest" | Houston lit at the bottom |
+| 23.5 | | Camera eases back out |
+| 25.0 | "Check what's left" | Rows re-sort forward to money-left order again; Houston lit |
+
+Longest planned gap: 2.6 s (22.1 -> 25.0 has the 23.5 camera beat inside).

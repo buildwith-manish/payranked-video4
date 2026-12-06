@@ -1,5 +1,8 @@
-// income-needed (40.1 s): ten columns rise to the income at which rent plus daycare is half gross pay, as each city is named, worst to best (Washington to Houston).
-// Numbers: data/income_needed.json, checked against data/final_table.json income_needed_50pct. The 50% line is an assumption and is said on screen. Phrase times are ESTIMATED.
+// income-needed (40.1 s): ten columns for the income at which rent plus daycare is half gross pay, worst to best (Washington to Houston).
+// The first 14 s build the idea on Washington's column (rent slab and daycare slab slide on and stack to HALF of the column; the other half fills in),
+// then every city is named in turn: a pointer slides to it, its column rises and its number rolls, a step line draws from the last column's top.
+// Numbers: data/income_needed.json, checked against data/final_table.json (income_needed_50pct, rent, daycare). Beat list: docs/redesign/beats.md.
+// Phrase times are ESTIMATED (src/redesign/voice.ts).
 import React from 'react';
 import need from '../../../data/income_needed.json';
 import table from '../../../data/final_table.json';
@@ -19,6 +22,10 @@ for (const r of rows) {
   if (!t || Math.abs(t.income_needed_50pct - r.value) > 100) throw new Error(`income-needed: ${r.label} disagrees with final_table.json`);
   if (!L.includes(`${r.label} ${usd(r.value)}.`)) throw new Error(`income-needed: the spoken line no longer says ${r.label} ${usd(r.value)}`);
 }
+const dc = table.find((x) => x.city === 'Washington');
+if (!dc) throw new Error('income-needed: no Washington row');
+// rent plus daycare is HALF of the income needed (annual): the demo column is built from that
+if (Math.abs(2 * 12 * (dc.rent_monthly + dc.daycare_monthly_2025) - rows[0].value) > 200) throw new Error('income-needed: Washington rent + daycare is no longer half of the income needed');
 const MAX = rows[0].value;
 
 export const IncomeNeeded: RedesignScene = ({t, start, theme, layout}) => {
@@ -33,10 +40,39 @@ export const IncomeNeeded: RedesignScene = ({t, start, theme, layout}) => {
   const u = (H * 0.4) / MAX;
   const ghostH = H * 0.03;
   const tTitle = spring(local, 0.2, 0.6);
+  const tEarn = said('income-needed', 0, L, "you'd need to earn");
+  const tRentDay = said('income-needed', 0, L, 'rent plus daycare');
   const tHalf = said('income-needed', 0, L, 'half your paycheck');
+  const tEvery = said('income-needed', 0, L, 'every city');
+  const tOrder = said('income-needed', 0, L, 'worst to best');
+  const cue = rows.map((r) => said('income-needed', 0, L, `${r.label} ${usd(r.value)}`));
   const half = spring(local, tHalf, 0.6);
-  const tHou = said('income-needed', 0, L, 'Houston $80,000');
-  const hou = spring(local, tHou, 0.6);
+  const hou = spring(local, cue[9] + 0.6, 0.6);
+  const xs = rows.map((_, i) => x0 + i * pitch);
+
+  // the demo: Washington's column is rent + daycare (the lower half) plus the other half
+  const H0 = MAX * u;
+  const rentH = (H0 * 12 * dc.rent_monthly) / MAX;
+  const dayH = (H0 * 12 * dc.daycare_monthly_2025) / MAX;
+  const otherH = H0 - rentH - dayH;
+  const sRent = spring(local, tRentDay, 0.9);
+  const sDay = spring(local, tRentDay + 0.9, 0.9);
+  const sOther = spring(local, tHalf, 1.0);
+  const merge = spring(local, cue[0], 0.8); // the demo slabs become the neutral column
+  const demoOut = spring(local, tOrder, 0.9);
+  const roll = (to: number, at: number, dur = 0.65): number => rollValueAt(local, buildRollSegments({from: 0, to, start: at, duration: dur}));
+
+  // pointer: arrives at 'worst to best', then follows the active city
+  let ptrX = xs[0] + bw / 2 - (1 - spring(local, tOrder, 0.9)) * W * 0.07;
+  for (let i = 1; i < 10; i++) ptrX += spring(local, cue[i] - 0.15, 0.7) * (xs[i] - xs[i - 1]);
+  const ptrA = spring(local, tOrder, 0.6);
+
+  const tag = (key: string, name: string, value: string, x: number, y: number, col: string, a: number, side = 0) => (
+    <div key={key} data-safe={`demo-${key}`} style={{position: 'absolute', left: x, top: y, transform: `translate(0, -50%) translateX(${(1 - a) * -W * 0.03 + side}px)`, opacity: a, whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: col}}>
+      {name} <span style={{...w.ts.figure, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.1}}>{value}</span>
+    </div>
+  );
+
   return (
     <Backdrop w={w}>
       <div data-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
@@ -44,28 +80,69 @@ export const IncomeNeeded: RedesignScene = ({t, start, theme, layout}) => {
       <div style={driftStyle(w, local)}>
         <div style={{position: 'absolute', left: x0 - bw, width: pitch * 9 + bw * 3, top: base, height: w.px(3), background: mixHex(p.ink2, p.deep, 0.5)}} />
         {rows.map((r, i) => {
-          const at = said('income-needed', 0, L, `${r.label} ${usd(r.value)}`);
-          const grow = spring(local, at, 1.0);
-          const isH = r.label === 'Houston';
+          const at = cue[i];
+          const ghost = spring(local, tEarn + i * 0.45, 0.6);
+          const wave = i === 0 ? 0 : (() => { const a = tEvery + i * 0.18; return spring(local, a, 0.4) * (1 - spring(local, a + 0.35, 0.5)); })();
+          const grow = i === 0 ? 1 : spring(local, at, 1.0);
+          const act = spring(local, at, 0.5) * (i === 9 ? 1 : 1 - spring(local, cue[i + 1] - 0.1, 0.5));
+          const isH = i === 9;
           const dim = 1 - 0.55 * hou * (isH ? 0 : 1);
-          const ghost = spring(local, 0.8 + i * 0.12, 0.6);
           const txDim = 1 - 0.2 * hou * (isH ? 0 : 1);
-          const v = rollValueAt(local, buildRollSegments({from: 0, to: r.value, start: at, duration: 0.65}));
+          const v = roll(r.value, at);
           const land = settle(local, at + 0.65);
-          const x = x0 + i * pitch;
-          const h = Math.max(ghostH * ghost, r.value * u * grow);
-          const col = isH ? p.ink : p.neutral;
-          const nameX = Math.min(w.safe.left + w.safe.width - w.px(130), Math.max(w.safe.left + w.px(130), x + bw / 2));
+          const h = i === 0 ? Math.max(ghostH * ghost, H0 * merge + ghostH * ghost * (1 - merge)) : Math.max(ghostH * ghost, r.value * u * grow);
+          const yTop = base - h - wave * H * 0.02;
+          const col = mixHex(p.neutral, p.ink, 0.55 * act);
+          const nameX = Math.min(w.safe.left + w.safe.width - w.px(130), Math.max(w.safe.left + w.px(130), xs[i] + bw / 2));
+          const showVal = i === 0 ? spring(local, cue[0], 0.5) : Math.min(1, grow * 3);
           return (
             <React.Fragment key={r.id}>
-              <LitBar w={w} x={x} y={base - h} width={bw} height={h} color={col} opacity={dim * (0.3 * ghost + 0.7 * Math.min(1, grow * 4))} glow={isH ? hou : 0} />
-              <div data-safe={`val-${r.id}`} style={{position: 'absolute', left: x + bw / 2, top: base - h - w.px(44) * (1 + 0.04 * Math.max(0, land.k - 1)) - (i % 2) * H * 0.045, transform: 'translate(-50%, -50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink, opacity: Math.min(1, grow * 3) * txDim}}>{usd(v)}</div>
-              <div data-safe={`city-${r.id}`} style={{position: 'absolute', left: nameX, top: base + (28 + (i % 2) * 64) * k * 2, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: isH ? p.ink : p.ink2, opacity: ghost}}>{r.label}</div>
+              {i === 0 ? null : <LitBar w={w} x={xs[i]} y={yTop} width={bw} height={h} color={col} opacity={dim * (0.3 * ghost + 0.7 * Math.min(1, grow * 4))} glow={isH ? hou : act * 0.8} />}
+              <div data-safe={`val-${r.id}`} style={{position: 'absolute', left: xs[i] + bw / 2, top: yTop - w.px(44) * (1 + 0.04 * Math.max(0, land.k - 1)) - (i % 2) * H * 0.045, transform: 'translate(-50%, -50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink, opacity: showVal * txDim}}>{usd(v)}</div>
+              <div data-safe={`city-${r.id}`} style={{position: 'absolute', left: nameX, top: base + (28 + (i % 2) * 64) * k * 2, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: mixHex(p.ink2, p.ink, Math.max(act, isH ? hou : 0)), opacity: ghost}}>{r.label}</div>
+              {i > 0 ? (() => {
+                const prevTop = base - rows[i - 1].value * u;
+                const curTop = base - r.value * u;
+                const hz = spring(local, at + 0.9, 0.6);
+                const vt = spring(local, at + 1.3, 0.6);
+                const x1 = xs[i - 1] + bw;
+                const x2 = xs[i] + bw / 2;
+                return (
+                  <>
+                    <div style={{position: 'absolute', left: x1, top: prevTop - w.px(1.5), width: (x2 - x1) * hz, height: w.px(3), background: mixHex(p.ink2, p.deep, 0.3)}} />
+                    <div style={{position: 'absolute', left: x2 - w.px(1.5), top: prevTop, width: w.px(3), height: Math.max(0, (curTop - prevTop) * vt), background: mixHex(p.ink2, p.deep, 0.3)}} />
+                  </>
+                );
+              })() : null}
             </React.Fragment>
           );
         })}
+        {/* Washington: the demo column */}
+        {(() => {
+          const x = xs[0];
+          const rentY = base - rentH * sRent;
+          const dayTop = base - (rentH + dayH * sDay) * 1;
+          const demoA = 1 - merge;
+          const rentCol = mixHex(p.rent, p.neutral, merge);
+          const dayCol = mixHex(p.daycare, p.neutral, merge);
+          const col0 = mixHex(p.neutral, p.ink, 0.55 * spring(local, cue[0], 0.5) * (1 - spring(local, cue[1] - 0.1, 0.5)));
+          return (
+            <>
+              <LitBar w={w} x={x} y={base - ghostH * spring(local, tEarn, 0.6) * (1 - sRent)} width={bw} height={ghostH * spring(local, tEarn, 0.6) * (1 - sRent)} color={p.neutral} opacity={0.3} />
+              <LitBar w={w} x={x - (1 - sRent) * W * 0.12} y={rentY} width={bw} height={rentH * sRent} color={rentCol} />
+              <LitBar w={w} x={x - (1 - sDay) * W * 0.12} y={dayTop} width={bw} height={dayH * sDay} color={dayCol} />
+              <LitBar w={w} x={x} y={base - rentH - dayH - otherH * sOther} width={bw} height={otherH * sOther} color={mixHex(p.neutral, col0, merge)} glow={0.8 * spring(local, cue[0], 0.5) * (1 - spring(local, cue[1] - 0.1, 0.5))} />
+              <div style={{position: 'absolute', left: x - bw * 0.3, width: bw * 1.6, top: base - rentH - dayH - w.px(1.5), height: w.px(3), background: p.ink, opacity: half * demoA}} />
+              {tag('rent', 'Rent', usd(dc.rent_monthly), x + bw + W * 0.015, base - rentH / 2, p.rentText, sRent * (1 - demoOut))}
+              {tag('day', 'Daycare', usd(dc.daycare_monthly_2025), x + bw + W * 0.015, base - rentH - dayH / 2, p.daycareText, sDay * (1 - demoOut))}
+              {tag('half', 'Rent plus daycare', 'is half', x + bw * 1.7 + W * 0.015, base - rentH - dayH - w.px(2), p.ink, half * (1 - demoOut))}
+            </>
+          );
+        })()}
+        {/* pointer under the active city */}
+        <div style={{position: 'absolute', left: ptrX - w.px(14), top: base + w.px(6), width: w.px(28), height: w.px(18), background: p.ink, clipPath: 'polygon(50% 0, 0 100%, 100% 100%)', opacity: ptrA}} />
       </div>
-      <div data-safe="assumption" style={{position: 'absolute', left: W / 2, top: H * 0.91, transform: `translate(-50%, -50%) translateY(${(1 - half) * w.px(24)}px)`, whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink2, opacity: half}}>Half is our assumption, not a rule.</div>
+      <div data-safe="assumption" style={{position: 'absolute', left: W / 2, top: H * 0.91, transform: `translate(-50%, -50%) translateX(${(1 - half) * -W * 0.12}px)`, whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink2, opacity: half}}>Half is our assumption, not a rule.</div>
     </Backdrop>
   );
 };

@@ -135,7 +135,7 @@ export const Method: RedesignScene = ({t, start, theme, layout}) => {
         {label('Rent', usd(roll(local, dc.rent_monthly, tRent + 0.15)), x2 + cw + W * 0.02, yb - rentH / 2, p.rentText, 0, 'left', sRent)}
         {label('Daycare', usd(roll(local, dc.daycare_monthly_2025, tDay + 0.15)), x2 + cw + W * 0.02, stackTop + dayH / 2, p.daycareText, bump(tLabor), 'left', sDay)}
         {label('Left', peeled > 0.5 ? '' : leftShow, x2 + cw + W * 0.02, stackTop - Math.max(gapH, 1) / 2, p.leftText, 0, 'left', gapIn)}
-        <div data-safe="tax-tag" style={{position: 'absolute', left: x1 - W * 0.19, top: H * 0.285, opacity: Math.min(1, pFed * 3), ...w.ts.label, lineHeight: 1.1, color: p.taxText, whiteSpace: 'nowrap', transform: 'translate(0, -50%)'}}>Tax <span style={{...w.ts.figure, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.1}}>{usd(FED + PAY)}</span></div>
+        <div data-safe="tax-tag" style={{position: 'absolute', left: x1 - W * 0.19, top: H * 0.4, opacity: Math.min(1, pFed * 3), ...w.ts.label, lineHeight: 1.1, color: p.taxText, whiteSpace: 'nowrap', transform: 'translate(0, -50%)'}}>Tax <span style={{...w.ts.figure, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.1}}>{usd(FED + PAY)}</span></div>
         {chip('State tax: none', tNoTax, H * 0.62)}
         {chip('Health insurance: none', tNoIns, H * 0.7)}
       </div>
