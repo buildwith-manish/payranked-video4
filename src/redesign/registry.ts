@@ -16,6 +16,12 @@ import {RealityCheck} from './scenes/RealityCheck';
 import {RealityWaterfall} from './scenes/RealityWaterfall';
 import {Toddler} from './scenes/Toddler';
 import {ToddlerSavings} from './scenes/ToddlerSavings';
+import {Subsidy} from './scenes/Subsidy';
+import {CopayCap} from './scenes/CopayCap';
+import {FsaIntro} from './scenes/FsaIntro';
+import {FsaVsCredit} from './scenes/FsaVsCredit';
+import {DoThis} from './scenes/DoThis';
+import {NotAdvice} from './scenes/NotAdvice';
 import {Takehome} from './scenes/Takehome';
 import {Twist} from './scenes/Twist';
 
@@ -49,4 +55,10 @@ export const OWNED: Readonly<Record<string, RedesignScene>> = {
   toddler: Toddler,
   'toddler-savings': ToddlerSavings,
   'houston-rank': HoustonRank,
+  subsidy: Subsidy,
+  'copay-cap': CopayCap,
+  'fsa-intro': FsaIntro,
+  'fsa-vs-credit': FsaVsCredit,
+  'do-this': DoThis,
+  'not-advice': NotAdvice,
 };

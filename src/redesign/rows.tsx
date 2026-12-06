@@ -87,3 +87,8 @@ export const RankRows: React.FC<{
     </>
   );
 };
+
+/** A glass panel. Utility scenes only (method, disclaimers, sources, chapter) and readability plates, never a hero. */
+export const Glass: React.FC<{w: World; x: number; y: number; width: number; height: number; a?: number; children?: React.ReactNode}> = ({w, x, y, width, height, a = 1, children}) => (
+  <div style={{position: 'absolute', left: x, top: y, width, height, borderRadius: w.px(40), opacity: a, transform: `translateY(${(1 - a) * w.px(40)}px)`, background: `linear-gradient(${w.lit}deg, ${rgba(w.p.lift, 0.55)}, ${rgba(w.p.base, 0.35)})`, border: `${w.px(1.5)}px solid ${rgba(w.p.ink, 0.16)}`, boxShadow: `0 ${w.px(30)}px ${w.px(70)}px ${rgba(w.p.deep, 0.6)}`, backdropFilter: `blur(${w.px(20)}px)`}}>{children}</div>
+);
