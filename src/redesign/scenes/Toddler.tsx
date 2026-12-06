@@ -33,7 +33,6 @@ export const Toddler: RedesignScene = ({t, start, theme, layout}) => {
   const {p, W, H} = w;
   const k = H / 2160;
   const local = t - start;
-  const tAsk = said('toddler', 0, L0, 'What if');
   const tDc = said('toddler', 1, L1, 'Washington jumps');
   const tNy = said('toddler', 1, L1, 'New York:');
   const tAll = said('toddler', 1, L1, 'Every single city');
@@ -44,7 +43,6 @@ export const Toddler: RedesignScene = ({t, start, theme, layout}) => {
   const grow = spring(local, 0.3, 0.9);
   const at = [tDc, tNy];
   const fs = fitFontSize(w, '$1,000', 0.12);
-  const tag = spring(local, tAsk, 0.6);
   return (
     <Backdrop w={w}>
       <div style={driftStyle(w, local)}>
@@ -65,7 +63,7 @@ export const Toddler: RedesignScene = ({t, start, theme, layout}) => {
           );
         })}
       </div>
-      <Chrome w={w} local={local} title="Infant or toddler, a month" />
+      <Chrome w={w} local={local} title="Infant or toddler: money left a month" />
       {cols.map((c, i) => {
         const s = spring(local, at[i], 1.0);
         const v = lerp(c.leftA, c.leftB, s);
@@ -80,8 +78,7 @@ export const Toddler: RedesignScene = ({t, start, theme, layout}) => {
           </React.Fragment>
         );
       })}
-      <div data-safe="stage" style={{position: 'absolute', left: W / 2, top: H * 0.215, transform: 'translate(-50%, -50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink2, opacity: tag}}>Money left a month: infant, then toddler</div>
-      <Say w={w} top={H * 0.915} a={spring(local, tAll, 0.6)} color={p.ink}>All 10 cities: more money left ▲</Say>
+      <Say w={w} top={H * 0.895} a={spring(local, tAll, 0.6)} color={p.ink}>All 10 cities: more money left ▲</Say>
     </Backdrop>
   );
 };

@@ -14,12 +14,12 @@ parts so each session finishes cleanly. Do the first unchecked part. One commit 
 - [x] **Part 4. Acts 1 to 2 (P4).** takehome, budget, cities-dots, method. Stills, CI checks.
 - [x] **Part 5. Act 3 camera path and first half (P5a).** Absolute-time path over ten slab rows; countdown-intro, countdown-10 to countdown-6, countdown-tease.
 - [x] **Part 6. Act 3 second half (P5b).** countdown-5 to countdown-1, halfway, flag, guess. Repetition review of the whole act.
-- [ ] **Part 7. Acts 4 and 5 (P6a).**
+- [x] **Part 7. Acts 4 and 5 (P6a).**
 - [ ] **Part 8. Acts 6 and 7 (P6b).** Plus docs/redesign/vertical-notes.md (a layout prop on every scene).
 - [ ] **Part 9. Sound plan and wiring (P7).** docs/redesign/sound-plan.md, kit cue tooling if clean, else cue sheet only.
 - [ ] **Part 10. Final QA and split preview (P8).** kit:release-check, split preview (120 pieces), length about 527 s with audio, squint and remove-the-logo tests.
 
-**Next step: Part 7 (Acts 4 and 5: twist, reality-waterfall, reality-check, income-measure, home-care, home-care-dc, toddler, toddler-savings, houston-rank). Re-render Part 6 once to confirm the shortened callout fits (run after commit). Whole-act repetition review still to do: the ten city scenes share one grammar by design, but the shapes and camera sides should be compared side by side in Part 10.**
+**Next step: view the Part 7 re-render (run for the commit after 21f4a34), commit its stills to docs/redesign/stills/, then Part 8 (Acts 6 and 7: subsidy, copay-cap, fsa-intro, fsa-vs-credit, do-this, not-advice, verdict, income-needed, calculator, next, sources, end, plus docs/redesign/vertical-notes.md). Shared pieces for Acts 4 and 5 are in src/redesign/rows.tsx (LitBar, RankRows, Chrome, Say, highlights, driftStyle).**
 
 ## Checklist (status: placeholder / built / checked)
 - [x] Safety tag `legacy-v1` (exists on origin, points at ba3e476)
@@ -57,17 +57,17 @@ parts so each session finishes cleanly. Do the first unchecked part. One commit 
 - [x] `countdown-1` (13.9 s): **built, stills viewed, callout fixed once** (Part 6)
 
 ### Act 4
-- [ ] `twist` (27.9 s): placeholder
-- [ ] `reality-waterfall` (23.0 s): placeholder
-- [ ] `reality-check` (8.5 s): placeholder
-- [ ] `income-measure` (15.1 s): placeholder
+- [x] `twist` (27.9 s): **built, stills viewed, fixed once; the post-fix re-render is not yet viewed** (Part 7)
+- [x] `reality-waterfall` (23.0 s): **built, stills viewed, fixed once; the post-fix re-render is not yet viewed** (Part 7)
+- [x] `reality-check` (8.5 s): **built, stills viewed, fixed once; the post-fix re-render is not yet viewed** (Part 7)
+- [x] `income-measure` (15.1 s): **built, stills viewed, fixed once; the post-fix re-render is not yet viewed** (Part 7)
 
 ### Act 5
-- [ ] `home-care` (18.6 s): placeholder
-- [ ] `home-care-dc` (9.5 s): placeholder
-- [ ] `toddler` (17.3 s): placeholder
-- [ ] `toddler-savings` (21.0 s): placeholder
-- [ ] `houston-rank` (6.9 s): placeholder
+- [x] `home-care` (18.6 s): **built, stills viewed, fixed once; the post-fix re-render is not yet viewed** (Part 7)
+- [x] `home-care-dc` (9.5 s): **built, stills viewed, fixed once; the post-fix re-render is not yet viewed** (Part 7)
+- [x] `toddler` (17.3 s): **built, stills viewed, fixed once; the post-fix re-render is not yet viewed** (Part 7)
+- [x] `toddler-savings` (21.0 s): **built, stills viewed, fixed once; the post-fix re-render is not yet viewed** (Part 7)
+- [x] `houston-rank` (6.9 s): **built, stills viewed, fixed once; the post-fix re-render is not yet viewed** (Part 7)
 
 ### Act 6
 - [ ] `subsidy` (11.6 s): placeholder
@@ -150,3 +150,11 @@ original art, one accent per scene, real numbers from data/ only. Render only in
 - Stills run on 944f873 viewed (27 frames). Defects: callout "You'd need N% more income to break even on half your pay" overflowed the safe area in countdown-5, 3, 1 (safe-area check agreed); halfway dot rows collided with the ghost stack. Fixed once (shorter callout, data check kept; full dim in halfway).
 - Contrast: 5 findings, all at 227.7 s, opacity 0.38, the scene dissolve (same transient as hook to takehome). Not a real defect.
 - Not verified: the re-render after the fix; guess list sits over dimmed slabs (readable but busy); phrase times are ESTIMATED, no Whisper cues; motion never viewed.
+
+## Part 7 notes (Acts 4 and 5)
+- Part 6 re-render viewed: the callout fix works ("Needs 46% more income to break even" fits), safe-area report "all inside". Still open: halfway dot-row caption sits over the faint ghost stack.
+- Part 7 first render (run 47612140752 on 21f4a34): typecheck clean, 20 safe-area and 47 contrast findings. Causes found and fixed: (1) the slow camera drift scaled the stage up 2%, pushing edge text outside the safe area (now scales down to 98%); (2) dimmed rows used 40% opacity for text (now text dims to about 78%, bars still dim to 40%); (3) the Houston callout and the waterfall tax labels were wider than the frame (shortened, two-line labels, column moved left); (4) income-measure label sat on the negative slab and "was $316" sat on a neighbouring bar (moved); (5) toddler hero collided with a caption (caption removed).
+- Contrast findings at 227.7 s (countdown-1 into twist) are the scene dissolve, one sample.
+- Deviation from the brief: scenes were committed one per scene, but pushed once per act, because every push starts a stills run and newer pushes cancel older runs.
+- Not built as the brief wording suggests: twist rows are 2D lit slabs (key-light gradient, contact and cast shadow), not 3D slabs with perspective. Reality-waterfall, toddler and the like also use the 2D lit slabs. The 3D slab stage stays in hook, budget, cities-dots and Act 3. The look is consistent but flatter in Acts 4 and 5.
+- Phrase times are still ESTIMATED. Motion not viewed. Intermediate commits bd6bd71..21f4a34 import scene files that land in the next commit (registry was committed a step ahead), so only the head of main is guaranteed to typecheck.

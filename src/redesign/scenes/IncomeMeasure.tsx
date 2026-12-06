@@ -52,9 +52,9 @@ export const IncomeMeasure: RedesignScene = ({t, start, theme, layout}) => {
         <HeroNumber w={w} text={text} reserve={usd(B)} fontSize={fs} tint="left" sweep={land.sweep} />
       </div>
       <div data-safe="arrow" style={{...lab, top: H * 0.28 + fs * 0.55, color: p.leftText, opacity: arrow}}>▼ a month, after tax</div>
-      <div data-safe="name-a" style={{...lab, top: yb + H * 0.03, color: p.ink2, opacity: nameA * spring(local, 0.4, 0.6)}}>Families with young kids</div>
-      <div data-safe="name-b" style={{...lab, top: yb + H * 0.03, color: p.ink, opacity: nameB}}>All renters in the area</div>
-      <Say w={w} top={H * 0.9} a={rank} color={p.ink}>A ranking, not a budget</Say>
+      <div data-safe="name-a" style={{...lab, top: yb + H * 0.16, color: p.ink2, opacity: nameA * spring(local, 0.4, 0.6)}}>Families with young kids</div>
+      <div data-safe="name-b" style={{...lab, top: yb + H * 0.16, color: p.ink, opacity: nameB}}>All renters in the area</div>
+      <Say w={w} top={H * 0.895} a={rank} color={p.ink}>A ranking, not a budget</Say>
     </Backdrop>
   );
 };

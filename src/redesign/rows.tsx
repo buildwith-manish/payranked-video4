@@ -40,7 +40,7 @@ export const Say: React.FC<{w: World; top: number; a: number; color?: string; ch
 );
 
 /** A slow constant camera move: the whole stage creeps in so nothing is ever still. */
-export const driftStyle = (w: World, local: number, amount = 0.02): React.CSSProperties => ({position: 'absolute', left: 0, top: 0, width: w.W, height: w.H, transform: `scale(${1 + amount * spring(local, 0, 14)})`, transformOrigin: '50% 55%'});
+export const driftStyle = (w: World, local: number, amount = 0.02): React.CSSProperties => ({position: 'absolute', left: 0, top: 0, width: w.W, height: w.H, transform: `scale(${1 - amount * spring(local, 0, 14)})`, transformOrigin: '50% 50%'});
 
 export interface Interval {id: string; a: number; b?: number}
 /** Highlight springs: in at `a`, out at `b`. `focus` is how much of the stage is currently dimmed behind the highlight. */
@@ -73,7 +73,8 @@ export const RankRows: React.FC<{
         const cy = y0 + (rank - 1) * pt + pt / 2;
         const len = Math.max(w.px(12), lerp((it.valA / maxA) * barMax, (it.valB / maxB) * barMax, s) * Math.min(1, a));
         const op = a * (1 - 0.6 * focus * (1 - h));
-        const row: React.CSSProperties = {position: 'absolute', top: cy, transform: 'translateY(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, opacity: op};
+        const opT = a * (1 - 0.22 * focus * (1 - h));
+        const row: React.CSSProperties = {position: 'absolute', top: cy, transform: 'translateY(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, opacity: opT};
         return (
           <React.Fragment key={it.id}>
             {ranks ? <div data-safe={`rank-${it.id}`} style={{...row, left: w.safe.left, color: p.ink2}}>{`#${Math.round(rank)}`}</div> : null}

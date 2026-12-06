@@ -36,7 +36,7 @@ export const ToddlerSavings: RedesignScene = ({t, start, theme, layout}) => {
           appear={(it) => spring(local, tIntro + 0.4 + (it.rankA - 1) * 0.12, 0.5)} morph={(it) => spring(local, tIntro + 0.6 + (it.rankA - 1) * 0.12, 1.1)} hi={(it) => hi(it.id)} focus={focus} />
       </div>
       <Chrome w={w} local={local} title="Saved a month, infant to toddler" />
-      <Say w={w} top={H * 0.905} a={Math.max(small, drop)} color={p.ink}>{drop > small ? 'Houston: 5th worst to 3rd worst' : `Houston: the smallest saving of the 10`}</Say>
+      <Say w={w} top={H * 0.895} a={Math.max(small, drop)} color={p.ink}>{drop > small ? 'Houston: 5th worst to 3rd worst' : `Houston: the smallest saving of the 10`}</Say>
     </Backdrop>
   );
 };

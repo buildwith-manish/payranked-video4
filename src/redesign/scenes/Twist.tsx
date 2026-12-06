@@ -46,7 +46,7 @@ export const Twist: RedesignScene = ({t, start, theme, layout}) => {
   const sorted = spring(local, tSort, 0.8);
   const calls = [
     {at: tWash, node: <>{wash.label} is worst on both lists</>},
-    {at: tHou, node: <>{hou.label}: cheapest daycare, yet {ord(hou.rankB)} worst on money left</>},
+    {at: tHou, node: <>{hou.label}: cheapest, yet {ord(hou.rankB)} worst</>},
     {at: tLA, node: <>{la.label}: {ord(la.rankA)} priciest daycare, only {ord(la.rankB)} worst</>},
     {at: tCheck, node: <>Check what’s left, not the price tag</>},
   ];
@@ -63,7 +63,7 @@ export const Twist: RedesignScene = ({t, start, theme, layout}) => {
       <Chrome w={w} local={local} mark />
       <div data-safe="cap-a" style={{...cap, opacity: capIn * (1 - sorted)}}>Daycare a month, priciest first</div>
       <div data-safe="cap-b" style={{...cap, opacity: sorted}}>Money left after tax, least first</div>
-      {active ? <Say w={w} top={H * 0.905} a={cs} color={p.ink}>{active.node}</Say> : null}
+      {active ? <Say w={w} top={H * 0.895} a={cs} color={p.ink}>{active.node}</Say> : null}
     </Backdrop>
   );
 };

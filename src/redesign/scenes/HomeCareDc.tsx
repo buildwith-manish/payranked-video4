@@ -52,7 +52,7 @@ export const HomeCareDc: RedesignScene = ({t, start, theme, layout}) => {
           );
         })}
         <div style={{position: 'absolute', left: x0 - w.px(10), width: bw + w.px(20), top: yb - dc.money_left_after_tax * u, height: 0, borderTop: `${w.px(4)}px dashed ${rgba(p.ink, 0.8)}`, opacity: was}} />
-        <div data-safe="was" style={{position: 'absolute', left: x0 + bw + w.px(24), top: yb - dc.money_left_after_tax * u, transform: 'translateY(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink2, opacity: was}}>{`was ${usd(dc.money_left_after_tax)}`}</div>
+        <div data-safe="was" style={{position: 'absolute', left: x0 + bw / 2, top: yb - dc.money_left_home_care_after_tax * u - H * 0.05, transform: 'translate(-50%, -50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink2, opacity: was}}>{`was ${usd(dc.money_left_after_tax)}`}</div>
       </div>
       <Chrome w={w} local={local} title="Money left with home care, least first" />
       <div data-safe="hero-left" style={{position: 'absolute', left: W / 2, top: H * 0.28, transform: `translate(-50%, -50%) scale(${0.92 + 0.08 * Math.min(1.04, land.k)})`, opacity: spring(local, tStill - 0.2, 0.6)}}>

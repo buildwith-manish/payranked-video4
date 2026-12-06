@@ -34,7 +34,7 @@ export const HoustonRank: RedesignScene = ({t, start, theme, layout}) => {
           appear={(it) => spring(local, 0.15 + (it.rankA - 1) * 0.05, 0.5)} morph={(it) => spring(local, tMove + (it.rankA - 1) * 0.04, 0.9)} hi={(it) => hi(it.id)} focus={focus} />
       </div>
       <Chrome w={w} local={local} title="Money left, least first: infant, then toddler" />
-      <Say w={w} top={H * 0.905} a={spring(local, 0.5, 0.6)} color={p.ink}>{slid > 0.5 ? `Houston: ${hou.rankB}rd worst now` : `Houston: ${hou.rankA}th worst`}</Say>
+      <Say w={w} top={H * 0.895} a={spring(local, 0.5, 0.6)} color={p.ink}>{slid > 0.5 ? `Houston: ${hou.rankB}rd worst now` : `Houston: ${hou.rankA}th worst`}</Say>
     </Backdrop>
   );
 };

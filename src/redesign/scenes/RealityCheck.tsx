@@ -23,8 +23,8 @@ export const RealityCheck: RedesignScene = ({t, start, theme, layout}) => {
   const local = t - start;
   const tBefore = said('reality-check', 0, L, 'Before tax');
   const tTax = said('reality-check', 0, L, 'Taxes alone');
-  const u = (H * 0.36) / BEFORE;
-  const yb = H * 0.78;
+  const u = (H * 0.44) / BEFORE;
+  const yb = H * 0.8;
   const cw = W * 0.17;
   const grow = spring(local, tBefore, 0.9);
   const lift = spring(local, tTax + 0.1, 0.9);

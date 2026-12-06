@@ -49,10 +49,11 @@ export const HomeCare: RedesignScene = ({t, start, theme, layout}) => {
           const a = spring(local, tAll - 0.3 + i * 0.16, 0.6);
           const h = hi(r.id);
           const op = a * (1 - 0.6 * focus * (1 - h));
+          const opT = a * (1 - 0.22 * focus * (1 - h));
           const cy = y0 + i * pt + pt / 2;
           const sv = Math.round(r.saving * a);
           const up = r.saving < 0;
-          const txt: React.CSSProperties = {position: 'absolute', top: cy, transform: 'translateY(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, opacity: op};
+          const txt: React.CSSProperties = {position: 'absolute', top: cy, transform: 'translateY(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, opacity: opT};
           return (
             <React.Fragment key={r.id}>
               <div data-safe={`city-${r.id}`} style={{...txt, left: w.safe.left, color: mixHex(p.ink2, p.ink, h)}}>{r.label}</div>
@@ -67,7 +68,7 @@ export const HomeCare: RedesignScene = ({t, start, theme, layout}) => {
       <div data-safe="legend" style={{position: 'absolute', left: w.safe.left, bottom: H * 0.075, display: 'flex', gap: W * 0.025, ...w.ts.label, lineHeight: 1}}>
         <span style={{color: p.daycareText}}>■ Center</span><span style={{color: mixHex(home, p.ink, 0.3)}}>■ Home care</span>
       </div>
-      {la ? <Say w={w} top={H * 0.915} a={callK} color={p.ink}>{`Los Angeles: home care costs ${usd(-la.saving)} more`}</Say> : null}
+      {la ? <Say w={w} top={H * 0.895} a={callK} color={p.ink}>{`Los Angeles: home care costs ${usd(-la.saving)} more`}</Say> : null}
     </Backdrop>
   );
 };
