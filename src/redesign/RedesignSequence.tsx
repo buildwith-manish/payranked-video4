@@ -45,13 +45,14 @@ export const RedesignSequence: React.FC<Props> = ({layout = 'landscape', ...prop
     <>
       {needKit ? <SceneSequence {...props} /> : <div style={{position: 'absolute', inset: 0, background: bg}} />}
       {live.length ? (
-        grade === 'off' ? (
-          <div style={{position: 'absolute', inset: 0}}>{owned}</div>
-        ) : (
-          <ThemeProvider theme={theme}>
+        // The theme is always provided: the kit text components read it for type, colour and motion. Only the finish is optional.
+        <ThemeProvider theme={theme}>
+          {grade === 'off' ? (
+            <div style={{position: 'absolute', inset: 0}}>{owned}</div>
+          ) : (
             <Finish level={grade} dither="banding-safe" frame={frame} style={{position: 'absolute', inset: 0}}>{owned}</Finish>
-          </ThemeProvider>
-        )
+          )}
+        </ThemeProvider>
       ) : null}
     </>
   );
