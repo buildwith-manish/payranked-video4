@@ -50,7 +50,7 @@ export const HeroNumeral: React.FC<HeroNumeralProps> = ({w, value, from, at, dur
   const layer: CSSProperties = {...font, position: 'absolute', left: 0, top: 0};
   const clip: CSSProperties = {color: 'transparent', WebkitBackgroundClip: 'text', backgroundClip: 'text'};
   const band = -25 + sweep * 150; // percent across the numeral
-  const ex = {x: w.cast.x * fontSize * 0.02, y: w.cast.y * fontSize * 0.028};
+  const ex = {x: w.cast.x * fontSize * 0.014, y: w.cast.y * fontSize * 0.028};
 
   if (flat) {
     return (

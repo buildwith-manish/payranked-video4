@@ -65,7 +65,8 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
   const heroY = mix(H * 0.44, H * 0.275, kHero);
   const heroScale = mix(1, 0.46, kHero);
   const heroFs0 = fitFontSize(w, usd(DATA.left), 0.6);
-  const tailY = mix(H * 0.665, H * 0.395, kHero);
+  // the tail sits a fixed gap under the numeral's own box, so the two never collide while the hero travels up
+  const tailY = heroY + heroFs0 * heroScale * 0.5 + w.px(46);
   const afterY = mix(H * 0.9, H * 0.485, kCam);
   const centred: React.CSSProperties = {position: 'absolute', left: W / 2, whiteSpace: 'nowrap', textAlign: 'center'};
 

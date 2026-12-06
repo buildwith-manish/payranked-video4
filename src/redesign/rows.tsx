@@ -48,6 +48,11 @@ export const Say: React.FC<{w: World; top: number; at: number; out?: number; col
 );
 
 /** A slow constant camera move: the whole stage creeps in so nothing is ever still. */
+/** A slow, monotone breathing push over a whole scene: one camera move, spring-eased, tied to the scene's own beat. */
+export const breathe = (w: World, local: number, at = 1.8, amount = 0.02, response = 6): React.CSSProperties => ({
+  position: 'absolute', left: 0, top: 0, width: w.W, height: w.H, transform: `scale(${1 + amount * spring(local, at, response)})`, transformOrigin: '50% 50%',
+});
+
 export const driftStyle = (w: World, local: number, amount = 0.02): React.CSSProperties => ({position: 'absolute', left: 0, top: 0, width: w.W, height: w.H, transform: `scale(${1 - amount * spring(local, 0, 14)})`, transformOrigin: '50% 50%'});
 
 export interface Interval {id: string; a: number; b?: number}

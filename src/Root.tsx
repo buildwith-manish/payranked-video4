@@ -1,5 +1,5 @@
 import React from 'react';
-import {Composition, useCurrentFrame} from 'remotion';
+import {Composition, getInputProps, useCurrentFrame} from 'remotion';
 import {KitFontGate, compileEpisodeOrDraft, createTheme, layoutSceneSequence, sceneSequenceFrames} from 'ios-motion-kit';
 import project from '../video.project.json';
 import manifest from '../data.manifest.json';
@@ -19,7 +19,10 @@ const episode = compileEpisodeOrDraft(project, {file: 'video.project.json', mani
 const SEQUENCE_OPTIONS = {transitionDuration: 0.5};
 // One grade for the whole film, decided here rather than inherited from the look preset: `graphite` maps to finish 'off', and the
 // redesign's navy needs the kit's light grade (a subtle curve, no visible grain on text) to keep the background from banding.
-const FINISH = 'light' as const;
+// A QA-only override for the static-stretch audit: `--props '{"finish":"off"}'` renders without the grade, so the audit measures
+// content motion instead of the dither. Nothing else reads it, and the default is unchanged, so a real render is unaffected.
+const auditFinish = (getInputProps() as {finish?: 'off' | 'light' | 'full'}).finish;
+const FINISH = auditFinish ?? ('light' as const);
 const audio = (project as {audio?: ProjectAudio}).audio;
 const totalFrames = sceneSequenceFrames(episode.scenes, episode.canvas.fps, SEQUENCE_OPTIONS);
 const voice = planVoiceover(audio, layoutSceneSequence(episode.scenes, SEQUENCE_OPTIONS).placements, episode.lineMap, episode.canvas.fps, totalFrames);

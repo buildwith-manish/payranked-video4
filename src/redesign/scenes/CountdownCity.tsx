@@ -69,6 +69,8 @@ export const makeCity = (i: number): RedesignScene => {
     const lastBeat = beatsForLight.length ? beatsForLight[beatsForLight.length - 1] : -9;
     const reSweep = local < 0 ? 1 : Math.min(1, Math.max(0, (local - lastBeat) / 0.55));
     const pop = local >= lastBeat ? spring(local, lastBeat, 0.4) * (1 - spring(local, lastBeat + 0.5, 0.45)) : 0;
+    // the hero keeps a slow push after the callouts have landed, so the board never holds dead still
+    const breatheK = spring(local, 2.2, 6);
     const label = (x0: number, x1: number, name: string, amount: number, kk: number, key: string) => {
       const front = P([(x0 + x1) / 2, r.y, 0]);
       return (
@@ -90,7 +92,7 @@ export const makeCity = (i: number): RedesignScene => {
           <span style={{...w.ts.hero(0.6), color: p.ink2}}>{`#${r.rank}`}</span>
           <span style={{...w.ts.hero(0.5), color: p.ink}}>{r.city}</span>
         </div>
-        <div data-safe="hero-left" style={{...centred, top: heroY, transform: `translate(-50%, -50%) scale(${(0.92 + 0.08 * Math.min(1.04, roll.k)) * (1 + 0.035 * pop)})`, opacity: heroIn}}>
+        <div data-safe="hero-left" style={{...centred, top: heroY, transform: `translate(-50%, -50%) scale(${(0.92 + 0.08 * Math.min(1.04, roll.k)) * (1 + 0.035 * pop)} * (1 + 0.02 * breatheK))`, opacity: heroIn}}>
           <HeroNumber w={w} text={roll.text} reserve={usd(r.left)} fontSize={fs} tint="left" sweep={Math.min(roll.sweep, reSweep)} />
         </div>
         <div data-safe="hero-left-label" style={{...centred, top: heroY + fs * 0.5 + w.px(18), transform: 'translateX(-50%)', ...w.ts.label, lineHeight: 1.1, opacity: heroIn}}>left a month, after tax</div>

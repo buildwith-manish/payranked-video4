@@ -51,6 +51,12 @@ jobs:
         run: |
           mkdir -p out/checks
           node kit/scripts/pipeline/config_check.mjs 2>&1 | tee out/checks/config_check.log | tail -40; exit ${PIPESTATUS[0]}
+      - name: Camera budget (one camera move per scene)
+        id: camera
+        continue-on-error: true
+        run: |
+          mkdir -p out/checks
+          node scripts/camera_budget.mjs 2>&1 | tee out/checks/camera_budget.log | tail -40; exit ${PIPESTATUS[0]}
       - name: Voice check
         id: audio
         continue-on-error: true
@@ -68,9 +74,10 @@ jobs:
             echo "| redesign_check | ${{ steps.guard.outcome }} |"
             echo "| kit project-check | ${{ steps.project.outcome }} |"
             echo "| kit config-check | ${{ steps.config.outcome }} |"
+            echo "| camera_budget | ${{ steps.camera.outcome }} |"
             echo "| audio:check | ${{ steps.audio.outcome }} |"
           } | tee out/checks/guards-status.md
-          test "${{ steps.tsc.outcome }}${{ steps.guard.outcome }}${{ steps.project.outcome }}${{ steps.config.outcome }}${{ steps.audio.outcome }}" = "successsuccesssuccesssuccesssuccess"
+          test "${{ steps.tsc.outcome }}${{ steps.guard.outcome }}${{ steps.project.outcome }}${{ steps.config.outcome }}${{ steps.camera.outcome }}${{ steps.audio.outcome }}" = "successsuccesssuccesssuccesssuccesssuccess"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: guards, path: out/checks, retention-days: 7, if-no-files-found: ignore }
@@ -92,20 +99,34 @@ jobs:
           key: ${{ runner.os }}-remotion-chromium-${{ hashFiles('package-lock.json') }}
       - name: ffmpeg (the motion audit decodes its low-res frames with it)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - name: Motion audit (the QA gate's own flags)
+      - name: Motion audit, grade on (the QA gate's own flags)
         id: motion
         continue-on-error: true
         run: |
           mkdir -p out/checks
           node kit/scripts/kit_motion_audit.mjs --comp PayRanked-Video4 --entry src/index.ts --fps 5 --scale 0.15 --min-static 2 --out out/checks/motion 2>&1 | tee out/checks/motion.log | tail -80; exit ${PIPESTATUS[0]}
+      - name: Motion audit, content mode (grade off, so dither cannot count as motion)
+        id: content
+        continue-on-error: true
+        run: |
+          mkdir -p out/checks
+          node kit/scripts/kit_motion_audit.mjs --comp PayRanked-Video4 --entry src/index.ts --fps 5 --scale 0.15 --min-static 2 --props '{"finish":"off"}' --out out/checks/motion-content 2>&1 | tee out/checks/motion-content.log | tail -80; exit ${PIPESTATUS[0]}
       - name: Summary
         if: always()
         run: |
           {
-            echo "motion audit: ${{ steps.motion.outcome }}"
+            echo "| audit | result |"
+            echo "|---|---|"
+            echo "| motion, grade on (the gate) | ${{ steps.motion.outcome }} |"
+            echo "| motion, content mode (grade off) | ${{ steps.content.outcome }} |"
             echo
+            echo '### grade on'
             echo '```'
-            tail -60 out/checks/motion.log 2>/dev/null || echo 'no log'
+            tail -40 out/checks/motion.log 2>/dev/null || echo 'no log'
+            echo '```'
+            echo '### content mode'
+            echo '```'
+            tail -40 out/checks/motion-content.log 2>/dev/null || echo 'no log'
             echo '```'
           } > out/checks/motion-summary.md; cat out/checks/motion-summary.md
       - uses: actions/upload-artifact@v4
