@@ -180,3 +180,7 @@ original art, one accent per scene, real numbers from data/ only. Render only in
 ## Part 9
 - docs/redesign/sound-plan.md and sound-cues.csv written. Not wired (estimated times, no cues.json, nothing to listen with). Music, ducking and loudness gate listed as next steps.
 - Next: Part 10: view the re-render of run for 1375df4 (income-needed, next, calculator), then kit:release-check and the split preview.
+
+## Part 10 (in progress)
+- Re-render of the Act 7 fixes (run 47617524659 on 1375df4): typecheck clean; safe area 1 finding (income-needed caption 3 px low, now moved); contrast only dissolve transients. Viewed: income-needed and next are no longer empty at the start; Houston was still mid-roll at 38 s (roll shortened to 0.65 s); the last fix is not re-rendered.
+- Split preview dispatched after this push (see the run link in the final reply). release-check and the squint and remove-the-logo tests: NOT done.
