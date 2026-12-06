@@ -3,7 +3,8 @@ name: Redesign stills and checks
 # safe-area and contrast checks on those frames, and publishes small outputs to the branch redesign-out. Never renders in a sandbox.
 on:
   push:
-    branches: [main]
+    # `finish` too: the release branch is reviewed with stills before it reaches main
+    branches: [main, finish]
     paths: ['src/redesign/**', 'src/Root.tsx', 'scripts/redesign_*', '.github/workflows/redesign.yml']
   workflow_dispatch:
     inputs:
