@@ -37,6 +37,22 @@ with no browser at all.
 It is a separate workflow because `qa.yml` is not this session's to edit (it is the kit's reusable gate by design), and the
 kit's `loudness_comp` input cannot be pointed at a file.
 
+## First measurement (run on this branch, `audio-out/loudness/`)
+
+```
+mix: 49 clips, 507.362 s (composition 507.333 s, drift 28 ms), 48000 Hz 1ch 16-bit
+
+input               LUFS   true peak  LRA  gain needed  peak after gain  result
+out/mix/vo-mix.wav  -22.2  -0.7       4.2  8.2          7.6              8.2 LU too quiet; true peak -0.7 dBTP is over -1
+```
+
+So there are two separate failures, and only the first was visible before:
+
+1. **Runtime** — the kit's step renders 15 219 frames to get this signal; it cannot finish in 60 min.
+2. **Level** — the programme is **8.2 LU below -14 LUFS** and its true peak is **already 0.3 dB over the -1 dBTP ceiling**.
+   Turning the voice up by the 8.2 dB it needs would push the peak 7.6 dB over. No gain tweak fixes this: the mix needs the
+   sound pass (music bed, ducking, a limiter), which is planned in `docs/redesign/sound-plan.md` and not wired.
+
 ## What still blocks a green gate
 
 1. **The gate in `qa.yml` is still the slow one.** Someone with write access to the kit (or to `qa.yml`) needs to either drop
