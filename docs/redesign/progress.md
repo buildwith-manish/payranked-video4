@@ -11,7 +11,7 @@ parts so each session finishes cleanly. Do the first unchecked part. One commit 
   `src/lookdev/Hook.tsx` (do this as the first step of Part 3, since the hook is their first user).
 - [x] **Part 3. Hook (P3).** Move LookDev-Hook into the redesign world as the real `hook` scene (fix list in `docs/look-dev/hook-notes.md`: tight end stack,
   empty mid-tilt, leader). Stills, checks.
-- [ ] **Part 4. Acts 1 to 2 (P4).** takehome, budget, cities-dots, method. Stills, CI checks.
+- [x] **Part 4. Acts 1 to 2 (P4).** takehome, budget, cities-dots, method. Stills, CI checks.
 - [ ] **Part 5. Act 3 camera path and first half (P5a).** Absolute-time path over ten slab rows; countdown-intro, countdown-10 to countdown-6, countdown-tease.
 - [ ] **Part 6. Act 3 second half (P5b).** countdown-5 to countdown-1, halfway, flag, guess. Repetition review of the whole act.
 - [ ] **Part 7. Acts 4 and 5 (P6a).**
@@ -19,7 +19,7 @@ parts so each session finishes cleanly. Do the first unchecked part. One commit 
 - [ ] **Part 9. Sound plan and wiring (P7).** docs/redesign/sound-plan.md, kit cue tooling if clean, else cue sheet only.
 - [ ] **Part 10. Final QA and split preview (P8).** kit:release-check, split preview (120 pieces), length about 527 s with audio, squint and remove-the-logo tests.
 
-**Next step: Part 4 (Acts 1 to 2: budget, cities-dots, method; takehome and hook are built). Previous next step, done:** First extract Slab, SlabRow, Sliver and Camera from `src/lookdev/Hook.tsx` into `src/redesign/pieces3d.tsx` (as pure functions of absolute time), then build the real `hook` scene in `src/redesign/scenes/Hook.tsx`, add it to `registry.ts` and to `scripts/redesign_stills.plan.json`.
+**Next step: Part 5 (Act 3 camera path and first half: countdown-intro, countdown-10 to countdown-6, countdown-tease). Read `data/countdown_cards.json` and `scripts/lines.csv` first. Old note, done:** First extract Slab, SlabRow, Sliver and Camera from `src/lookdev/Hook.tsx` into `src/redesign/pieces3d.tsx` (as pure functions of absolute time), then build the real `hook` scene in `src/redesign/scenes/Hook.tsx`, add it to `registry.ts` and to `scripts/redesign_stills.plan.json`.
 
 ## Checklist (status: placeholder / built / checked)
 - [x] Safety tag `legacy-v1` (exists on origin, points at ba3e476)
@@ -33,11 +33,11 @@ parts so each session finishes cleanly. Do the first unchecked part. One commit 
 ### Act 1
 - [x] `hook` (9.7 s): **built, stills viewed** (real scene, Part 3). Safe area passes, contrast one transient (the dissolve into takehome). Motion not verified
 - [x] `takehome` (3.1 s): **built and checked** (proof scene, Part 2a). Stills `docs/redesign/stills/takehome/`; safe area and contrast pass on 4 frames. Re-check with the Act 1 to 2 stills in Part 4
-- [ ] `budget` (17.1 s): placeholder
+- [x] `budget` (17.1 s): **built, stills viewed and fixed once** (Part 4)
 
 ### Act 2
-- [ ] `cities-dots` (18.8 s): placeholder
-- [ ] `method` (21.5 s): placeholder
+- [x] `cities-dots` (18.8 s): **built, stills viewed and fixed once** (Part 4)
+- [x] `method` (21.5 s): **built, stills viewed and fixed once** (Part 4)
 
 ### Act 3 (countdown)
 - [ ] `countdown-intro` (13.3 s): placeholder
@@ -123,4 +123,14 @@ original art, one accent per scene, real numbers from data/ only. Render only in
 - Checks, run 47608686681 (10 frames): typecheck clean; safe area 0 findings; contrast 1 transient: "left a month." 1.13:1 at 9.67 s, which is the hook being covered by the takehome dissolve (the check sees a half-covered scene).
 - Fixes after viewing: diagonal floor wedges (floor passed behind the camera) fixed by keeping it in front and wide; hard horizon band fixed by running the floor to the horizon. A faint horizon streak behind the numeral was still visible at 9.03 s; a screen-space fade mask was added afterwards and is **not yet viewed**: check hook at 9.03 s in the next render.
 - Not verified: motion; whether the tilt feels right; the empty lower half at about 6.2 s (slabs are still neutral grey there, colours arrive on the spoken words); soft glow vs `kit:style-check`.
+
+## Part 4 results (Acts 1 to 2: budget, cities-dots, method)
+- New: `src/redesign/voice.ts` (`said(scene, lineIdx, text, phrase)`: exact clip starts, phrase times INSIDE a clip are ESTIMATED from character share, about +/-0.3 s; replace with measured cues if they ever exist).
+- `budget`: rent, daycare and the green sliver rise in the order said, the "2x the rent" beat (typographic, from the slab widths), the camera moves in on the sliver on "what's actually left", hero $316 rolls in and is joined to the sliver by a leader, then "Before food. Before gas. Before health insurance." Bands sum to take-home (checked in code, throws if data changes).
+- `cities-dots`: ten rent/daycare bar pairs (data/final_table.json, ordered by daycare cost; code throws if the data stops saying 9 of 10), the camera finds Miami (daycare 84% of rent) and dims the rest, pulls back for the calculator line. Family mark at the top right (Act 2 opener). City names are 36 px at 1080p, staggered on two rows.
+- `method` (utility): glass panel with four rows lit as said (income neutral, rent blue, daycare coral, tax violet-grey), closing "This is an order, not a budget." Text sizes 36 px or more.
+- Checks, run 47609723099 (19 frames: hook 7.3 and 9.03, budget x6, cities-dots x6, method x5, plus none for takehome this time): typecheck clean; safe area 0 findings; contrast 1 transient ("Rent" 4.39:1 at 47.7 s, the first method frame while the panel fades in). The first render had 3 safe-area and 11 contrast findings (legend and a city label outside the safe area, dimmed method rows too faint); all fixed.
+- Found by viewing and fixed once each: budget camera far too close and hero touching the slab; cities chart only 40% wide and two overlapping text beats; method panel sizes were halved twice.
+- Not verified: motion of every move; the phrase times (estimated); budget at 0.6 to 3 s looks sparse (rent alone on an empty floor, by design); the cities beats overlap the title slightly at 3.5 s ("9 of 10" sits just under the title).
+- Note: the hook's transient contrast finding disappears when the next scene is not mid-dissolve; none seen in this run.
 
