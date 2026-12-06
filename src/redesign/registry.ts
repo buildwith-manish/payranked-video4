@@ -2,6 +2,7 @@
 import type {RedesignScene} from './scene';
 import {Budget} from './scenes/Budget';
 import {CitiesDots} from './scenes/CitiesDots';
+import {CountdownFlag, CountdownGuess, CountdownHalfway} from './scenes/CountdownBeats';
 import {CountdownIntro} from './scenes/CountdownIntro';
 import {CountdownTease} from './scenes/CountdownTease';
 import {makeCity} from './scenes/CountdownCity';
@@ -22,4 +23,12 @@ export const OWNED: Readonly<Record<string, RedesignScene>> = {
   'countdown-7': makeCity(3),
   'countdown-6': makeCity(4),
   'countdown-tease': CountdownTease,
+  'countdown-5': makeCity(5),
+  'countdown-4': makeCity(6),
+  'countdown-halfway': CountdownHalfway,
+  'countdown-3': makeCity(7),
+  'countdown-2': makeCity(8),
+  'countdown-flag': CountdownFlag,
+  'countdown-guess': CountdownGuess,
+  'countdown-1': makeCity(9),
 };

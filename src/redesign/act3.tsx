@@ -30,6 +30,8 @@ export const CITY_SCENES: readonly CityText[] = [
   {scene: 'countdown-1', city: 'Washington', text: 'Number 1: Washington, DC. Daycare here runs double the rent. Left after tax: $316. You\'d need to earn 71% more than the median family here just to keep this to half your pay.', day: 'Daycare here runs double', left: 'Left after tax'},
 ];
 
+export const NEEDED: Readonly<Record<string, number>> = Object.fromEntries(table.map((r) => [r.city, Math.round((r.needed_vs_median_x - 1) * 100)]));
+
 export interface Row {
   i: number; scene: string; city: string; rank: number; y: number;
   rent: number; daycare: number; tax: number; left: number; len: number;
@@ -128,7 +130,7 @@ export const actView = (w: World, t: number): {cam: Cam; fit: Fit; wide: number;
 };
 
 /** The world at absolute time t: rows rise in the intro, take their colours on their own spoken cues. `lift` lifts one row's daycare slab (the tease). */
-export const CountdownStage: React.FC<{w: World; t: number; lift?: {row: number; k: number}}> = ({w, t, lift}) => {
+export const CountdownStage: React.FC<{w: World; t: number; lift?: {row: number; k: number}; dim?: number}> = ({w, t, lift, dim = 0}) => {
   const {p, H} = w;
   const {cam, fit, wide} = actView(w, t);
   const S = SCENE_START;
@@ -143,6 +145,7 @@ export const CountdownStage: React.FC<{w: World; t: number; lift?: {row: number;
     const gone = r.i < 9 ? spr(t, S[nextScene] - 0.2, 0.5) : 0;
     let vis = Math.max(1 - gone, guessK);
     if (r.i > cur) vis *= mix(0.16, 1, wide);
+    vis *= 1 - 0.72 * dim;
     if (vis < 0.02) return;
     const cityStart = S[r.scene];
     const rise = spr(t, S['countdown-intro'] + 1.2 + r.i * 0.18, 0.8);

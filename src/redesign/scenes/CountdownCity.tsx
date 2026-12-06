@@ -3,7 +3,7 @@
 // Phrase times are ESTIMATED (src/redesign/voice.ts).
 import React from 'react';
 import {Backdrop, HeroNumber, fitFontSize, rollingText} from '../pieces';
-import {CountdownStage, ROWS, THICK, DEPTH, actView, CITY_SCENES} from '../act3';
+import {CountdownStage, NEEDED, ROWS, THICK, DEPTH, actView, CITY_SCENES} from '../act3';
 import {makeWorld, spring} from '../tokens';
 import {said} from '../voice';
 import type {RedesignScene} from '../scene';
@@ -17,6 +17,19 @@ const CALLOUTS: Record<number, Callout[]> = {
   3: [{at: 'the 4th most', node: () => '4th most expensive daycare of the 10'}],
   4: [{at: '3rd priciest', node: () => '3rd priciest daycare, only 6th worst left'}, {at: 'Incomes run higher', node: () => 'Incomes run higher here'}],
 };
+
+// "You'd need to earn N% more" is spoken in three scenes; the number on screen comes from the data and must match the voice.
+const needed = (city: string, spoken: string): string => {
+  const pct = NEEDED[city];
+  if (!spoken.includes(`${pct}%`)) throw new Error(`countdown: data says ${city} needs ${pct}% but the script does not say so`);
+  return `You'd need ${pct}% more income to break even on half your pay`;
+};
+const cityText = (i: number): string => CITY_SCENES[i].text;
+CALLOUTS[5] = [{at: 'Cheapest daycare', node: () => 'Cheapest daycare of the 10'}, {at: 'Still 5th worst', node: () => 'Still 5th worst on money left'}, {at: "You'd need to earn", node: () => needed('Houston', cityText(5))}];
+CALLOUTS[6] = [{at: "This one's on 2020 prices", node: () => 'Daycare prices here are from 2020'}];
+CALLOUTS[7] = [{at: '5th priciest', node: () => '5th priciest daycare'}, {at: 'but 3rd worst', node: () => '3rd worst on money left'}, {at: 'A family here needs', node: () => needed('Chicago', cityText(7))}];
+CALLOUTS[8] = [{at: '2nd priciest', node: () => '2nd priciest daycare on the list'}];
+CALLOUTS[9] = [{at: 'Daycare here runs double', node: (c) => <>Daycare runs double the <span style={{color: c.rent}}>rent</span></>}, {at: "You'd need to earn", node: () => needed('Washington', cityText(9))}];
 
 export const makeCity = (i: number): RedesignScene => {
   const Scene: RedesignScene = ({t, start, theme, layout}) => {
