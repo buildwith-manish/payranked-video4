@@ -12,7 +12,7 @@ import type {RedesignScene} from '../scene';
 const L = "I ran this same family through 10 US cities. In 9 of them, daycare costs more than rent. Only one city breaks that rule. Two more flip the story completely once you look at what's left. Stick around — I'll show you what actually helps, and I built a free calculator so you can run your own city.";
 const PITCH = 10;
 const BAR = 3.6;
-const MAXH = 42;
+const MAXH = 24;
 
 export const CitiesDots: RedesignScene = ({t, start, theme, layout}) => {
   const w = makeWorld(theme, layout);
@@ -37,14 +37,14 @@ export const CitiesDots: RedesignScene = ({t, start, theme, layout}) => {
   const mx = mi * PITCH + BAR + 0.1;
   const wide: Cam = {pos: [48, -118, 62], aim: [48, 0, 12], fov: 32};
   const wide2: Cam = {pos: [56, -112, 58], aim: [50, 0, 12], fov: 32};
-  const onMiami: Cam = {pos: [mx + 6, -68, 26], aim: [mx, 0, 10], fov: 32};
+  const onMiami: Cam = {pos: [mx + 8, -76, 30], aim: [mx - 6, 0, 8], fov: 32};
   const pull: Cam = {pos: [50, -126, 66], aim: [50, 0, 12], fov: 32};
   const toMiami = spring(local, tOne - 0.2, 1.3);
   const back = spring(local, tStick - 0.3, 1.6);
   const cam = lerpCam(lerpCam(lerpCam(wide, wide2, spring(local, 0, 6)), onMiami, toMiami), pull, back);
   const corners: V3[] = [];
   for (let i = 0; i < 10; i++) for (const px of [i * PITCH, i * PITCH + 2 * BAR + 0.2]) for (const py of [0, BAR]) for (const pz of [0, MAXH]) corners.push([px, py, pz]);
-  const fit = fitToRegion(makeProject(wide, W, H), corners, {x: w.safe.left, y: H * 0.3, w: w.safe.width, h: H * 0.36});
+  const fit = fitToRegion(makeProject(wide, W, H), corners, {x: w.safe.left, y: H * 0.3, w: w.safe.width, h: H * 0.42});
   const P = makeProject(cam, W, H, fit);
   const focus = Math.hypot(cam.aim[0] - cam.pos[0], cam.aim[1] - cam.pos[1], cam.aim[2] - cam.pos[2]);
   const dim = toMiami * (1 - back);
@@ -62,7 +62,7 @@ export const CitiesDots: RedesignScene = ({t, start, theme, layout}) => {
 
   const title = spring(local, 0.2, 0.6);
   const nine = spring(local, tNine, 0.6) * (1 - spring(local, tOne - 0.1, 0.5));
-  const one = spring(local, tOne + 0.2, 0.6) * (1 - back);
+  const one = spring(local, tOne + 0.2, 0.6) * (1 - spring(local, tTwo - 0.15, 0.5));
   const two = spring(local, tTwo, 0.6) * (1 - spring(local, tStick - 0.1, 0.5));
   const calc = spring(local, tCalc - 0.3, 0.6);
   const centred: React.CSSProperties = {position: 'absolute', left: W / 2, whiteSpace: 'nowrap', textAlign: 'center'};
@@ -73,17 +73,17 @@ export const CitiesDots: RedesignScene = ({t, start, theme, layout}) => {
       <SlabStage w={w} cam={cam} fit={fit} boxes={boxes} floor={{x0: -3000, x1: 3000, y0: -30, y1: 4000}} pool={[48, 2, 0]} unitPx={k * 2} />
       <div data-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
       <div style={{position: 'absolute', right: w.safe.right, top: w.safe.top}}><FamilyMark w={w} t={local} at={0.2} size={w.px(26)} /></div>
-      <div data-safe="title" style={{...centred, top: H * 0.1, transform: `translate(-50%, -50%) ${rise(title)}`, ...w.ts.headline, lineHeight: 1.1, opacity: title}}>The same family, 10 US cities</div>
+      <div data-safe="title" style={{...centred, top: H * 0.125, transform: `translate(-50%, -50%) ${rise(title)}`, ...w.ts.headline, lineHeight: 1.1, opacity: title}}>The same family, 10 US cities</div>
 
-      <div data-safe="nine" style={{...centred, top: H * 0.2, transform: `translate(-50%, -50%) ${rise(nine)}`, opacity: nine}}>
+      <div data-safe="nine" style={{...centred, top: H * 0.215, transform: `translate(-50%, -50%) ${rise(nine)}`, opacity: nine}}>
         <span style={{...w.ts.hero(0.9), color: p.daycareText}}>9 of 10</span>
         <span style={{...w.ts.headline, color: p.ink2, marginLeft: 36 * k}}>daycare costs more than rent</span>
       </div>
-      <div data-safe="one" style={{...centred, top: H * 0.2, transform: `translate(-50%, -50%) ${rise(one)}`, opacity: one}}>
+      <div data-safe="one" style={{...centred, top: H * 0.215, transform: `translate(-50%, -50%) ${rise(one)}`, opacity: one}}>
         <span style={{...w.ts.hero(0.9), color: p.rentText}}>{miami.city}</span>
         <span style={{...w.ts.headline, color: p.ink2, marginLeft: 36 * k}}>{`daycare is ${Math.round(miami.daycare_pct_of_rent_2025)}% of rent`}</span>
       </div>
-      <div data-safe="two" style={{...centred, top: H * 0.2, transform: `translate(-50%, -50%) ${rise(two)}`, ...w.ts.headline, color: p.ink, opacity: two}}>Two more flip once you look at what’s left</div>
+      <div data-safe="two" style={{...centred, top: H * 0.215, transform: `translate(-50%, -50%) ${rise(two)}`, ...w.ts.headline, color: p.ink, opacity: two}}>Two more flip once you look at what’s left</div>
       <div data-safe="calc" style={{...centred, top: H * 0.86, transform: `translate(-50%, -50%) ${rise(calc)}`, ...w.ts.headline, color: p.ink2, opacity: calc}}>A free calculator to run your own city</div>
 
       {/* city names at 36 px (1080p) or more, staggered on two rows so none collide */}

@@ -43,11 +43,11 @@ export const Budget: RedesignScene = ({t, start, theme, layout}) => {
   // camera: wide and drifting, then it moves in toward the sliver when the money left is said
   const wideA: Cam = {pos: [26, -78, 40], aim: [48, 10, 0], fov: 34};
   const wideB: Cam = {pos: [38, -72, 38], aim: [54, 10, 0], fov: 34};
-  const close: Cam = {pos: [66, -40, 22], aim: [66, 8, 1], fov: 34};
+  const close: Cam = {pos: [72, -44, 30], aim: [78, 10, 0], fov: 34};
   const drift = spring(local, 0, 5);
   const toClose = spring(local, tLeft - 0.3, 1.5);
   const cam = lerpCam(lerpCam(wideA, wideB, drift), close, toClose);
-  const region = {x: w.safe.left, y: H * 0.36, w: w.safe.width, h: H * 0.26};
+  const region = {x: w.safe.left, y: H * 0.42, w: w.safe.width, h: H * 0.26};
   const fit = fitToRegion(makeProject(wideA, W, H), corners, region);
   const P = makeProject(cam, W, H, fit);
   const focus = Math.hypot(cam.aim[0] - cam.pos[0], cam.aim[1] - cam.pos[1], cam.aim[2] - cam.pos[2]);
@@ -69,13 +69,13 @@ export const Budget: RedesignScene = ({t, start, theme, layout}) => {
   const heroIn = spring(local, tNum - 0.1, 0.6);
   const centred: React.CSSProperties = {position: 'absolute', left: W / 2, whiteSpace: 'nowrap', textAlign: 'center'};
   const sliverTop = P([xs[2].x0 + (xs[2].x1 - xs[2].x0) / 2, DEPTH * 0.5, THICK]);
-  const heroBottom = H * 0.3 + heroFs * 0.42;
+  const heroBottom = H * 0.29 + heroFs * 0.4;
   const lead = spring(local, tNum + 0.5, 0.9);
   const leader = `M ${W / 2} ${heroBottom} C ${W / 2} ${heroBottom + 140 * k}, ${sliverTop.x} ${heroBottom + 60 * k}, ${sliverTop.x} ${sliverTop.y}`;
   const before = [{at: tFood, s: 'Before food.'}, {at: tGas, s: 'Before gas.'}, {at: tIns, s: 'Before health insurance.'}];
   const slabName = 96 * k;
   const slabAmount = (w.ts.figure as {fontSize: number}).fontSize * 1.08;
-  const labelFade = 1 - toClose * 0.85;
+  const labelFade = Math.max(0, 1 - toClose * 2.2);
 
   return (
     <Backdrop w={w}>
@@ -85,14 +85,14 @@ export const Budget: RedesignScene = ({t, start, theme, layout}) => {
         <circle cx={sliverTop.x} cy={sliverTop.y} r={16 * k} fill={p.leftText} opacity={lead} />
       </svg>
       <div data-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
-      <div data-safe="title" style={{...centred, top: H * 0.1, transform: `translate(-50%, calc(-50% + ${(1 - title) * 40 * k}px))`, ...w.ts.headline, lineHeight: 1.1, opacity: title}}>Washington, DC: where the month goes</div>
+      <div data-safe="title" style={{...centred, top: H * 0.13, transform: `translate(-50%, calc(-50% + ${(1 - title) * 40 * k}px))`, ...w.ts.headline, lineHeight: 1.1, opacity: title}}>Washington, DC: where the month goes</div>
 
       {/* "twice the rent" beat, then the hero $316 takes the same place */}
-      <div data-safe="twice" style={{...centred, top: H * 0.25, transform: `translate(-50%, -50%) scale(${0.94 + 0.06 * twice})`, opacity: twice}}>
+      <div data-safe="twice" style={{...centred, top: H * 0.27, transform: `translate(-50%, -50%) scale(${0.94 + 0.06 * twice})`, opacity: twice}}>
         <span style={{...w.ts.hero(1.1), color: p.daycareText}}>2×</span>
         <span style={{...w.ts.headline, color: p.ink2, marginLeft: 40 * k}}>the rent</span>
       </div>
-      <div data-safe="hero-316" style={{...centred, top: H * 0.27, transform: `translate(-50%, -50%) scale(${0.92 + 0.08 * Math.min(1.04, num.k)})`, opacity: heroIn}}>
+      <div data-safe="hero-316" style={{...centred, top: H * 0.29, transform: `translate(-50%, -50%) scale(${0.92 + 0.08 * Math.min(1.04, num.k)})`, opacity: heroIn}}>
         <HeroNumber w={w} text={num.text} reserve={usd(left)} fontSize={heroFs} tint="left" sweep={num.sweep} />
       </div>
 
