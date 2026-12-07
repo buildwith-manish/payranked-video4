@@ -8,13 +8,13 @@ import {MapViewProvider, fitUsOutline, useBakedTopo} from 'ios-motion-kit';
 import {ClockProvider} from '../clock';
 import {Backdrop} from '../pieces';
 import {KLine} from '../text';
-import {clamp01, mixHex, rgba, type World} from '../tokens';
+import {mixHex, rgba, type World} from '../tokens';
 import {SCENE_START} from '../timeline';
 import {CITIES} from './cities';
 import {MapPins} from './MapPins';
 import {MapStage} from './MapStage';
 import {getMapPath} from './path';
-import {makeGroundView, smoothstep} from './projection';
+import {clamp01, makeGroundView, smoothstep} from './projection';
 
 export interface MapWorldProps {
   w: World;
