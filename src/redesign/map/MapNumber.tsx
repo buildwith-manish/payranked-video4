@@ -85,8 +85,12 @@ export const MapNumber: React.FC<MapNumberProps> = ({
   const fps = clock.fps;
   const fontPx = Number(size.fontSize);
   const fw = size.fontWeight;
+  // csstype FontWeight includes `(string & {})`, which defeats narrowing on `fw` itself — return matched literals.
   const weight: WeightRole | ExtraWeightRole =
-    typeof fw === 'string' && (fw === 'bold' || fw === 'regular' || fw === 'medium' || fw === 'light') ? fw
+    fw === 'bold' ? 'bold'
+    : fw === 'regular' ? 'regular'
+    : fw === 'medium' ? 'medium'
+    : fw === 'light' ? 'light'
     : typeof fw === 'number' ? (fw >= 650 ? 'bold' : fw >= 500 ? 'medium' : fw <= 350 ? 'light' : 'regular')
     : 'bold';
   const base = textStyle(theme, 'number', {color: color ?? 'primary', weight, tabular: true, moneyCase: true});

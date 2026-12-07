@@ -93,7 +93,7 @@ jobs:
           python3 scripts/redesign_crop.py out/map-stills/png out/map/crop4k
           exit $RC
       - name: Safe area, contrast and layout lint on the rendered still frames
-        if: ${{ always() && (inputs.checks || github.event_name == 'push') }}
+        if: ${{ steps.stills.outcome == 'success' && (inputs.checks || github.event_name == 'push') }}
         continue-on-error: true
         id: domqa
         run: |
@@ -113,7 +113,7 @@ jobs:
           SA=$(cut -d= -f2 out/map/qa/sa.env); CO=$(cut -d= -f2 out/map/qa/co.env); LL=$(cut -d= -f2 out/map/qa/ll.env)
           test "$SA" -eq 0 -a "$CO" -eq 0 -a "$LL" -eq 0
       - name: Motion audit (15 countdown scenes, 3 s quiet window + kit static stretch)
-        if: ${{ always() && inputs.motion }}
+        if: ${{ steps.stills.outcome == 'success' && inputs.motion }}
         continue-on-error: true
         id: motion
         run: |
