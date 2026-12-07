@@ -6,7 +6,7 @@
 //     excluding and including the two intentional 1-frame hard cuts (141.80 s, 173.70 s).
 //   node scripts/map_camera_report.mjs [--json out/map/camera-report.json]
 import {build} from 'esbuild';
-import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -18,14 +18,34 @@ if (!existsSync('public/kit/map/regions/outline.json')) {
 const dir = mkdtempSync(path.join(tmpdir(), 'map-cam-'));
 const outfile = path.join(dir, 'path.mjs');
 try {
+  // Kit gap M7: kit barrels import PascalCase .tsx files with lowercase specifiers (./thumbLab -> ThumbLab.tsx, etc.).
+  // On case-sensitive Linux, esbuild fails those; resolve case-insensitively inside kit/ without modifying any kit file.
+  const caseFallback = {
+    name: 'kit-case-fallback',
+    setup(b) {
+      b.onResolve({filter: /^\./}, (args) => {
+        if (!args.importer.includes(`${path.sep}kit${path.sep}`)) return undefined;
+        const base = path.resolve(path.dirname(args.importer), args.path);
+        for (const ext of ['.tsx', '.ts', '.jsx', '.js', '']) {
+          if (existsSync(base + ext)) return undefined; // normal resolution works
+        }
+        const dir = path.dirname(base);
+        const want = path.basename(base).toLowerCase();
+        if (!existsSync(dir)) return undefined;
+        const hit = readdirSync(dir).find((n) => n.toLowerCase() === want || n.toLowerCase() === `${want}.tsx` || n.toLowerCase() === `${want}.ts`);
+        return hit ? {path: path.join(dir, hit)} : undefined;
+      });
+    },
+  };
   await build({
     stdin: {
-      contents: `export {fitUsOutline, cameraMotionDelta} from './scripts/map_kit_shim.ts';\nexport {getMapPath} from './src/redesign/map/path.ts';`,
+      contents: `export {fitUsOutline} from './kit/src/kit/map/projection.ts';\nexport {cameraMotionDelta} from './kit/src/kit/camera/sample.ts';\nexport {getMapPath} from './src/redesign/map/path.ts';`,
       resolveDir: process.cwd(),
       loader: 'ts',
     },
     bundle: true, platform: 'node', format: 'esm', outfile, logLevel: 'error',
-    alias: {'ios-motion-kit': path.resolve('scripts/map_kit_shim.ts')},
+    alias: {'ios-motion-kit': path.resolve('kit/src/kit/index.ts')},
+    plugins: [caseFallback],
     external: ['react', 'react-dom', 'remotion'],
   });
   const mod = await import(pathToFileURL(outfile).href);

@@ -82,7 +82,7 @@ jobs:
           python3 scripts/redesign_jpg.py out/map-stills/png out/map/jpg
           python3 scripts/redesign_crop.py out/map-stills/png out/map/crop4k
       - name: Safe area, contrast and layout lint on the rendered still frames
-        if: ${{ always() && inputs.checks }}
+        if: ${{ always() && (inputs.checks || github.event_name == 'push') }}
         continue-on-error: true
         id: domqa
         run: |
