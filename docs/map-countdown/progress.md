@@ -140,13 +140,52 @@ Branch: `main` only. Old countdown code stays in place; new work renders only wh
        (`lat 30.75→30.35`, base was at 90% frame height); NY look-at centred (`40.52, -74.35`). Budget tagging: `data-kit-role`
        added on ladder (`rail`), callout plates (`label`), `map-title` (`title`) and `MapNumber` (`number`).
 
+- **Pass 4–7 CI**: `ceee077` / `db3eeb4` / `b94652d` caught 3 adapter-only `tsc` errors in `MapNumber` (optional `w`,
+  `rollValueAt` import, `family: 'display'|'body'` narrowing, `csstype` `(string & {})` `FontWeight` literal narrowing) —
+  fixed in `f4b0e8c`. Also gated steps 14/15 on `steps.stills.outcome == 'success'` and ordered dispatch *after* the push
+  run registers so the `motion=true` dispatch wins the `map-stills` concurrency group.
+- **Final Step 3 CI (`f4b0e8c`, run [47792354039](https://github.com/buildwith-manish/payranked-video4/actions/runs/47792354039), `completed/success`, step 18 skipped = no masked failures)**:
+
+  | Check | Result |
+  |---|---|
+  | `tsc --noEmit` | **PASS** |
+  | Guardrails + `redesign_check` + `audio:check` + `kit:check` + `project` + `config` + `camera_budget` | **PASS** |
+  | Stills render + canvas check (3840×2160 @ 60 fps, 30,439 frames) | **PASS — 16/16 rendered** |
+  | Safe area (`kit_safe_area_check`, 16 frames) | **PASS — 0 findings (`SAFE_AREA_EXIT=0`)** |
+  | Contrast (`kit_contrast_check`, 16 frames) | **PASS — 0 findings (`CONTRAST_EXIT=0`)** |
+  | Layout lint (`kit_layout_lint`, 16 frames) | **PASS — 0 findings (`LAYOUT_EXIT=0`)** |
+  | `redesign_motion_diff.py` (0.5 s step, ≥ 3.0 s quiet) | **PASS — 0 of 15 scenes flagged** (max quiet 2.0 s on `countdown-9`, all others ≤ 1.5 s) |
+  | `kit_motion_audit` (5 fps, 803 samples, > 2.0 s static) | **PASS — 0 static stretches** |
+  | `map_camera_report` (40 moves: 10 fly, 28 spring, 2 hard cuts) | Peak non-cut **74.65 px/f @1080p** (149.3 @4K) @ 194.117 s (`c2:chicago-to-ny`); hard cuts 7035.31 (141.80 s) & 2796.5 (173.70 s) px/f @1080p |
+  | `map_motion_peaks` (60 fps rendered @ 480×270) | Non-cut max mean **7.837/255**, max changed **11.618%** @ 194.000 s; intentional hard cuts **14.82%** (141.80 s) & **13.93%** (173.70 s) |
+  | Scene budget (warn-only, `strict: false`) | `rail 2/1`, `effects 6/2`, `text blocks 34/6`; untagged 26 → 1 (`PayRanked`). Heuristic counts per-number blocks + camera/vignette layers on a 3D map flight; no lint rule failed. |
+
+- **All 16 stills viewed + 1 4K 1:1 crop viewed** (`docs/map-countdown/stills/step3/`, 960×540 JPGs, 984 KiB; 27 stills total
+  with step2 = 1.5 MiB < 5 MB cap; 4K crops CI artifact only):
+  - `#10 Atlanta` (3.4 / 10.4 / 12.6 s): `#10 Atlanta` spaced; `$1,965` crisp in ladder & callout; blue→coral→violet-grey→green
+    stack reads bottom-up; callout right of column.
+  - `#8 Miami` (4.6 / 10.8 / 13.6 s): Rent E over Atlantic, Daycare NW (both held while VO compares rent > daycare);
+    13.6 s pull-back shows Dallas + Atlanta + Miami columns + converging arcs, no map text collision.
+  - `#6 Los Angeles` (4.4 / 8.8 / 11.8 s): `$6,007 / take-home` single line inside plate; `$1,393` crisp; `$81 less than Phoenix`
+    on arc entering from true eastern bearing.
+  - `#5 Houston` (3.2 / 10.4 / 14.2 s): Houston lifted off bottom edge, Dallas kept above; `$1,237`, `$4,571 take-home`,
+    `$156 less than Los Angeles`, `39% / above typical income` all single-line inside plates (39% plate bottom padding snug, no overflow).
+  - `#2 New York` (2.8 / 6.2 / 6.9 s): settled `$875` crisp with no prefix hole (6.2 s `$ 892` is mid-collapse spring);
+    6.9 s (201.60 s) keeps NY centred while `#2 New York` spring-fades out; lower column is Philadelphia (shade face at −20° bearing).
+  - `countdown-flag` (1.2 s = 202.60 s): headline & callouts handed off; East Coast pull-back frames NY + Philly columns cleanly.
+  - **Squint test (`countdown-2_6p9s.jpg`)**: PASS — three clear luminance masses at thumbnail scale: bright headline top-left
+    of map zone, luminous green-capped NY prism at frame centre, two high-contrast plates to its right; ladder recedes to a
+    quiet left column; no competing hotspot.
+  - **Remove-logo test (`countdown-2_6p9s.jpg` mentally masking `PayRanked`)**: PASS — frame remains balanced and self-explanatory
+    without the brand wordmark (headline + ranking ladder + hero column carry the composition; top-left corner does not collapse).
+
 ## Exact next step
-Watch the Step 3 pass-4 `map-stills` dispatch (`plan=scripts/map_stills.step3.json`, `checks=true`, `motion=true` — 16 stills:
-#10 Atlanta, #8 Miami, #6 LA, #5 Houston, #2 New York ×3 + `countdown-flag` 1.2 s). Confirm `tsc` passes; read camera report,
-safe-area (target 0), contrast, layout lint, `redesign_motion_diff` (target 0 of 15 flagged), `map_motion_peaks` and `kit_motion_audit`.
-Download artifacts, view all 15 stills, fix once if needed, commit curated 960 px JPGs to `docs/map-countdown/stills/step3/`
-(< 5 MB total with step2), record every check result + squint/remove-logo tests here, then build Step 4 (`map-clip.yml`,
-frames 4830–8507 @ 1080p60 with locked VO, MP4 < 8 MB in `docs/map-countdown/clips/`), then STOP and wait for approval.
+Step 4: commit `.github/workflows/map-clip.yml` (auto-runs on workflow push; frames **4830–8507** = 80.50–141.80 s,
+`countdown-10` → `countdown-6`, 61.30 s @ 1920×1080 @ 60 fps with locked `<VoiceOver>` and `MAP_COUNTDOWN` on; 2-pass H.264
+860 kbps + AAC 96 kbps, hard fail if ≥ 8,000,000 bytes; ffprobe stream verification + 3 encoded-frame JPGs). Download
+`map-prototype-clip` artifact, view the 3 encoded JPGs + `clip-report.json`, commit verified MP4 to
+`docs/map-countdown/clips/countdown-10-to-6-prototype.mp4`, log results in `progress.md`, push, then **STOP and report for
+approval before Step 5**.
 
 ## Squint test & remove-the-logo test log
 - Step 2 pass 1 (`countdown-10` 10.2 s): squinting, the active green pin head was the single brightest point, but the map itself
