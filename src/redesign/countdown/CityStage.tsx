@@ -132,14 +132,16 @@ export const CityStage: React.FC<CityStageProps> = ({w, city, t, start}) => {
           }}
         >
           {historyBars.map((h, idx) => {
-            const yy = slab.top + slab.height * (0.2 + idx * 0.22);
-            const ww = slab.width * (0.55 + 0.4 * h.railShare);
+            // Low behind the core / light pool ONLY: peeks out to the right of the monolith base so liquid has real colour
+            // to refract, never floating as stray dashes inside the peeled upper slot (run 47833073234).
+            const yy = slab.bottom - slab.height * (0.05 + idx * 0.085) - w.px(10);
+            const ww = slab.width * (0.85 + 0.95 * h.railShare);
             return (
               <div
                 key={h.id}
                 style={{
-                  position: 'absolute', left: slab.x + slab.width * 0.18, top: yy, width: ww, height: w.px(16), borderRadius: w.px(8),
-                  background: `linear-gradient(90deg, ${rgba(p.left, 0.22)}, ${rgba(p.rent, 0.14)} 55%, ${rgba(p.daycare, 0.1)})`,
+                  position: 'absolute', left: slab.x + slab.width * 0.22, top: yy, width: ww, height: w.px(14), borderRadius: w.px(7),
+                  background: `linear-gradient(90deg, ${rgba(p.left, 0.3)}, ${rgba(p.left, 0.16)} 45%, ${rgba(p.rent, 0.08)} 80%, ${rgba(p.rent, 0)})`,
                 }}
               />
             );
@@ -198,7 +200,7 @@ export const CityStage: React.FC<CityStageProps> = ({w, city, t, start}) => {
         ) : null}
 
         {/* Opaque bills above the core; directional blur wraps ONLY each moving opaque bill. */}
-        {PEEL_KEYS.map((k) => <PeelSlice key={k} w={w} rect={rects[k]} pose={poses[k]} />)}
+        {PEEL_KEYS.map((k) => <PeelSlice key={k} w={w} rect={rects[k]} pose={poses[k]} slabRadius={slab.radius} />)}
 
         {/* Bounded exposed-edge light pass (bridges >1.2 s post-entrance VO gaps; null at exact rest). Opaque sibling, never an ancestor of glass. */}
         {pass && appear > 0.05 ? (
@@ -212,16 +214,28 @@ export const CityStage: React.FC<CityStageProps> = ({w, city, t, start}) => {
           />
         ) : null}
 
-        {/* Houston: take-home notch — cheap care + thin tax still sit on the lowest take-home of the 10. */}
+        {/* Houston: take-home line at the net-tax / remainder interface — cheap care + thin tax sit on the lowest take-home. */}
         {houstonNotch > 0 ? (
-          <div aria-hidden style={{position: 'absolute', left: slab.x - w.px(14) - w.px(34) * houstonNotch, top: slab.top + slab.height * (1 - city.takeHomeShare), width: w.px(34) * houstonNotch, height: w.px(3), borderRadius: w.px(1.5), background: p.taxText}} />
+          <>
+            <div aria-hidden style={{position: 'absolute', left: slab.x - w.px(10) * houstonNotch, top: rects.left.y - w.px(1), width: (slab.width + w.px(20)) * houstonNotch, height: w.px(2), borderRadius: w.px(1), background: rgba(p.taxText, 0.85)}} />
+            <div data-safe="takehome-tag" style={{position: 'absolute', left: slab.x, top: rects.tax.y - w.px(8), width: slab.width - w.px(12), textAlign: 'right', transform: 'translateY(-100%)', ...scaleStyle(w.theme, 'caption', {color: p.taxText, weight: 'medium'}), lineHeight: 1.1, opacity: houstonNotch}}>
+              take-home line
+            </div>
+          </>
         ) : null}
 
-        {/* Half-pay shortfall ruler (Houston / Chicago / DC): top-down share of gross pay eaten by rent + daycare vs a 50% tick. */}
+        {/* Half-pay shortfall ruler (Houston / Chicago / DC): top-down rent+daycare share vs 50%, labelled inside the empty slot. */}
         {city.cue.needed !== null && rulerK > 0 ? (
           <>
-            <div aria-hidden style={{position: 'absolute', left: slab.x - w.px(26), top: slab.top, width: w.px(18 + 10 * halfPulse), height: Math.max(w.px(3), slab.height * costShare * rulerK), borderLeft: `${w.px(3)}px solid ${rgba(p.daycare, 0.8)}`, borderBottom: `${w.px(3)}px solid ${rgba(p.daycare, 0.8)}`}} />
-            <div aria-hidden style={{position: 'absolute', left: slab.x - w.px(34) - w.px(8) * halfPulse, top: slab.top + slab.height * 0.5, width: w.px(20 + 8 * halfPulse), height: w.px(2), background: rgba(p.ink, 0.65)}} />
+            <div aria-hidden style={{position: 'absolute', left: slab.x - w.px(26), top: slab.top, width: w.px(18 + 10 * halfPulse), height: Math.max(w.px(3), slab.height * costShare * rulerK), borderLeft: `${w.px(3)}px solid ${rgba(p.daycare, 0.85)}`, borderBottom: `${w.px(3)}px solid ${rgba(p.daycare, 0.85)}`}} />
+            <div aria-hidden style={{position: 'absolute', left: slab.x + w.px(10), top: slab.top + slab.height * costShare * rulerK, width: (slab.width - w.px(88)) * rulerK, height: w.px(1.5), background: rgba(p.daycare, 0.55 * poses.tax.progress)}} />
+            <div data-safe="cost-share-tag" style={{position: 'absolute', left: slab.x + slab.width - w.px(76), top: slab.top + slab.height * costShare * rulerK, width: w.px(64), textAlign: 'right', transform: 'translateY(-50%)', ...scaleStyle(w.theme, 'caption', {color: p.daycareText, weight: 'medium', tabular: true}), lineHeight: 1.1, opacity: rulerK * poses.tax.progress}}>
+              {`${Math.round(costShare * 100)}%`}
+            </div>
+            <div aria-hidden style={{position: 'absolute', left: slab.x - w.px(26) - w.px(6) * halfPulse, top: slab.top + slab.height * 0.5, width: slab.width - w.px(62) + w.px(26) + w.px(6) * halfPulse, height: w.px(1.5 + halfPulse), background: rgba(p.ink, (0.42 + 0.35 * halfPulse) * rulerK * poses.tax.progress)}} />
+            <div data-safe="half-pay-tag" style={{position: 'absolute', left: slab.x + slab.width - w.px(76), top: slab.top + slab.height * 0.5, width: w.px(64), textAlign: 'right', transform: `translateY(-50%) scale(${r3(1 + 0.06 * halfPulse)})`, transformOrigin: '100% 50%', ...scaleStyle(w.theme, 'caption', {color: halfPulse > 0.2 ? p.ink : p.ink2, weight: 'medium', tabular: true}), lineHeight: 1.1, opacity: rulerK * poses.tax.progress}}>
+              50%
+            </div>
           </>
         ) : null}
       </div>

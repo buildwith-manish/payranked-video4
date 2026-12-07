@@ -104,7 +104,9 @@ export const RemainderCore: React.FC<RemainderCoreProps> = ({w, rect, material, 
     overflow: 'hidden',
   };
   const position = {x: (rect.x + rect.width / 2) / w.W, y: (rect.y + rect.height / 2) / w.H};
-  const mintWash = `linear-gradient(${w.lit}deg, ${rgba(w.p.left, 0.24)} 0%, ${rgba(w.p.left, 0.1)} 100%)`;
+  // Identical key-lit mint body over `card` and `liquid` fills so the remainder reads GREEN (not slate) while liquid still
+  // blurs/refracts the pool + low history bars behind it, and perf compares tier cost on the same paint.
+  const mintWash = `linear-gradient(${w.lit}deg, ${rgba(mixHex(w.p.left, w.p.ink, 0.14), 0.52)} 0%, ${rgba(w.p.left, 0.34)} 46%, ${rgba(mixHex(w.p.left, w.p.deep, 0.28), 0.3)} 100%)`;
 
   let surface: CSSProperties;
   let under: CSSProperties[] = [];
@@ -160,11 +162,34 @@ export const RemainderCore: React.FC<RemainderCoreProps> = ({w, rect, material, 
   );
 };
 
-/** One opaque bill peeling off the top of the monolith. Motion blur lives on THIS opaque sibling only — never on glass. */
-export const PeelSlice: React.FC<{w: World; rect: BoxRect; pose: PeelPose}> = ({w, rect, pose}) => {
+/**
+ * One opaque bill peeling off the top of the monolith. At rest internal corners are flush (0) and there is NO cast shadow
+ * between un-peeled parts — the stack reads as ONE monolith split by hairlines, not four separate buttons. Corner radius and
+ * key-cast lift shadow ease in as the bill unseats. Motion blur lives on THIS opaque sibling only — never on glass.
+ */
+export const PeelSlice: React.FC<{w: World; rect: BoxRect; pose: PeelPose; slabRadius: number}> = ({w, rect, pose, slabRadius}) => {
   if (pose.done || pose.opacity <= 0.005) return null;
   const base = bandColor(w, pose.key);
-  const lift = Math.min(1, Math.hypot(pose.x, pose.y) / Math.max(1, w.px(80)));
+  const unseatK = Math.min(1, Math.max(0, pose.progress) * 6);
+  const lift = Math.min(1, Math.hypot(pose.x, pose.y) / Math.max(1, w.px(80))) * unseatK;
+  const outer = Math.min(slabRadius, rect.height * 0.45);
+  const liftRad = Math.min(slabRadius * 0.8, rect.height * 0.45);
+  const restCorner = pose.key === 'rent' ? outer : 0;
+  const topCorner = r3(restCorner + (liftRad - restCorner) * unseatK);
+  const botCorner = r3(liftRad * unseatK);
+  const lit = opaqueLitSurface(w, base, liftRad, lift);
+  const insetSeam = [
+    `inset 0 ${r3(w.px(1))}px 0 ${rgba(w.p.ink, 0.22)}`,
+    `inset 0 ${r3(-w.px(1.2))}px 0 ${rgba(w.p.deep, 0.3)}`,
+  ].join(', ');
+  const boxShadow = unseatK <= 0.001
+    ? insetSeam
+    : [
+        `inset ${r3(w.px(1))}px ${r3(w.px(1.2))}px 0 ${rgba(w.p.ink, 0.22 + 0.12 * unseatK)}`,
+        `inset ${r3(-w.px(1.2))}px ${r3(-w.px(3))}px 0 ${mixHex(base, w.p.deep, 0.3 + 0.22 * unseatK)}`,
+        castShadow(w, (10 + lift * 14) * unseatK, (18 + lift * 18) * unseatK, 0.5 * unseatK),
+        castShadow(w, (2 + lift * 3) * unseatK, (4 + lift * 4) * unseatK, 0.65 * unseatK),
+      ].join(', ');
   return (
     <MotionBlur
       dx={pose.vx}
@@ -178,7 +203,9 @@ export const PeelSlice: React.FC<{w: World; rect: BoxRect; pose: PeelPose}> = ({
         style={{
           width: '100%',
           height: '100%',
-          ...opaqueLitSurface(w, base, Math.min(rect.radius ?? w.px(8), rect.height * 0.45), lift),
+          ...lit,
+          borderRadius: `${topCorner}px ${topCorner}px ${botCorner}px ${botCorner}px`,
+          boxShadow,
           opacity: pose.opacity,
           transformOrigin: '0% 100%',
           transform: `translate(${r3(pose.x)}px, ${r3(pose.y)}px) rotate(${r3(pose.rotateDeg)}deg)`,

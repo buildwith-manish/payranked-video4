@@ -52,11 +52,12 @@ export interface PeelPose {
 
 const peelOffset = (w: World, key: PeelKey, p: number): {x: number; y: number; rotateDeg: number; opacity: number} => {
   const k = clamp01(p);
-  // Unseat toward the key light first, then peel up and right away from the monolith; different reach per bill weight.
+  // Unseat toward the key light first, then peel RIGHT with a modest lift (<=80 design px up) so even DC's top rent bill
+  // never crosses the city title / state caption above the monolith (caught in run 47833073234 countdown-1 @1.9 s).
   const reach = key === 'daycare' ? 1.06 : key === 'rent' ? 1 : 0.88;
   const unseat = Math.sin(Math.PI * Math.min(1, k * 1.6)) * w.px(14);
-  const x = w.px(430) * reach * k * k + w.cast.x * unseat;
-  const y = -w.px(150) * Math.sin((Math.PI * 0.5) * k) - w.px(70) * k + w.cast.y * unseat * 0.4;
+  const x = w.px(410) * reach * k * k + w.cast.x * unseat;
+  const y = -w.px(52) * Math.sin((Math.PI * 0.5) * k) - w.px(28) * k + w.cast.y * unseat * 0.25;
   const rotateDeg = (key === 'tax' ? -5 : -8) * k;
   const fade = clamp01((k - 0.72) / 0.28);
   return {x, y, rotateDeg, opacity: 1 - fade * fade};

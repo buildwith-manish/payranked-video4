@@ -82,6 +82,7 @@ for (const variant of variants) {
   }
   report.variants[variant] = vOut;
   mkdirSync(path.join(OUT, 'times'), {recursive: true});
+  mkdirSync(path.join(OUT, 'qa-times'), {recursive: true});
   writeFileSync(path.join(OUT, 'times', `${variant}.json`), JSON.stringify(times));
   writeFileSync(path.join(OUT, 'qa-times', `${variant}.json`), JSON.stringify(qaTimes));
   writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1));

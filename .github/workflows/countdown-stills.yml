@@ -98,25 +98,33 @@ jobs:
           cat out/countdown/still-timing.txt 2>/dev/null || true
           exit $RC
 
+      - name: Hero numeral pixel gate (no blank / unlit green hero in any variant)
+        id: heroink
+        if: ${{ always() && steps.stills.outcome == 'success' }}
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 scripts/countdown_hero_ink_check.py --plan="${{ inputs.plan || 'scripts/countdown_stills.phaseA.json' }}" --png-root=out/countdown-stills/png --json=out/countdown/checks/hero_ink.json 2>&1 | tee out/countdown/checks/hero_ink.log
+
       - name: 4K glass perf on the real set piece (none / card / pill / liquid)
         id: perf4k
-        if: ${{ steps.stills.outcome == 'success' && inputs.perf }}
+        if: ${{ steps.stills.outcome == 'success' && steps.heroink.outcome == 'success' && inputs.perf }}
         continue-on-error: true
         run: |
           set -o pipefail
           node scripts/countdown_glass_perf.mjs --plan="${{ inputs.plan || 'scripts/countdown_stills.phaseA.json' }}" --reps="${{ inputs.reps || '3' }}" --target=1.5 --scale=1 --out=out/countdown/perf 2>&1 | tee out/countdown/perf.log | tail -30
 
-      - name: Kit glass perf reference (1080p, 3 hero cards, kit demo)
+      - name: Kit glass perf reference (1080p, 3 hero cards, kit demo; informational)
         id: perfkit
         if: ${{ inputs.perf }}
         continue-on-error: true
         run: |
           set -o pipefail
-          node kit/scripts/kit_glass_perf.mjs --reps 2 --target 1.5 --out out/countdown/kit-perf 2>&1 | tee out/countdown/kit-perf.log | tail -20
+          node kit/scripts/kit_glass_perf.mjs --entry kit/src/kit/demo/entry.tsx --reps 2 --target 1.5 --out out/countdown/kit-perf 2>&1 | tee out/countdown/kit-perf.log | tail -20
 
       - name: Safe area, contrast and layout lint (sequential per variant; kit gap M8)
         id: domqa
-        if: ${{ steps.stills.outcome == 'success' && inputs.checks }}
+        if: ${{ steps.stills.outcome == 'success' && steps.heroink.outcome == 'success' && inputs.checks }}
         continue-on-error: true
         run: |
           set +e
@@ -155,12 +163,14 @@ jobs:
             echo '| step | outcome |'
             echo '|---|---|'
             echo "| 4K stills | ${{ steps.stills.outcome }} |"
+            echo "| hero numeral pixel gate | ${{ steps.heroink.outcome }} |"
             echo "| 4K glass perf | ${{ steps.perf4k.outcome }} |"
-            echo "| kit 1080p glass perf | ${{ steps.perfkit.outcome }} |"
+            echo "| kit 1080p glass perf (info) | ${{ steps.perfkit.outcome }} |"
             echo "| DOM QA (both variants) | ${{ steps.domqa.outcome }} |"
             echo
             cat out/countdown/still-timing.txt 2>/dev/null || true
             echo '```'
+            tail -4 out/countdown/checks/hero_ink.log 2>/dev/null || true
             cat out/countdown/qa/status.env 2>/dev/null || true
             cat out/countdown/checks/countdown_data_check.log 2>/dev/null | tail -14 || true
             tail -3 out/countdown/checks/audio_check.log 2>/dev/null || true
@@ -200,7 +210,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Fail if any look-dev step failed (check outcome, not continue-on-error conclusion)
-        if: ${{ always() && (steps.stills.outcome == 'failure' || steps.perf4k.outcome == 'failure' || steps.perfkit.outcome == 'failure' || steps.domqa.outcome == 'failure') }}
+        if: ${{ always() && (steps.stills.outcome == 'failure' || steps.heroink.outcome == 'failure' || steps.perf4k.outcome == 'failure' || steps.domqa.outcome == 'failure') }}
         run: |
-          echo "stills=${{ steps.stills.outcome }} perf4k=${{ steps.perf4k.outcome }} perfkit=${{ steps.perfkit.outcome }} domqa=${{ steps.domqa.outcome }}"
+          echo "stills=${{ steps.stills.outcome }} heroink=${{ steps.heroink.outcome }} perf4k=${{ steps.perf4k.outcome }} perfkit(info)=${{ steps.perfkit.outcome }} domqa=${{ steps.domqa.outcome }}"
           exit 1

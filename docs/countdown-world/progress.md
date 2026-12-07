@@ -69,6 +69,23 @@ _CI run log so far (auto `QA gate` / `Redesign` / `Finish checks` runs cancelled
   (`p ≈ 0.0005` = `1.22 px`); real frames `8425` (pre-launch, exact slab) → `8426` (`1.22 px`) are continuous. Launch test now
   checks integer frames `ceil(start·fps) − 1` and `ceil(start·fps)` (same launch-test problem, round 2/3). Auto runs
   `47832586265`, `47832585875`, `47832585798` cancelled.
+- Run [`47833073234`](https://github.com/buildwith-manish/payranked-video4/actions/runs/47833073234) (`40ebec5`): **all early
+  gates GREEN** (`tsc`, `redesign_check`, `countdown_data_check`, `camera_budget` 32 files / 0 multi-move, `audio:check`
+  **49 clips / 41 scenes / 507.30 s / max start rounding 8.3 ms ≤ 8.3 ms**, `kit_project_check`, `config_check`, dark-flag
+  gate). All **14 `liquid` 4K stills** rendered in **3.0–5.5 s each** (canvas `3840×2160 @60`, `30439` comp frames from float
+  `Math.ceil` vs `30438` timeline), then `countdown_stills.mjs` hit `ENOENT` writing `qa-times/liquid.json` (missing `mkdir`),
+  so `opaque`, `report.json`, 4K perf and DOM QA did not run; `kit-perf` needed `--entry kit/src/kit/demo/entry.tsx`.
+  **Viewed all 14 `liquid` JPGs + a 1:1 crop** and found: (1) **every settled hero `$X,XXX` numeral was invisible** (nested
+  `color:transparent` + `background-clip:text` over `MapNumber`'s flex/`overflow:hidden` drums in software GL → kit gap **C8**;
+  replaced with solid-glyph copies + `maskImage` lighting and added `countdown_hero_ink_check.py` pixel gate); (2) DC's top
+  rent bill at `1.9 s` flew up into `#1 Washington, DC` (upward peel capped to `≤80 dpx`, more rightward + 60 fps
+  header-clearance gate); (3) un-peeled parts looked like 4 separate buttons (flush internal corners + zero cast shadow at
+  rest, easing in on unseat); (4) upper-slot `historyBars` read as stray dashes (moved low behind the core/pool only) and the
+  liquid core read dark slate (stronger key-lit mint body, same paint on `card`/`liquid`); (5) rail `#6 Los Angel…` ellipsis
+  (fixed `108 dpx` value column); (6) ruler/notch hairlines unlabelled (in-slot `take-home line`, `50%`, `70%`/`86%` direct
+  captions); (7) still plan moved mid-peel frames onto the spring (`2.2 / 2.25 / 2.72 s`), DC full month to `1.6 s`, and ATL
+  landed to `13.25 s` (after `13.202 s` landing, before `countdown-9`'s `13.30 s` cross-fade). Stills fix round 1/3. Auto runs
+  `47833056493`, `47833056247` cancelled.
 
 _Final Phase A measured section (green run id, SHA, audio/camera/project/config exits, 4K perf table + decision, all 28 viewed
 stills + 4K crops, squint / remove-logo check, material recommendation and why, committed JPG paths) is filled only once the

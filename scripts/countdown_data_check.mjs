@@ -137,6 +137,7 @@ try {
     let camRoundTripErr = 0;
     let landedScreenErr = 0;
     let handoffPeakScreen4k = 0;
+    let headerIntrusion = 0;
     let prevScreen = null;
     const boxErr = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y), Math.abs(a.width - b.width), Math.abs(a.height - b.height));
     const firstBeatAt = m.objectBeatsFor(c, calloutAts)[0]?.at ?? 0;
@@ -156,6 +157,8 @@ try {
         const p = m.peelPose(w, c, k, local);
         vals.push(p.progress, p.vx, p.vy, p.x, p.y, p.opacity);
         if (local >= p.at + m.PEEL_SETTLE_S + 1 / w.fps && (p.vx !== 0 || p.vy !== 0 || p.progress !== 1)) lateBlur++;
+        // Negative peel rotation (-5..-8 deg about bottom-left) lowers both top corners, so rect.y + p.y is the highest point.
+        if (p.opacity > 0.01 && rects[k].y + p.y < lay.location.y + w.px(24)) headerIntrusion++;
       }
       const h = m.remainderHandoff(w, lay, c, abs);
       const drawnScreen = m.forwardCameraRect(w, h.localRect, h.cam);
@@ -175,6 +178,7 @@ try {
     if (nonFinite) fail(`${c.scene}: ${nonFinite} frames produced non-finite motion values`);
     if (lateBlur) fail(`${c.scene}: ${lateBlur} frames kept peel velocity after PEEL_SETTLE_S`);
     if (earlyPass) fail(`${c.scene}: ${earlyPass} edge-pass frames fired before slab entrance`);
+    if (headerIntrusion) fail(`${c.scene}: ${headerIntrusion} peel frames intrude into the title/location header zone`);
     if (camRoundTripErr > 1e-6) fail(`${c.scene}: camera forward/inverse round-trip drifted ${camRoundTripErr} px`);
     if (landedScreenErr > 1e-6) fail(`${c.scene}: core screen box diverges from slab/flight/rail by ${landedScreenErr} px`);
     if (maxPulse > 1.0351) fail(`${c.scene}: landing pulse exceeded +3.5% (${maxPulse})`);

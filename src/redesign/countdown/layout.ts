@@ -80,6 +80,7 @@ export const stageLayout = (w: World, cities: readonly CountdownCity[]): StageLa
   const barH = px(14);
   const textH = px(38);
 
+  const valueW = px(108); // '$1,965' at 30 dpx tabular; leaves full width for '#6 Los Angeles' without ellipsis
   const rows: RailRowBox[] = cities.map((city, idx) => {
     const cy = railY + headerH + rowPitch * (idx + 0.5);
     const labelY = cy - px(23);
@@ -87,8 +88,8 @@ export const stageLayout = (w: World, cities: readonly CountdownCity[]): StageLa
     return {
       city,
       cy,
-      label: {x: railX + padX, y: labelY, width: trackW * 0.64, height: textH},
-      value: {x: railX + padX + trackW * 0.58, y: labelY, width: trackW * 0.42, height: textH},
+      label: {x: railX + padX, y: labelY, width: trackW - valueW - px(8), height: textH},
+      value: {x: railX + padX + trackW - valueW, y: labelY, width: valueW, height: textH},
       track: {x: railX + padX, y: trackY, width: trackW, height: barH, radius: barH / 2},
       bar: {x: railX + padX, y: trackY, width: Math.max(barH, trackW * city.railShare), height: barH, radius: barH / 2},
     };
