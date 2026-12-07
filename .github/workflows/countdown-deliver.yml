@@ -75,7 +75,7 @@ jobs:
             ~/.cache/ms-playwright
             /tmp/chromium
           key: ${{ runner.os }}-kit-chromium-123.0.1-${{ hashFiles('package-lock.json') }}
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi; ffmpeg -version | head -1
       - run: pip install pillow numpy
       - name: Typecheck (tsc --noEmit)
         if: ${{ inputs.run_gates }}
@@ -192,7 +192,7 @@ jobs:
         run: |
           npm ci
           if [ -f "$KIT/package-lock.json" ]; then npm ci --prefix "$KIT"; fi
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi; ffmpeg -version | head -1
       - uses: actions/cache@v4
         if: ${{ inputs.resume_from_run == '' || steps.adopt.outputs.have != 'true' }}
         with:
@@ -270,7 +270,7 @@ jobs:
         run: |
           npm ci
           if [ -f "$KIT/package-lock.json" ]; then npm ci --prefix "$KIT"; fi
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi; ffmpeg -version | head -1
       - uses: actions/cache@v4
         if: ${{ steps.adopt.outputs.have != 'true' }}
         with:
@@ -292,7 +292,7 @@ jobs:
           ELAPSED=$EL node scripts/countdown_deliver_audio.mjs --finalize --plan out/plan/plan.json --full out/audio-build/full.wav --dir out/audio --root-src src/Root.tsx
       - name: Verify soundtrack length against plan
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi; ffmpeg -version | head -1
           D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/audio/audio.wav)
           E=$(python3 -c "print(round(${{ needs.plan.outputs.total }} / ${{ needs.plan.outputs.fps }}, 3))")
           python3 -c "import sys; sys.exit(0 if abs(float('$D') - float('$E')) < 0.5 else 1)" || { echo 'ERROR: soundtrack length mismatch'; exit 1; }
@@ -310,7 +310,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi; ffmpeg -version | head -1
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
