@@ -333,15 +333,11 @@ jobs:
           trap 'echo "::error::merge failed at: $BASH_COMMAND"' ERR
           cd out
           ffmpeg -y -v error -f concat -safe 0 -i concat.txt -c copy -an video_only.mp4
-          stats=$(ffmpeg -hide_banner -nostats -i audio/audio.wav -af "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json" -f null - 2>&1 | sed -n '/^{/,/^}/p')
-          get() { echo "$stats" | python3 -c "import sys,json; print(json.load(sys.stdin)['$1'])"; }
-          AF="loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=$(get input_i):measured_TP=$(get input_tp):measured_LRA=$(get input_lra):measured_thresh=$(get input_thresh):offset=$(get target_offset):linear=true"
-          case "$(get input_i)" in *inf*) echo "soundtrack is silent: loudnorm skipped"; AF="anull";; esac
+          cd .. && PYTHONDONTWRITEBYTECODE=1 python3 scripts/countdown_deliver_loud.py --in out/audio/audio.wav --out out/audio-final.wav --report out/loudness-report.json && cd out
           OUT="${{ inputs.output_name }}.mp4"
-          ffmpeg -y -v error -i video_only.mp4 -i audio/audio.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 320k -ar 48000 \
-            -af "$AF" -shortest -movflags +faststart "$OUT"
-          ffprobe -v error -count_frames -show_entries stream=index,codec_type,codec_name,width,height,avg_frame_rate,nb_read_frames,sample_rate,duration:format=duration,size -of json "$OUT" > final-probe.json
-          echo "$stats" > loudnorm-pass1.json
+          ffmpeg -y -v error -i video_only.mp4 -i audio-final.wav -map 0:v -map 1:a -c:v copy -video_track_timescale 60000 \
+            -c:a aac -b:a 320k -ar 48000 -shortest -movflags +faststart "$OUT"
+          ffprobe -v error -count_frames -show_entries stream=index,codec_type,codec_name,width,height,r_frame_rate,avg_frame_rate,nb_read_frames,sample_rate,duration:format=duration,size -of json "$OUT" > final-probe.json
           cd ..
           python3 scripts/countdown_deliver_merge.py post --root out
           {

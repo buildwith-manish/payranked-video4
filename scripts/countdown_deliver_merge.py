@@ -13,6 +13,16 @@ import json
 import os
 import statistics
 import sys
+from fractions import Fraction
+
+
+def fps_value(text: str) -> float | None:
+    try:
+        if not text or text in ("0/0", "N/A"):
+            return None
+        return float(Fraction(text)) if "/" in text else float(text)
+    except (ValueError, ZeroDivisionError):
+        return None
 
 
 def load(p):
@@ -78,8 +88,16 @@ def post(root: str) -> int:
     probs = []
     if (v["width"], v["height"]) != (plan["width"], plan["height"]):
         probs.append(f"size {v['width']}x{v['height']} != {plan['width']}x{plan['height']}")
-    if v["avg_frame_rate"] not in ("60/1", "60"):
-        probs.append(f"fps {v['avg_frame_rate']}")
+    # r_frame_rate is the coded stream rate (60/1). avg_frame_rate = frames / MP4 track duration can round by ~8e-8
+    # when -shortest muxing rounds track ticks (run 47881990652: 2145949513/35765826 = 60.00000008 at exact 30,439 frames).
+    # Keep BOTH strict: coded rate within 1e-6 fps, container average within 1e-3 fps (rejects 59.94/30), exact decoded frames below.
+    r_fr = fps_value(v.get("r_frame_rate", ""))
+    a_fr = fps_value(v.get("avg_frame_rate", ""))
+    want_fps = float(plan["fps"])
+    if r_fr is None or abs(r_fr - want_fps) > 1e-6:
+        probs.append(f"r_frame_rate {v.get('r_frame_rate')} != {plan['fps']}")
+    if a_fr is None or abs(a_fr - want_fps) > 1e-3:
+        probs.append(f"avg_frame_rate {v['avg_frame_rate']} != {plan['fps']}")
     if got != plan["total"]:
         probs.append(f"video frames {got} != {plan['total']}")
     if abs(vd - exp) > (1.0 / plan["fps"] + 0.005):
@@ -93,7 +111,8 @@ def post(root: str) -> int:
         "file": plan["output"] + ".mp4",
         "width": v["width"],
         "height": v["height"],
-        "fps": v["avg_frame_rate"],
+        "fps": v.get("r_frame_rate") or v["avg_frame_rate"],
+        "avgFrameRate": v["avg_frame_rate"],
         "videoFrames": got,
         "videoSeconds": round(vd, 3),
         "containerSeconds": round(fd, 3),
@@ -104,6 +123,9 @@ def post(root: str) -> int:
         "bytes": int(pr["format"]["size"]),
         "problems": probs,
     }
+    loud_p = os.path.join(root, "loudness-report.json")
+    if os.path.exists(loud_p):
+        rep["loudness"] = load(loud_p)
     with open(os.path.join(root, "render-report.json"), "w", encoding="utf-8") as f:
         json.dump(rep, f, indent=2)
     print("FINAL:", json.dumps(rep["final"]))
