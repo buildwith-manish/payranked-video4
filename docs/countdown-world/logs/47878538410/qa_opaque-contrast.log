@@ -1,0 +1,10 @@
+bundling src/index.ts ...
+browser: @sparticuz/chromium
+PayRanked-Video4: 15 frames, 0 finding(s)
+
+Text below 4.5:1 (10th-percentile pixel)
+composition       status  text                     ratio  text on background  size  seen  samples
+----------------  ------  -----------------------  -----  ------------------  ----  ----  -------
+PayRanked-Video4  pass    168 text run(s) checked  -      -                   -     -     -
+
+JSON: out/countdown/qa/opaque-contrast/contrast.json

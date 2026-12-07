@@ -1,0 +1,14 @@
+bundling src/index.ts ...
+browser: @sparticuz/chromium
+t=82.70s (frame 4962) OK | hero: absent | loss: op=0.955 lh=0x box=952,1107 669x179 inkRects=10/10 color=rgb(255, 255, 255)
+t=90.90s (frame 5454) OK | hero: op=1 lh=1.12x box=952,1079 1088x340 inkRects=10/10 color=rgb(255, 255, 255) | loss: absent
+t=103.60s (frame 6216) OK | hero: op=1 lh=1.12x box=952,1079 1088x340 inkRects=10/10 color=rgb(255, 255, 255) | loss: absent
+t=117.70s (frame 7062) OK | hero: op=1 lh=1.12x box=952,1079 1088x340 inkRects=10/10 color=rgb(255, 255, 255) | loss: absent
+t=128.00s (frame 7680) OK | hero: op=1 lh=1.12x box=952,1079 1088x340 inkRects=10/10 color=rgb(255, 255, 255) | loss: absent
+t=140.00s (frame 8400) OK | hero: op=1 lh=1.12x box=952,1079 1088x340 inkRects=10/10 color=rgb(255, 255, 255) | loss: absent
+t=156.60s (frame 9396) OK | hero: op=1 lh=1.12x box=952,1079 1088x340 inkRects=10/10 color=rgb(255, 255, 255) | loss: absent
+t=167.80s (frame 10068) OK | hero: op=1 lh=1.12x box=952,1079 1088x340 inkRects=10/10 color=rgb(255, 255, 255) | loss: absent
+t=188.70s (frame 11322) OK | hero: op=1 lh=1.12x box=952,1079 1088x340 inkRects=10/10 color=rgb(255, 255, 255) | loss: absent
+t=201.30s (frame 12078) OK | hero: op=1 lh=1.12x box=952,1076 831x348 inkRects=7/7 color=rgb(255, 255, 255) | loss: absent
+t=221.60s (frame 13296) OK | hero: op=1 lh=1.12x box=952,1079 813x340 inkRects=7/7 color=rgb(255, 255, 255) | loss: absent
+hero box gate: PASS -> /home/runner/work/payranked-video4/payranked-video4/out/countdown/checks/hero_dom.json

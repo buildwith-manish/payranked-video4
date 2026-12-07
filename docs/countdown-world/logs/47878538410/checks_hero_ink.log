@@ -1,0 +1,21 @@
+card   countdown-10_10p4s     mint= 111165 (>=4000) lit=  82531 (>=2200) maxG=254 OK
+card   countdown-9_9p8s       mint= 110303 (>=4000) lit=  83161 (>=2200) maxG=254 OK
+card   countdown-8_13p7s      mint= 102565 (>=4000) lit=  77072 (>=2200) maxG=254 OK
+card   countdown-7_10p1s      mint=  99320 (>=4000) lit=  75734 (>=2200) maxG=253 OK
+card   countdown-6_11p2s      mint= 106628 (>=4000) lit=  78373 (>=2200) maxG=254 OK
+card   countdown-5_10p2s      mint=  97343 (>=4000) lit=  75225 (>=2200) maxG=253 OK
+card   countdown-4_4p3s       mint= 103996 (>=4000) lit=  75038 (>=2200) maxG=253 OK
+card   countdown-3_7p5s       mint= 104249 (>=4000) lit=  73319 (>=2200) maxG=254 OK
+card   countdown-2_6p6s       mint=  87383 (>=4000) lit=  70176 (>=2200) maxG=253 OK
+card   countdown-1_7p4s       mint=  83906 (>=4000) lit=  63369 (>=2200) maxG=253 OK
+opaque countdown-10_10p4s     mint= 111185 (>=4000) lit=  82533 (>=2200) maxG=254 OK
+opaque countdown-9_9p8s       mint= 110300 (>=4000) lit=  83153 (>=2200) maxG=254 OK
+opaque countdown-8_13p7s      mint= 102574 (>=4000) lit=  77073 (>=2200) maxG=254 OK
+opaque countdown-7_10p1s      mint=  99329 (>=4000) lit=  75721 (>=2200) maxG=253 OK
+opaque countdown-6_11p2s      mint= 106624 (>=4000) lit=  78368 (>=2200) maxG=254 OK
+opaque countdown-5_10p2s      mint=  97341 (>=4000) lit=  75214 (>=2200) maxG=253 OK
+opaque countdown-4_4p3s       mint= 104016 (>=4000) lit=  75026 (>=2200) maxG=253 OK
+opaque countdown-3_7p5s       mint= 104254 (>=4000) lit=  73316 (>=2200) maxG=254 OK
+opaque countdown-2_6p6s       mint=  87383 (>=4000) lit=  70176 (>=2200) maxG=253 OK
+opaque countdown-1_7p4s       mint=  83906 (>=4000) lit=  63369 (>=2200) maxG=253 OK
+hero ink check: 20/20 pass, 0 problem(s)
