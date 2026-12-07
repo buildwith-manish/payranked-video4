@@ -1,0 +1,121 @@
+name: Map countdown prototype clip
+# Step 4 prototype: countdown-10 -> countdown-6 (80.50–141.80 s = frames 4830–8507 @ 60 fps, 61.30 s) at 1920x1080 @ 60 fps
+# with the locked voiceover and MAP_COUNTDOWN on. Mirrors clip.yml's render pattern, plus the two things clip.yml lacks:
+# kit baked-region fetch (states/outline/counties/cbsa) and MAP_COUNTDOWN=1. Publishes ONLY an Actions artifact (never an
+# output branch, never force-push); the verified < 8 MB MP4 is committed to docs/map-countdown/clips/ from the workspace.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/map-clip.yml']
+  workflow_dispatch:
+    inputs:
+      from:
+        description: 'First composition frame (inclusive)'
+        default: '4830'
+      to:
+        description: 'Last composition frame (inclusive)'
+        default: '8507'
+      name:
+        description: 'Output file name (no extension)'
+        default: 'countdown-10-to-6-prototype'
+      video_kbps:
+        description: '2-pass H.264 video target kbps (with 96 kbps AAC keeps 61.3 s < 8 MB)'
+        default: '860'
+concurrency:
+  group: map-clip
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  clip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      MAP_COUNTDOWN: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/remotion
+          key: ${{ runner.os }}-remotion-chromium-${{ hashFiles('package-lock.json') }}
+      - name: Fetch baked map regions (states, outline, counties, cbsa)
+        env:
+          KIT_TOKEN: ${{ secrets.KIT_TOKEN }}
+        run: node kit/scripts/kit_fetch_data.mjs --dest-root . --only states,outline,counties,cbsa
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Render range with locked voiceover (MAP_COUNTDOWN on)
+        run: |
+          set -o pipefail
+          FROM="${{ inputs.from || 4830 }}"
+          TO="${{ inputs.to || 8507 }}"
+          mkdir -p out/clip
+          npx remotion render src/index.ts PayRanked-Video4 out/clip/raw.mp4 \
+            --frames="$FROM-$TO" --scale=0.5 --props='{"mapCountdown":true}' \
+            --crf=18 --pixel-format=yuv420p --concurrency=2 2>&1 | tee out/clip/render.log | tail -25
+          test ${PIPESTATUS[0]} -eq 0
+          echo "FROM=$FROM" >> "$GITHUB_ENV"
+          echo "TO=$TO" >> "$GITHUB_ENV"
+      - name: Two-pass H.264 + AAC encode under 8 MB and verify streams
+        run: |
+          set -euo pipefail
+          NAME="${{ inputs.name || 'countdown-10-to-6-prototype' }}"
+          VK="${{ inputs.video_kbps || 860 }}"
+          MAXR=$(( VK * 115 / 100 ))
+          BUF=$(( VK * 2 ))
+          ffmpeg -y -v error -i out/clip/raw.mp4 -c:v libx264 -preset slow -tune animation \
+            -b:v "${VK}k" -pass 1 -passlogfile out/clip/x264 -an -f mp4 /dev/null
+          ffmpeg -y -v error -i out/clip/raw.mp4 -c:v libx264 -preset slow -tune animation \
+            -b:v "${VK}k" -maxrate "${MAXR}k" -bufsize "${BUF}k" -pass 2 -passlogfile out/clip/x264 \
+            -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 96k "out/clip/${NAME}.mp4"
+          BYTES=$(stat -c%s "out/clip/${NAME}.mp4")
+          ffprobe -v error -show_format -show_streams -of json "out/clip/${NAME}.mp4" > out/clip/ffprobe.json
+          node -e '
+            const fs = require("fs");
+            const p = JSON.parse(fs.readFileSync("out/clip/ffprobe.json", "utf8"));
+            const v = p.streams.find((s) => s.codec_type === "video");
+            const a = p.streams.find((s) => s.codec_type === "audio");
+            const bytes = Number(p.format.size);
+            const dur = Number(p.format.duration);
+            const report = {
+              file: process.argv[1], bytes, MiB: Number((bytes / 1048576).toFixed(3)), MB: Number((bytes / 1e6).toFixed(3)),
+              under8MB: bytes < 8000000, durationSec: Number(dur.toFixed(3)),
+              video: v && {codec: v.codec_name, width: v.width, height: v.height, fps: v.r_frame_rate, frames: Number(v.nb_frames)},
+              audio: a && {codec: a.codec_name, sampleRate: a.sample_rate, channels: a.channels, bitRate: a.bit_rate},
+            };
+            fs.writeFileSync("out/clip/clip-report.json", JSON.stringify(report, null, 2));
+            console.log(JSON.stringify(report, null, 2));
+            if (!report.under8MB) { console.error("Clip exceeds 8 MB"); process.exit(1); }
+            const expected = (Number(process.argv[3]) - Number(process.argv[2]) + 1) / 60;
+            if (Math.abs(dur - expected) > 0.25) { console.error(`Duration ${dur}s != expected ${expected}s`); process.exit(1); }
+            if (!v || v.width !== 1920 || v.height !== 1080 || v.r_frame_rate !== "60/1") { console.error("Unexpected video stream"); process.exit(1); }
+            if (!a) { console.error("Missing voiceover audio stream"); process.exit(1); }
+          ' "out/clip/${NAME}.mp4" "$FROM" "$TO"
+          # Three review stills decoded from the ENCODED mp4 (start + 1 s, midpoint, end - 0.5 s), <= 960 px wide.
+          DUR=$(node -p "Number(require('./out/clip/clip-report.json').durationSec)")
+          MID=$(node -p "($DUR / 2).toFixed(2)")
+          END=$(node -p "($DUR - 0.5).toFixed(2)")
+          for pair in "start:1.0" "mid:$MID" "end:$END"; do
+            TAG="${pair%%:*}"; TS="${pair#*:}"
+            ffmpeg -y -v error -ss "$TS" -i "out/clip/${NAME}.mp4" -frames:v 1 -vf "scale=960:-2" -q:v 3 "out/clip/encoded-${TAG}.jpg"
+          done
+          rm -f out/clip/raw.mp4 out/clip/x264*
+      - name: Upload prototype clip artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: map-prototype-clip
+          path: |
+            out/clip/*.mp4
+            out/clip/*.json
+            out/clip/*.log
+            out/clip/encoded-*.jpg
+          retention-days: 30
+          if-no-files-found: error
