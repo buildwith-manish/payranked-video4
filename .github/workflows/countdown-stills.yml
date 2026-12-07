@@ -1,0 +1,206 @@
+name: Countdown world look-dev
+# Targeted Phase A/C workflow for the peeling-slab countdown world (ship dark behind COUNTDOWN_WORLD).
+# Manual-only: pushes to main never burn 4K raster here or race a dispatch; auto-triggered full QA / Redesign / Finish runs
+# are cancelled separately. Renders the REAL PayRanked-Video4 composition at 3840x2160 in `liquid` and `opaque` core variants,
+# measures 4K glass cost (none / card / pill / liquid) on the same frames, runs sequential DOM QA on both variants, and
+# publishes <=960 px JPGs + logs (`countdown-stills`) and 1:1 4K crops (`countdown-4k-crops`) as artifacts.
+on:
+  workflow_dispatch:
+    inputs:
+      plan:
+        description: 'Still plan JSON under scripts/'
+        default: 'scripts/countdown_stills.phaseA.json'
+      checks:
+        description: 'Run sequential safe-area, contrast and layout-lint DOM QA on both variants'
+        type: boolean
+        default: true
+      perf:
+        description: 'Measure 4K glass cost (none / card / pill / liquid) + kit 1080p reference'
+        type: boolean
+        default: true
+      reps:
+        description: '4K perf repetitions per frame (rotated tier order)'
+        default: '3'
+concurrency:
+  group: countdown-stills
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  KIT: kit
+  KIT_NO_DOWNLOAD: '1'
+jobs:
+  lookdev:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - name: Install repo + kit dependencies
+        run: |
+          npm ci
+          if [ -f "$KIT/package-lock.json" ]; then npm ci --prefix "$KIT"; fi
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/remotion
+            ~/.cache/ms-playwright
+            /tmp/chromium
+          key: ${{ runner.os }}-kit-chromium-123.0.1-${{ hashFiles('package-lock.json') }}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install pillow numpy
+
+      - name: Typecheck (tsc --noEmit)
+        run: |
+          set -o pipefail
+          mkdir -p out/countdown/checks
+          npx tsc --noEmit 2>&1 | tee out/countdown/checks/tsc.log | tail -60; test ${PIPESTATUS[0]} -eq 0
+
+      - name: Static guards, data identity, audio 8.3 ms bound and one-move camera budget
+        run: |
+          set -euo pipefail
+          mkdir -p out/countdown/checks
+          node scripts/redesign_check.mjs --json out/countdown/checks/redesign_check.json 2>&1 | tee out/countdown/checks/redesign_check.log | tail -8
+          node scripts/countdown_data_check.mjs --json out/countdown/checks/countdown_data_check.json 2>&1 | tee out/countdown/checks/countdown_data_check.log
+          node scripts/camera_budget.mjs 2>&1 | tee out/countdown/checks/camera_budget.log | tail -6
+          node scripts/audio_manifest.mjs --check 2>&1 | tee out/countdown/checks/audio_check.log | tail -8
+          node kit/scripts/kit_project_check.mjs 2>&1 | tee out/countdown/checks/project_check.log | tail -8
+          node kit/scripts/pipeline/config_check.mjs 2>&1 | tee out/countdown/checks/config_check.log | tail -8
+
+      - name: Default render stays pre-countdown (flags dark unless explicitly enabled)
+        run: |
+          set -euo pipefail
+          grep -q "const DEFAULT_COUNTDOWN_WORLD = false" src/flags.ts
+          grep -q "const DEFAULT_MAP_COUNTDOWN = false" src/flags.ts
+          echo "OK: COUNTDOWN_WORLD=false and MAP_COUNTDOWN=false by default; OWNED scenes unchanged" | tee out/countdown/checks/dark-flag.log
+
+      - name: Render 4K look-dev stills (liquid core + lit-opaque core) + JPGs + 1:1 crops
+        id: stills
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          PLAN="${{ inputs.plan || 'scripts/countdown_stills.phaseA.json' }}"
+          set +e
+          node scripts/countdown_stills.mjs --plan="$PLAN" --out=out/countdown-stills 2>&1 | tee out/countdown/render.log | tail -40
+          RC=${PIPESTATUS[0]}
+          set -e
+          for V in liquid opaque; do
+            if [ -d "out/countdown-stills/png/$V" ]; then
+              python3 scripts/redesign_jpg.py "out/countdown-stills/png/$V" "out/countdown/jpg/$V"
+              python3 scripts/redesign_crop.py "out/countdown-stills/png/$V" "out/countdown/crop4k/$V"
+            fi
+          done
+          node -e "const r=require('./out/countdown-stills/report.json'); const rows=Object.values(r.variants).flatMap(v=>v.stills); const ok=rows.filter(s=>!s.error); console.log('stills:', ok.length, '/', rows.length, 'median s:', ok.map(s=>s.seconds).sort((a,b)=>a-b)[Math.floor(ok.length/2)]);" > out/countdown/still-timing.txt 2>/dev/null || true
+          cat out/countdown/still-timing.txt 2>/dev/null || true
+          exit $RC
+
+      - name: 4K glass perf on the real set piece (none / card / pill / liquid)
+        id: perf4k
+        if: ${{ steps.stills.outcome == 'success' && inputs.perf }}
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          node scripts/countdown_glass_perf.mjs --plan="${{ inputs.plan || 'scripts/countdown_stills.phaseA.json' }}" --reps="${{ inputs.reps || '3' }}" --target=1.5 --scale=1 --out=out/countdown/perf 2>&1 | tee out/countdown/perf.log | tail -30
+
+      - name: Kit glass perf reference (1080p, 3 hero cards, kit demo)
+        id: perfkit
+        if: ${{ inputs.perf }}
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          node kit/scripts/kit_glass_perf.mjs --reps 2 --target 1.5 --out out/countdown/kit-perf 2>&1 | tee out/countdown/kit-perf.log | tail -20
+
+      - name: Safe area, contrast and layout lint (sequential per variant; kit gap M8)
+        id: domqa
+        if: ${{ steps.stills.outcome == 'success' && inputs.checks }}
+        continue-on-error: true
+        run: |
+          set +e
+          mkdir -p out/countdown/qa
+          : > out/countdown/qa/status.env
+          RC_ALL=0
+          for V in liquid opaque; do
+            F="out/countdown-stills/qa-times/$V.json"
+            [ -f "$F" ] || continue
+            T=$(node -p "require('./$F').join(',')")
+            PROPS="{\"countdownWorld\":true,\"mapCountdown\":false,\"countdownCore\":\"$V\"}"
+            node kit/scripts/kit_safe_area_check.mjs --comp PayRanked-Video4 --entry src/index.ts --times "$T" --props "$PROPS" --no-images --out "out/countdown/qa/$V-safe-area" > "out/countdown/qa/$V-safe-area.log" 2>&1
+            SA=$?
+            node kit/scripts/kit_contrast_check.mjs --comp PayRanked-Video4 --entry src/index.ts --times "$T" --props "$PROPS" --no-images --out "out/countdown/qa/$V-contrast" > "out/countdown/qa/$V-contrast.log" 2>&1
+            CO=$?
+            node kit/scripts/kit_layout_lint.mjs --comp PayRanked-Video4 --entry src/index.ts --times "$T" --props "$PROPS" --out "out/countdown/qa/$V-layout" > "out/countdown/qa/$V-layout.log" 2>&1
+            LL=$?
+            echo "${V}_SAFE_AREA_EXIT=$SA" >> out/countdown/qa/status.env
+            echo "${V}_CONTRAST_EXIT=$CO" >> out/countdown/qa/status.env
+            echo "${V}_LAYOUT_EXIT=$LL" >> out/countdown/qa/status.env
+            echo "=== $V: SAFE_AREA=$SA CONTRAST=$CO LAYOUT=$LL ==="
+            tail -8 "out/countdown/qa/$V-safe-area.log"
+            tail -8 "out/countdown/qa/$V-contrast.log"
+            tail -14 "out/countdown/qa/$V-layout.log"
+            [ "$SA" -eq 0 ] && [ "$CO" -eq 0 ] && [ "$LL" -eq 0 ] || RC_ALL=1
+          done
+          cat out/countdown/qa/status.env
+          exit $RC_ALL
+
+      - name: Job summary
+        if: always()
+        run: |
+          {
+            echo "## Countdown world look-dev (${GITHUB_SHA:0:7})"
+            echo
+            echo '| step | outcome |'
+            echo '|---|---|'
+            echo "| 4K stills | ${{ steps.stills.outcome }} |"
+            echo "| 4K glass perf | ${{ steps.perf4k.outcome }} |"
+            echo "| kit 1080p glass perf | ${{ steps.perfkit.outcome }} |"
+            echo "| DOM QA (both variants) | ${{ steps.domqa.outcome }} |"
+            echo
+            cat out/countdown/still-timing.txt 2>/dev/null || true
+            echo '```'
+            cat out/countdown/qa/status.env 2>/dev/null || true
+            cat out/countdown/checks/countdown_data_check.log 2>/dev/null | tail -14 || true
+            tail -3 out/countdown/checks/audio_check.log 2>/dev/null || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          cp "$GITHUB_STEP_SUMMARY" out/countdown/summary.md 2>/dev/null || true
+
+      - name: Upload small stills + all measured logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: countdown-stills
+          path: |
+            out/countdown/jpg
+            out/countdown/checks
+            out/countdown/qa
+            out/countdown/perf/perf.json
+            out/countdown/perf.log
+            out/countdown/kit-perf
+            out/countdown/kit-perf.log
+            out/countdown/render.log
+            out/countdown/still-timing.txt
+            out/countdown/summary.md
+            out/countdown-stills/report.json
+            out/countdown-stills/times
+            out/countdown-stills/qa-times
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Upload 4K 1:1 crops (artifact only, never committed)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: countdown-4k-crops
+          path: out/countdown/crop4k
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Fail if any look-dev step failed (check outcome, not continue-on-error conclusion)
+        if: ${{ always() && (steps.stills.outcome == 'failure' || steps.perf4k.outcome == 'failure' || steps.perfkit.outcome == 'failure' || steps.domqa.outcome == 'failure') }}
+        run: |
+          echo "stills=${{ steps.stills.outcome }} perf4k=${{ steps.perf4k.outcome }} perfkit=${{ steps.perfkit.outcome }} domqa=${{ steps.domqa.outcome }}"
+          exit 1
