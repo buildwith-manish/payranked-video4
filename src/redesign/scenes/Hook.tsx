@@ -33,7 +33,9 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
   const heroHit = iosSpring(local - (T.hit316 - 0.8), SPRINGS.hero.response, {bounce: SPRINGS.hero.bounce});
   const heroOp = Math.min(1, Math.max(0, heroHit * 3));
   const outK = spring(local, 3.7, 0.5);
-  const in93 = spring(local, T.hit93 - 0.45, 0.7);
+  const in93 = 1; // on screen from frame 0, so the film never opens on an empty frame
+  // everything leaves before the next scene starts (end - 0.5 s transition), so the two never overlap
+  const exit = Math.min(1, Math.max(0, (9.2 - local) / 0.15));
   const tail = spring(local, T.hit316 + 0.05 - 0.3, 0.6);
   const land = settle(local, T.hit316);
 
@@ -87,6 +89,7 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
 
   return (
     <Backdrop w={w}>
+      <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, opacity: exit}}>
       <SlabStage w={w} cam={cam} fit={fit} boxes={boxes} floor={floor} floorOpacity={Math.min(1, kCam * 2.2)} pool={[ROW * 0.45, DEPTH * 0.5, 0]} unitPx={k * 2} />
 
       {/* hero <-> sliver: the same green, joined by a light leader */}
@@ -98,7 +101,7 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
 
       <div data-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
       <div style={{position: 'absolute', right: w.safe.right, top: w.safe.top}}><FamilyMark w={w} t={local} at={0.5} size={w.px(26)} /></div>
-      <div data-safe="title-line1" style={{...centred, top: headY, transform: 'translate(-50%, -50%)', ...w.ts.headline, lineHeight: 1.1, color: p.ink2}}>This family has</div>
+      <div data-safe="title-line1" style={{...centred, top: headY, transform: 'translate(-50%, -50%)', ...w.ts.headline, lineHeight: 1.1, color: p.ink2}}>{local < 4.15 ? 'This family earns about' : 'They have'}</div>
 
       {/* $93,000, flat, then it steps aside */}
       <div data-safe="num-93000" style={{...centred, top: H * 0.43, transform: `translate(-50%, calc(-50% + ${(1 - in93) * 50 * k - outK * 60 * k}px)) scale(${0.96 + 0.04 * in93 - 0.04 * outK})`, opacity: in93 * (1 - outK)}}>
@@ -139,6 +142,7 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
           </div>
         );
       })}
+      </div>
     </Backdrop>
   );
 };
