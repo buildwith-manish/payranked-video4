@@ -1,4 +1,4 @@
-# Countdown world — 10-rank design table (Phase A look-dev)
+# Countdown world — 15-scene / 10-rank design table (Phase A look-dev + Phase B single world)
 
 Scope locked with the user: **15 `countdown-*` scenes only for now**, worked **directly on `main`** behind a new dark flag
 **`COUNTDOWN_WORLD` (default `false`)**; `MAP_COUNTDOWN` stays dark and the pre-map countdown scenes in `OWNED` stay the default
@@ -25,14 +25,21 @@ under `docs/countdown-world/` (≤960 px JPGs) and published as CI artifacts.
   that row's bar. Because the monolith sits inside the slow-push camera wrapper and the rail sits outside it, the flight
   springs in **screen space** from the launch-camera core box to the rail bar and is placed inside the wrapper via the exact
   inverse camera map (`forwardCameraRect` / `inverseCameraRect`, `rotate = 0`), so unseating and rail handoff have zero pop
-  (asserted to `< 1e-6` canvas px at 60 fps by `countdown_data_check.mjs`). After it leaves, a faint green footprint stays on
-  the monolith base. Eight ranks complete the flight inside
-  their scene; **#8 Miami** and **#2 New York** speak `Left` too late for a settled flight and carry across the cut into
-  `countdown-halfway` / `countdown-flag` in Phase B's single absolute-time world.
-- **Glass discipline**: `liquid` on the remainder core only (`≤1` per frame, `LiquidOptions.strength = 0.55` so midnight's amber
-  warm fringe cannot read as coral loss), `card` (or matte) on the one rail panel, `pill` (or matte) on at most one short delta
-  tag. Peeling bills are always opaque lit. No glass ever sits inside an ancestor with `opacity < 1` or a CSS filter: focus
-  pull blurs **opaque sibling** ghosts only; numerals/captions sit directly on the navy (no black label cards).
+  (asserted to `< 1e-6` canvas px at 60 fps by `countdown_data_check.mjs` across all 10 launches, including cross-cut flights).
+  After it leaves, a faint green footprint stays on the monolith base and fades out as the next city's bills refill bottom-up.
+  Eight ranks complete the flight inside their scene; **#8 Miami** launches at `117.90 s` (local `13.90`, `rollEnd + 0.30 s`
+  after tightening) and lands at **`118.80 s` inside `countdown-7`**, `1.33 s` before `"Phoenix"` (`120.13 s`); **#2 New York**
+  launches at `201.45 s` (local `6.75`) and lands at **`202.35 s` inside `countdown-flag`**, `0.65 s` before `"in five of these"`
+  (`203.00 s`). `RedesignSequence` mounts **one** `<CountdownWorld>` across all live `countdown-*` placements (internal `0.5 s`
+  overlaps never duplicate glass or put a dissolving `opacity < 1` ancestor over an internal cut); entry fades in once over
+  `method` at `67.70 s`, and `twist` (still `OWNED`) dissolves in over `#1` at `227.60 s` (`WORLD_END = 228.10 s`).
+- **Material decision (user: "choose that gives better quality")**: 4K60 perf on `abb3ef1` measured `none 3,153.6 ms`,
+  **`card` core + `card` rail + matte delta tag `3,521.8 ms`** (`+368.2 ms` net) vs `liquid` `4,271.0 ms` (`+1,117.4 ms`) and
+  `card` + `pill` `4,234.4 ms`. Default is therefore **`COUNTDOWN_CORE='card'`** (`liquidCount = 0`; `card` core + `card` rail +
+  **matte** delta tag), A/B-checked against **`opaque`** in `scripts/countdown_stills.phaseB.json`; fall back to `opaque` if
+  `card` reads dull on ATL/HOU or fails DC's `21.2 dpx` sliver. `liquid` (`LiquidOptions.strength = 0.55`) remains available for
+  reference. Peeling bills are always opaque lit; interludes add **no** extra glass. No glass ever sits inside an ancestor with
+  `opacity < 1` or a CSS filter: focus pull blurs **opaque sibling** ghosts only; numerals/captions sit directly on the navy.
 - **One camera move per city**: one calm `sampleCamera` slow push (`scale ≤ 1.042`, small drift toward the uncovered
   remainder) + one `rackSharpness` focus pull onto the remainder just before `Left`. Each rank names its move below (all one
   move family; `camera_budget.mjs` flags zero multi-move scenes). Rolling figures use `MapNumber` (kit-gap M9 carry fix) with a
@@ -52,7 +59,7 @@ Core height is at `520` design px monolith height (`4K px = 2 × design px`). Cu
 |---|---|---|---|---|
 | **#10** | **Atlanta** (`countdown-10`, 13.8 s) | **$1,965** · **31.6%** · 100% · **164 dpx** chunky · `Most left of the 10` | Baseline with the most breathing room; green core is ~⅓ of the month (rent $1,813, care $1,947, tax $491; take-home $5,725) | `slowPush-focusLeft` — settle on the chunky baseline core |
 | **#9** | **Dallas** (`countdown-9`, 10.7 s) | **$1,882** · **31.7%** · 95.8% · **165 dpx** · `−$83 vs Atlanta` | First step-down: nearly the same share of a smaller month, now read against Atlanta's carried bar above it | `slowPush-focusRail` — push links core to the two-bar step |
-| **#8** | **Miami** (`countdown-8`, 14.4 s) | **$1,522** · **25.8%** · 77.5% · **134 dpx** · `−$360 vs Dallas · rent > daycare` | **Only city where blue (rent $2,151, 189 dpx) is thicker than coral (daycare $1,799, 158 dpx)**; `Left` arrives late (12.12 s), so its core carries into `countdown-halfway` | `slowPush-compareRentDaycare` — hold peeled blue/coral brackets, then drop to green |
+| **#8** | **Miami** (`countdown-8`, 14.4 s) | **$1,522** · **25.8%** · 77.5% · **134 dpx** · `−$360 vs Dallas · rent > daycare` | **Only city where blue (rent $2,151, 189 dpx) is thicker than coral (daycare $1,799, 158 dpx)**; `Left` arrives late (12.12 s), so its core launches before the cut and lands across it into `countdown-7` | `slowPush-compareRentDaycare` — hold peeled blue/coral brackets, then drop to green |
 | **#7** | **Phoenix** (`countdown-7`, 11.4 s) | **$1,474** · **23.6%** · 75.0% · **123 dpx** · `$48 less than Miami` | 4th-priciest daycare ($2,433); first rank read directly against Miami (`$48 less`) rather than only the prior cut | `slowPush-focusDaycare` — coral-heavy peel, then remainder vs Miami bar |
 | **#6** | **Los Angeles** (`countdown-6`, 13.0 s) | **$1,393** · **21.2%** · 70.9% · **110 dpx** · `−$81 vs Phoenix` | 3rd-priciest daycare ($2,444) yet only 6th worst: higher pay (take-home $6,007, 2nd highest; tax $561) explains the rank | `slowPush-liftTakehome` — thicker violet/blue top, green rescued by higher pay |
 | **#5** | **Houston** (`countdown-5`, 17.6 s) | **$1,237** · **25.9%** · 63.0% · **135 dpx** · `−$156 vs LA · cheapest care` | **Cheapest daycare ($1,784, price #10) + thinnest net tax ($209/mo), but lowest take-home ($4,571)** → still #5; needs **39%** more income (rent + care = 70% of pay) | `slowPush-exposeTakehome` — expose lowest take-home notch, then 39% / half-pay ruler |
@@ -67,16 +74,38 @@ Core height is at `520` design px monolith height (`4K px = 2 × design px`). Cu
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | #10 | Atlanta | 1.02 | 1.94 | 4.84 | 7.28 | 7.98 | 8.92 (+0.70) | 9.92 | 12.15 → 13.20 | 2 | ~0.60 s |
 | #9 | Dallas | 1.03 | 2.03 | 4.98 | 7.39 | 8.09 | 8.38 (+0.60) | 9.28 | 9.85 → 10.50 | 1 | ~1.18 s |
-| #8 | Miami | 1.92 | 2.88 | 5.82 | 11.42 | 12.12 | 12.37 (+0.70) | 13.37 | → `countdown-halfway` | 3 | ~0.77 s |
+| #8 | Miami | 1.92 | 2.88 | 5.82 | 11.42 | 12.12 | 12.37 (+0.70) | 13.37 | **13.90 → 14.80** (`117.90 → 118.80` abs, lands in `#7`) | 3 | ~0.77 s |
 | #7 | Phoenix | 2.23 | 2.53 | 3.18 | 7.72 | 8.42 | 8.67 (+0.70) | 9.67 | 10.52 → 11.20 | 1 | ~1.08 s |
 | #6 | Los Angeles | 1.99 | 2.29 | 3.02 | 8.71 | 9.41 | 9.78 (+0.70) | 10.78 | 11.63 → 12.68 | 2 | ~0.94 s |
 | #5 | Houston | 1.11 | 1.41 | 2.03 | 7.53 | 8.23 | 8.65 (+0.70) | 9.65 | 13.42 → 14.47 | 4 | ~0.94 s |
 | #4 | Philadelphia | 1.07 | 1.31 | 1.56 | 2.00 | 2.32 | 2.71 (+0.70) | 3.71 | 5.30 → 6.35 | 3 | ~0.55 s |
 | #3 | Chicago | 1.03 | 1.33 | 1.86 | 4.79 | 5.49 | 5.90 (+0.70) | 6.90 | 11.12 → 12.17 | 3 | ~0.63 s |
-| #2 | New York | 0.96 | 1.26 | 1.71 | 4.47 | 5.17 | 5.70 (+0.45) | 6.45 | → `countdown-flag` | 1 | ~0.55 s |
+| #2 | New York | 0.96 | 1.26 | 1.71 | 4.47 | 5.17 | 5.70 (+0.45) | 6.45 | **6.75 → 7.65** (`201.45 → 202.35` abs, lands in `flag`) | 1 | ~0.55 s |
 | #1 | Washington | 1.01 | 1.72 | 2.47 | 4.19 | 4.89 | 5.78 (+0.70) | 6.78 | 10.22 → 11.27 | 1 | ~0.99 s |
 
 Exact unrounded handoff starts from `countdown_data_check.mjs`: Atlanta `12.152 → 13.202`, Philadelphia `5.304 → 6.354`.
+World stage arrivals (`CITY_ARRIVALS`, abs s → exact spring rest `+0.66 s` = `CITY_MORPH_RESPONSE 0.30 × 2.2`, vs spoken name):
+ATL `80.72 → 81.38` (name `81.52`, rest margin `0.14 s`), DAL `93.80 → 94.46` (`94.83`, `0.37 s`), MIA `104.30 → 104.96`
+(`105.92`, `0.96 s`, after DAL lands `104.30`), PHX `118.80 → 119.46` (`120.13`, `0.67 s`, after MIA lands `118.80`),
+LA `129.10 → 129.76` (`130.79`, `1.03 s`, after PHX lands `129.10`), HOU `146.40 → 147.06` (`147.51`, `0.45 s`),
+PHI `163.50 → 164.16` (`164.57`, `0.41 s`), CHI `181.20 → 181.86` (`182.23`, `0.37 s`), NY `194.70 → 195.36` (`195.66`, `0.30 s`),
+DC `214.20 → 214.86` (`215.21`, `0.35 s`). `countdown_data_check.mjs` fails if exact rest is later than `name − 0.10 s` or
+later than that city's own handoff launch.
+
+## Five interludes (Phase B `BridgeStage` — same monolith + figure + one callout, no added glass)
+
+All anchors are scene-local seconds from measured `voice.words.json` (`onset 0.10 s`). A stage never takes over the monolith
+before the prior rank's core lands; interlude VO keeps its own `bridge.start` (`local = t − bridge.start`) while `enterAt`
+drives the visual morph. Spoiler rule: unrevealed tracks may lift **together** (`RailView.pulseAheadK`, track tint only — no
+name tick / `$`), never singling out `#5` / `#6` before their rank scenes; `#1` stays unnamed until `countdown-1`.
+
+| Interlude | Abs start (dur) | Stage takes over | Measured local VO anchors | On-stage beat & rail behaviour |
+|---|---|---|---|---|
+| `countdown-intro` | `67.70` (13.3 s) | `67.70` (world entry over `method`) | `least 0.44` · `know 2.17` · `most 3.27` · `Miami 4.67` · `lessThan 6.41` · `Two cities 8.62` · `flip 10.19` · `Keep watching 12.07` | Muted 4-part month → pulse `#1` track (`least`) then `#10` (`most`); on `Miami` morph to Miami shares, roll **`84%`** care÷rent (`1,799 / 2,151 = 83.6%`) with care&lt;rent bracket + spotlight `miami`; on `Two cities… flip` lift unrevealed tracks together (no `#5`/`#6` reveal); ATL enters `80.72` |
+| `countdown-tease` | `141.30` (5.6 s) | `141.48` (once LA core lands) | `This city 0.13` · `cheapest 0.94` · `Where 2.71` · `money left 4.21` | LA shares morph into an **unnamed Houston-proportioned** mystery slab (coral lifted, care price-rank ticks, no name or `$1,237`); on `Where` unrevealed `#5…#1` tracks lift together; HOU enters at `146.40` |
+| `countdown-halfway` | `173.20` (8.5 s) | `173.20` (PHI landed `169.85`) | `Halfway 0.46` · `surprised 1.02` · `cheapest 2.73` · `5th-least 6.12` | Pulse `#5` track → ghost stack + **take-home line** notch → on `cheapest` spotlight landed Houston row → roll **`#5 $1,237`** + matte `#10 care price · lowest take-home $4,571` tag |
+| `countdown-flag` | `201.40` (11.2 s) | `202.35` (once NY core lands; VO `local 0.95`) | `honest flag 0.14` · `in five 1.60` (`203.00 abs`) · `negative 3.66` · `not an error 5.32` · `credit 6.42` · `exceeds 7.50` · `refund 9.33` | NY core lands at `202.35` before the bridge takes over. Tax split: solid FICA `$4,388/yr` + hatched federal **`−$1,876/yr` · `credit back`**, net `#5 net tax $209/mo` (> $0); five rows sorted by federal tax: **HOU `−$1,876` · CHI `−$861` · PHI `−$856` · MIA `−$262` · DAL `−$216`** (FICA `+$4,388…+$5,447/yr`), note on `not an error / child tax credit / refund`; `negativeFedK` tints those five rail rows |
+| `countdown-guess` | `212.10` (2.6 s) | `212.10` | `think 0.13` · `guessed 0.60` · `at the start 1.22` | Landed **`#10 $1,965`** anchor vs outlined **`#1 · next`** (no `$316` spoiler); `#1` track pulses; DC enters at `214.20` (`1.0 s` before `"Washington"` at `215.21`) |
 Driver cues: Atlanta `Most breathing room` 11.302 s · Miami `The only city` 7.59 s · Phoenix `the 4th most` 6.29 s ·
 LA `Incomes run higher` 7.67 s · Houston `Still 5th worst` 6.58 s / `39%` 12.57 s / `half your pay` 16.08 s ·
 Philadelphia `This one's on 2020` 4.454 s · Chicago `but 3rd worst` 3.74 s / `46%` 10.27 s ·
@@ -84,12 +113,14 @@ DC `Daycare here runs double` 2.47 s / `71%` 9.37 s / `half your pay` 12.26 s.
 
 ## Deliberate variations
 
-### #8 Miami — rent > daycare (not in the 3-city spike; built in Phase B)
+### #8 Miami — rent > daycare (built in Phase B)
 - Every other city has coral thicker than blue; Miami inverts it (`$2,151` vs `$1,799`, 189 vs 158 dpx of the monolith).
 - After blue peels (2.88 s) and coral peels (5.82 s), their **original-height slot brackets** stay on the slab's right edge.
   On `"The only city…"` (7.59 s) both brackets thicken and the figure column shows `$2,151 rent` above `$1,799 daycare`
   directly on the background while the callout says *"The only city where rent costs more than daycare"* — no invented delta
-  number needed. Tax peels at 11.42 s, `$1,522` rolls at 12.37 s, and the core carries into `countdown-halfway`.
+  number needed. Tax peels at 11.42 s, `$1,522` rolls at 12.37 s (settled `13.37 s`), the core launches at `13.90 s`
+  (`117.90 s` abs) and lands in rail row `#8` at `118.80 s` abs (`0.90 s` into `countdown-7`) before Phoenix morphs in from
+  Miami's shares (`118.80 → 119.25 s`) and `"Phoenix"` is spoken at `120.13 s`.
 
 ### #5 Houston — cheapest daycare, still 5th worst (in Phase A spike)
 - **Do not fake a thin coral share**: Houston's `$1,784` is cheapest in *dollars* (37.3% of its small month; 194 dpx), while its
