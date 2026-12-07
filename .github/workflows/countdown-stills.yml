@@ -1,15 +1,16 @@
 name: Countdown world look-dev
-# Targeted Phase A/C workflow for the peeling-slab countdown world (ship dark behind COUNTDOWN_WORLD).
+# Targeted Phase A/B/C workflow for the peeling-slab countdown world (ship dark behind COUNTDOWN_WORLD).
 # Manual-only: pushes to main never burn 4K raster here or race a dispatch; auto-triggered full QA / Redesign / Finish runs
-# are cancelled separately. Renders the REAL PayRanked-Video4 composition at 3840x2160 in `liquid` and `opaque` core variants,
-# measures 4K glass cost (none / card / pill / liquid) on the same frames, runs sequential DOM QA on both variants, and
-# publishes <=960 px JPGs + logs (`countdown-stills`) and 1:1 4K crops (`countdown-4k-crops`) as artifacts.
+# are cancelled separately. Renders the REAL PayRanked-Video4 composition at 3840x2160 in the plan's core variants (`card` vs
+# `opaque` across all 15 countdown scenes in Phase B; `liquid` vs `opaque` in Phase A), measures 4K glass cost
+# (none / card / pill / liquid), runs sequential DOM QA per variant, and publishes <=960 px JPGs + logs (`countdown-stills`)
+# and 1:1 4K crops (`countdown-4k-crops`) as artifacts.
 on:
   workflow_dispatch:
     inputs:
       plan:
-        description: 'Still plan JSON under scripts/'
-        default: 'scripts/countdown_stills.phaseA.json'
+        description: 'Still plan JSON under scripts/ (phaseB: all 15 scenes, card vs opaque; phaseA: 3-scene liquid vs opaque)'
+        default: 'scripts/countdown_stills.phaseB.json'
       checks:
         description: 'Run sequential safe-area, contrast and layout-lint DOM QA on both variants'
         type: boolean
@@ -78,17 +79,18 @@ jobs:
           grep -q "const DEFAULT_MAP_COUNTDOWN = false" src/flags.ts
           echo "OK: COUNTDOWN_WORLD=false and MAP_COUNTDOWN=false by default; OWNED scenes unchanged" | tee out/countdown/checks/dark-flag.log
 
-      - name: Render 4K look-dev stills (liquid core + lit-opaque core) + JPGs + 1:1 crops
+      - name: Render 4K look-dev stills (plan core variants) + JPGs + 1:1 crops
         id: stills
         continue-on-error: true
         run: |
           set -o pipefail
-          PLAN="${{ inputs.plan || 'scripts/countdown_stills.phaseA.json' }}"
+          PLAN="${{ inputs.plan || 'scripts/countdown_stills.phaseB.json' }}"
           set +e
           node scripts/countdown_stills.mjs --plan="$PLAN" --out=out/countdown-stills 2>&1 | tee out/countdown/render.log | tail -40
           RC=${PIPESTATUS[0]}
           set -e
-          for V in liquid opaque; do
+          VARIANTS=$(node -p "const v=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).variants??['liquid','opaque']; if(!v.every(x=>['liquid','card','opaque'].includes(x))) process.exit(2); v.join(' ')" "$PLAN")
+          for V in $VARIANTS; do
             if [ -d "out/countdown-stills/png/$V" ]; then
               python3 scripts/redesign_jpg.py "out/countdown-stills/png/$V" "out/countdown/jpg/$V"
               python3 scripts/redesign_crop.py "out/countdown-stills/png/$V" "out/countdown/crop4k/$V"
@@ -104,7 +106,9 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          node scripts/countdown_hero_dom_probe.mjs --out=out/countdown/hero-dom --json=out/countdown/checks/hero_dom.json 2>&1 | tee out/countdown/hero-dom.log | tail -20
+          PLAN="${{ inputs.plan || 'scripts/countdown_stills.phaseB.json' }}"
+          FIRST_V=$(node -p "(JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).variants??['card'])[0]" "$PLAN")
+          node scripts/countdown_hero_dom_probe.mjs --plan="$PLAN" --variant="$FIRST_V" --out=out/countdown/hero-dom --json=out/countdown/checks/hero_dom.json 2>&1 | tee out/countdown/hero-dom.log | tail -24
 
       - name: Hero numeral pixel gate (no blank / unlit green hero in any variant)
         id: heroink
@@ -112,7 +116,7 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          python3 scripts/countdown_hero_ink_check.py --plan="${{ inputs.plan || 'scripts/countdown_stills.phaseA.json' }}" --png-root=out/countdown-stills/png --json=out/countdown/checks/hero_ink.json 2>&1 | tee out/countdown/checks/hero_ink.log
+          python3 scripts/countdown_hero_ink_check.py --plan="${{ inputs.plan || 'scripts/countdown_stills.phaseB.json' }}" --png-root=out/countdown-stills/png --json=out/countdown/checks/hero_ink.json 2>&1 | tee out/countdown/checks/hero_ink.log
 
       - name: 4K glass perf on the real set piece (none / card / pill / liquid)
         id: perf4k
@@ -120,7 +124,7 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          node scripts/countdown_glass_perf.mjs --plan="${{ inputs.plan || 'scripts/countdown_stills.phaseA.json' }}" --reps="${{ inputs.reps || '3' }}" --target=1.5 --scale=1 --out=out/countdown/perf 2>&1 | tee out/countdown/perf.log | tail -30
+          node scripts/countdown_glass_perf.mjs --plan="${{ inputs.plan || 'scripts/countdown_stills.phaseB.json' }}" --reps="${{ inputs.reps || '3' }}" --target=1.5 --scale=1 --out=out/countdown/perf 2>&1 | tee out/countdown/perf.log | tail -30
 
       - name: Kit glass perf reference (1080p, 3 hero cards, kit demo; informational)
         id: perfkit
@@ -136,12 +140,16 @@ jobs:
         continue-on-error: true
         run: |
           set +e
+          PLAN="${{ inputs.plan || 'scripts/countdown_stills.phaseB.json' }}"
+          VARIANTS=$(node -p "const v=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).variants??['liquid','opaque']; if(!v.every(x=>['liquid','card','opaque'].includes(x))) process.exit(2); v.join(' ')" "$PLAN") || exit 1
           mkdir -p out/countdown/qa
           : > out/countdown/qa/status.env
           RC_ALL=0
-          for V in liquid opaque; do
+          RAN=0
+          for V in $VARIANTS; do
             F="out/countdown-stills/qa-times/$V.json"
             [ -f "$F" ] || continue
+            RAN=$((RAN + 1))
             T=$(node -p "require('./$F').join(',')")
             PROPS="{\"countdownWorld\":true,\"mapCountdown\":false,\"countdownCore\":\"$V\"}"
             node kit/scripts/kit_safe_area_check.mjs --comp PayRanked-Video4 --entry src/index.ts --times "$T" --props "$PROPS" --no-images --out "out/countdown/qa/$V-safe-area" > "out/countdown/qa/$V-safe-area.log" 2>&1
@@ -160,6 +168,7 @@ jobs:
             [ "$SA" -eq 0 ] && [ "$CO" -eq 0 ] && [ "$LL" -eq 0 ] || RC_ALL=1
           done
           cat out/countdown/qa/status.env
+          [ "$RAN" -gt 0 ] || { echo "no plan variants had qa-times"; exit 1; }
           exit $RC_ALL
 
       - name: Job summary
@@ -175,7 +184,7 @@ jobs:
             echo "| hero numeral pixel gate | ${{ steps.heroink.outcome }} |"
             echo "| 4K glass perf | ${{ steps.perf4k.outcome }} |"
             echo "| kit 1080p glass perf (info) | ${{ steps.perfkit.outcome }} |"
-            echo "| DOM QA (both variants) | ${{ steps.domqa.outcome }} |"
+            echo "| DOM QA (plan variants) | ${{ steps.domqa.outcome }} |"
             echo
             cat out/countdown/still-timing.txt 2>/dev/null || true
             echo '```'

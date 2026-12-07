@@ -6,7 +6,7 @@
 // 304px = 103,506px) can keep DOM boxes non-zero while laying glyphs out at y=52,653px; safe-area sees no in-frame ink for
 // off-canvas text, so safe-area reports 0 findings. This gate catches the box/line-height blowup; the pixel gate catches ink.
 //   node scripts/countdown_hero_dom_probe.mjs --out=out/countdown/hero-dom --json=out/countdown/checks/hero_dom.json
-import {mkdirSync, writeFileSync} from 'node:fs';
+import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {ensureDir, getBundle, launchPlaywright, openRemotionBrowser, pickCompositions, resolveBrowser} from '../kit/scripts/kit_qa_common.mjs';
 import {openCompositionPage, serveDir} from '../kit/scripts/kit_qa_page.mjs';
@@ -16,10 +16,26 @@ const OUT = ensureDir(path.resolve(arg('out', 'out/countdown/hero-dom')));
 const JSON_OUT = path.resolve(arg('json', 'out/countdown/checks/hero_dom.json'));
 mkdirSync(path.dirname(JSON_OUT), {recursive: true});
 
-// Absolute film seconds: ATL loss (82.7), ATL mid-roll (89.8), ATL settled (90.9), HOU settled (156.6), DC settled (221.6).
-const TIMES = (arg('times', '82.7,89.8,90.9,156.6,221.6')).split(',').map(Number);
-const SETTLED_HERO_TIMES = new Set([90.9, 156.6, 221.6]);
-const inputProps = {countdownWorld: true, mapCountdown: false, countdownCore: arg('variant', 'liquid')};
+// Default (Phase A): ATL loss (82.7), ATL mid-roll (89.8), ATL settled (90.9), HOU settled (156.6), DC settled (221.6).
+// With --plan=<stills.json> (Phase B): probe `lossProbeAbs` + EVERY rank's settled heroStills frame from the plan.
+const planPath = arg('plan', '');
+let defaultTimes = [82.7, 89.8, 90.9, 156.6, 221.6];
+let settledKeys = new Set(['90.90', '156.60', '221.60']);
+if (planPath) {
+  const plan = JSON.parse(readFileSync(path.resolve(planPath), 'utf8'));
+  const project = JSON.parse(readFileSync('video.project.json', 'utf8'));
+  const TR = 0.5;
+  const starts = {};
+  project.scenes.forEach((s, i) => { starts[s.id] = project.scenes.slice(0, i).reduce((a, x) => a + x.duration, 0) - TR * i; });
+  const settled = Object.entries(plan.heroStills ?? {}).flatMap(([id, locals]) => locals.map((l) => Number((starts[id] + Number(l)).toFixed(3))));
+  const probes = [...(Number.isFinite(plan.lossProbeAbs) ? [Number(plan.lossProbeAbs)] : [82.7]), ...settled];
+  defaultTimes = [...new Set(probes)].sort((a, b) => a - b);
+  settledKeys = new Set(settled.map((x) => x.toFixed(2)));
+}
+const TIMES = (arg('times', defaultTimes.join(','))).split(',').map(Number);
+const SETTLED_HERO_TIMES = new Set([...settledKeys].map(Number));
+const hasSettled = (t) => SETTLED_HERO_TIMES.has(Number(t.toFixed(2)));
+const inputProps = {countdownWorld: true, mapCountdown: false, countdownCore: arg('variant', 'card')};
 
 const serveUrl = await getBundle({entry: 'src/index.ts'});
 console.log(`browser: ${(await resolveBrowser()).source}`);
@@ -124,7 +140,7 @@ try {
     report.frames.push({t, frame: frame / comp.fps, shot: path.basename(shot), dom});
     const hero = dom['hero-left'];
     const loss = dom['loss-figure'];
-    if (SETTLED_HERO_TIMES.has(t) && !hero) problems.push(`t=${t.toFixed(2)}s: expected settled [data-safe="hero-left"], absent`);
+    if (hasSettled(t) && !hero) problems.push(`t=${t.toFixed(2)}s: expected settled [data-safe="hero-left"], absent`);
     const before = problems.length;
     const hb = checkFigure(t, 'hero-left', hero);
     const lb = checkFigure(t, 'loss-figure', loss);
