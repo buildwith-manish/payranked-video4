@@ -48,8 +48,8 @@ const mix = (a: number, b: number, k: number): number => a + (b - a) * k;
 export const anchorAt = (canvas: Pick<Canvas, 'width' | 'height'>, zoom: number): {ax: number; ay: number} => {
   const k = smoothstep(0.5, 3.1, zoom);
   return {
-    ax: canvas.width * mix(0.612, 0.56, k),
-    ay: canvas.height * mix(0.56, 0.72, k),
+    ax: canvas.width * mix(0.612, 0.50, k),
+    ay: canvas.height * mix(0.56, 0.70, k),
   };
 };
 
@@ -185,9 +185,9 @@ const build = (projection: GeoProjection, canvas: Canvas): MapPath => {
   glide('tease:where-does-it-land', 142.00, 4.40, {lat: 30.90, lng: -95.90, zoom: 2.15, pitch: 30, bearing: 8});
 
   // --- #5 Houston ($1,237): name 147.51, cheapest daycare 148.43, 5th worst 152.98, left 154.63, 39% 158.97 ---
-  glide('c5:houston-settle', 146.40, 3.40, {lat: 30.65, lng: -95.85, zoom: 2.45, pitch: 32, bearing: 12});
-  glide('c5:still-5th-worst', 150.80, 2.80, {lat: 30.75, lng: -95.85, zoom: 2.55, pitch: 46, bearing: 8});
-  glide('c5:needed-39pct', 157.20, 2.60, {lat: 30.72, lng: -95.85, zoom: 2.66, pitch: 46, bearing: 6});
+  glide('c5:houston-settle', 146.40, 3.40, {lat: 30.45, lng: -95.75, zoom: 2.45, pitch: 32, bearing: 12});
+  glide('c5:still-5th-worst', 150.80, 2.80, {lat: 30.35, lng: -95.70, zoom: 2.55, pitch: 46, bearing: 8});
+  glide('c5:needed-39pct', 157.20, 2.60, {lat: 30.32, lng: -95.70, zoom: 2.66, pitch: 46, bearing: 6});
 
   // --- #4 Philadelphia ($1,194): name 164.57, left 165.82, 2020 prices 169.15, Pennsylvania 170.35 ---
   fly('c4:houston-to-philly', 161.60, 3.20, {lat: 40.25, lng: -75.55, zoom: 2.94, pitch: 32, bearing: -16}, 1.45);
@@ -203,14 +203,14 @@ const build = (projection: GeoProjection, canvas: Canvas): MapPath => {
   glide('c3:46pct-squeeze', 189.60, 3.00, near('chicago', -0.03, 0.18, 3.44, 44, 14));
 
   // --- #2 New York ($875): name 195.66, daycare 196.41, left 199.87, $875 200.72 ---
-  fly('c2:chicago-to-ny', 193.80, 1.80, {lat: 40.35, lng: -74.75, zoom: 3.30, pitch: 34, bearing: -22}, 1.20);
-  glide('c2:daycare-push', 196.90, 1.30, {lat: 40.35, lng: -74.75, zoom: 3.38, pitch: 36, bearing: -20});
-  glide('c2:left-settle', 198.80, 1.80, {lat: 40.35, lng: -74.75, zoom: 3.44, pitch: 38, bearing: -18});
+  fly('c2:chicago-to-ny', 193.80, 1.80, {lat: 40.52, lng: -74.35, zoom: 3.30, pitch: 34, bearing: -22}, 1.20);
+  glide('c2:daycare-push', 196.90, 1.30, {lat: 40.52, lng: -74.35, zoom: 3.38, pitch: 36, bearing: -20});
+  glide('c2:left-settle', 198.80, 1.80, {lat: 40.52, lng: -74.35, zoom: 3.44, pitch: 38, bearing: -18});
 
   // --- countdown-flag (utility): ease out behind one plain Glass card (Step 5 wires the card rows) ---
-  glide('flag:ease-out', 201.10, 2.10, {lat: 37.8, lng: -88.5, zoom: 0.85, pitch: 16, bearing: 0});
-  glide('flag:drift', 204.40, 3.00, {lat: 38.4, lng: -92.0, zoom: 0.65, pitch: 15, bearing: 2});
-  glide('flag:credit-pull', 208.40, 3.00, {...NATIONAL, pitch: 16});
+  glide('flag:ease-out', 201.95, 2.05, {lat: 39.2, lng: -80.5, zoom: 1.45, pitch: 20, bearing: 0});
+  glide('flag:drift', 204.40, 3.00, {lat: 39.0, lng: -85.0, zoom: 1.00, pitch: 18, bearing: 2});
+  glide('flag:credit-pull', 208.60, 2.90, {...NATIONAL, pitch: 16});
 
   // --- countdown-guess: climb above the NE corridor to set up the hero dive ---
   glide('guess:pre-hero-perch', 212.40, 1.90, {lat: 39.40, lng: -76.80, zoom: 1.60, pitch: 12, bearing: -8});

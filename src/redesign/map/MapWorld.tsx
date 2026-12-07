@@ -8,12 +8,12 @@ import {MapViewProvider, fitUsOutline, useBakedTopo} from 'ios-motion-kit';
 import {ClockProvider} from '../clock';
 import {Backdrop} from '../pieces';
 import {KLine} from '../text';
-import {mixHex, rgba, type World} from '../tokens';
+import {mixHex, rgba, spring, type World} from '../tokens';
 import {SCENE_START} from '../timeline';
 import {CITIES} from './cities';
 import {buildColumns} from './columnGeometry';
 import {buildDeltaArcs, DeltaArcs} from './DeltaArcs';
-import {activeCityIndexAt, escalationAt} from './escalation';
+import {activeCityIndexAt, escalationAt, spokenCityIndexAt} from './escalation';
 import {MAP_ZONE_LEFT} from './layout';
 import {MapCallouts} from './MapCallouts';
 import {MapColumns} from './MapColumns';
@@ -24,7 +24,7 @@ import {makeGroundView} from './projection';
 import {RankingLadder} from './RankingLadder';
 
 export {MAP_ZONE_LEFT} from './layout';
-export {activeCityIndexAt, escalationAt} from './escalation';
+export {activeCityIndexAt, escalationAt, spokenCityIndexAt} from './escalation';
 
 export interface MapWorldProps {
   w: World;
@@ -43,8 +43,10 @@ const MapWorldInner: React.FC<MapWorldProps & {projection: GeoProjection}> = ({w
   const frame = Math.round(t * w.fps);
   const gv = useMemo(() => makeGroundView(w.theme.canvas, projection, gp, frame), [w.theme.canvas, projection, gp, frame]);
 
-  const activeIndex = activeCityIndexAt(t);
+  const latestIndex = activeCityIndexAt(t);
+  const activeIndex = spokenCityIndexAt(t);
   const active = activeIndex >= 0 ? CITIES[activeIndex] : null;
+  const titleOut = active && active.i < CITIES.length - 1 ? 1 - spring(t, active.sceneEnd - 0.45, 0.3) : 1;
   const escalation = escalationAt(t);
   const intro = t < CITIES[0].sceneStart;
   const columns = buildColumns(t, gv, activeIndex, w.W, w.H);
@@ -90,7 +92,7 @@ const MapWorldInner: React.FC<MapWorldProps & {projection: GeoProjection}> = ({w
         />
 
         {/* upright screen-space HUD layer (never inside the 3D ground transform) */}
-        <RankingLadder w={w} t={t} activeIndex={activeIndex} escalation={escalation} />
+        <RankingLadder w={w} t={t} activeIndex={latestIndex} escalation={escalation} />
         <MapCallouts w={w} t={t} gv={gv} columns={columns} arcs={arcs} activeIndex={activeIndex} />
         <div data-qa-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
         {intro ? (
@@ -119,7 +121,8 @@ const MapWorldInner: React.FC<MapWorldProps & {projection: GeoProjection}> = ({w
             color={w.p.ink}
             anchor="left"
             maxWidth={w.W - w.safe.right - (MAP_ZONE_LEFT + w.px(16))}
-            boxProps={{'data-qa-safe': 'map-title'}}
+            out={titleOut}
+            boxProps={{'data-qa-safe': 'map-title', 'data-kit-role': 'title'}}
           />
         ) : null}
       </MapViewProvider>

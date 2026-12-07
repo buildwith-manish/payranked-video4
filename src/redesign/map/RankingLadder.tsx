@@ -1,16 +1,17 @@
 // Persistent 10-slot ranking ladder inside the left safe column (x 192..1032 at 4K = 96..516 design px).
 // All 10 slots exist from countdown-intro; rank numbers reveal once on the intro, each city name reveals on its spoken
 // name via KLine (RevealText) and its money-left rolls down from the previous city's figure on the spoken amount via
-// KNumber (NumberText, tabular + motion blur). Every label is 36 design px = 72 px at 4K (meets the 36 px label floor).
+// MapNumber (kit rollValueAt + digitPresence + MotionBlur, M9 settled-drum fix, tabular). Every label is 36 design px = 72 px at 4K (meets the 36 px label floor).
 import React from 'react';
 import {scaleStyle} from 'ios-motion-kit';
 import {SCENE_START} from '../timeline';
-import {KLine, KNumber} from '../text';
+import {KLine} from '../text';
 import {mixHex, rgba, spring, type World} from '../tokens';
 import {CITIES, MAX_LEFT} from './cities';
+import {MapNumber} from './MapNumber';
 
 export const LADDER_LEFT = 192;
-export const LADDER_RIGHT = 1032;
+export const LADDER_RIGHT = 1048;
 export const LADDER_WIDTH = LADDER_RIGHT - LADDER_LEFT; // 840 canvas px = 420 design px
 export const LADDER_BOX_TOP = 236;
 export const LADDER_BOX_BOTTOM = 1856; // clears the layout-lint footer strip (y 1996 canvas = 998 design px)
@@ -18,7 +19,7 @@ export const LADDER_BOX_BOTTOM = 1856; // clears the layout-lint footer strip (y
 const HEADER_Y = 292;
 const ROW0_Y = 436;
 const ROW_PITCH = 148;
-const RANK_W = 112;
+const RANK_W = 140;
 
 export interface RankingLadderProps {
   w: World;
@@ -33,12 +34,13 @@ export const RankingLadder: React.FC<RankingLadderProps> = ({w, t, activeIndex, 
   const appear = spring(t, introAt + 0.15, 0.7);
   // 36 design px (= 72 canvas px at 4K): kit label role floor.
   const rowType = scaleStyle(w.theme, 'label', {weight: 'bold'});
-  const numType = scaleStyle(w.theme, 'stat', {scale: 0.75, weight: 'bold'}); // 48 * 0.75 = 36 design px, tabular
+  const numType = scaleStyle(w.theme, 'label', {weight: 'bold', tabular: true}); // 36 design px = 72 px at 4K, tabular
   const barMax = LADDER_WIDTH - RANK_W - 16;
 
   return (
     <div
       data-qa-role="rail"
+      data-kit-role="rail"
       data-qa-safe="ranking-ladder"
       style={{
         position: 'absolute',
@@ -114,7 +116,7 @@ export const RankingLadder: React.FC<RankingLadderProps> = ({w, t, activeIndex, 
                 size={rowType}
                 color={p.ink3}
                 anchor="left"
-                maxWidth={LADDER_WIDTH - RANK_W - 220}
+                maxWidth={LADDER_WIDTH - RANK_W - w.px(120)}
                 out={nameOut}
               />
             ) : null}
@@ -128,13 +130,12 @@ export const RankingLadder: React.FC<RankingLadderProps> = ({w, t, activeIndex, 
                 size={rowType}
                 color={cityColor}
                 anchor="left"
-                maxWidth={LADDER_WIDTH - RANK_W - w.px(140)}
+                maxWidth={LADDER_WIDTH - RANK_W - w.px(120)}
               />
             ) : null}
             {t >= c.cue.left - 0.08 ? (
               <div style={{position: 'absolute', right: 0, top: 52, transform: 'translateY(-50%)', opacity: numIn}}>
-                <KNumber
-                  w={w}
+                <MapNumber
                   from={prevLeft}
                   to={c.left}
                   at={c.cue.left - 0.05}
@@ -142,7 +143,6 @@ export const RankingLadder: React.FC<RankingLadderProps> = ({w, t, activeIndex, 
                   prefix="$"
                   size={numType}
                   color={moneyColor}
-                  layout="reserve"
                 />
               </div>
             ) : null}

@@ -68,7 +68,8 @@ const ColumnPrism: React.FC<{w: World; gv: GroundView; col: ColumnGeom; escalati
       {col.bands.map((band) => {
         if (band.z1 - band.z0 < 1e-4) return null;
         const base = p[band.band as Band];
-        const desat = col.active ? 0 : 0.22;
+        // Hue-soften inactive columns toward neutral violet-grey (never dark p.lift, which turned coral muddy brown).
+        const desat = col.active ? 0 : 0.14;
         const cAt = (sx: number, sy: number, z: number): P2 => {
           const [x, y] = gv.projectPlane(px + sx * halfW, py + sy * halfW, z);
           return [x, y];
@@ -84,14 +85,15 @@ const ColumnPrism: React.FC<{w: World; gv: GroundView; col: ColumnGeom; escalati
         if (-eyeRy * cosB - hwS > 0) faces.push({ry: -hwS * cosB, pts: [b00, b10, t10, t00], nx: sinB, ny: -cosB});
         faces.sort((a, f) => a.ry - f.ry);
 
-        const topColor = mixHex(mixHex(base, p.ink, band.band === 'left' ? 0.26 : 0.13), p.lift, desat);
+        const topLift = band.band === 'left' ? 0.26 : band.band === 'tax' ? 0.04 : 0.12;
+        const topColor = mixHex(mixHex(base, p.ink, topLift), p.tax, desat);
         return (
           <g key={band.band}>
             {faces.map((f, fi) => {
               // Key light from screen top-left (lightDir 315 deg).
               const dot = f.nx * -0.7071 + f.ny * -0.7071;
               const lit = 0.5 + 0.5 * dot;
-              const side = mixHex(mixHex(mixHex(base, p.deep, 0.36 - 0.24 * lit), p.ink, 0.09 * lit), p.lift, desat);
+              const side = mixHex(mixHex(mixHex(base, p.deep, 0.28 - 0.22 * lit), p.ink, 0.09 * lit), p.tax, desat);
               return (
                 <polygon
                   key={fi}

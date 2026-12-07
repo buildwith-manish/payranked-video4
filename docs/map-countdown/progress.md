@@ -111,12 +111,39 @@ Branch: `main` only. Old countdown code stays in place; new work renders only wh
   `goneK` on the last city and `outK` on held bands (Miami rent/daycare, NY/Phoenix/Philly driver band). DOM QA exited 2 because 3 concurrent 4K Playwright instances starved the 4-vCPU runner
   past the kit's 30 s `page.screenshot` timeout (reverted to sequential, ~15 min for 11–15 frames, as in Step 2). `map-stills.yml` also masked `domqa`/`motion` failure (`continue-on-error` + step 18 only checked
   `stills`) and skipped JPG conversion when one frame failed. Fixed all of these + `map_camera_report` >1 px/f sample floor
-  (now `>1e-4` and records exact `peakT`, used by `map_motion_peaks`). Pass 2 (`2e539b8`) cancelled before step 14 to revert parallel DOM QA; pass 3 running.
+  (now `>1e-4` and records exact `peakT`, used by `map_motion_peaks`). Pass 2 (`2e539b8`) cancelled before step 14 to revert parallel DOM QA.
+- **Pass 3 CI (`e94d167`, run [47778298457](https://github.com/buildwith-manish/payranked-video4/actions/runs/47778298457), 39 min)**:
+  - `tsc`, guardrails, `audio:check`, kit/project/config checks: **PASS**.
+  - Stills + canvas check: **PASS** (15/15 rendered; 3840×2160 @ 60 fps, 30,439 frames).
+  - Contrast: **PASS** (`CONTRAST_EXIT=0`, 0 findings). Layout lint: **PASS** (`LAYOUT_EXIT=0`, 0 findings).
+  - Safe area: **FAIL** (`SAFE_AREA_EXIT=1`, 1 unique finding): `callout-money` right **3 canvas px** overshoot at 201.60 s
+    (`borderLeft: 3px` added outside `width` under `content-box`).
+  - `redesign_motion_diff.py` (≥ 3.0 s quiet): **0 of 15 scenes flagged** (longest quiet ≤ 2.0 s; 10 scenes ≤ 1.5 s).
+  - `kit_motion_audit` (5 fps, 803 samples, > 2.0 s static): **PASS — 0 static stretches**.
+  - `map_motion_peaks` (60 fps rendered @ 480×270): non-cut max mean **7.674/255** (`c2:chicago-to-ny`), max changed
+    **10.785%** (`c4:houston-to-philly` @ 162.217 s); intentional hard cuts 20.35% (141.80 s) and 18.71% (173.70 s).
+  - Scene budget (warn-only, `strict: false`): `effects 6/2`, `text blocks 26/6`, `rail 0/1` (`budgetDom` reads `data-kit-role`,
+    not `data-qa-role`; kit `NumberText`/`RevealText` don't put `data-kit-role` on an ancestor of text nodes).
+  - **All 15 stills viewed** → 8 defects fixed in pass 4:
+    1. Settled `$1,965` / `$1,393` / `$1,194` / `$1,932` split between two glyphs forever → kit gap **M9** (`columnPosition`
+       100-unit carry on thousands); added `MapNumber` from kit public roll/blur primitives with 1-unit carry per drum.
+    2. `$  892` / `$  875` prefix hole from `layout="reserve"` → `MapNumber` default `layout="collapse"` (spring width).
+    3. `"take-home pay"` & `"above typical income"` wrapped to 2 lines and spilled outside plates; `39 %` wide gap →
+       single-word `"take-home"`, wider plates (money 304, take-home 260, delta 370/480, needed 460 design px), tight `%`.
+    4. `#10Atlanta` missing space in ladder → `RANK_W` 112→140 canvas px, `LADDER_RIGHT` 1032→1048.
+    5. Safe-area 3 px right miss → `boxSizing: 'border-box'` + 8 design px right buffer + all candidates clamped to bounds.
+    6. 201.60 s framing: `flag:ease-out` started 201.10 s (before NY scene end) aiming at Illinois → starts **201.95 s**
+       over the East Coast (`lng -80.5`); `spokenCityIndexAt` ends NY title/callouts at `sceneEnd` (spring fade).
+    7. Inactive columns muddy brown at #2 → hue-soften toward neutral `p.tax` (0.14) instead of dark `p.lift` (0.22),
+       lighter shadow mix (`0.28 - 0.22*lit`), tax top face lift 0.13→0.04.
+    8. Camera composition: regional `ax` 0.56→0.50, `ay` 0.72→0.70 (opens right side for callouts); Houston look-at lifted
+       (`lat 30.75→30.35`, base was at 90% frame height); NY look-at centred (`40.52, -74.35`). Budget tagging: `data-kit-role`
+       added on ladder (`rail`), callout plates (`label`), `map-title` (`title`) and `MapNumber` (`number`).
 
 ## Exact next step
-Watch the Step 3 `map-stills` dispatch (`plan=scripts/map_stills.step3.json`, `checks=true`, `motion=true` — 15 stills across
-#10 Atlanta, #8 Miami, #6 LA, #5 Houston, #2 New York). Confirm `tsc` passes; read camera report, safe-area, contrast, layout
-lint, `redesign_motion_diff` (target 0 of 15 flagged), `map_motion_peaks` (60 fps rendered deltas) and `kit_motion_audit`.
+Watch the Step 3 pass-4 `map-stills` dispatch (`plan=scripts/map_stills.step3.json`, `checks=true`, `motion=true` — 16 stills:
+#10 Atlanta, #8 Miami, #6 LA, #5 Houston, #2 New York ×3 + `countdown-flag` 1.2 s). Confirm `tsc` passes; read camera report,
+safe-area (target 0), contrast, layout lint, `redesign_motion_diff` (target 0 of 15 flagged), `map_motion_peaks` and `kit_motion_audit`.
 Download artifacts, view all 15 stills, fix once if needed, commit curated 960 px JPGs to `docs/map-countdown/stills/step3/`
 (< 5 MB total with step2), record every check result + squint/remove-logo tests here, then build Step 4 (`map-clip.yml`,
 frames 4830–8507 @ 1080p60 with locked VO, MP4 < 8 MB in `docs/map-countdown/clips/`), then STOP and wait for approval.

@@ -1,4 +1,4 @@
-// Upright screen-space map callouts. All numbers roll via KNumber (NumberText + motion blur) and all words reveal via
+// Upright screen-space map callouts. All numbers roll via MapNumber (kit rollValueAt + MotionBlur, M9 settled-drum fix) and all words reveal via
 // KLine (RevealText); every label is >= 36 design px (72 px at 4K). Matte p.deep scrims only — never Glass (M1).
 // Placement uses kit geometry primitives (leaderEnd, rectOverlap, segmentsCross, segmentHitsRect) with explicit
 // preferred-side ordering for the two crowded pairs (kit gap M4: kit layoutCallouts has no per-box preferred side):
@@ -6,12 +6,13 @@
 //   Miami -> E over Atlantic, Los Angeles -> W over Pacific, Chicago -> E over Lake Michigan.
 import React from 'react';
 import {leaderEnd, rectOverlap, segmentHitsRect, segmentsCross, type P2, type ScreenRect} from 'ios-motion-kit';
-import {KLine, KNumber} from '../text';
+import {KLine} from '../text';
 import {mixHex, rgba, spring, type World} from '../tokens';
 import {CITIES, type Band, type MapCity} from './cities';
 import type {ColumnGeom} from './columnGeometry';
 import type {DeltaArcGeom} from './DeltaArcs';
 import {CALLOUT_ZONE_LEFT} from './layout';
+import {MapNumber} from './MapNumber';
 import type {GroundView} from './projection';
 
 interface BoxSpec {
@@ -63,9 +64,11 @@ const placeBoxes = (
     for (const mult of [1, 1.8, 2.9]) {
       const g = gap * mult;
       b.pref.forEach(([sx, sy], rank) => {
-        const x = sx > 0 ? b.anchor[0] + g : sx < 0 ? b.anchor[0] - g - b.w : b.anchor[0] - b.w / 2;
-        const y = sy > 0 ? b.anchor[1] + g : sy < 0 ? b.anchor[1] - g - b.h : b.anchor[1] - b.h / 2;
-        out.push({x, y, rank: rank + (mult - 1) * 1.5});
+        const rawX = sx > 0 ? b.anchor[0] + g : sx < 0 ? b.anchor[0] - g - b.w : b.anchor[0] - b.w / 2;
+        const rawY = sy > 0 ? b.anchor[1] + g : sy < 0 ? b.anchor[1] - g - b.h : b.anchor[1] - b.h / 2;
+        const x = Math.min(bounds.x + bounds.w - b.w, Math.max(bounds.x, rawX));
+        const y = Math.min(bounds.y + bounds.h - b.h, Math.max(bounds.y, rawY));
+        out.push({x, y, rank: rank + (mult - 1) * 1.5 + (Math.abs(x - rawX) + Math.abs(y - rawY)) * 0.01});
       });
     }
     return out;
@@ -146,7 +149,7 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
     specs.push({
       id: 'money', kind: 'money', city: c,
       anchor: [activeCol.bandAnchor.left[0], activeCol.bandAnchor.left[1]],
-      w: w.px(290), h: w.px(122), at: c.cue.left, opacity: moneyIn * liveOp, pref,
+      w: w.px(304), h: w.px(124), at: c.cue.left, opacity: moneyIn * liveOp, pref,
       accent: p.left, to: c.left, from: fromLeft, prefix: '$', rollAt: c.cue.amount - 0.2, rollDuration: 0.85,
       label: 'left after tax', labelColor: p.leftText,
     });
@@ -173,7 +176,7 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
       specs.push({
         id: `band-${b}`, kind: 'band', city: c, band: b,
         anchor: [activeCol.bandAnchor[b][0], activeCol.bandAnchor[b][1]],
-        w: w.px(235), h: w.px(110), at, opacity: op, pref,
+        w: w.px(240), h: w.px(116), at, opacity: op, pref,
         accent: color, to: c[b], from: 0, prefix: '$', rollAt: at, rollDuration: 0.7,
         label: word, labelColor: textColor,
       });
@@ -191,9 +194,9 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
     if (op > 0.01) {
       specs.push({
         id: 'band-takehome', kind: 'band', city: c, band: 'takeHome',
-        anchor: [tx, ty], w: w.px(290), h: w.px(110), at, opacity: op, pref,
+        anchor: [tx, ty], w: w.px(260), h: w.px(116), at, opacity: op, pref,
         accent: p.tax, to: Math.round(c.takeHome), from: 0, prefix: '$', rollAt: at, rollDuration: 0.8,
-        label: 'take-home pay', labelColor: p.taxText,
+        label: 'take-home', labelColor: p.taxText,
       });
     }
   }
@@ -206,11 +209,11 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
     const outK = Number.isFinite(neededAt) ? spring(t, neededAt - 0.25, 0.4) : 0;
     const op = inK * (1 - outK) * liveOp;
     if (op > 0.01) {
-      const wide = c.prevName.length >= 11;
+      const wide = c.prevName.length >= 10;
       specs.push({
         id: 'delta', kind: 'delta', city: c,
         anchor: [arc.mid[0], arc.mid[1]],
-        w: w.px(wide ? 450 : 350), h: w.px(112), at, opacity: op, pref,
+        w: w.px(wide ? 480 : 370), h: w.px(120), at, opacity: op, pref,
         accent: p.ink2, to: c.delta, from: 0, prefix: '$', rollAt: at, rollDuration: 0.6,
         label: `less than ${c.prevName}`, labelColor: p.ink,
       });
@@ -225,7 +228,7 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
       specs.push({
         id: 'needed', kind: 'needed', city: c,
         anchor: [activeCol.topScreen[0], activeCol.topScreen[1]],
-        w: w.px(390), h: w.px(116), at, opacity: op, pref,
+        w: w.px(460), h: w.px(124), at, opacity: op, pref,
         accent: p.tax, to: c.neededPct, from: 0, suffix: '%', rollAt: at, rollDuration: 0.75,
         label: c.id === 'houston' ? 'above typical income' : 'above median income', labelColor: p.ink,
       });
@@ -237,7 +240,7 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
   const bounds: ScreenRect = {
     x: CALLOUT_ZONE_LEFT,
     y: w.px(200),
-    w: w.W - w.safe.right - CALLOUT_ZONE_LEFT,
+    w: w.W - w.safe.right - w.px(8) - CALLOUT_ZONE_LEFT,
     h: w.px(750),
   };
   const obstacles: ScreenRect[] = [];
@@ -276,8 +279,9 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
           <div
             key={s.id}
             data-qa-safe={`callout-${s.id}`}
+            data-kit-role="label"
             style={{
-              position: 'absolute', left: q.x, top: q.y, width: s.w, height: s.h,
+              position: 'absolute', left: q.x, top: q.y, width: s.w, height: s.h, boxSizing: 'border-box',
               background: rgba(p.deep, 0.86),
               borderRadius: w.px(10),
               borderLeft: `${w.px(3)}px solid ${rgba(s.accent, 0.9)}`,
@@ -287,17 +291,15 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
             }}
           >
             <div style={{position: 'absolute', left: pad, top: w.px(10), height: numH, display: 'flex', alignItems: 'center'}}>
-              <KNumber
-                w={w}
+              <MapNumber
                 from={s.from}
                 to={s.to}
                 at={s.rollAt}
                 duration={s.rollDuration}
                 prefix={s.prefix}
                 suffix={s.suffix}
-                size={numSize}
+                size={{...numSize, fontWeight: 700}}
                 color={s.kind === 'money' ? p.leftText : s.kind === 'band' ? s.labelColor : p.ink}
-                layout="reserve"
               />
             </div>
             <KLine
