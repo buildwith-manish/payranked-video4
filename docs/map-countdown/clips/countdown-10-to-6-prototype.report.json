@@ -1,0 +1,27 @@
+{
+  "file": "docs/map-countdown/clips/countdown-10-to-6-prototype.mp4",
+  "bytes": 7415609,
+  "MiB": 7.072,
+  "MB": 7.416,
+  "under8MB": true,
+  "durationSec": 61.312,
+  "video": {
+    "codec": "h264",
+    "width": 1920,
+    "height": 1080,
+    "fps": "60/1",
+    "frames": 3678
+  },
+  "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2,
+    "bitRate": "93966"
+  },
+  "sourceRun": "https://github.com/buildwith-manish/payranked-video4/actions/runs/47800099015",
+  "commit": "5635d2d",
+  "frameRange": [
+    4830,
+    8507
+  ]
+}

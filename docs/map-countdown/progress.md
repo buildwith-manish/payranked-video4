@@ -179,13 +179,33 @@ Branch: `main` only. Old countdown code stays in place; new work renders only wh
   - **Remove-logo test (`countdown-2_6p9s.jpg` mentally masking `PayRanked`)**: PASS — frame remains balanced and self-explanatory
     without the brand wordmark (headline + ranking ladder + hero column carry the composition; top-left corner does not collapse).
 
-## Exact next step
-Step 4: commit `.github/workflows/map-clip.yml` (auto-runs on workflow push; frames **4830–8507** = 80.50–141.80 s,
-`countdown-10` → `countdown-6`, 61.30 s @ 1920×1080 @ 60 fps with locked `<VoiceOver>` and `MAP_COUNTDOWN` on; 2-pass H.264
-860 kbps + AAC 96 kbps, hard fail if ≥ 8,000,000 bytes; ffprobe stream verification + 3 encoded-frame JPGs). Download
-`map-prototype-clip` artifact, view the 3 encoded JPGs + `clip-report.json`, commit verified MP4 to
-`docs/map-countdown/clips/countdown-10-to-6-prototype.mp4`, log results in `progress.md`, push, then **STOP and report for
-approval before Step 5**.
+## Step 4 — Prototype clip `countdown-10` → `countdown-6` (DONE — STOPPING FOR APPROVAL)
+- Workflow `.github/workflows/map-clip.yml` committed in `5635d2d`; run
+  [47800099015](https://github.com/buildwith-manish/payranked-video4/actions/runs/47800099015) **`completed/success`** (~71 min wall:
+  ~67.5 min Remotion render of 3,678 frames @ `--scale=0.5 --concurrency=2`, ~2 min 2-pass encode + ffprobe + 3 encoded JPGs).
+- Deliverable: `docs/map-countdown/clips/countdown-10-to-6-prototype.mp4` (+ `.report.json`).
+  - Range: frames **4830–8507** = 80.50–141.80 s (`countdown-10` start → `countdown-6` end).
+  - Size: **7,415,609 bytes = 7.072 MiB (7.416 MB) < 8 MB** (2-pass H.264 860 kbps target + AAC 96 kbps).
+  - Verified by ffprobe + hard CI assertions: H.264 yuv420p **1920×1080 @ 60/1 fps**, **3,678 frames**, **61.312 s**;
+    audio **AAC-LC 48,000 Hz stereo, 2,875 frames, 93,966 bps** (`start_time 0.000000`).
+  - Render log: `Encoded 3678/3678`, 0 browser retries, 0 errors.
+  - Viewed all 3 stills decoded from the **encoded MP4** (CI artifact only): start +1.0 s (abs 81.50 s — #10 Atlanta title +
+    pin landing ripple before rent slab), mid 30.65 s (abs 111.15 s — #8 Miami rent + daycare plates), end −0.5 s
+    (abs 141.30 s — #6 LA settled `$1,393` / `$6,007 take-home` / `$81 less than Phoenix` before the 141.80 s cut).
+- **Planning note for Step 7**: ~1.1 s/frame at 1080p on 2 CI tabs means a full 160.4 s countdown clip would take ~3 hours and
+  the full 507.3 s film ~9 hours on `ubuntu-latest`. Step 7 must verify via 3 stills/scene (`map-stills`) + short boundary
+  clips around scene cuts, NOT a full-film CI render.
+- Flag still dark: `src/flags.ts` `DEFAULT_MAP_COUNTDOWN = false`; old countdown scenes untouched and active by default;
+  `kit/` submodule unmodified at `feca840e`; `data/`, voiceover, scene ids, durations and line mappings unchanged.
+
+## Exact next step — WAITING FOR USER APPROVAL (do not start until approved)
+**STOP.** Present the Step 1–4 report (built / checked / not verified, links, kit gaps M1–M9, what cannot be judged, exact
+flip change, next step) and wait for the user's review of the Step 4 clip + Step 3 stills. Only after approval:
+**Step 5** — remaining cities (#9 Dallas, #7 Phoenix, #4 Philadelphia, #3 Chicago) polish + wire `countdown-tease`,
+`countdown-halfway`, `countdown-flag` (one plain Glass utility card) and `countdown-guess` over `MapWorld` using existing
+`CountdownTease` / `CountdownHalfway` / `CountdownFlag` / `CountdownGuess` typography adapters with unchanged timings, then
+**Step 6** — the ONE hero moment on `countdown-1` (Washington, DC, $316: descent, 4-person `FamilyMark` lands, slab rises,
+3 costs carve, thin green $316 sliver glows, ~1 s hold on lit `HeroNumeral`, pull-back to all 10 cities lit).
 
 ## Squint test & remove-the-logo test log
 - Step 2 pass 1 (`countdown-10` 10.2 s): squinting, the active green pin head was the single brightest point, but the map itself
