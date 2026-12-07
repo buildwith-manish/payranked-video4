@@ -31,9 +31,13 @@ def main() -> int:
     a = ap.parse_args()
     plan = json.loads(pathlib.Path(a.plan).read_text())
     root = pathlib.Path(a.png_root)
+    hero_boxes = plan.get("heroBoxes") or {}
     rows, problems = [], []
     for variant in plan.get("variants", ["liquid", "opaque"]):
         for scene, locals_ in (plan.get("heroStills") or {}).items():
+            box = tuple(hero_boxes.get(scene, HERO_BOX))
+            if len(box) != 4:
+                raise SystemExit(f"invalid heroBoxes[{scene!r}]: {box!r}")
             for local in locals_:
                 stamp = f"{scene}_{str(local).replace('.', 'p')}s"
                 png = root / variant / scene / f"{stamp}.png"
@@ -43,7 +47,7 @@ def main() -> int:
                 im = Image.open(png).convert("RGB")
                 w, h = im.size
                 k = w / 1920.0
-                x0, y0, x1, y1 = (round(v * k) for v in HERO_BOX)
+                x0, y0, x1, y1 = (round(v * k) for v in box)
                 crop = np.asarray(im.crop((x0, y0, x1, y1)), dtype=np.int16)
                 r, g, b = crop[..., 0], crop[..., 1], crop[..., 2]
                 # Mint money-left (#3DF0A8 + key-light lift, shade, specular): green leads red & blue and is clearly lit.

@@ -1,0 +1,23 @@
+{
+  "variants": ["card"],
+  "stills": {
+    "twist": [2.4, 5.4, 9.2, 13.8, 19.0, 25.2],
+    "home-care-dc": [1.8, 3.35, 6.2, 8.4],
+    "houston-rank": [0.4, 1.5, 4.6, 6.2]
+  },
+  "qaStills": {
+    "twist": [2.4, 5.4, 9.2, 13.8, 25.2],
+    "home-care-dc": [1.8, 3.35, 6.2, 8.4],
+    "houston-rank": [0.4, 1.5, 4.6, 6.2]
+  },
+  "heroStills": {
+    "home-care-dc": [3.35, 8.4]
+  },
+  "heroBoxes": {
+    "home-care-dc": [100, 226, 520, 350]
+  },
+  "perfStills": {
+    "twist": [9.2]
+  },
+  "lossProbeAbs": 322.4
+}
