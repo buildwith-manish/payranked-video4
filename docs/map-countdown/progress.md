@@ -58,11 +58,43 @@ Branch: `main` only. Old countdown code stays in place; new work renders only wh
   `-0.40` + `anchorAt` (US spans x ≈ 1090..3610, right of ladder), constant-screen-width strokes, headline safe-top offsets,
   `scripts/map_kit_shim.ts` leaf imports for esbuild, DOM QA runs all three checks unconditionally.
 
+### Step 2 CI pass 2 (run `47771282123` on `e62d802`) — ALL 11 fixed stills viewed + 4K 1:1 crop viewed
+- **Passed**: `tsc`, `redesign_check`, `camera_budget`, `audio:check`, kit `project-check`, kit `config-check`, canvas check
+  (3840×2160 @ 60 fps), 11/11 stills, **contrast check (0 findings, 6 text runs)**.
+- **Safe area: 1 finding** — `map-title` on all 10 city scenes overshoots title-safe top by **7 design px** (single-line
+  headline `top = safe.top + 38 px` with 75.6 design px type). Fix (in Step 3 commit): `top = safe.top + 50 px`.
+- **Layout lint: 2 findings** — both caused by tagging the top headline `data-qa-role="label"`: (1) `KLine` positioning
+  wrapper has no `fontSize` of its own → `label-min` (8 px inherited root size); (2) headline box overlaps lint's top-right
+  `rail` strip (y 54..118 design px). Scene budget was **within budget (0 warnings, 2/6 text blocks, 0/2 effects)**. Fix (in
+  Step 3 commit): drop `data-qa-role` from `map-title` (same as all existing redesign titles; still checked by safe area,
+  contrast and the 28 px text floor).
+- **Camera report**: esbuild bundling fixed (exact-case `.ts` first); runtime import then failed because `react` was external
+  and `path.mjs` was written to `/tmp` outside `node_modules` resolution. Fix (in Step 3 commit): temp bundle inside
+  `node_modules/.cache/map-cam/`.
+- **All 11 fixed stills viewed** (`docs/map-countdown/stills/step2/`, 960×540 JPGs, 521 KiB total) + 4K 1:1 crop of
+  `countdown-1` viewed:
+  - `countdown-intro` 2.5 s: contiguous US spans x ≈ 1090..3610, fully right of the ladder zone; headline clear above it.
+  - `#10 Atlanta`, `#9 Dallas`, `#8 Miami`, `#7 Phoenix`, `#6 LA`, `#5 Houston`, `#4 Philadelphia`, `#3 Chicago`,
+    `#2 New York`, `#1 Washington`: every active pin sits inside its true dashed CBSA ring at the kit `cities.json` lat/lng;
+    past pins stay lit in place (Atlanta visible from Miami; Dallas NW + Houston SE in one Texas frame; NY + Philly in the
+    #2 frame; NY + Philly + DC diamond all in true relative positions in the #1 frame).
+  - Visual issue noted for Step 3: state/county borders occasionally pass behind `PayRanked` (LA) and `#8 Miami` / `#4
+    Philadelphia`. Fix: matte top gradient scrim over y 0..380 canvas px behind brand + headline.
+
 ## Exact next step
-Download the Step 2 fix-pass `map-stills` artifact (11 JPGs + camera report + safe-area/contrast/layout-lint logs), view all 11
-fixed stills, commit curated 960 px JPGs to `docs/map-countdown/stills/step2/` with squint / remove-logo results below, then
-start Step 3 (columns on shared scale, NumberText callouts, delta arcs, 10-slot ranking ladder, squeeze escalation).
+Finish Step 3: wire `MapColumns`, `RankingLadder`, `DeltaArcs`, `MapCallouts` into `MapWorld`, apply the three Step 2 DOM/report
+fixes + top matte scrim + parallel DOM QA in `map-stills.yml`, add `scripts/map_stills.step3.json` (3 key moments × 5 cities:
+#10 Atlanta, #8 Miami, #6 LA, #5 Houston, #2 New York = 15 stills), push `map: step 3 ...`, run `map-stills` with
+`checks=true, motion=true`, view all 15 stills, fix once if needed, and report every check result.
 
 ## Squint test & remove-the-logo test log
-- Step 2 pass 1 (`countdown-10` 10.2 s): squinting, the active green pin head is the single brightest point, but the map itself
-  was absent → **failed**, root cause fixed above. Re-test on fix-pass stills.
+- Step 2 pass 1 (`countdown-10` 10.2 s): squinting, the active green pin head was the single brightest point, but the map itself
+  was absent → **failed**, root cause fixed in `6bef41b`.
+- **Step 2 pass 2 — squint test** (`countdown-intro` 2.5 s, `countdown-10` 10.2 s, `countdown-1` 6.8 s): at thumbnail/squint
+  size the headline and the active mint-green pin read first, the graphite landmass/coastline silhouette reads second, and
+  county hairlines disappear into texture as intended. On `countdown-1` the three NE-corridor pins stay individually
+  distinguishable without overlapping. **Pass** (with the caveat that columns/ladder arrive in Step 3 to carry the data).
+- **Step 2 pass 2 — remove-the-logo test** (mentally removing `PayRanked` at top-left on `countdown-10` and `countdown-1`):
+  the dark-graphite US silhouette, tilted state grid, dashed metro ring and key-lit green pin still read unmistakably as a
+  PayRanked data scene rather than stock map imagery; no Apple maps tiles, no phone chrome, no kit glass pin heads. **Pass**,
+  except removing the logo would expose a state line crossing that spot on LA — top matte scrim added in Step 3.

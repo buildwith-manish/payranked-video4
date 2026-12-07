@@ -18,10 +18,11 @@ scenes therefore draw pixel-identical map, columns, pins, arcs and text, so the 
   = `rent + daycare + tax + money_left` (checked in code for all 10 rows to within $1 rounding). Bottom → top:
   **rent blue → daycare coral → tax violet-grey → money-left green cap**. Total column top = gross month, so Houston's and
   Chicago's low take-home read directly as a lower column top even where daycare is cheap.
-- **One shared dollar scale**: at every frame `t` all ten columns use one `unitsPerDollar(zoom) = 0.02 * 2^(-0.30 * zoom)`
-  plane units of height per dollar (`projection.ts`). The zoom compensation is one global scalar read identically by all ten
-  cities, so relative band and column heights are exact everywhere. (Higher `pitch` = lower oblique camera = taller vertical
-  columns on screen via `sin(pitch)`.)
+- **One shared dollar scale**: at every frame `t` all ten columns use one `unitsPerDollar(zoom) = 0.02 * 2^(-0.45 * zoom)`
+  plane units of height per dollar (`projection.ts`, perspective `D = 1.8 * max(W,H)`). The zoom compensation is one global
+  scalar read identically by all ten cities, so relative band and column heights are exact everywhere; net screen height
+  grows from ~24 % of frame height at #10 to ~50 % at #1 (squeeze escalation) while keeping DC's $7,751 top inside the
+  safe area. (Higher `pitch` = lower oblique camera = taller vertical columns on screen via `sin(pitch)`.)
 - **Negative federal tax (5 cities, `countdown-flag`)**: Houston −$1,876/yr, Chicago −$861, Philadelphia −$856,
   Miami −$262, Dallas −$216 (`fed_tax_annual < 0` in `final_table.json`).
 
