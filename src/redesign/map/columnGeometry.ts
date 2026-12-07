@@ -10,7 +10,7 @@ import {escalationAt} from './escalation';
 import {slabHalfWidth, unitsPerDollar, type GroundView} from './projection';
 
 /** Outer ring radius of the largest-gross city, in slab-half-widths. ONE constant to tune the ring size. */
-export const RING_SCALE = 2.6;
+export const RING_SCALE = 6.0;
 /** Inner radius as a fraction of the outer radius (ring thickness = 1 - this). */
 export const RING_INNER = 0.68;
 /** Angular gap between neighbouring arcs, radians. */
@@ -72,7 +72,8 @@ export const buildColumn = (
   if (ks.rent <= 0 && ks.daycare <= 0 && ks.tax <= 0 && ks.left <= 0) return null;
   const halfW = slabHalfWidth(gv.zoom);
   const [px, py] = planePoint(gv.projection, c.lat, c.lng);
-  const R = RING_SCALE * halfW * (c.gross / MAX_GROSS);
+  // Rings are damped on the national pull-back so all ten can sit on the map without touching.
+  const R = RING_SCALE * (gv.zoom < 0.8 ? 0.45 : 1) * halfW * (c.gross / MAX_GROSS);
   const r0 = R * RING_INNER;
   const rMid = (R + r0) / 2;
 
@@ -108,6 +109,8 @@ export const buildColumn = (
   const active = c.i === activeIndex;
   const past = c.i < activeIndex;
   const national = gv.zoom < 0.8;
+  // One hero per beat: on city-zoom beats earlier cities leave the map; they return on the national pull-back.
+  if (past && !national) return null;
   const opacity = active ? 1 : past ? (national ? 0.85 : 0.68) : 0.9;
 
   return {

@@ -9,7 +9,7 @@ import {ClockProvider} from '../clock';
 import {Backdrop} from '../pieces';
 import {KLine} from '../text';
 import {mixHex, rgba, spring, type World} from '../tokens';
-import {SCENE_START} from '../timeline';
+import {SCENE_DURATION, SCENE_START} from '../timeline';
 import {CITIES} from './cities';
 import {buildColumns} from './columnGeometry';
 import {buildDeltaArcs, DeltaArcs} from './DeltaArcs';
@@ -21,7 +21,7 @@ import {MapPins} from './MapPins';
 import {MapStage} from './MapStage';
 import {getMapPath} from './path';
 import {makeGroundView} from './projection';
-import {RankingLadder} from './RankingLadder';
+import {LADDER_RIGHT, RankingLadder} from './RankingLadder';
 
 export {MAP_ZONE_LEFT} from './layout';
 export {activeCityIndexAt, escalationAt, spokenCityIndexAt} from './escalation';
@@ -31,6 +31,19 @@ export interface MapWorldProps {
   /** Absolute seconds on the composition timeline. */
   t: number;
 }
+
+/** Delta arcs (dashed route + "$X less than" callout) are off: they collided with the ring and the number. Comparison returns on recap beats. */
+const SHOW_DELTA_ARCS = false;
+
+/** 0..1: the ranking ladder is earned only on the halfway recap and the closing pull-back, never on single-city beats. */
+const ladderAt = (t: number): number => {
+  const win = (a: number, b: number): number => spring(t, a, 0.4) * (1 - spring(t, b - 0.45, 0.4));
+  const hs = SCENE_START['countdown-halfway'], he = hs + SCENE_DURATION['countdown-halfway'];
+  const ls = SCENE_START['countdown-1'], le = ls + SCENE_DURATION['countdown-1'];
+  const halfway = hs === undefined ? 0 : win(hs, he);
+  const closing = ls === undefined ? 0 : spring(t, le - 2.6, 0.5);
+  return Math.max(halfway, closing);
+};
 
 const MapWorldInner: React.FC<MapWorldProps & {projection: GeoProjection}> = ({w, t, projection}) => {
   const outlineTopo = useBakedTopo('outline.json');
@@ -50,7 +63,8 @@ const MapWorldInner: React.FC<MapWorldProps & {projection: GeoProjection}> = ({w
   const escalation = escalationAt(t);
   const intro = t < CITIES[0].sceneStart;
   const columns = buildColumns(t, gv, activeIndex, w.W, w.H);
-  const arcs = buildDeltaArcs(t, gv, columns, activeIndex, w);
+  const arcs = SHOW_DELTA_ARCS ? buildDeltaArcs(t, gv, columns, activeIndex, w) : [];
+  const ladderK = ladderAt(t);
 
   return (
     <Backdrop w={w}>
@@ -86,13 +100,17 @@ const MapWorldInner: React.FC<MapWorldProps & {projection: GeoProjection}> = ({w
         <div
           data-qa-ignore=""
           style={{
-            position: 'absolute', left: 0, top: 0, width: MAP_ZONE_LEFT + w.px(70), height: w.H, pointerEvents: 'none',
+            position: 'absolute', left: 0, top: 0, width: LADDER_RIGHT + w.px(70), height: w.H, pointerEvents: 'none', opacity: ladderK,
             background: `linear-gradient(90deg, ${rgba(w.p.deep, 0.9)} 0%, ${rgba(w.p.deep, 0.78)} 82%, ${rgba(w.p.deep, 0)} 100%)`,
           }}
         />
 
         {/* upright screen-space HUD layer (never inside the 3D ground transform) */}
-        <RankingLadder w={w} t={t} activeIndex={latestIndex} escalation={escalation} />
+        {ladderK > 0.01 ? (
+          <div data-qa-ignore="" style={{position: 'absolute', inset: 0, opacity: ladderK, pointerEvents: 'none'}}>
+            <RankingLadder w={w} t={t} activeIndex={latestIndex} escalation={escalation} />
+          </div>
+        ) : null}
         <MapCallouts w={w} t={t} gv={gv} columns={columns} arcs={arcs} activeIndex={activeIndex} />
         <div data-qa-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
         {intro ? (
@@ -121,7 +139,7 @@ const MapWorldInner: React.FC<MapWorldProps & {projection: GeoProjection}> = ({w
             color={w.p.ink}
             anchor="left"
             maxWidth={w.W - w.safe.right - (MAP_ZONE_LEFT + w.px(16))}
-            out={titleOut}
+            out={titleOut * (1 - ladderK)}
             boxProps={{'data-qa-safe': 'map-title', 'data-kit-role': 'title'}}
           />
         ) : null}
