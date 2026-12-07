@@ -26,13 +26,17 @@ export interface SurfacePlan {
   liquidCount: number;
 }
 
-/** Pure surface selection: normal look-dev uses `core`; perf harness overrides all three together on the same frame. */
+/**
+ * Pure surface selection: normal playback uses `core`; perf harness overrides all three together on the same frame.
+ * Default 'card' core pairs with a matte delta tag (= the measured `card` tier, +368.2 ms net over `none` in run 47845794025;
+ * adding the `pill` tag cost +712.6 ms more). Default 'liquid' / 'opaque' keep the Phase A `pill` tag for A/B parity.
+ */
 export const surfacePlan = (core: CountdownCore, perf?: CountdownPerfTier): SurfacePlan => {
   if (perf === 'none') return {core: 'matte', rail: 'matte', pill: 'matte', liquidCount: 0};
   if (perf === 'card') return {core: 'card', rail: 'card', pill: 'matte', liquidCount: 0};
   if (perf === 'pill') return {core: 'card', rail: 'card', pill: 'pill', liquidCount: 0};
   if (perf === 'liquid') return {core: 'liquid', rail: 'card', pill: 'pill', liquidCount: 1};
-  return {core, rail: 'card', pill: 'pill', liquidCount: core === 'liquid' ? 1 : 0};
+  return {core, rail: 'card', pill: core === 'card' ? 'matte' : 'pill', liquidCount: core === 'liquid' ? 1 : 0};
 };
 
 const r3 = (n: number): number => Math.round(n * 1000) / 1000;
@@ -167,8 +171,9 @@ export const RemainderCore: React.FC<RemainderCoreProps> = ({w, rect, material, 
  * between un-peeled parts — the stack reads as ONE monolith split by hairlines, not four separate buttons. Corner radius and
  * key-cast lift shadow ease in as the bill unseats. Motion blur lives on THIS opaque sibling only — never on glass.
  */
-export const PeelSlice: React.FC<{w: World; rect: BoxRect; pose: PeelPose; slabRadius: number}> = ({w, rect, pose, slabRadius}) => {
+export const PeelSlice: React.FC<{w: World; rect: BoxRect; pose: PeelPose; slabRadius: number; /** Hosted city-to-city refill: 0..1 bottom-up reveal of unpeeled bills; omit (=1) at rest. */ growK?: number}> = ({w, rect, pose, slabRadius, growK = 1}) => {
   if (pose.done || pose.opacity <= 0.005) return null;
+  const gk = Math.min(1, Math.max(0, growK));
   const base = bandColor(w, pose.key);
   const unseatK = Math.min(1, Math.max(0, pose.progress) * 6);
   const lift = Math.min(1, Math.hypot(pose.x, pose.y) / Math.max(1, w.px(80))) * unseatK;
@@ -207,6 +212,7 @@ export const PeelSlice: React.FC<{w: World; rect: BoxRect; pose: PeelPose; slabR
           borderRadius: `${topCorner}px ${topCorner}px ${botCorner}px ${botCorner}px`,
           boxShadow,
           opacity: pose.opacity,
+          clipPath: gk < 1 ? `inset(${r3((1 - gk) * 100)}% 0 0 0)` : undefined,
           transformOrigin: '0% 100%',
           transform: `translate(${r3(pose.x)}px, ${r3(pose.y)}px) rotate(${r3(pose.rotateDeg)}deg)`,
         }}

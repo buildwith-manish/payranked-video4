@@ -15,6 +15,7 @@ import {
 import type {World} from '../tokens';
 import type {CountdownCity} from './data';
 import {railRowFor, sliceRects, type BoxRect, type PeelKey, type SliceRect, type StageLayout} from './layout';
+import {CITY_ARRIVALS, FLAG, GUESS, HALFWAY, HANDOFF_BY_SCENE, TEASE, WORLD_START} from './schedule';
 
 export const PEEL_RESPONSE = 0.56;
 export const PEEL_BOUNCE = 0.08;
@@ -132,6 +133,97 @@ export const cameraSpeedAt = (w: World, lay: StageLayout, city: CountdownCity, l
   return Math.hypot(d.dx, d.dy);
 };
 
+export interface WorldCameraSegment {
+  id: string;
+  /** Absolute seconds this segment starts blending in from the previous segment's boundary pose. */
+  at: number;
+  response: number;
+  kind: 'intro' | 'city' | 'bridge';
+  poseAt: (absT: number) => CameraState;
+}
+
+const restPose = (scale = 1): CameraState => ({x: 0, y: 0, scale, rotate: 0});
+
+/**
+ * ONE camera family across all 15 countdown scenes: each rank's calm slow push springs smoothly out of the previous pose
+ * as its monolith morphs in (`CITY_ARRIVALS`), and interludes ease back toward neutral. Every segment gap exceeds
+ * `response * 2.2`, so each blend snaps to EXACT 1 before the next boundary (no accumulated drift, exact rest at handoffs).
+ */
+const buildWorldCameraSegments = (w: World, lay: StageLayout): readonly WorldCameraSegment[] => {
+  const segs: WorldCameraSegment[] = [
+    {
+      id: 'countdown-intro',
+      at: WORLD_START,
+      response: 0.6,
+      kind: 'intro',
+      poseAt: (t) => restPose(1 + 0.012 * smoothSpring(t, WORLD_START + 0.2, 2.2)),
+    },
+  ];
+  for (const arr of CITY_ARRIVALS) {
+    const c = arr.city;
+    const kf = cameraPlanFor(w, lay, c).keyframes;
+    segs.push({
+      id: c.scene,
+      at: arr.at,
+      response: 0.7,
+      kind: 'city',
+      poseAt: (t) => sampleCamera(kf, Math.max(0, finite(t) - c.start)),
+    });
+    const landed = HANDOFF_BY_SCENE[c.scene].end;
+    if (c.city === 'Los Angeles') {
+      const at = Math.max(TEASE.start, landed);
+      segs.push({id: 'countdown-tease', at, response: 0.65, kind: 'bridge', poseAt: (t) => restPose(1 + 0.008 * smoothSpring(t, at, 1.4))});
+    } else if (c.city === 'Philadelphia') {
+      segs.push({id: 'countdown-halfway', at: Math.max(HALFWAY.start, landed), response: 0.8, kind: 'bridge', poseAt: () => restPose(1)});
+    } else if (c.city === 'New York') {
+      const flagAt = Math.max(FLAG.start, landed);
+      segs.push({id: 'countdown-flag', at: flagAt, response: 0.75, kind: 'bridge', poseAt: (t) => restPose(1 + 0.006 * smoothSpring(t, flagAt, 1.6))});
+      segs.push({id: 'countdown-guess', at: Math.max(GUESS.start, flagAt + 0.5), response: 0.6, kind: 'bridge', poseAt: (t) => restPose(1 + 0.012 * smoothSpring(t, GUESS.start, 1.4))});
+    }
+  }
+  return segs;
+};
+
+const worldSegCache = new WeakMap<World, readonly WorldCameraSegment[]>();
+export const worldCameraSegmentsFor = (w: World, lay: StageLayout): readonly WorldCameraSegment[] => {
+  let segs = worldSegCache.get(w);
+  if (!segs) {
+    segs = buildWorldCameraSegments(w, lay);
+    worldSegCache.set(w, segs);
+  }
+  return segs;
+};
+
+const blendCam = (a: CameraState, b: CameraState, k: number): CameraState => ({
+  x: a.x + (b.x - a.x) * k,
+  y: a.y + (b.y - a.y) * k,
+  scale: a.scale + (b.scale - a.scale) * k,
+  rotate: 0,
+});
+
+/** Continuous absolute-time camera state for the whole countdown world (`rotate` is always 0). */
+export const worldCameraAt = (w: World, lay: StageLayout, absT: number): CameraState => {
+  const t = finite(absT, WORLD_START);
+  const segs = worldCameraSegmentsFor(w, lay);
+  let cur = segs[0].poseAt(t);
+  for (let j = 1; j < segs.length; j++) {
+    const s = segs[j];
+    if (t < s.at) break;
+    const k = smoothSpring(t, s.at, s.response);
+    const from = segs[j - 1].poseAt(s.at);
+    cur = blendCam(from, s.poseAt(t), k);
+    if (k < 1) break;
+  }
+  return cur;
+};
+
+/** Apparent world-camera travel at a right-of-centre anchor since the previous frame (canvas px/frame). */
+export const worldCameraSpeedAt = (w: World, lay: StageLayout, absT: number): number => {
+  const t = finite(absT, WORLD_START);
+  const d = cameraMotionDelta(worldCameraAt(w, lay, t - 1 / w.fps), worldCameraAt(w, lay, t), w.theme.canvas);
+  return Math.hypot(d.dx, d.dy);
+};
+
 /**
  * Exact box mapping for our rotate=0 `cameraTransform` (`scale(s) translate(-x,-y)` about the canvas centre):
  * world/camera-local box -> screen box. Used so a core inside the moving camera wrapper can land on a rail outside it.
@@ -171,8 +263,11 @@ export const inverseCameraRect = (w: World, r: BoxRect, cam: CameraState): Requi
 export interface HandoffState extends SharedElementState {
   active: boolean;
   complete: boolean;
+  /** Kept for Phase A callers: in the absolute world all 10 handoffs fly and land (none is dropped at a cut). */
   deferredToNextScene: boolean;
-  /** Camera pose at `absT` (camera wrapper in CityStage). */
+  /** True for #8 Miami (-> countdown-7) and #2 New York (-> countdown-flag): flight continues across the scene boundary. */
+  crossScene: boolean;
+  /** Continuous world camera pose at `absT` (the single camera wrapper). */
   cam: CameraState;
   /** Box to draw INSIDE the camera wrapper: exact slab rect before launch; lands on screen at `rect` (= rail bar). */
   localRect: Required<BoxRect>;
@@ -180,27 +275,25 @@ export interface HandoffState extends SharedElementState {
 
 /**
  * Remainder core -> this city's rail bar. One object: before launch it is attached to the slab base; during flight
- * `sharedElement` springs in SCREEN space from where the pushed camera showed the core at launch to the un-pushed rail bar;
- * `localRect` applies the inverse camera each frame so unseating from the slab and handoff to the rail are both C0-exact.
+ * `sharedElement` springs in SCREEN space from where the world camera showed the core at launch to the un-pushed rail bar;
+ * `localRect` applies the inverse world camera each frame so unseating, cross-cut flights (#8 / #2) and landing are C0-exact.
  */
 export const remainderHandoff = (w: World, lay: StageLayout, city: CountdownCity, absT: number): HandoffState => {
   const t = finite(absT);
-  const local = t - city.start;
-  const cam = cameraStateAt(w, lay, city, local);
+  const win = HANDOFF_BY_SCENE[city.scene];
+  const cam = worldCameraAt(w, lay, t);
   const fromLocal = sliceRects(w, lay, city).left;
-  const camAtLaunch = cameraStateAt(w, lay, city, city.cue.handoff);
+  const camAtLaunch = worldCameraAt(w, lay, win.start);
   const from = forwardCameraRect(w, fromLocal, camAtLaunch);
   const to = railRowFor(lay, city.scene).bar;
-  const deferred = city.cue.handoff > city.duration;
-  const start = city.start + city.cue.handoff;
   const state = sharedElement({
     from,
     to,
     frame: Math.round(t * w.fps),
     fps: w.fps,
-    start,
-    duration: city.cue.handoffDuration,
-    spring: {curve: 'spring', response: city.cue.handoffDuration * 0.62},
+    start: win.start,
+    duration: win.duration,
+    spring: {curve: 'spring', response: win.duration * 0.62},
   });
   const rad = fromLocal.radius ?? 0;
   const localRect: Required<BoxRect> =
@@ -209,9 +302,10 @@ export const remainderHandoff = (w: World, lay: StageLayout, city: CountdownCity
       : inverseCameraRect(w, state.rect, cam);
   return {
     ...state,
-    active: !deferred && state.progress > 0 && state.progress < 1,
-    complete: !deferred && state.progress >= 1,
-    deferredToNextScene: deferred,
+    active: state.progress > 0 && state.progress < 1,
+    complete: state.progress >= 1,
+    deferredToNextScene: false,
+    crossScene: win.crossScene,
     cam,
     localRect,
   };
@@ -247,7 +341,7 @@ export interface BeatWindow {
 /** VO-driven object beats on the slab/figure/rail, in scene-local seconds. */
 export const objectBeatsFor = (city: CountdownCity, calloutAts: readonly number[]): BeatWindow[] => {
   const q = city.cue;
-  const inScene = q.handoff <= city.duration;
+  const win = HANDOFF_BY_SCENE[city.scene];
   const beats: BeatWindow[] = [
     {at: Math.max(0, q.name - 0.75), end: q.name + 0.45, label: 'title + month'},
     {at: q.rent, end: q.rent + PEEL_SETTLE_S, label: 'rent peel'},
@@ -256,7 +350,7 @@ export const objectBeatsFor = (city: CountdownCity, calloutAts: readonly number[
     {at: q.left - 0.06, end: q.left + 0.6, label: 'remainder reveal'},
     {at: q.rollStart, end: q.rollStart + q.rollDuration + 1.0, label: 'roll + landing'},
     ...calloutAts.map((at) => ({at: at - 0.08, end: at + 0.8, label: 'callout'})),
-    ...(inScene ? [{at: q.handoff, end: q.handoffEnd, label: 'handoff to rail'}] : []),
+    {at: win.localStart, end: win.localEnd, label: win.crossScene ? 'cross-cut handoff to rail' : 'handoff to rail'},
     ...(q.halfPay !== null ? [{at: q.halfPay, end: q.halfPay + 1.0, label: 'half-pay tick pulse'}] : []),
   ];
   return beats.sort((a, b) => a.at - b.at);

@@ -4,7 +4,7 @@
 //      kit's QA scripts bundle without reading remotion.config.ts, so CI passes flags via --props.
 //   2. Environment variable (`MAP_COUNTDOWN=1`, `COUNTDOWN_WORLD=1`, `COUNTDOWN_CORE=opaque`, `COUNTDOWN_PERF=card`), inlined
 //      by remotion.config.ts and the CI bundle scripts.
-//   3. DEFAULT_* constants (all ship-safe: worlds false, core 'liquid' only used when COUNTDOWN_WORLD is on).
+//   3. DEFAULT_* constants (all ship-safe: worlds false; core 'card' only used when COUNTDOWN_WORLD is on).
 import {getInputProps} from 'remotion';
 
 // No @types/node in this repo: declare only the shape we read so `tsc --noEmit` stays clean.
@@ -12,11 +12,15 @@ declare const process: {env: Record<string, string | undefined>} | undefined;
 
 const DEFAULT_MAP_COUNTDOWN = false;
 const DEFAULT_COUNTDOWN_WORLD = false;
-/** Remainder-core material when COUNTDOWN_WORLD is on: 'liquid' (<=1 liquid core) or 'opaque' (key-lit opaque core). */
-export type CountdownCore = 'liquid' | 'opaque';
+/**
+ * Remainder-core material when COUNTDOWN_WORLD is on: 'card' (key-lit mintWash over kit glassStyle('card') — keeps core
+ * refraction + specular rim at the measured +368 ms net tier), 'liquid' (<=1 liquid core; over net 1.5x card in Phase A),
+ * or 'opaque' (key-lit opaque mint, zero core backdrop-filter).
+ */
+export type CountdownCore = 'liquid' | 'card' | 'opaque';
 /** 4K perf-harness override: which glass surfaces draw with backdrop-filter on the exact same frame. */
 export type CountdownPerfTier = 'none' | 'card' | 'pill' | 'liquid';
-const DEFAULT_COUNTDOWN_CORE: CountdownCore = 'liquid';
+const DEFAULT_COUNTDOWN_CORE: CountdownCore = 'card';
 
 const parseFlag = (raw: unknown): boolean | undefined => {
   if (raw === undefined || raw === null || raw === '') return undefined;
@@ -26,7 +30,7 @@ const parseFlag = (raw: unknown): boolean | undefined => {
 };
 
 const parseCore = (raw: unknown): CountdownCore | undefined =>
-  raw === 'liquid' || raw === 'opaque' ? raw : undefined;
+  raw === 'liquid' || raw === 'card' || raw === 'opaque' ? raw : undefined;
 
 const parsePerf = (raw: unknown): CountdownPerfTier | undefined =>
   raw === 'none' || raw === 'card' || raw === 'pill' || raw === 'liquid' ? raw : undefined;

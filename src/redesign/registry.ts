@@ -96,17 +96,15 @@ export const MAP_SCENE_IDS: readonly string[] = [
 const MAP_SCENE_SET: ReadonlySet<string> = new Set(MAP_SCENE_IDS);
 
 /**
- * Countdown-world slab set piece (ship dark, separate from MAP_COUNTDOWN). Phase A look-dev overrides ONLY #10 Atlanta,
- * #5 Houston and #1 Washington when `COUNTDOWN_WORLD` is explicitly enabled; Phase B expands this list after the Phase A gate.
+ * Countdown-world slab set piece (ship dark, separate from MAP_COUNTDOWN). Phase B (approved at the Phase A gate) overrides
+ * ALL 15 countdown-* scenes with the single absolute-time `CountdownWorld` when `COUNTDOWN_WORLD` is explicitly enabled;
+ * every non-countdown scene (including `twist`, `houston-rank`, `home-care-dc`) stays on `OWNED`.
  * `OWNED` stays the only scene-literal object in this file for `scripts/redesign_check.mjs`.
  */
-export const WORLD_SCENE_IDS: readonly string[] = [
-  'countdown-10',
-  'countdown-5',
-  'countdown-1',
-];
+export const WORLD_SCENE_IDS: readonly string[] = MAP_SCENE_IDS;
 
 const WORLD_SCENE_SET: ReadonlySet<string> = new Set(WORLD_SCENE_IDS);
+export const isWorldScene = (id: string): boolean => WORLD_SCENE_SET.has(id);
 
 export const resolveScene = (id: string): RedesignScene | undefined => {
   if (COUNTDOWN_WORLD && WORLD_SCENE_SET.has(id)) return CountdownWorldScene;

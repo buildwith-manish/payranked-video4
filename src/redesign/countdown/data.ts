@@ -254,9 +254,9 @@ const buildCities = (): CountdownCity[] => {
     const rollDuration = r3(clamp(duration - rollStart - 1.05, 0.45, desiredRoll));
     const rollEnd = r3(rollStart + rollDuration + 0.3); // includes the landing scale pulse
     const lastBeat = Math.max(rollEnd, ...([driver, needed].filter((x): x is number => x !== null)));
-    // Never start a handoff before the roll + landing pulse settle. Miami (#8, $1,522 at ~12.55/14.4 s) and New York (#2,
-    // $875 at ~6.02/7.2 s) set `handoff > duration` and carry into countdown-halfway / countdown-flag in Phase B's absolute
-    // world; the other eight ranks land inside their scene.
+    // Raw per-scene handoff cue. Miami (#8, $1,522 at ~12.55/14.4 s) and New York (#2, $875 at ~6.02/7.2 s) cannot fit a
+    // full in-scene flight, so their raw `handoff > duration`: schedule.ts HANDOFF_BY_SCENE tightens launch to rollEnd+0.30s
+    // so BOTH still launch before their cut and land across it (#8 Miami -> countdown-7; #2 New York -> countdown-flag).
     const canHandoffInScene = rollEnd + 0.45 <= duration - 0.7;
     const handoff = canHandoffInScene ? r3(Math.min(duration - 0.85, Math.max(rollEnd + 0.45, lastBeat + 0.85))) : r3(duration + 0.1);
     const handoffDuration = canHandoffInScene ? r3(clamp(duration - 0.2 - handoff, 0.6, 1.05)) : 0.9;

@@ -4,12 +4,11 @@
 // focus pull, and the remainder's sharedElement flight into its ranking-rail row.
 import React from 'react';
 import type {CSSProperties} from 'react';
-import {cameraTransform, scaleStyle} from 'ios-motion-kit';
+import {cameraTransform, scaleStyle, type CameraState} from 'ios-motion-kit';
 import {COUNTDOWN_CORE, COUNTDOWN_PERF} from '../../flags';
 import {Backdrop} from '../pieces';
 import {rgba, type World} from '../tokens';
 import {
-  cameraStateAt,
   edgePassAt,
   edgePassesFor,
   landingPulse,
@@ -20,7 +19,7 @@ import {
 } from './choreo';
 import {activeCallout, activeLoss, calloutsFor, deltaTagFor} from './copy';
 import {COUNTDOWN_CITIES, usd, type CountdownCity} from './data';
-import {sliceRects, stageLayout, type PeelKey, type StageLayout} from './layout';
+import {mixShares, sliceRects, sliceRectsFromShares, stageLayout, type BoxRect, type PeelKey, type SlabShares, type StageLayout} from './layout';
 import {LitRollNumber} from './LitRollNumber';
 import {DeltaTag, PeelSlice, RemainderCore, bandColor, bandTextColor, surfacePlan} from './materials';
 import {RankingRail} from './Rail';
@@ -45,13 +44,24 @@ export interface CityStageProps {
   t: number;
   /** Scene start in absolute film seconds. */
   start: number;
+  /** Shared world camera (Phase B). Defaults to this city's standalone plan (Phase A). */
+  cam?: CameraState;
+  /** Previous slab shares to morph from on entry (Phase B city-to-city morph). */
+  morphFrom?: SlabShares | null;
+  /** 0..1 entry morph progress; 1 = settled on `city.share`. */
+  morphK?: number;
+  /** Draw Backdrop + PayRanked brand (false when hosted inside CountdownWorld). */
+  chrome?: boolean;
+  /** Draw the ranking rail (false when CountdownWorld owns the single persistent rail). */
+  showRail?: boolean;
 }
 
-export const CityStage: React.FC<CityStageProps> = ({w, city, t, start}) => {
+export const CityStage: React.FC<CityStageProps> = ({w, city, t, start, cam: camProp, morphFrom = null, morphK = 1, chrome = true, showRail = true}) => {
   const {p} = w;
   const local = t - start;
   const lay = layoutFor(w);
-  const rects = sliceRects(w, lay, city);
+  const enterK = Math.min(1, Math.max(0, morphK));
+  const rects = morphFrom && enterK < 1 ? sliceRectsFromShares(w, lay, mixShares(morphFrom, city.share, enterK)) : sliceRects(w, lay, city);
   const surfaces = surfacePlan(COUNTDOWN_CORE, COUNTDOWN_PERF);
   const poses = {
     rent: peelPose(w, city, 'rent', local),
@@ -60,11 +70,16 @@ export const CityStage: React.FC<CityStageProps> = ({w, city, t, start}) => {
   };
   const handoff = remainderHandoff(w, lay, city, t);
   const pulse = landingPulse(city, local);
-  const cam = cameraStateAt(w, lay, city, local);
+  const cam = camProp ?? handoff.cam;
   const ghostBlur = siblingDefocus(w, city, local, 'peels');
 
-  const appear = smoothSpring(local, Math.max(0, city.cue.name - 0.8), 0.65);
-  const titleIn = smoothSpring(local, Math.max(0, city.cue.name - 0.6), 0.6);
+  // Hosted inside CountdownWorld the monolith never unmounts on a cut: shares morph via enterK, unpeeled bills refill
+  // bottom-up over enterK (no one-frame empty->full snap), and title/peels/figures still follow their own VO cues.
+  // Standalone Phase A keeps the original entrance timing.
+  const cueAppear = smoothSpring(local, Math.max(0, city.cue.name - 0.8), 0.65);
+  const appear = chrome ? cueAppear * enterK : 1;
+  const refillK = !chrome && enterK < 1 ? enterK : 1;
+  const titleIn = smoothSpring(local, Math.max(0, city.cue.name - 0.6), 0.6) * enterK;
   const loss = activeLoss(city, local);
   const heroOn = local >= city.cue.left - 0.06;
   const heroIn = smoothSpring(local, city.cue.left - 0.06, 0.5);
@@ -93,8 +108,11 @@ export const CityStage: React.FC<CityStageProps> = ({w, city, t, start}) => {
 
   // Previous ranks' bars echoed behind the monolith + a soft key-light pool: gives liquid glass real colour/shape to refract.
   const historyBars = COUNTDOWN_CITIES.filter((c) => c.i < city.i).slice(-3);
-  // Camera-local box: attached to the slab before launch, inverse-mapped during flight so landing on the un-pushed rail has zero pop.
-  const coreRect = handoff.localRect;
+  // Camera-local box: follows the morphing base until enterK = 1 (then identical to handoff.localRect), attached to the
+  // slab before launch and inverse-mapped during flight so landing on the un-pushed rail has zero pop.
+  const coreRect: Required<BoxRect> = !handoff.active && !handoff.complete && enterK < 1
+    ? {x: rects.left.x, y: rects.left.y, width: rects.left.width, height: rects.left.height, radius: rects.left.radius ?? slab.radius}
+    : handoff.localRect;
   const coreJoined = !handoff.active && !handoff.complete && poses.tax.progress < 0.45;
   const passes = edgePassesFor(city, calloutsFor(city).map((l) => l.at));
   const pass = edgePassAt(passes, local);
@@ -102,9 +120,9 @@ export const CityStage: React.FC<CityStageProps> = ({w, city, t, start}) => {
 
   const centreBox = (x: number, y: number): CSSProperties => ({position: 'absolute', left: x, top: y, transform: 'translateY(-50%)'});
 
-  return (
-    <Backdrop w={w}>
-      <div data-safe="brand" style={{...centreBox(lay.brand.x, lay.brand.y), ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
+  const body = (
+    <>
+      {chrome ? <div data-safe="brand" style={{...centreBox(lay.brand.x, lay.brand.y), ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div> : null}
       <div data-safe="title" style={{...centreBox(lay.title.x, lay.title.y), ...titleStyle, lineHeight: 1.05, whiteSpace: 'nowrap', opacity: titleIn, transform: `translateY(calc(-50% + ${(1 - titleIn) * w.px(14)}px))`}}>
         <span style={{...w.ts.hero(0.42), color: p.leftText, marginRight: w.px(16)}}>{`#${city.rank}`}</span>
         <span>{city.displayName}</span>
@@ -189,9 +207,9 @@ export const CityStage: React.FC<CityStageProps> = ({w, city, t, start}) => {
           </>
         ) : null}
 
-        {/* Green footprint once the carried core has left for the rail: the slab base never looks broken. */}
-        {handoff.complete ? (
-          <div aria-hidden style={{position: 'absolute', left: rects.left.x, top: rects.left.y, width: rects.left.width, height: rects.left.height, borderRadius: rects.left.radius ?? slab.radius, background: rgba(p.left, 0.16), boxShadow: `inset 0 0 0 ${w.px(1)} ${rgba(p.left, 0.3)}`}} />
+        {/* Green footprint once the carried core has left for the rail (fading out during the next hosted refill). */}
+        {handoff.complete || refillK < 1 ? (
+          <div aria-hidden style={{position: 'absolute', left: rects.left.x, top: rects.left.y, width: rects.left.width, height: rects.left.height, borderRadius: rects.left.radius ?? slab.radius, background: rgba(p.left, handoff.complete ? 0.16 : 0.16 * (1 - refillK)), boxShadow: `inset 0 0 0 ${w.px(1)} ${rgba(p.left, handoff.complete ? 0.3 : 0.3 * (1 - refillK))}`}} />
         ) : null}
 
         {/* The ONE green remainder object: sits at the monolith base, then IS the morphing sharedElement into its rail row. */}
@@ -200,7 +218,7 @@ export const CityStage: React.FC<CityStageProps> = ({w, city, t, start}) => {
         ) : null}
 
         {/* Opaque bills above the core; directional blur wraps ONLY each moving opaque bill. */}
-        {PEEL_KEYS.map((k) => <PeelSlice key={k} w={w} rect={rects[k]} pose={poses[k]} slabRadius={slab.radius} />)}
+        {PEEL_KEYS.map((k) => <PeelSlice key={k} w={w} rect={rects[k]} pose={poses[k]} slabRadius={slab.radius} growK={poses[k].progress === 0 ? refillK : 1} />)}
 
         {/* Bounded exposed-edge light pass (bridges >1.2 s post-entrance VO gaps; null at exact rest). Opaque sibling, never an ancestor of glass. */}
         {pass && appear > 0.05 ? (
@@ -322,7 +340,8 @@ export const CityStage: React.FC<CityStageProps> = ({w, city, t, start}) => {
       ) : null}
 
       {/* Ranking rail sits OUTSIDE the moving/peeling wrappers: never blurred, never faded by an ancestor. */}
-      <RankingRail w={w} lay={lay} active={city} local={local} handoff={handoff} surface={surfaces.rail} />
-    </Backdrop>
+      {showRail ? <RankingRail w={w} lay={lay} active={city} local={local} handoff={handoff} surface={surfaces.rail} /> : null}
+    </>
   );
+  return chrome ? <Backdrop w={w}>{body}</Backdrop> : body;
 };

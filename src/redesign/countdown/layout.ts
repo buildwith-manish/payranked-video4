@@ -138,12 +138,30 @@ export const stageLayout = (w: World, cities: readonly CountdownCity[]): StageLa
   };
 };
 
-/** Bottom-up monolith: green remainder sits on the floor; tax, daycare, rent stack above it so rent peels first, then daycare, then tax. */
-export const sliceRects = (w: World, lay: StageLayout, city: CountdownCity): Record<PeelKey | 'left', SliceRect> => {
+export interface SlabShares {
+  rent: number;
+  daycare: number;
+  tax: number;
+  left: number;
+}
+
+/** Pure share blend for in-place city-to-city monolith morphs (never normalised away: inputs each sum to 1). */
+export const mixShares = (a: SlabShares, b: SlabShares, k: number): SlabShares => {
+  const u = Math.min(1, Math.max(0, k));
+  return {
+    rent: a.rent + (b.rent - a.rent) * u,
+    daycare: a.daycare + (b.daycare - a.daycare) * u,
+    tax: a.tax + (b.tax - a.tax) * u,
+    left: a.left + (b.left - a.left) * u,
+  };
+};
+
+/** Bottom-up monolith from explicit shares: green remainder sits on the floor; tax, daycare, rent stack above it. */
+export const sliceRectsFromShares = (w: World, lay: StageLayout, shares: SlabShares): Record<PeelKey | 'left', SliceRect> => {
   const {x, top, width, height, radius} = lay.slab;
-  const hr = height * city.share.rent;
-  const hd = height * city.share.daycare;
-  const ht = height * city.share.tax;
+  const hr = height * shares.rent;
+  const hd = height * shares.daycare;
+  const ht = height * shares.tax;
   const hl = Math.max(w.px(10), height - hr - hd - ht);
   return {
     rent: {key: 'rent', x, y: top, width, height: hr, radius},
@@ -159,6 +177,10 @@ export const sliceRects = (w: World, lay: StageLayout, city: CountdownCity): Rec
     },
   };
 };
+
+/** Bottom-up monolith: green remainder sits on the floor; tax, daycare, rent stack above it so rent peels first, then daycare, then tax. */
+export const sliceRects = (w: World, lay: StageLayout, city: CountdownCity): Record<PeelKey | 'left', SliceRect> =>
+  sliceRectsFromShares(w, lay, city.share);
 
 export const railRowFor = (lay: StageLayout, scene: string): RailRowBox => {
   const row = lay.rail.rows.find((r) => r.city.scene === scene);
