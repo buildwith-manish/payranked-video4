@@ -30,8 +30,10 @@ const sig = {
   preset: plan.preset,
   props: plan.props,
 };
-const same = (m) => m && ['id', 'start', 'end', 'sha', 'width', 'height', 'scale', 'crf', 'preset'].every((k) => m[k] === sig[k])
-  && JSON.stringify(m.props) === JSON.stringify(sig.props);
+const equivShas = Array.isArray(plan.equivShas) ? plan.equivShas : [];
+const sameSha = (s) => s === plan.sha || equivShas.includes(s);
+const same = (m) => m && ['id', 'start', 'end', 'width', 'height', 'scale', 'crf', 'preset'].every((k) => m[k] === sig[k])
+  && sameSha(m.sha) && JSON.stringify(m.props) === JSON.stringify(sig.props);
 
 const adopt = arg('adopt', '');
 if (adopt) {
@@ -42,7 +44,10 @@ if (adopt) {
     if (existsSync(rj) && existsSync(rm) && statSync(rm).size > 20000) {
       const prev = JSON.parse(readFileSync(rj, 'utf8'));
       if (same(prev) && prev.frames === c.end - c.start + 1) {
-        copyFileSync(rj, path.join(dir, `chunk-${id}.json`));
+        // Stamp current plan.sha so merge.py pre stays strict, while preserving exact provenance of the verified source chunk.
+        writeFileSync(path.join(dir, `chunk-${id}.json`), `${JSON.stringify({
+          ...prev, sha: plan.sha, sourceSha: prev.sha, adoptedTreeEquiv: prev.sha !== plan.sha || undefined, reused: true,
+        })}\n`);
         copyFileSync(rm, path.join(dir, `chunk-${id}.mp4`));
         ok = true;
       }

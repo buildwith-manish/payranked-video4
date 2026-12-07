@@ -122,7 +122,8 @@ export const tryAdoptAudio = ({planPath, resumePlanPath, resumeAudioDir, outDir}
   const prev = JSON.parse(readFileSync(resumePlanPath, 'utf8'));
   const a = audioSignature(plan);
   const b = audioSignature(prev);
-  const mismatches = Object.keys(a).filter((k) => a[k] !== b[k]);
+  const equivShas = Array.isArray(plan.equivShas) ? plan.equivShas : [];
+  const mismatches = Object.keys(a).filter((k) => (k === 'sha' ? !(a.sha === b.sha || equivShas.includes(b.sha)) : a[k] !== b[k]));
   if (mismatches.length) return fail(`plan mismatch: ${mismatches.join(', ')}`);
   const wav = path.join(resumeAudioDir, 'audio.wav');
   if (!existsSync(wav) || statSync(wav).size < 1000) return fail('audio.wav missing or empty');
@@ -135,7 +136,7 @@ export const tryAdoptAudio = ({planPath, resumePlanPath, resumeAudioDir, outDir}
   }
   mkdirSync(outDir, {recursive: true});
   copyFileSync(wav, path.join(outDir, 'audio.wav'));
-  const outRep = {...rep, expectedSeconds: expected, reused: true, resumedFromRun: prev.runId ?? null};
+  const outRep = {...rep, expectedSeconds: expected, reused: true, resumedFromRun: prev.runId ?? null, sourceSha: b.sha, adoptedTreeEquiv: b.sha !== a.sha || undefined};
   writeFileSync(path.join(outDir, 'audio-report.json'), `${JSON.stringify(outRep, null, 2)}\n`);
   console.log(`audio adopt: reused ${path.basename(wav)} (${statSync(wav).size} bytes, ${rep.audioSeconds}s)`);
   setOutput('have', 'true');

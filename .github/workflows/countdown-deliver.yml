@@ -144,6 +144,18 @@ jobs:
             --pieces "${{ inputs.pieces }}" --parallel "${{ inputs.parallel }}" \
             --frames "${{ inputs.frames }}" --crf "${{ inputs.crf }}" --preset "${{ inputs.preset }}" \
             --output-name "${{ inputs.output_name }}" --out out/plan/plan.json
+      - name: Fetch resume plan for render-tree equivalence check
+        if: ${{ inputs.resume_from_run != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.output_name }}-plan
+          path: out/resume-plan
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.resume_from_run }}
+        continue-on-error: true
+      - name: Prove render-tree (or TS comment-only) equivalence with resume plan
+        if: ${{ inputs.resume_from_run != '' }}
+        run: node scripts/countdown_render_equiv.mjs --plan out/plan/plan.json --resume-plan out/resume-plan/plan.json
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.output_name }}-plan
