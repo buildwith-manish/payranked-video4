@@ -25,15 +25,21 @@ try {
     setup(b) {
       b.onResolve({filter: /^\./}, (args) => {
         if (!args.importer.includes(`${path.sep}kit${path.sep}`)) return undefined;
+        if (/\\.(json|css|svg|png|jpg|woff2?)$/.test(args.path)) return undefined;
         const base = path.resolve(path.dirname(args.importer), args.path);
-        for (const ext of ['.tsx', '.ts', '.jsx', '.js', '']) {
-          if (existsSync(base + ext)) return undefined; // normal resolution works
-        }
         const dir = path.dirname(base);
         const want = path.basename(base).toLowerCase();
         if (!existsSync(dir)) return undefined;
-        const hit = readdirSync(dir).find((n) => n.toLowerCase() === want || n.toLowerCase() === `${want}.tsx` || n.toLowerCase() === `${want}.ts`);
-        return hit ? {path: path.join(dir, hit)} : undefined;
+        const names = readdirSync(dir);
+        // esbuild checks .tsx before .ts; some kit folders have `thumbLab.ts` beside `ThumbLab.tsx` (macOS-authored).
+        const hit =
+          names.find((n) => n === `${path.basename(base)}.tsx`) ??
+          names.find((n) => n.toLowerCase() === `${want}.tsx`) ??
+          names.find((n) => n === `${path.basename(base)}.ts`) ??
+          names.find((n) => n.toLowerCase() === `${want}.ts`);
+        if (hit) return {path: path.join(dir, hit)};
+        if (existsSync(base) && statSync(base).isDirectory()) return undefined;
+        return undefined;
       });
     },
   };
