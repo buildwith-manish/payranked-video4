@@ -10,7 +10,7 @@
 import React from 'react';
 import type {CSSProperties} from 'react';
 import {
-  MotionBlur, buildRollSegments, digitPresence, metricsForTheme, textStyle, useTheme, weightOf,
+  MotionBlur, buildRollSegments, digitPresence, metricsForTheme, rollValueAt, textStyle, useTheme, weightOf,
   type ExtraWeightRole, type WeightRole,
 } from 'ios-motion-kit';
 import {nowFrame, useClock} from '../clock';
@@ -90,7 +90,7 @@ export const MapNumber: React.FC<MapNumberProps> = ({
     : typeof fw === 'number' ? (fw >= 650 ? 'bold' : fw >= 500 ? 'medium' : fw <= 350 ? 'light' : 'regular')
     : 'bold';
   const base = textStyle(theme, 'number', {color: color ?? 'primary', weight, tabular: true, moneyCase: true});
-  const metrics = metricsForTheme(theme, weightOf(theme, weight), theme.type.number.family);
+  const metrics = metricsForTheme(theme, weightOf(theme, weight), theme.type.number.family === 'body' ? 'body' : 'display');
   const colW = metrics.digit * fontPx;
   const lineBoxPx = fontPx * LINE_BOX;
 
