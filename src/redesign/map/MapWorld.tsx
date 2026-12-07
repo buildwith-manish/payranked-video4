@@ -11,31 +11,26 @@ import {KLine} from '../text';
 import {mixHex, rgba, type World} from '../tokens';
 import {SCENE_START} from '../timeline';
 import {CITIES} from './cities';
+import {buildColumns} from './columnGeometry';
+import {buildDeltaArcs, DeltaArcs} from './DeltaArcs';
+import {activeCityIndexAt, escalationAt} from './escalation';
+import {MAP_ZONE_LEFT} from './layout';
+import {MapCallouts} from './MapCallouts';
+import {MapColumns} from './MapColumns';
 import {MapPins} from './MapPins';
 import {MapStage} from './MapStage';
 import {getMapPath} from './path';
-import {clamp01, makeGroundView, smoothstep} from './projection';
+import {makeGroundView} from './projection';
+import {RankingLadder} from './RankingLadder';
+
+export {MAP_ZONE_LEFT} from './layout';
+export {activeCityIndexAt, escalationAt} from './escalation';
 
 export interface MapWorldProps {
   w: World;
   /** Absolute seconds on the composition timeline. */
   t: number;
 }
-
-/** Left edge of the map-side safe zone (right of the persistent ladder). */
-export const MAP_ZONE_LEFT = 1060; // 4K canvas px (= 530 design px)
-
-export const activeCityIndexAt = (t: number): number => {
-  let idx = -1;
-  for (const c of CITIES) if (t >= c.cue.rankHit - 0.35) idx = c.i;
-  return idx;
-};
-
-/** 0 at #10 → 1 at #1, spring-smoothed along the countdown. */
-export const escalationAt = (t: number): number => {
-  const s = smoothstep(CITIES[0].sceneStart, CITIES[9].cue.name, t);
-  return clamp01(s);
-};
 
 const MapWorldInner: React.FC<MapWorldProps & {projection: GeoProjection}> = ({w, t, projection}) => {
   const outlineTopo = useBakedTopo('outline.json');
@@ -52,6 +47,8 @@ const MapWorldInner: React.FC<MapWorldProps & {projection: GeoProjection}> = ({w
   const active = activeIndex >= 0 ? CITIES[activeIndex] : null;
   const escalation = escalationAt(t);
   const intro = t < CITIES[0].sceneStart;
+  const columns = buildColumns(t, gv, activeIndex, w.W, w.H);
+  const arcs = buildDeltaArcs(t, gv, columns, activeIndex, w);
 
   return (
     <Backdrop w={w}>
@@ -73,14 +70,34 @@ const MapWorldInner: React.FC<MapWorldProps & {projection: GeoProjection}> = ({w
           />
         ) : null}
         <MapPins w={w} t={t} gv={gv} activeIndex={activeIndex} />
+        <MapColumns w={w} gv={gv} columns={columns} escalation={escalation} />
+        <DeltaArcs w={w} gv={gv} arcs={arcs} />
+
+        {/* matte top + left scrims: state/county lines never cut behind the brand, headline or ranking ladder */}
+        <div
+          data-qa-ignore=""
+          style={{
+            position: 'absolute', left: 0, top: 0, width: w.W, height: w.px(210), pointerEvents: 'none',
+            background: `linear-gradient(180deg, ${rgba(w.p.deep, 0.94)} 0%, ${rgba(w.p.deep, 0.82)} 52%, ${rgba(w.p.deep, 0)} 100%)`,
+          }}
+        />
+        <div
+          data-qa-ignore=""
+          style={{
+            position: 'absolute', left: 0, top: 0, width: MAP_ZONE_LEFT + w.px(70), height: w.H, pointerEvents: 'none',
+            background: `linear-gradient(90deg, ${rgba(w.p.deep, 0.9)} 0%, ${rgba(w.p.deep, 0.78)} 82%, ${rgba(w.p.deep, 0)} 100%)`,
+          }}
+        />
 
         {/* upright screen-space HUD layer (never inside the 3D ground transform) */}
+        <RankingLadder w={w} t={t} activeIndex={activeIndex} escalation={escalation} />
+        <MapCallouts w={w} t={t} gv={gv} columns={columns} arcs={arcs} activeIndex={activeIndex} />
         <div data-qa-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
         {intro ? (
           <KLine
             w={w}
             left={MAP_ZONE_LEFT + w.px(16)}
-            top={w.safe.top + w.px(92)}
+            top={w.safe.top + w.px(96)}
             at={SCENE_START['countdown-intro'] + 0.35}
             text="Which city leaves the least — and the most?"
             lines={['Which city leaves the least', '— and the most?']}
@@ -88,21 +105,21 @@ const MapWorldInner: React.FC<MapWorldProps & {projection: GeoProjection}> = ({w
             color={w.p.ink}
             anchor="left"
             maxWidth={w.W - w.safe.right - (MAP_ZONE_LEFT + w.px(16))}
-            boxProps={{'data-qa-safe': 'map-title', 'data-qa-role': 'label'}}
+            boxProps={{'data-qa-safe': 'map-title'}}
           />
         ) : active ? (
           <KLine
             key={active.id}
             w={w}
             left={MAP_ZONE_LEFT + w.px(16)}
-            top={w.safe.top + w.px(38)}
+            top={w.safe.top + w.px(50)}
             at={active.cue.rankHit}
             text={`#${active.rank}  ${active.name}`}
             size={w.ts.headline}
             color={w.p.ink}
             anchor="left"
             maxWidth={w.W - w.safe.right - (MAP_ZONE_LEFT + w.px(16))}
-            boxProps={{'data-qa-safe': 'map-title', 'data-qa-role': 'label'}}
+            boxProps={{'data-qa-safe': 'map-title'}}
           />
         ) : null}
       </MapViewProvider>

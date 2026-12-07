@@ -81,11 +81,35 @@ Branch: `main` only. Old countdown code stays in place; new work renders only wh
   - Visual issue noted for Step 3: state/county borders occasionally pass behind `PayRanked` (LA) and `#8 Miami` / `#4
     Philadelphia`. Fix: matte top gradient scrim over y 0..380 canvas px behind brand + headline.
 
+## Step 3 — Columns, callouts, delta arcs, ranking ladder, squeeze escalation (pushed; CI pending)
+- `columnGeometry.ts` + `MapColumns.tsx`: all revealed cities extrude 4-band slabs (`rent` blue → `daycare` coral → `tax`
+  violet-grey → `left` green cap; top = gross, top of tax = take-home) on ONE shared `unitsPerDollar(zoom) =
+  0.02 * 2^(-0.45*zoom)`. Every prism corner goes through `gv.projectPlane`; side faces culled against the exact
+  perspective eye point, key-lit from top-left; ground cast shadows; SVG radial green halo dims with escalation.
+- `RankingLadder.tsx`: 10 persistent slots inside safe area (x 192..1032, y 236..1856 canvas px), 36 design px (72 px at 4K)
+  type throughout, `KLine` rank/name reveals, `KNumber` rolls down from previous city's money left, proportional green bars
+  on `MAX_LEFT`, spring active plate. Tagged `data-qa-role="rail"` (1 persistent rail; excluded from strip false-positives).
+- `DeltaArcs.tsx`: 3D altitude arcs when both cities are on screen (`toScreen3` + kit `polylineHead`); when previous city
+  is off-screen, arc enters from map-zone edge along its true screen bearing (`arcControl`/`quadAt`).
+- `MapCallouts.tsx`: money-left `KNumber` callout, timed rent/daycare/take-home driver callouts, data-only
+  `"$X less than <prev city>"` delta callout, verified 39 % / 46 % / 71 % shortfall callouts (Houston / Chicago / DC only).
+  Kit geometry solver (`leaderEnd`, `rectOverlap`, `segmentsCross`, `segmentHitsRect`) inside x ≥ 1100, y 400..1900,
+  avoiding column boxes + headline; preferred sides NY→NE, Philly→SE/W, DC→SW, Dallas→NW, Houston→SE, Miami→E, LA→W, Chicago→E.
+- `path.ts`: re-timed 36 moves to `said()` cues so NO 60 fps stretch in 67.70–228.10 s is frozen > 1.8 s (both motion audits
+  flag *quiet/static* scenes: ≥ 3.0 s in `redesign_motion_diff.py`, > 2.0 s in `kit_motion_audit --min-static 2`). Hard cuts
+  unchanged at 141.80 s and 173.70 s. Tighter #3 (z3.12→3.44), #2 (z3.30→3.44), #1 (z3.50→3.64) framing.
+- Step 2 follow-ups folded in: `map-title` top `safe.top + 50 px` (fixes 7 px overshoot), `data-qa-role` removed from
+  `map-title` (fixes `label-min` + `strip-overlap`), matte top & left scrims behind brand/headline/ladder, camera-report temp
+  bundle in `node_modules/.cache/`, parallel DOM QA in `map-stills.yml`.
+- Local: `redesign_check` OK; `camera_budget` 31 files, 0 over budget.
+
 ## Exact next step
-Finish Step 3: wire `MapColumns`, `RankingLadder`, `DeltaArcs`, `MapCallouts` into `MapWorld`, apply the three Step 2 DOM/report
-fixes + top matte scrim + parallel DOM QA in `map-stills.yml`, add `scripts/map_stills.step3.json` (3 key moments × 5 cities:
-#10 Atlanta, #8 Miami, #6 LA, #5 Houston, #2 New York = 15 stills), push `map: step 3 ...`, run `map-stills` with
-`checks=true, motion=true`, view all 15 stills, fix once if needed, and report every check result.
+Watch the Step 3 `map-stills` dispatch (`plan=scripts/map_stills.step3.json`, `checks=true`, `motion=true` — 15 stills across
+#10 Atlanta, #8 Miami, #6 LA, #5 Houston, #2 New York). Confirm `tsc` passes; read camera report, safe-area, contrast, layout
+lint, `redesign_motion_diff` (target 0 of 15 flagged), `map_motion_peaks` (60 fps rendered deltas) and `kit_motion_audit`.
+Download artifacts, view all 15 stills, fix once if needed, commit curated 960 px JPGs to `docs/map-countdown/stills/step3/`
+(< 5 MB total with step2), record every check result + squint/remove-logo tests here, then build Step 4 (`map-clip.yml`,
+frames 4830–8507 @ 1080p60 with locked VO, MP4 < 8 MB in `docs/map-countdown/clips/`), then STOP and wait for approval.
 
 ## Squint test & remove-the-logo test log
 - Step 2 pass 1 (`countdown-10` 10.2 s): squinting, the active green pin head was the single brightest point, but the map itself

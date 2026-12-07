@@ -27,7 +27,7 @@ on:
         default: false
 concurrency:
   group: map-stills
-  cancel-in-progress: false
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -97,19 +97,19 @@ jobs:
           T=$(node -p "require('./out/map-stills/times.json').join(',')")
           mkdir -p out/map/qa
           : > out/map/qa/status.env
-          node kit/scripts/kit_safe_area_check.mjs --comp PayRanked-Video4 --entry src/index.ts --times "$T" --props '{"mapCountdown":true}' --no-images --out out/map/qa/safe-area > out/map/qa/safe-area.log 2>&1
-          SA=$?
-          tail -25 out/map/qa/safe-area.log
-          echo "SAFE_AREA_EXIT=$SA" | tee -a out/map/qa/status.env
-          node kit/scripts/kit_contrast_check.mjs --comp PayRanked-Video4 --entry src/index.ts --times "$T" --props '{"mapCountdown":true}' --no-images --out out/map/qa/contrast > out/map/qa/contrast.log 2>&1
-          CO=$?
-          tail -25 out/map/qa/contrast.log
-          echo "CONTRAST_EXIT=$CO" | tee -a out/map/qa/status.env
-          node kit/scripts/kit_layout_lint.mjs --comp PayRanked-Video4 --entry src/index.ts --times "$T" --props '{"mapCountdown":true}' --out out/map/qa/layout > out/map/qa/layout.log 2>&1
-          LL=$?
-          tail -30 out/map/qa/layout.log
-          echo "LAYOUT_EXIT=$LL" | tee -a out/map/qa/status.env
-          cat out/map/qa/status.env
+          # Run the three independent DOM checks concurrently (cuts ~13 min sequential to ~6 min on the 4-core runner).
+          ( node kit/scripts/kit_safe_area_check.mjs --comp PayRanked-Video4 --entry src/index.ts --times "$T" --props '{"mapCountdown":true}' --no-images --out out/map/qa/safe-area > out/map/qa/safe-area.log 2>&1; echo "SAFE_AREA_EXIT=$?" > out/map/qa/sa.env ) &
+          P1=$!
+          ( node kit/scripts/kit_contrast_check.mjs --comp PayRanked-Video4 --entry src/index.ts --times "$T" --props '{"mapCountdown":true}' --no-images --out out/map/qa/contrast > out/map/qa/contrast.log 2>&1; echo "CONTRAST_EXIT=$?" > out/map/qa/co.env ) &
+          P2=$!
+          ( node kit/scripts/kit_layout_lint.mjs --comp PayRanked-Video4 --entry src/index.ts --times "$T" --props '{"mapCountdown":true}' --out out/map/qa/layout > out/map/qa/layout.log 2>&1; echo "LAYOUT_EXIT=$?" > out/map/qa/ll.env ) &
+          P3=$!
+          wait $P1 $P2 $P3
+          tail -20 out/map/qa/safe-area.log
+          tail -20 out/map/qa/contrast.log
+          tail -25 out/map/qa/layout.log
+          cat out/map/qa/sa.env out/map/qa/co.env out/map/qa/ll.env | tee out/map/qa/status.env
+          SA=$(cut -d= -f2 out/map/qa/sa.env); CO=$(cut -d= -f2 out/map/qa/co.env); LL=$(cut -d= -f2 out/map/qa/ll.env)
           test "$SA" -eq 0 -a "$CO" -eq 0 -a "$LL" -eq 0
       - name: Motion audit (15 countdown scenes, 3 s quiet window + kit static stretch)
         if: ${{ always() && inputs.motion }}

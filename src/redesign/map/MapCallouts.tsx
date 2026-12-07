@@ -1,0 +1,319 @@
+// Upright screen-space map callouts. All numbers roll via KNumber (NumberText + motion blur) and all words reveal via
+// KLine (RevealText); every label is >= 36 design px (72 px at 4K). Matte p.deep scrims only — never Glass (M1).
+// Placement uses kit geometry primitives (leaderEnd, rectOverlap, segmentsCross, segmentHitsRect) with explicit
+// preferred-side ordering for the two crowded pairs (kit gap M4: kit layoutCallouts has no per-box preferred side):
+//   NY -> NE, Philadelphia -> E/SE (W when NY is active), Washington -> SW; Dallas -> NW, Houston -> SE;
+//   Miami -> E over Atlantic, Los Angeles -> W over Pacific, Chicago -> E over Lake Michigan.
+import React from 'react';
+import {leaderEnd, rectOverlap, segmentHitsRect, segmentsCross, type P2, type ScreenRect} from 'ios-motion-kit';
+import {KLine, KNumber} from '../text';
+import {mixHex, rgba, spring, type World} from '../tokens';
+import {CITIES, type Band, type MapCity} from './cities';
+import type {ColumnGeom} from './columnGeometry';
+import type {DeltaArcGeom} from './DeltaArcs';
+import {CALLOUT_ZONE_LEFT} from './layout';
+import type {GroundView} from './projection';
+
+interface BoxSpec {
+  id: string;
+  kind: 'money' | 'band' | 'delta' | 'needed';
+  city: MapCity;
+  anchor: P2;
+  w: number;
+  h: number;
+  at: number;
+  opacity: number;
+  pref: [number, number][];
+  band?: Band | 'takeHome';
+  accent: string;
+  to: number;
+  from: number;
+  prefix?: string;
+  suffix?: string;
+  rollAt: number;
+  rollDuration: number;
+  label: string;
+  labelColor: string;
+}
+
+const ALL_DIRS: [number, number][] = [[1, -1], [-1, -1], [1, 1], [-1, 1], [1, 0], [-1, 0], [0, -1], [0, 1]];
+
+const preferredDirs = (c: MapCity, nyActive: boolean): [number, number][] => {
+  const first: [number, number][] =
+    c.id === 'new-york' ? [[1, -1], [1, 0], [0, -1]]
+    : c.id === 'philadelphia' ? (nyActive ? [[-1, 1], [-1, 0], [-1, -1]] : [[1, 1], [1, -1], [1, 0]])
+    : c.id === 'washington' ? [[-1, 1], [-1, 0], [-1, -1]]
+    : c.id === 'dallas' ? [[-1, -1], [-1, 0], [0, -1]]
+    : c.id === 'houston' ? [[1, 1], [1, 0], [1, -1]]
+    : c.id === 'miami' ? [[1, -1], [1, 0], [1, 1]]
+    : c.id === 'los-angeles' ? [[-1, -1], [-1, 0], [0, -1]]
+    : c.id === 'chicago' ? [[1, -1], [1, 0], [1, 1]]
+    : [[1, -1], [-1, -1]];
+  return [...first, ...ALL_DIRS.filter((d) => !first.some((f) => f[0] === d[0] && f[1] === d[1]))];
+};
+
+const grow = (r: ScreenRect, m: number): ScreenRect => ({x: r.x - m, y: r.y - m, w: r.w + 2 * m, h: r.h + 2 * m});
+
+const placeBoxes = (
+  specs: BoxSpec[], bounds: ScreenRect, obstacles: ScreenRect[], margin: number, gap: number,
+): Record<string, {x: number; y: number; score: number}> => {
+  const placed: Record<string, {x: number; y: number; score: number}> = {};
+  const candidates = (b: BoxSpec) => {
+    const out: {x: number; y: number; rank: number}[] = [];
+    for (const mult of [1, 1.8, 2.9]) {
+      const g = gap * mult;
+      b.pref.forEach(([sx, sy], rank) => {
+        const x = sx > 0 ? b.anchor[0] + g : sx < 0 ? b.anchor[0] - g - b.w : b.anchor[0] - b.w / 2;
+        const y = sy > 0 ? b.anchor[1] + g : sy < 0 ? b.anchor[1] - g - b.h : b.anchor[1] - b.h / 2;
+        out.push({x, y, rank: rank + (mult - 1) * 1.5});
+      });
+    }
+    return out;
+  };
+  const cost = (b: BoxSpec, x: number, y: number, rank: number): number => {
+    const r: ScreenRect = {x, y, w: b.w, h: b.h};
+    let c = rank * 260;
+    const end = leaderEnd(b.anchor, r);
+    c += Math.hypot(end[0] - b.anchor[0], end[1] - b.anchor[1]) * 0.35;
+    c += (r.w * r.h - rectOverlap(r, bounds)) * 60;
+    for (const o of obstacles) c += rectOverlap(r, o) * 80;
+    for (const other of specs) {
+      if (other.id === b.id) continue;
+      const q = placed[other.id];
+      if (!q) continue;
+      const qr: ScreenRect = {x: q.x, y: q.y, w: other.w, h: other.h};
+      c += rectOverlap(grow(r, margin / 2), grow(qr, margin / 2)) * 120;
+      const qe = leaderEnd(other.anchor, qr);
+      if (segmentsCross(b.anchor, end, other.anchor, qe)) c += 9000;
+      if (segmentHitsRect(b.anchor, end, qr)) c += 6000;
+      if (segmentHitsRect(other.anchor, qe, r)) c += 6000;
+    }
+    return c;
+  };
+  const place = (b: BoxSpec) => {
+    let best = {x: b.anchor[0] + gap, y: b.anchor[1] - gap - b.h, score: Infinity};
+    for (const cand of candidates(b)) {
+      const s = cost(b, cand.x, cand.y, cand.rank);
+      if (s < best.score - 1e-6) best = {x: cand.x, y: cand.y, score: s};
+    }
+    placed[b.id] = best;
+  };
+  specs.forEach(place);
+  for (let pass = 0; pass < 2; pass++) {
+    for (const b of specs) {
+      const prev = placed[b.id];
+      delete placed[b.id];
+      place(b);
+      if (placed[b.id].score > prev.score + 1e-6) placed[b.id] = prev;
+    }
+  }
+  return placed;
+};
+
+export interface MapCalloutsProps {
+  w: World;
+  t: number;
+  gv: GroundView;
+  columns: readonly ColumnGeom[];
+  arcs: readonly DeltaArcGeom[];
+  activeIndex: number;
+}
+
+export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs, activeIndex}) => {
+  const {p} = w;
+  if (activeIndex < 0) return null;
+  const activeCol = columns.find((c) => c.city.i === activeIndex);
+  if (!activeCol) return null;
+  const c = activeCol.city;
+
+  // On national pull-backs (halfway / finale) map-side callouts stay off so NE + TX pins never collide with text;
+  // the ladder carries all ten names and figures. (Step 6 gives DC its hero numeral treatment.)
+  const national = gv.zoom < 0.9;
+  if (national) return null;
+
+  const nextCityCueLeft = activeIndex < CITIES.length - 1 ? CITIES[activeIndex + 1].cue.left : Infinity;
+  const goneK = spring(t, nextCityCueLeft - 0.3, 0.45);
+  const liveOp = 1 - goneK;
+  if (liveOp < 0.02) return null;
+
+  const nyActive = c.id === 'new-york';
+  const pref = preferredDirs(c, nyActive);
+  const fromLeft = c.i > 0 ? CITIES[c.i - 1].left : 0;
+
+  const specs: BoxSpec[] = [];
+  const moneyIn = spring(t, c.cue.left - 0.05, 0.45);
+  if (moneyIn > 0.01 && activeCol.bands[3].k > 0.02) {
+    specs.push({
+      id: 'money', kind: 'money', city: c,
+      anchor: [activeCol.bandAnchor.left[0], activeCol.bandAnchor.left[1]],
+      w: w.px(290), h: w.px(122), at: c.cue.left, opacity: moneyIn * liveOp, pref,
+      accent: p.left, to: c.left, from: fromLeft, prefix: '$', rollAt: c.cue.amount - 0.2, rollDuration: 0.85,
+      label: 'left after tax', labelColor: p.leftText,
+    });
+  }
+
+  // Cost-band callouts: rent and daycare speak first, then hand the frame to money-left + delta (except the driver band).
+  const holdBand = (b: Band): boolean =>
+    (c.id === 'miami' && (b === 'rent' || b === 'daycare')) ||
+    (c.driverBand === b && (c.id === 'phoenix' || c.id === 'philadelphia' || c.id === 'new-york'));
+  const bandOutAt = (b: Band): number => (holdBand(b) ? Infinity : c.cue.left + 0.45);
+  const neededAt = c.id === 'houston' || c.id === 'chicago' || c.id === 'washington' ? c.cue.needed : Infinity;
+  const bandRows = c.id === 'philadelphia'
+    ? ([['daycare', 'Daycare', p.daycare, p.daycareText, c.cue.driver]] as const)
+    : ([
+      ['rent', 'Rent', p.rent, p.rentText, c.cue.rent],
+      ['daycare', 'Daycare', p.daycare, p.daycareText, c.cue.daycare],
+    ] as const);
+  for (const [b, word, color, textColor, at] of bandRows) {
+    const inK = spring(t, at - 0.05, 0.4);
+    const outAt = Math.min(bandOutAt(b), neededAt > 0 && Number.isFinite(neededAt) ? neededAt - 0.25 : Infinity);
+    const outK = spring(t, outAt, 0.4);
+    const op = inK * (1 - outK) * liveOp;
+    if (op > 0.01 && activeCol.bandAnchor[b][1] < activeCol.baseScreen[1] - 4) {
+      specs.push({
+        id: `band-${b}`, kind: 'band', city: c, band: b,
+        anchor: [activeCol.bandAnchor[b][0], activeCol.bandAnchor[b][1]],
+        w: w.px(235), h: w.px(110), at, opacity: op, pref,
+        accent: color, to: c[b], from: 0, prefix: '$', rollAt: at, rollDuration: 0.7,
+        label: word, labelColor: textColor,
+      });
+    }
+  }
+
+  // Column-top driver (LA, Houston, Chicago): take-home sits at the top of the violet-grey tax band.
+  const isTopDriver = c.id === 'los-angeles' || c.id === 'houston' || c.id === 'chicago';
+  if (isTopDriver) {
+    const at = c.cue.driver;
+    const inK = spring(t, at - 0.1, 0.45);
+    const outK = Number.isFinite(neededAt) ? spring(t, neededAt + 0.8, 0.5) : 0;
+    const op = inK * (1 - outK) * liveOp;
+    const [tx, ty] = gv.projectPlane(activeCol.px, activeCol.py, activeCol.takeHomeZ);
+    if (op > 0.01) {
+      specs.push({
+        id: 'band-takehome', kind: 'band', city: c, band: 'takeHome',
+        anchor: [tx, ty], w: w.px(290), h: w.px(110), at, opacity: op, pref,
+        accent: p.tax, to: Math.round(c.takeHome), from: 0, prefix: '$', rollAt: at, rollDuration: 0.8,
+        label: 'take-home pay', labelColor: p.taxText,
+      });
+    }
+  }
+
+  // Data-only delta callout: "$X less than <previous city>", anchored to the arc midpoint once the arc has drawn.
+  const arc = arcs.find((a) => a.city.id === c.id && a.current);
+  if (arc && c.prevName && c.delta > 0) {
+    const at = c.cue.amount + 0.55;
+    const inK = spring(t, at, 0.45) * (arc.drawK > 0.6 ? 1 : 0);
+    const outK = Number.isFinite(neededAt) ? spring(t, neededAt - 0.25, 0.4) : 0;
+    const op = inK * (1 - outK) * liveOp;
+    if (op > 0.01) {
+      const wide = c.prevName.length >= 11;
+      specs.push({
+        id: 'delta', kind: 'delta', city: c,
+        anchor: [arc.mid[0], arc.mid[1]],
+        w: w.px(wide ? 450 : 350), h: w.px(112), at, opacity: op, pref,
+        accent: p.ink2, to: c.delta, from: 0, prefix: '$', rollAt: at, rollDuration: 0.6,
+        label: `less than ${c.prevName}`, labelColor: p.ink,
+      });
+    }
+  }
+
+  // Verified shortfall callout on the spoken "39% / 46% / 71%" beat (data: needed_vs_median_x - 1).
+  if (Number.isFinite(neededAt)) {
+    const at = neededAt - 0.15;
+    const op = spring(t, at, 0.45) * liveOp;
+    if (op > 0.01) {
+      specs.push({
+        id: 'needed', kind: 'needed', city: c,
+        anchor: [activeCol.topScreen[0], activeCol.topScreen[1]],
+        w: w.px(390), h: w.px(116), at, opacity: op, pref,
+        accent: p.tax, to: c.neededPct, from: 0, suffix: '%', rollAt: at, rollDuration: 0.75,
+        label: c.id === 'houston' ? 'above typical income' : 'above median income', labelColor: p.ink,
+      });
+    }
+  }
+
+  if (!specs.length) return null;
+
+  const bounds: ScreenRect = {
+    x: CALLOUT_ZONE_LEFT,
+    y: w.px(200),
+    w: w.W - w.safe.right - CALLOUT_ZONE_LEFT,
+    h: w.px(750),
+  };
+  const obstacles: ScreenRect[] = [];
+  for (const col of columns) {
+    if (col.rect) obstacles.push(grow(col.rect, w.px(10)));
+  }
+  // Headline exclusion zone across the top of the map zone.
+  obstacles.push({x: CALLOUT_ZONE_LEFT - w.px(20), y: 0, w: w.W - CALLOUT_ZONE_LEFT + w.px(20), h: w.px(195)});
+
+  const placed = placeBoxes(specs, bounds, obstacles, w.px(16), w.px(44));
+  const figMoney = {fontSize: w.px(58)};
+  const figBand = {fontSize: w.px(46)};
+  const labelStyle = {fontSize: w.px(36), fontWeight: 700};
+
+  return (
+    <>
+      {/* leader lines under the matte callout plates */}
+      <svg data-qa-ignore="" width={w.W} height={w.H} style={{position: 'absolute', left: 0, top: 0, pointerEvents: 'none', overflow: 'visible'}}>
+        {specs.map((s) => {
+          const q = placed[s.id];
+          const end = leaderEnd(s.anchor, {x: q.x, y: q.y, w: s.w, h: s.h});
+          return (
+            <g key={`lead-${s.id}`} opacity={s.opacity * 0.85}>
+              <line x1={s.anchor[0]} y1={s.anchor[1]} x2={end[0]} y2={end[1]} stroke={rgba(mixHex(s.accent, p.ink, 0.35), 0.75)} strokeWidth={w.px(1.5)} />
+              <circle cx={s.anchor[0]} cy={s.anchor[1]} r={w.px(3.5)} fill={mixHex(s.accent, p.ink, 0.45)} />
+            </g>
+          );
+        })}
+      </svg>
+      {specs.map((s) => {
+        const q = placed[s.id];
+        const pad = w.px(14);
+        const numSize = s.kind === 'money' ? figMoney : figBand;
+        const numH = s.kind === 'money' ? w.px(62) : w.px(50);
+        return (
+          <div
+            key={s.id}
+            data-qa-safe={`callout-${s.id}`}
+            style={{
+              position: 'absolute', left: q.x, top: q.y, width: s.w, height: s.h,
+              background: rgba(p.deep, 0.86),
+              borderRadius: w.px(10),
+              borderLeft: `${w.px(3)}px solid ${rgba(s.accent, 0.9)}`,
+              opacity: s.opacity,
+              pointerEvents: 'none',
+              fontSize: w.px(36),
+            }}
+          >
+            <div style={{position: 'absolute', left: pad, top: w.px(10), height: numH, display: 'flex', alignItems: 'center'}}>
+              <KNumber
+                w={w}
+                from={s.from}
+                to={s.to}
+                at={s.rollAt}
+                duration={s.rollDuration}
+                prefix={s.prefix}
+                suffix={s.suffix}
+                size={numSize}
+                color={s.kind === 'money' ? p.leftText : s.kind === 'band' ? s.labelColor : p.ink}
+                layout="reserve"
+              />
+            </div>
+            <KLine
+              w={w}
+              left={pad}
+              top={s.h - w.px(26)}
+              at={s.at}
+              text={s.label}
+              size={labelStyle}
+              color={s.labelColor}
+              anchor="left"
+              maxWidth={s.w - pad * 2}
+            />
+          </div>
+        );
+      })}
+    </>
+  );
+};

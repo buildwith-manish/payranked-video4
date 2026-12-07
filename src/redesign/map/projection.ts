@@ -75,7 +75,7 @@ export const makeGroundView = (canvas: Canvas, projection: GeoProjection, gp: Gr
   const b = (bearing * Math.PI) / 180;
   const cosP = Math.cos(p), sinP = Math.sin(p);
   const cosB = Math.cos(b), sinB = Math.sin(b);
-  const D = Math.max(canvas.width, canvas.height) * 1.35;
+  const D = Math.max(canvas.width, canvas.height) * 1.8;
 
   const projectPlane = (px: number, py: number, z = 0): [number, number, number] => {
     const dx = (px - cx) * k;
@@ -137,11 +137,14 @@ export const makeGroundView = (canvas: Canvas, projection: GeoProjection, gp: Gr
 
 /**
  * ONE shared dollar scale across all ten cities at every frame: plane units of height per dollar of monthly gross.
- * Zoom compensation (`2^(-0.30 * zoom)`) is a single global scalar — every city reads it identically, so relative band
- * and column heights are exact everywhere, while regional close-ups fill ~30–60 % of frame height and national views
- * stay miniature.
+ * Zoom compensation (`2^(-0.45 * zoom)`) is a single global scalar — every city reads it identically, so relative band
+ * and column heights are exact everywhere. Net on-screen height grows gently with zoom (`~2^(0.55 * zoom)` before tilt),
+ * keeping #10 at ~24 % of 4K frame height and #1 at ~50 % (squeeze escalation) without any column leaving the frame.
  */
-export const unitsPerDollar = (zoom: number): number => 0.02 * 2 ** (-0.3 * Math.max(-0.5, zoom));
+export const unitsPerDollar = (zoom: number): number => 0.02 * 2 ** (-0.45 * Math.max(-0.5, zoom));
+
+/** Slab footprint half-width in plane units on the same shared scale. */
+export const slabHalfWidth = (zoom: number): number => 700 * unitsPerDollar(zoom);
 
 /** Escalation 0 (#10 Atlanta) → 1 (#1 Washington): tightens framing, cools the light, dims the green halo. */
 export const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));

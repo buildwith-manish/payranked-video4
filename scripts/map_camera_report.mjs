@@ -15,7 +15,10 @@ if (!existsSync('public/kit/map/regions/outline.json')) {
   console.error('map_camera_report: public/kit/map/regions/outline.json missing (run kit_fetch_data first)');
   process.exit(2);
 }
-const dir = mkdtempSync(path.join(tmpdir(), 'map-cam-'));
+// Inside node_modules/.cache so Node resolves external 'react' / 'remotion' from the repo's node_modules.
+const cacheRoot = path.join(process.cwd(), 'node_modules', '.cache');
+mkdirSync(cacheRoot, {recursive: true});
+const dir = mkdtempSync(path.join(cacheRoot, 'map-cam-'));
 const outfile = path.join(dir, 'path.mjs');
 try {
   // Kit gap M7: kit barrels import PascalCase .tsx files with lowercase specifiers (./thumbLab -> ThumbLab.tsx, etc.).

@@ -93,7 +93,7 @@ const raw: MapCity[] = CITY_SCENES.map((c, i) => {
       return start + fallbackLocal;
     }
   };
-  const neededPhrase = c.city === 'Chicago' ? '46%' : "You'd need to earn";
+  const neededPhrase = c.city === 'Houston' ? '39%' : c.city === 'Chicago' ? '46%' : c.city === 'Washington' ? '71%' : "You'd need to earn";
   return {
     i,
     id,
