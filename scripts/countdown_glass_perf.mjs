@@ -50,7 +50,7 @@ const serveUrl = await bundle({
 const bundleSeconds = (performance.now() - tBundle) / 1000;
 
 const comps = {};
-const fps = 60;
+let fps = 60;
 for (const tier of TIERS) {
   const inputProps = {countdownWorld: true, mapCountdown: false, countdownCore: 'liquid', countdownPerf: tier};
   const c = await selectComposition({serveUrl, id: 'PayRanked-Video4', inputProps, logLevel: 'error'});

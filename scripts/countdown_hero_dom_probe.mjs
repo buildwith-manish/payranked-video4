@@ -1,7 +1,10 @@
 #!/usr/bin/env node
-// Diagnostic (informational, CI only): opens the REAL PayRanked-Video4 bundle at the loss figure vs the settled hero figure
-// and dumps element boxes, text-node Range rects and computed paint styles for every descendant. Written to explain why a
-// figure can have a non-zero DOM box yet paint zero glyph pixels under software GL (runs 47833073234 / 47835562625).
+// On-canvas numeral box gate + diagnostic dump (CI only: needs Chromium). Opens the REAL PayRanked-Video4 bundle at the
+// loss figure, mid-roll hero and settled heroes (#10 / #5 / #1) and checks that every shown figure's glyph box is actually
+// ON the canvas with a sane line box, then dumps element rects, text-node Range rects and computed paint styles.
+// Why both this AND countdown_hero_ink_check.py: run 47839422708 showed React's unitless `lineHeight: 340.48` (= 340.48 x
+// 304px = 103,506px) can keep DOM boxes non-zero while laying glyphs out at y=52,653px; safe-area sees no in-frame ink for
+// off-canvas text, so safe-area reports 0 findings. This gate catches the box/line-height blowup; the pixel gate catches ink.
 //   node scripts/countdown_hero_dom_probe.mjs --out=out/countdown/hero-dom --json=out/countdown/checks/hero_dom.json
 import {mkdirSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
@@ -15,6 +18,7 @@ mkdirSync(path.dirname(JSON_OUT), {recursive: true});
 
 // Absolute film seconds: ATL loss (82.7), ATL mid-roll (89.8), ATL settled (90.9), HOU settled (156.6), DC settled (221.6).
 const TIMES = (arg('times', '82.7,89.8,90.9,156.6,221.6')).split(',').map(Number);
+const SETTLED_HERO_TIMES = new Set([90.9, 156.6, 221.6]);
 const inputProps = {countdownWorld: true, mapCountdown: false, countdownCore: arg('variant', 'liquid')};
 
 const serveUrl = await getBundle({entry: 'src/index.ts'});
@@ -24,31 +28,45 @@ const [comp] = await pickCompositions({serveUrl, comp: 'PayRanked-Video4', input
 await remotionBrowser.close({silent: true});
 const server = await serveDir(serveUrl);
 const browser = await launchPlaywright();
-const report = {comp: comp.id, variant: inputProps.countdownCore, frames: []};
+const report = {comp: comp.id, variant: inputProps.countdownCore, canvas: {width: comp.width, height: comp.height, fps: comp.fps}, frames: [], problems: []};
+const problems = report.problems;
 
 const dumpInPage = () => {
   const roots = ['hero-left', 'hero-caption', 'loss-figure', 'title'];
   const out = {};
   const r2 = (n) => Math.round(n * 100) / 100;
   const boxOf = (r) => ({x: r2(r.x), y: r2(r.y), w: r2(r.width), h: r2(r.height)});
+  const textRectsOf = (node) => [...node.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim()).flatMap((n) => {
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    return [...range.getClientRects()].map(boxOf);
+  });
   for (const name of roots) {
     const el = document.querySelector(`[data-safe="${name}"]`);
     if (!el) { out[name] = null; continue; }
+    let chainOpacity = 1;
+    for (let n = el; n && n.nodeType === 1; n = n.parentElement) chainOpacity *= Number(getComputedStyle(n).opacity);
+    const rootCs = getComputedStyle(el);
+    const fsPx = parseFloat(rootCs.fontSize) || 0;
+    const lhPx = parseFloat(rootCs.lineHeight) || 0;
+    const lit = el.querySelector('[data-lit-number]');
+    const numEl = lit ?? el.querySelector('[data-kit-role="number"]');
+    const baseEl = lit
+      ? (lit.matches('[data-kit-role="number"]') ? lit : lit.querySelector(':scope > span:not([aria-hidden]):not([data-qa-ignore]) [data-kit-role="number"]'))
+      : numEl;
+    const baseTextRects = baseEl ? [...baseEl.querySelectorAll('span'), baseEl].flatMap(textRectsOf) : [];
+    const inFrameTextRects = baseTextRects.filter((b) => b.w > 0 && b.h > 0 && b.y >= -2 && b.y + b.h <= innerHeight + 2 && b.x >= -2 && b.x + b.w <= innerWidth + 2);
     const walk = [el, ...el.querySelectorAll('*')].slice(0, 48).map((node) => {
       const cs = getComputedStyle(node);
       const ownText = [...node.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent ?? '').join('');
-      const textRects = [...node.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim()).flatMap((n) => {
-        const range = document.createRange();
-        range.selectNodeContents(n);
-        return [...range.getClientRects()].map(boxOf);
-      });
       return {
         tag: node.tagName.toLowerCase(),
         role: node.getAttribute('data-kit-role') ?? node.getAttribute('data-lit-number') ?? undefined,
         ariaHidden: node.getAttribute('aria-hidden') ?? undefined,
+        qaIgnore: node.hasAttribute('data-qa-ignore') || undefined,
         ownText: ownText.slice(0, 24),
         rect: boxOf(node.getBoundingClientRect()),
-        textRects: textRects.slice(0, 4),
+        textRects: textRectsOf(node).slice(0, 4),
         display: cs.display, position: cs.position, visibility: cs.visibility, opacity: cs.opacity,
         color: cs.color, fontSize: cs.fontSize, fontWeight: cs.fontWeight, lineHeight: cs.lineHeight, letterSpacing: cs.letterSpacing,
         overflow: cs.overflow, transform: cs.transform, filter: cs.filter,
@@ -58,9 +76,40 @@ const dumpInPage = () => {
         style: (node.getAttribute('style') ?? '').slice(0, 420),
       };
     });
-    out[name] = {rect: boxOf(el.getBoundingClientRect()), nodeCount: el.querySelectorAll('*').length, nodes: walk};
+    out[name] = {
+      rect: boxOf(el.getBoundingClientRect()),
+      chainOpacity: Math.round(chainOpacity * 1000) / 1000,
+      fontSizePx: r2(fsPx),
+      lineHeightPx: r2(lhPx),
+      lineHeightRatio: fsPx > 0 ? Math.round((lhPx / fsPx) * 1000) / 1000 : null,
+      numRect: numEl ? boxOf(numEl.getBoundingClientRect()) : null,
+      baseColor: baseEl ? getComputedStyle(baseEl).color : null,
+      baseTextRectCount: baseTextRects.length,
+      inFrameTextRectCount: inFrameTextRects.length,
+      nodeCount: el.querySelectorAll('*').length,
+      nodes: walk,
+    };
   }
   return out;
+};
+
+const checkFigure = (t, name, block) => {
+  if (!block || block.chainOpacity < 0.5) return null;
+  const where = `t=${t.toFixed(2)}s [data-safe="${name}"]`;
+  const b = block.numRect;
+  if (block.lineHeightRatio !== null && block.lineHeightRatio > 2) {
+    problems.push(`${where}: computed line-height ${block.lineHeightPx}px / font-size ${block.fontSizePx}px = ${block.lineHeightRatio}x (>2x; unitless React lineHeight?)`);
+  }
+  if (!b) { problems.push(`${where}: shown (opacity ${block.chainOpacity}) but no [data-lit-number] / number box`); return null; }
+  if (!(b.w > 40 && b.h > 20)) problems.push(`${where}: degenerate numeral box ${JSON.stringify(b)}`);
+  if (b.h > comp.height * 0.25 || b.w > comp.width * 0.6) problems.push(`${where}: numeral box too large ${JSON.stringify(b)} (>25% canvas height or >60% width)`);
+  if (b.x < -2 || b.y < -2 || b.x + b.w > comp.width + 2 || b.y + b.h > comp.height + 2) {
+    problems.push(`${where}: numeral box off-canvas ${JSON.stringify(b)} vs ${comp.width}x${comp.height}`);
+  }
+  if (block.baseTextRectCount > 0 && block.inFrameTextRectCount === 0) {
+    problems.push(`${where}: ${block.baseTextRectCount} base glyph text rects, 0 inside the viewport (color ${block.baseColor})`);
+  }
+  return b;
 };
 
 try {
@@ -75,22 +124,20 @@ try {
     report.frames.push({t, frame: frame / comp.fps, shot: path.basename(shot), dom});
     const hero = dom['hero-left'];
     const loss = dom['loss-figure'];
-    const summary = (b) => (b ? `rect=${JSON.stringify(b.rect)} nodes=${b.nodeCount}` : 'absent');
-    console.log(`t=${t.toFixed(2)}s (frame ${frame}) hero: ${summary(hero)} | loss: ${summary(loss)}`);
-    for (const [label, block] of [['hero', hero], ['loss', loss]]) {
-      if (!block) continue;
-      block.nodes.filter((n) => n.ownText.trim() || n.role).slice(0, 14).forEach((n, i) => {
-        console.log(`  [${label}#${i}] <${n.tag}${n.role ? ` role=${n.role}` : ''}${n.ariaHidden ? ' aria-hidden' : ''}> text=${JSON.stringify(n.ownText)} rect=${JSON.stringify(n.rect)} textRects=${JSON.stringify(n.textRects)} vis=${n.visibility} op=${n.opacity} color=${n.color} fill=${n.webkitTextFillColor} fs=${n.fontSize} lh=${n.lineHeight} ov=${n.overflow} mask=${n.maskImage === 'none' ? 'none' : 'grad'} tf=${n.transform}`);
-      });
-    }
-    if (hero) {
-      console.log(`  [hero style dump] ${hero.nodes.slice(0, 8).map((n) => `<${n.tag}> ${n.style}`).join('\n    ')}`);
-    }
+    if (SETTLED_HERO_TIMES.has(t) && !hero) problems.push(`t=${t.toFixed(2)}s: expected settled [data-safe="hero-left"], absent`);
+    const before = problems.length;
+    const hb = checkFigure(t, 'hero-left', hero);
+    const lb = checkFigure(t, 'loss-figure', loss);
+    const summary = (block, b) => (block ? `op=${block.chainOpacity} lh=${block.lineHeightRatio}x box=${b ? `${Math.round(b.x)},${Math.round(b.y)} ${Math.round(b.w)}x${Math.round(b.h)}` : 'none'} inkRects=${block.inFrameTextRectCount}/${block.baseTextRectCount} color=${block.baseColor}` : 'absent');
+    console.log(`t=${t.toFixed(2)}s (frame ${frame}) ${problems.length > before ? 'FAIL' : 'OK'} | hero: ${summary(hero, hb)} | loss: ${summary(loss, lb)}`);
   }
   await view.close();
 } finally {
   await browser.close();
   await server.close();
 }
+report.ok = problems.length === 0;
 writeFileSync(JSON_OUT, JSON.stringify(report, null, 1));
-console.log(`wrote ${JSON_OUT}`);
+for (const p of problems) console.error(`FAIL ${p}`);
+console.log(`hero box gate: ${problems.length ? `FAILED (${problems.length})` : 'PASS'} -> ${JSON_OUT}`);
+process.exit(problems.length ? 1 : 0);

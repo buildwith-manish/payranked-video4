@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Fail CI if a settled countdown hero money-left numeral is blank / unlit in a real rendered PNG.
 
-Run 47833073234 rendered captions and pills while every green hero numeral vanished (nested background-clip: text over
-MapNumber's inline-flex odometer drums in Chromium software GL). DOM presence checks cannot see that; pixels can.
+Runs 47833073234 / 47835562625 rendered captions and pills while every green hero numeral was absent; run 47839422708's
+DOM probe traced it to a unitless numeric `lineHeight` on the hero wrapper (glyph layers laid out at y=52,653 px, clipped
+by Backdrop) while DOM boxes stayed non-zero. Safe-area sees no in-frame ink for off-canvas text; pixels + the on-canvas
+box gate (`countdown_hero_dom_probe.mjs`) catch it.
 
     python3 scripts/countdown_hero_ink_check.py --plan=scripts/countdown_stills.phaseA.json \
         --png-root=out/countdown-stills/png --json=out/countdown/checks/hero_ink.json
@@ -15,9 +17,10 @@ import sys
 import numpy as np
 from PIL import Image
 
-# Design-px box (1920x1080) covering ONLY the hero numeral: above 'left a month, after tax' (y ~729) and the delta pill
-# (y ~787), right of the monolith (right ~404), left of the ranking rail (left 1356).
-HERO_BOX = (455, 520, 1300, 716)
+# Design-px box (1920x1080) covering ONLY the hero numeral: 304px @4K glyphs sit ~y 540..700 dpx; bottom 704 stays above
+# 'left a month, after tax' ascenders (caption box top ~708 dpx) and the delta pill (~787 dpx), right of the monolith
+# (right ~404) and left of the ranking rail (left 1356).
+HERO_BOX = (455, 520, 1300, 704)
 
 
 def main() -> int:

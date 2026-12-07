@@ -1,8 +1,10 @@
 // Key-lit rolling figure for the countdown world: kit odometer + directional blur via MapNumber (which fixes kit gap M9's
 // higher-drum carry width), wrapped in the redesign's lit body. Glyphs are ALWAYS painted in solid token hexes; key light,
 // far-side shade, soft specular and the landing sweep are alpha-masked copies (`maskImage` / `WebkitMaskImage`) over the
-// whole rendered MapNumber box — never `color: transparent` + nested `background-clip: text`, which Chromium's software
-// raster can drop over inline-flex odometer drums with overflow: hidden cells (caught in run 47833073234).
+// whole rendered MapNumber box — never `color: transparent` + nested `background-clip: text` over inline-flex odometer drums.
+// Decorative copies carry `data-qa-ignore` alongside `aria-hidden` so kit layout lint sees ONE number block, not 5 overlapping
+// sibling odometers (kit gap C9). Note: runs 47833073234 / 47835562625 blank heroes were traced in 47839422708 to a unitless
+// numeric `lineHeight` on CityStage's hero wrapper (loss figures painted under BOTH fill approaches); pixel + box gates keep both covered.
 import React from 'react';
 import type {CSSProperties} from 'react';
 import {MapNumber} from '../map/MapNumber';
@@ -48,23 +50,23 @@ export const LitRollNumber: React.FC<LitRollNumberProps> = ({w, value, from = 0,
       <span style={{visibility: 'hidden', display: 'inline-block', lineHeight: 1}}>
         <MapNumber to={value} from={from} at={at} duration={dur} prefix={prefix} suffix={suffix} size={size} motionBlur={false} style={{lineHeight: 1}} />
       </span>
-      <span aria-hidden style={{...layer, transform: `translate(${r3(ex.x * 1.9)}px, ${r3(ex.y * 1.9)}px)`}}>
+      <span aria-hidden data-qa-ignore="" style={{...layer, transform: `translate(${r3(ex.x * 1.9)}px, ${r3(ex.y * 1.9)}px)`}}>
         <MapNumber to={value} from={from} at={at} duration={dur} prefix={prefix} suffix={suffix} size={size} color={mixHex(color, w.p.deep, 0.62)} motionBlur={false} style={{lineHeight: 1}} />
       </span>
       <span style={layer}>
         <MapNumber to={value} from={from} at={at} duration={dur} prefix={prefix} suffix={suffix} size={size} color={mixHex(color, w.p.ink, 0.1)} motionBlur style={{lineHeight: 1}} />
       </span>
-      <span aria-hidden style={masked(keyMask)}>
+      <span aria-hidden data-qa-ignore="" style={masked(keyMask)}>
         <MapNumber to={value} from={from} at={at} duration={dur} prefix={prefix} suffix={suffix} size={size} color={w.p.ink} motionBlur={false} style={{lineHeight: 1}} />
       </span>
-      <span aria-hidden style={masked(shadeMask)}>
+      <span aria-hidden data-qa-ignore="" style={masked(shadeMask)}>
         <MapNumber to={value} from={from} at={at} duration={dur} prefix={prefix} suffix={suffix} size={size} color={mixHex(color, w.p.deep, 0.55)} motionBlur={false} style={{lineHeight: 1}} />
       </span>
-      <span aria-hidden style={masked(specMask)}>
+      <span aria-hidden data-qa-ignore="" style={masked(specMask)}>
         <MapNumber to={value} from={from} at={at} duration={dur} prefix={prefix} suffix={suffix} size={size} color={w.p.ink} motionBlur={false} style={{lineHeight: 1}} />
       </span>
       {s < 1 ? (
-        <span aria-hidden style={masked(sweepMask)}>
+        <span aria-hidden data-qa-ignore="" style={masked(sweepMask)}>
           <MapNumber to={value} from={from} at={at} duration={dur} prefix={prefix} suffix={suffix} size={size} color={w.p.ink} motionBlur={false} style={{lineHeight: 1}} />
         </span>
       ) : null}

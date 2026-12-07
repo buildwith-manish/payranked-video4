@@ -98,13 +98,13 @@ jobs:
           cat out/countdown/still-timing.txt 2>/dev/null || true
           exit $RC
 
-      - name: Hero vs loss DOM probe (diagnostic, informational)
+      - name: Hero vs loss on-canvas box gate + DOM dump (no off-canvas / blown line-box numerals)
         id: herodom
         if: ${{ always() && steps.stills.outcome == 'success' }}
         continue-on-error: true
         run: |
           set -o pipefail
-          node scripts/countdown_hero_dom_probe.mjs --out=out/countdown/hero-dom --json=out/countdown/checks/hero_dom.json 2>&1 | tee out/countdown/hero-dom.log | tail -45
+          node scripts/countdown_hero_dom_probe.mjs --out=out/countdown/hero-dom --json=out/countdown/checks/hero_dom.json 2>&1 | tee out/countdown/hero-dom.log | tail -20
 
       - name: Hero numeral pixel gate (no blank / unlit green hero in any variant)
         id: heroink
@@ -171,7 +171,7 @@ jobs:
             echo '| step | outcome |'
             echo '|---|---|'
             echo "| 4K stills | ${{ steps.stills.outcome }} |"
-            echo "| hero vs loss DOM probe (info) | ${{ steps.herodom.outcome }} |"
+            echo "| hero/loss on-canvas box gate | ${{ steps.herodom.outcome }} |"
             echo "| hero numeral pixel gate | ${{ steps.heroink.outcome }} |"
             echo "| 4K glass perf | ${{ steps.perf4k.outcome }} |"
             echo "| kit 1080p glass perf (info) | ${{ steps.perfkit.outcome }} |"
@@ -221,7 +221,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Fail if any look-dev step failed (check outcome, not continue-on-error conclusion)
-        if: ${{ always() && (steps.stills.outcome == 'failure' || steps.heroink.outcome == 'failure' || steps.perf4k.outcome == 'failure' || steps.domqa.outcome == 'failure') }}
+        if: ${{ always() && (steps.stills.outcome == 'failure' || steps.herodom.outcome == 'failure' || steps.heroink.outcome == 'failure' || steps.perf4k.outcome == 'failure' || steps.domqa.outcome == 'failure') }}
         run: |
-          echo "stills=${{ steps.stills.outcome }} heroink=${{ steps.heroink.outcome }} perf4k=${{ steps.perf4k.outcome }} perfkit(info)=${{ steps.perfkit.outcome }} domqa=${{ steps.domqa.outcome }}"
+          echo "stills=${{ steps.stills.outcome }} herodom=${{ steps.herodom.outcome }} heroink=${{ steps.heroink.outcome }} perf4k=${{ steps.perf4k.outcome }} perfkit(info)=${{ steps.perfkit.outcome }} domqa=${{ steps.domqa.outcome }}"
           exit 1

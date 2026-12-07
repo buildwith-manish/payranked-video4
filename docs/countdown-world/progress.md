@@ -102,6 +102,33 @@ _CI run log so far (auto `QA gate` / `Redesign` / `Finish checks` runs cancelled
   `card 523.6 ms` (`+48.9`), `liquid 557.4 ms` (`+82.8`) → gross `1.06×`, **net `1.69×`** (`>1.5×` warning on 3 kit hero
   cards at 1080p; NOT our 4K single-core budget, which `perf4k` measures). Auto runs `47835543789`, `47835543128`,
   `47835542991` cancelled. Stills fix round 2/3: diagnose from `hero_dom.json` before touching hero paint again.
+- Run [`47839422708`](https://github.com/buildwith-manish/payranked-video4/actions/runs/47839422708) (`f7a004f`): early gates +
+  28 / 28 stills (**median 4.33 s**) green; `herodom` **found the real blank-hero cause**:
+  `CityStage.tsx` set `lineHeight: lay.figure.heroSize * 1.12` (`340.48`) as a **number**, and React serialises `lineHeight`
+  **unitless** → computed `line-height: 103506px` (`340.48 × 304px`), outer hero box `h=103,505.92`, and every glyph copy
+  (including solid base `rgb(80,242,177)` and `$` / `,` inline spans) laid out at **`y=52,653.36`**, clipped by `Backdrop`.
+  Loss figures painted under both fill styles because their wrapper set no numeric `lineHeight`. Safe-area reported **0
+  findings** in both variants (off-canvas text has no in-frame ink for `inkBox`), contrast exited **0** in both variants
+  (only `transient` ~3.5:1 rows as 160px coral loss glyphs cross the moving coral bill at `216.92 s`), and `layout-lint`
+  exited **1** on two hard findings both caused by the same line box: `hero-zone` (`leaves the hero zone by 51319 px`) and
+  `strip-overlap` (`overlaps the footer strip by 544x34 px`). `layout-lint` also emitted warn-level (`strict:false`) budget
+  notices (`effects 4/2` at `90.9 s`, `textBlocks 9/6` at `148.65 s`) — multi-copy `MapNumber` lighting layers each carry
+  `data-kit-role="number"` (kit gap **C9**). `perf4k` crashed at startup on `const fps = 60; fps = c.fps`
+  (`TypeError: Assignment to constant variable`, `countdown_glass_perf.mjs:57`) — never previously reached.
+  **Viewed** DC `12.8 s`, ATL `13.25 s`, HOU `14.8 s`, opaque ATL `2.2 s`: ATL `13.25 s` core lands cleanly in rail row `#10`;
+  opaque core reads bright key-lit mint vs liquid's deeper refracting teal; DC bottom callout actually keeps ~42 dpx (84 px
+  @4K) clear of the rail border (left unchanged to avoid an orphan wrap); HOU `14.8 s` right-aligned `take-home line` sat
+  just above `70%` and the `50%` hairline ended ~8 dpx from `50%`.
+  **Fixes (stills round 2/3)**: (1) `` lineHeight: `${lay.figure.heroSize * 1.12}px` `` + a dependency-free `lineHeight` unit
+  guard in `redesign_check.mjs` (negative control caught `CityStage.tsx:273` before the fix; 5/5 unit cases pass); (2)
+  `herodom` promoted from info to a real gate (`lineHeight/fontSize ≤ 2`, box `≤25%` canvas height / `≤60%` width, box fully
+  inside `3840×2160`, base-copy text `Range` rects in-frame whenever ancestor opacity `≥0.5`) wired into the final `.outcome`
+  gate; (3) `data-qa-ignore=""` on all `aria-hidden` lighting/extrusion copies in `LitRollNumber` so lint counts ONE numeral
+  block and no decorative sibling overlaps (real glass effects are NOT hidden; budget notices remain reported); (4)
+  `let fps = 60` in `countdown_glass_perf.mjs`; (5) `HERO_BOX` bottom `716 → 704` dpx so caption ascenders (`≥708 dpx`) no
+  longer add `78` "lit" pixels (old blank ATL negative control now `mint=0, lit=0, maxG=20`); (6) `take-home line`
+  left-aligned inside the slab and the `50%` hairline stopped `80 dpx` before the slab's right edge (~26 dpx clear of `50%`).
+  Auto runs `47839424610` (`QA gate`) and `47839424083` (`Finish checks`) cancelled.
 
 _Final Phase A measured section (green run id, SHA, audio/camera/project/config exits, 4K perf table + decision, all 28 viewed
 stills + 4K crops, squint / remove-logo check, material recommendation and why, committed JPG paths) is filled only once the

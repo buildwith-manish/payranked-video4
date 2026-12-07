@@ -5,9 +5,11 @@
 //   1. every scene id in video.project.json is in src/redesign/registry.ts (OWNED) or on PLACEHOLDER, and no OWNED key is unknown
 //   2. scene ids are unique, every duration > 0, and the timeline has not drifted from the recorded total
 //   3. every scene's line ids exist in scripts/lines.csv, every csv line is used exactly once, and the voice clips fit the scene
+//   4. countdown-world CSS: lineHeight must be a unitless multiplier literal (<=4) or an explicit px/em string — never a bare
+//      px-valued number/expression (React serialises lineHeight unitless; run 47839422708 pushed hero glyphs to y=52,653 px)
 // The timeline numbers are a regression guard, not a target: the point is that a later edit cannot move them silently.
-import {readFileSync, writeFileSync} from 'node:fs';
-import {resolve} from 'node:path';
+import {readdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {join, resolve} from 'node:path';
 
 const root = resolve('.');
 // The film's canvas (src/canvas.ts). Never the kit's `long` preset: fps decides every frame number in the plan.
@@ -87,6 +89,24 @@ for (const s of scenes) {
   const need = (s.lines ?? []).reduce((a, id) => a + (clipSeconds.get(id) ?? 0), 0) + (voice?.onset ?? 0.1);
   if (!clipSeconds.size) break;
   if (need > s.duration + TOLERANCE) fail(`voice: scene "${s.id}" is ${s.duration.toFixed(2)} s but its lines need ${need.toFixed(2)} s`);
+}
+
+// 4. Countdown-world lineHeight units (dependency-free source guard; runs locally and in CI)
+const cwDir = resolve(root, 'src/redesign/countdown');
+const cwFiles = [...readdirSync(cwDir).filter((f) => /\.(ts|tsx)$/.test(f)).map((f) => join('src/redesign/countdown', f)), 'src/redesign/scenes/CountdownWorldScene.tsx'];
+for (const rel of cwFiles) {
+  const linesSrc = readFileSync(resolve(root, rel), 'utf8').split('\n');
+  linesSrc.forEach((raw, idx) => {
+    const code = raw.replace(/\/\/.*$/, '');
+    const m = /\blineHeight:\s*(`[^`]*`|'[^']*'|"[^"]*"|[^,}\n]+)/.exec(code);
+    if (!m) return;
+    const expr = m[1].trim();
+    if (/^\d+(\.\d+)?$/.test(expr)) {
+      if (Number(expr) > 4) fail(`${rel}:${idx + 1}: lineHeight: ${expr} is unitless in React (=${expr} x fontSize); use a px template string`);
+    } else if (!/^(`[^`]*(?:px|em|rem|%)`|'[^']*(?:px|em|rem|%)'|"[^"]*(?:px|em|rem|%)")$/.test(expr)) {
+      fail(`${rel}:${idx + 1}: lineHeight: ${expr} has no CSS unit; React emits numbers unitless — use a <=4 multiplier literal or \`\${...}px\``);
+    }
+  });
 }
 
 // Report
