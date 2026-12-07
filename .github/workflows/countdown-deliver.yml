@@ -239,33 +239,64 @@ jobs:
           token: ${{ secrets.KIT_TOKEN }}
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: npm }
-      - run: |
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.output_name }}-plan
+          path: out/plan
+      - name: Try matching plan + soundtrack from resume_from_run
+        if: ${{ inputs.resume_from_run != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.output_name }}-plan
+          path: out/resume-plan
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.resume_from_run }}
+        continue-on-error: true
+      - name: Try matching cw-audio from resume_from_run
+        if: ${{ inputs.resume_from_run != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: cw-audio
+          path: out/resume-audio
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.resume_from_run }}
+        continue-on-error: true
+      - name: Adopt exact-signature length-verified soundtrack (sha + props + fps + frame range)
+        if: ${{ inputs.resume_from_run != '' }}
+        id: adopt
+        run: node scripts/countdown_deliver_audio.mjs --plan out/plan/plan.json --resume-plan out/resume-plan/plan.json --resume-audio out/resume-audio --dir out/audio
+      - name: Install + ffmpeg
+        if: ${{ steps.adopt.outputs.have != 'true' }}
+        run: |
           npm ci
           if [ -f "$KIT/package-lock.json" ]; then npm ci --prefix "$KIT"; fi
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - uses: actions/cache@v4
+        if: ${{ steps.adopt.outputs.have != 'true' }}
         with:
           path: |
             ~/.cache/remotion
             ~/.cache/ms-playwright
             /tmp/chromium
           key: ${{ runner.os }}-kit-chromium-123.0.1-${{ hashFiles('package-lock.json') }}
-      - name: Render soundtrack once (same input props as video) + length check
-        env:
-          PROPS: ${{ needs.plan.outputs.props }}
+      - name: Build soundtrack from the composition's planVoiceover (mix_wav; no 30k-frame Chromium audio pass)
+        if: ${{ steps.adopt.outputs.have != 'true' }}
         run: |
           set -uo pipefail
           mkdir -p out/audio
-          FR=""; if [ -n "${{ inputs.frames }}" ]; then FR="--frames=${{ inputs.frames }}"; fi
           SECONDS=0
-          npx remotion render "$ENTRY" "$COMP" out/audio/audio.wav --codec=wav --concurrency=2 --props="$PROPS" --log=error $FR > audio.log 2>&1
+          node scripts/mix_wav.mjs --out out/audio/full.wav > mix.log 2>&1
           RC=$?; EL=$SECONDS
-          [ "$RC" -eq 0 ] || { echo "::error::audio render failed: $(tail -c 900 audio.log | tr '\n' ' ')"; exit "$RC"; }
+          [ "$RC" -eq 0 ] || { echo "::error::mix_wav failed: $(tail -c 900 mix.log | tr '\n' ' ')"; exit "$RC"; }
+          ELAPSED=$EL node scripts/countdown_deliver_audio.mjs --finalize --plan out/plan/plan.json --full out/audio/full.wav --dir out/audio --root-src src/Root.tsx
+      - name: Verify soundtrack length against plan
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/audio/audio.wav)
           E=$(python3 -c "print(round(${{ needs.plan.outputs.total }} / ${{ needs.plan.outputs.fps }}, 3))")
-          printf '{"audioSeconds": %s, "expectedSeconds": %s, "renderSeconds": %s}\n' "$D" "$E" "$EL" > out/audio/audio-report.json
-          cat out/audio/audio-report.json
           python3 -c "import sys; sys.exit(0 if abs(float('$D') - float('$E')) < 0.5 else 1)" || { echo 'ERROR: soundtrack length mismatch'; exit 1; }
+          python3 -c "import json, pathlib; p=pathlib.Path('out/audio'); m=json.loads((p/'render-meta.json').read_text()) if (p/'render-meta.json').exists() else {'reused': True}; (p/'audio-report.json').write_text(json.dumps({**m, 'audioSeconds': float('$D'), 'expectedSeconds': float('$E')}, indent=2) + '\n')"
+          cat out/audio/audio-report.json
       - uses: actions/upload-artifact@v4
         with:
           name: cw-audio

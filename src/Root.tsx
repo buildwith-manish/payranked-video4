@@ -37,6 +37,8 @@ const Video: React.FC = () => {
   return (
     <>
       <RedesignSequence frame={frame} theme={theme} scenes={episode.scenes} atmosphere={episode.atmosphere} finish={FINISH} {...SEQUENCE_OPTIONS} />
+      {/* VOICEOVER_ONLY_AUDIO: <VoiceOver> is the film's only audio source (`finish` above is visual-only), so CI/deliver
+          builds this exact planVoiceover signal via scripts/mix_wav.mjs instead of stepping 30,438 Chromium frames. */}
       {audio && !episode.draft ? <VoiceOver spec={audio.voiceover} clips={voice.clips} /> : null}
     </>
   );
