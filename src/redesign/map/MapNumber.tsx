@@ -60,7 +60,8 @@ const DigitColumn: React.FC<{
 };
 
 export interface MapNumberProps {
-  w: World;
+  /** Optional drop-in parity with KNumber; theme + canvas come from kit useTheme(). */
+  w?: World;
   to: number;
   at: number;
   duration: number;
