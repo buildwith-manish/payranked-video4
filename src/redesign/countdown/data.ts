@@ -25,9 +25,10 @@ const MONEY_EPS = 1e-6;
 /** Rounded fields in final_table.json (takehome_monthly, fica_annual) are whole dollars per month / year. */
 const ROUND_TOL_MONTH = 1.01;
 
-const fail = (msg: string): never => {
+// Function declaration (not an unannotated const arrow) so TS control-flow analysis treats `if (!d) fail(...)` as never-returning.
+function fail(msg: string): never {
   throw new Error(`countdown-world data: ${msg}`);
-};
+}
 
 const slug = (city: string): string => (city === 'Washington' ? 'washington' : city.toLowerCase().replace(/\s+/g, '-'));
 
