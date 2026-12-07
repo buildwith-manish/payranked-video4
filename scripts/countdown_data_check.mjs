@@ -69,6 +69,8 @@ try {
         "export {PEEL_SETTLE_S, peelPose, remainderHandoff, landingPulse, cameraPlanFor, cameraStateAt, cameraSpeedAt, forwardCameraRect, inverseCameraRect, objectBeatsFor, edgePassesFor, edgePassAt} from './src/redesign/countdown/choreo.ts';",
         "export {surfacePlan} from './src/redesign/countdown/materials.tsx';",
         "export {calloutsFor, deltaTagFor} from './src/redesign/countdown/copy.ts';",
+        "export {scaleStyle, weightOf} from './kit/src/kit/tokens/typeScale.ts';",
+        "export {measureText, metricsForTheme} from './kit/src/kit/text/metrics.ts';",
       ].join('\n'),
       resolveDir: process.cwd(),
       loader: 'ts',
@@ -126,6 +128,35 @@ try {
     if (!inside(rail, safe, w.px(2))) fail(`${c.scene}: rail panel leaves title-safe`);
     const row = m.railRowFor(lay, c.scene);
     if (row.bar.width > row.track.width + 1e-6 || row.bar.width < row.bar.height) fail(`${c.scene}: rail bar outside track`);
+
+    // In-slot direct captions (all in design px): HOU 'take-home line' bottom = tax.y - 28 dpx vs centred '70%'/'86%' and
+    // '50%' boxes; ruler hairlines stop >=6 dpx left of the measured '%' label advance (run 47845794025 HOU 14.8s touch).
+    const capSt = m.scaleStyle(theme, 'caption', {weight: 'medium', tabular: true});
+    const capFs = Number(capSt.fontSize);
+    const capLhD = (capFs * 1.1) / kDesign;
+    const capTrack = parseFloat(capSt.letterSpacing) || 0;
+    const capM = m.metricsForTheme(theme, m.weightOf(theme, 'medium'), 'body');
+    const advD = (s) => (m.measureText(s, capFs, capM, capTrack) + capFs * capTrack) / kDesign; // +1 trailing tracking (conservative)
+    const slabWD = lay.slab.width / kDesign;
+    const costShare = (c.rent + c.daycare) / c.incomeMonth;
+    const slotClear = {takeHomeToCostShare: null, takeHomeToHalfPay: null, halfPayLineToLabel: null, costShareLineToLabel: null};
+    if (q.needed !== null) {
+      const labelRight = slabWD - 12;
+      slotClear.halfPayLineToLabel = +((labelRight - advD('50%')) - (slabWD - 90)).toFixed(2);
+      slotClear.costShareLineToLabel = +((labelRight - advD(`${Math.round(costShare * 100)}%`)) - (slabWD - 92)).toFixed(2);
+      if (slotClear.halfPayLineToLabel < 6) fail(`${c.scene}: 50% hairline within ${slotClear.halfPayLineToLabel} dpx of '50%' (<6 dpx)`);
+      if (slotClear.costShareLineToLabel < 6) fail(`${c.scene}: cost-share hairline within ${slotClear.costShareLineToLabel} dpx of its % label (<6 dpx)`);
+      if (c.city === 'Houston') {
+        const thBottom = (rects.tax.y - w.px(28)) / kDesign;
+        const thTop = thBottom - capLhD;
+        const costTop = (lay.slab.top + lay.slab.height * costShare) / kDesign - capLhD / 2;
+        const halfBottom = (lay.slab.top + lay.slab.height * 0.5) / kDesign + (capLhD * 1.06) / 2;
+        slotClear.takeHomeToCostShare = +(costTop - thBottom).toFixed(2);
+        slotClear.takeHomeToHalfPay = +(thTop - halfBottom).toFixed(2);
+        if (slotClear.takeHomeToCostShare < 4) fail(`${c.scene}: 'take-home line' vs cost-share % vertical box gap ${slotClear.takeHomeToCostShare} dpx (<4 dpx)`);
+        if (slotClear.takeHomeToHalfPay < 4) fail(`${c.scene}: 'take-home line' vs 50% vertical box gap ${slotClear.takeHomeToHalfPay} dpx (<4 dpx)`);
+      }
+    }
 
     // 60 fps finite / rest checks + static schedule of object beats (ESTIMATE until Phase C pixel audit).
     const calloutAts = m.calloutsFor(c).map((x) => x.at);
@@ -235,6 +266,7 @@ try {
       handoffScreenContinuityMaxPx: +landedScreenErr.toFixed(9),
       handoffPeakScreenPxPerFrame4k: +handoffPeakScreen4k.toFixed(2),
       objectBeatQuietEstimate: maxGap,
+      slotCaptionClearanceDpx: slotClear,
     };
   });
 

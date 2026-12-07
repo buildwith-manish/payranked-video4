@@ -218,7 +218,7 @@ export const CityStage: React.FC<CityStageProps> = ({w, city, t, start}) => {
         {houstonNotch > 0 ? (
           <>
             <div aria-hidden style={{position: 'absolute', left: slab.x - w.px(10) * houstonNotch, top: rects.left.y - w.px(1), width: (slab.width + w.px(20)) * houstonNotch, height: w.px(2), borderRadius: w.px(1), background: rgba(p.taxText, 0.85)}} />
-            <div data-safe="takehome-tag" style={{position: 'absolute', left: slab.x + w.px(2), top: rects.tax.y - w.px(8), width: slab.width - w.px(16), textAlign: 'left', transform: 'translateY(-100%)', ...scaleStyle(w.theme, 'caption', {color: p.taxText, weight: 'medium'}), lineHeight: 1.1, opacity: houstonNotch}}>
+            <div data-safe="takehome-tag" style={{position: 'absolute', left: slab.x + w.px(2), top: rects.tax.y - w.px(28), width: slab.width - w.px(16), textAlign: 'left', transform: 'translateY(-100%)', ...scaleStyle(w.theme, 'caption', {color: p.taxText, weight: 'medium'}), lineHeight: 1.1, opacity: houstonNotch}}>
               take-home line
             </div>
           </>
@@ -228,11 +228,11 @@ export const CityStage: React.FC<CityStageProps> = ({w, city, t, start}) => {
         {city.cue.needed !== null && rulerK > 0 ? (
           <>
             <div aria-hidden style={{position: 'absolute', left: slab.x - w.px(26), top: slab.top, width: w.px(18 + 10 * halfPulse), height: Math.max(w.px(3), slab.height * costShare * rulerK), borderLeft: `${w.px(3)}px solid ${rgba(p.daycare, 0.85)}`, borderBottom: `${w.px(3)}px solid ${rgba(p.daycare, 0.85)}`}} />
-            <div aria-hidden style={{position: 'absolute', left: slab.x + w.px(10), top: slab.top + slab.height * costShare * rulerK, width: (slab.width - w.px(88)) * rulerK, height: w.px(1.5), background: rgba(p.daycare, 0.55 * poses.tax.progress)}} />
+            <div aria-hidden style={{position: 'absolute', left: slab.x + w.px(10), top: slab.top + slab.height * costShare * rulerK, width: (slab.width - w.px(102)) * rulerK, height: w.px(1.5), background: rgba(p.daycare, 0.55 * poses.tax.progress)}} />
             <div data-safe="cost-share-tag" style={{position: 'absolute', left: slab.x + slab.width - w.px(76), top: slab.top + slab.height * costShare * rulerK, width: w.px(64), textAlign: 'right', transform: 'translateY(-50%)', ...scaleStyle(w.theme, 'caption', {color: p.daycareText, weight: 'medium', tabular: true}), lineHeight: 1.1, opacity: rulerK * poses.tax.progress}}>
               {`${Math.round(costShare * 100)}%`}
             </div>
-            <div aria-hidden style={{position: 'absolute', left: slab.x - w.px(26) - w.px(6) * halfPulse, top: slab.top + slab.height * 0.5, width: slab.width - w.px(80) + w.px(26) + w.px(6) * halfPulse, height: w.px(1.5 + halfPulse), background: rgba(p.ink, (0.42 + 0.35 * halfPulse) * rulerK * poses.tax.progress)}} />
+            <div aria-hidden style={{position: 'absolute', left: slab.x - w.px(26) - w.px(6) * halfPulse, top: slab.top + slab.height * 0.5, width: slab.width - w.px(90) + w.px(26) + w.px(6) * halfPulse, height: w.px(1.5 + halfPulse), background: rgba(p.ink, (0.42 + 0.35 * halfPulse) * rulerK * poses.tax.progress)}} />
             <div data-safe="half-pay-tag" style={{position: 'absolute', left: slab.x + slab.width - w.px(76), top: slab.top + slab.height * 0.5, width: w.px(64), textAlign: 'right', transform: `translateY(-50%) scale(${r3(1 + 0.06 * halfPulse)})`, transformOrigin: '100% 50%', ...scaleStyle(w.theme, 'caption', {color: halfPulse > 0.2 ? p.ink : p.ink2, weight: 'medium', tabular: true}), lineHeight: 1.1, opacity: rulerK * poses.tax.progress}}>
               50%
             </div>
