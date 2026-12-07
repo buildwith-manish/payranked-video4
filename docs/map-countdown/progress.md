@@ -108,10 +108,10 @@ Branch: `main` only. Old countdown code stays in place; new work renders only wh
   7035.3 px/f @1080p at 141.80 s and 2796.5 at 173.70 s).
   Rendered stills **FAILED** on 5/15 frames (`countdown-8` 4.6/10.8 s, `countdown-2` 2.8/6.2/6.9 s) and motion render failed on
   late scenes with `RangeError: iosSpring: time must be finite` in `MapCallouts`: `spring(t, Infinity, …)` was called for
-  `goneK` on the last city and `outK` on held bands (Miami rent/daycare, NY/Phoenix/Philly driver band). DOM QA exited 2 on the
-  same thrown render error. `map-stills.yml` also masked `domqa`/`motion` failure (`continue-on-error` + step 18 only checked
+  `goneK` on the last city and `outK` on held bands (Miami rent/daycare, NY/Phoenix/Philly driver band). DOM QA exited 2 because 3 concurrent 4K Playwright instances starved the 4-vCPU runner
+  past the kit's 30 s `page.screenshot` timeout (reverted to sequential, ~15 min for 11–15 frames, as in Step 2). `map-stills.yml` also masked `domqa`/`motion` failure (`continue-on-error` + step 18 only checked
   `stills`) and skipped JPG conversion when one frame failed. Fixed all of these + `map_camera_report` >1 px/f sample floor
-  (now `>1e-4` and records exact `peakT`, used by `map_motion_peaks`). Pass 2 pending.
+  (now `>1e-4` and records exact `peakT`, used by `map_motion_peaks`). Pass 2 (`2e539b8`) cancelled before step 14 to revert parallel DOM QA; pass 3 running.
 
 ## Exact next step
 Watch the Step 3 `map-stills` dispatch (`plan=scripts/map_stills.step3.json`, `checks=true`, `motion=true` — 15 stills across
