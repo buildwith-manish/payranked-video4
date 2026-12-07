@@ -75,9 +75,9 @@ _CI run log so far (auto `QA gate` / `Redesign` / `Finish checks` runs cancelled
   gate). All **14 `liquid` 4K stills** rendered in **3.0–5.5 s each** (canvas `3840×2160 @60`, `30439` comp frames from float
   `Math.ceil` vs `30438` timeline), then `countdown_stills.mjs` hit `ENOENT` writing `qa-times/liquid.json` (missing `mkdir`),
   so `opaque`, `report.json`, 4K perf and DOM QA did not run; `kit-perf` needed `--entry kit/src/kit/demo/entry.tsx`.
-  **Viewed all 14 `liquid` JPGs + a 1:1 crop** and found: (1) **every settled hero `$X,XXX` numeral was invisible** (nested
-  `color:transparent` + `background-clip:text` over `MapNumber`'s flex/`overflow:hidden` drums in software GL → kit gap **C8**;
-  replaced with solid-glyph copies + `maskImage` lighting and added `countdown_hero_ink_check.py` pixel gate); (2) DC's top
+  **Viewed all 14 `liquid` JPGs + a 1:1 crop** and found: (1) **every settled hero `$X,XXX` numeral was invisible** (initially
+  attributed to nested `background-clip:text` over odometer drums → hardened in **C8** to solid-glyph copies + `maskImage`
+  lighting and added `countdown_hero_ink_check.py`; see `47835562625` below for the corrected diagnosis); (2) DC's top
   rent bill at `1.9 s` flew up into `#1 Washington, DC` (upward peel capped to `≤80 dpx`, more rightward + 60 fps
   header-clearance gate); (3) un-peeled parts looked like 4 separate buttons (flush internal corners + zero cast shadow at
   rest, easing in on unseat); (4) upper-slot `historyBars` read as stray dashes (moved low behind the core/pool only) and the
@@ -86,6 +86,22 @@ _CI run log so far (auto `QA gate` / `Redesign` / `Finish checks` runs cancelled
   captions); (7) still plan moved mid-peel frames onto the spring (`2.2 / 2.25 / 2.72 s`), DC full month to `1.6 s`, and ATL
   landed to `13.25 s` (after `13.202 s` landing, before `countdown-9`'s `13.30 s` cross-fade). Stills fix round 1/3. Auto runs
   `47833056493`, `47833056247` cancelled.
+- Run [`47835562625`](https://github.com/buildwith-manish/payranked-video4/actions/runs/47835562625) (`2ecefb3`): `tsc`,
+  static/data/audio/camera/project/config gates and the new 60 fps peel-vs-header check **PASS**; all **28 / 28 4K stills**
+  rendered cleanly (median **6.16 s**). **`heroink` FAILED 14 / 14** (`mint=0, lit=78` — the `78` lit pixels are the top edge
+  of `left a month, after tax` at the bottom of the probe box). Viewed ATL `10.4 s` full + 1:1 crop, ATL `2.2 s` and HOU
+  `7.4 s`: `#6 Los Angeles` now fits without ellipsis, ATL `2.2 s` `−$1,813` loss figure paints cleanly through the same
+  `LitRollNumber` solid + `maskImage` path, HOU `take-home line` + low history echoes read as intended, and HOU `7.4 s` no
+  longer shows a stray dash. Because DC `3.1 s` loss digits in `47833073234` also painted (`max RGB [255,253,255]`) under the
+  old `background-clip:text` code, **C8 was hardening, not the confirmed hero root cause**: something specific to the hero
+  path still yields zero glyph pixels (hero box max `RGB [6,20,53]` on the 960 px JPG). Added informational CI step
+  `scripts/countdown_hero_dom_probe.mjs` (`herodom`, dumps element + text-`Range` rects and computed paint styles on loss
+  `82.7 s`, mid-roll `89.8 s`, settled ATL `90.9 s` / HOU `156.6 s` / DC `221.6 s`) right after `stills`, and unblocked
+  `perf4k` + `domqa` once `stills` succeeds (final gate still checks `.outcome`, so a `heroink` failure still fails the run).
+  Kit 1080p reference (`perfkit`, informational, now finds `--entry kit/src/kit/demo/entry.tsx`): `none 474.7 ms`,
+  `card 523.6 ms` (`+48.9`), `liquid 557.4 ms` (`+82.8`) → gross `1.06×`, **net `1.69×`** (`>1.5×` warning on 3 kit hero
+  cards at 1080p; NOT our 4K single-core budget, which `perf4k` measures). Auto runs `47835543789`, `47835543128`,
+  `47835542991` cancelled. Stills fix round 2/3: diagnose from `hero_dom.json` before touching hero paint again.
 
 _Final Phase A measured section (green run id, SHA, audio/camera/project/config exits, 4K perf table + decision, all 28 viewed
 stills + 4K crops, squint / remove-logo check, material recommendation and why, committed JPG paths) is filled only once the
@@ -94,7 +110,7 @@ look-dev run reaches stills/perf/DOM QA. Nothing unmeasured is claimed here._
 Local dependency-free checks run before push (sandbox has no `node_modules` / `tsc` / Chromium / ffmpeg — no local install):
 - `node scripts/redesign_check.mjs` — **PASS** (41 scenes owned, `527.300 s` sum, `507.300 s` / `30,438` frames timeline).
 - `node scripts/camera_budget.mjs` — **PASS** (32 scene files scanned, 0 over one camera move).
-- `node --check` on `countdown_data_check.mjs`, `countdown_stills.mjs`, `countdown_glass_perf.mjs` — **PASS**; workflow YAML parses.
+- `node --check` on `countdown_data_check.mjs`, `countdown_stills.mjs`, `countdown_glass_perf.mjs`, `countdown_hero_dom_probe.mjs` — **PASS**; workflow YAML parses.
 - Raw hex / raw px scan of `src/redesign/countdown/**` + `CountdownWorldScene.tsx` — **0** raw hex colours; sizes via `w.px` / scale.
 - Python arithmetic mirror of `data.ts` + `edgePassesFor` across all 10 ranks — **0** ordering/handoff problems; 8 in-scene
   handoffs land ≤ `duration − 0.15 s`, #8 Miami and #2 NY defer to the next scene; schedule quiet-gap **estimate** ~0.55–1.18 s
