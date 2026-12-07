@@ -3,8 +3,8 @@
 // Numbers: data/budget_bar.json. Phrase times are ESTIMATED (src/redesign/voice.ts).
 import React from 'react';
 import budget from '../../../data/budget_bar.json';
-import {Backdrop, HeroNumber, fitFontSize, rollingText} from '../pieces';
-import {SlabStage, dofBlur, fitToRegion, layoutRow, lerpCam, makeProject, type BoxSpec, type Cam, type V3} from '../pieces3d';
+import {Backdrop, HeroNumber, fitFontSize} from '../pieces';
+import {SlabStage, dofBlur, fitToRegion, layoutRow, makeProject, type BoxSpec, type Cam, type V3} from '../pieces3d';
 import {makeWorld, mixHex, rgba, spring} from '../tokens';
 import {said} from '../voice';
 import type {RedesignScene} from '../scene';
@@ -40,15 +40,15 @@ export const Budget: RedesignScene = ({t, start, theme, layout}) => {
   const corners: V3[] = [];
   for (const x of xs) for (const px of [x.x0, x.x1]) for (const py of [0, DEPTH]) for (const pz of [0, THICK]) corners.push([px, py, pz]);
 
-  // camera: wide and drifting, then it moves in toward the sliver when the money left is said
-  const wideA: Cam = {pos: [26, -78, 40], aim: [48, 10, 0], fov: 34};
-  const wideB: Cam = {pos: [38, -72, 38], aim: [54, 10, 0], fov: 34};
-  const close: Cam = {pos: [72, -44, 34], aim: [78, 10, 8], fov: 34};
-  const drift = spring(local, 0, 5);
-  const toClose = spring(local, tLeft - 0.3, 1.5);
-  const cam = lerpCam(lerpCam(wideA, wideB, drift), close, toClose);
+  // camera: one slow orbit around the middle of the row, from -18 to +18 degrees over the whole scene.
+  // The row is re-fitted every frame, so no block can leave the frame while the camera turns.
+  const progress = Math.min(1, Math.max(0, local / 16.6));
+  const eased = 0.5 * progress + 0.5 * progress * progress * (3 - 2 * progress);
+  const angle = ((-18 + 36 * eased) * Math.PI) / 180;
+  const aim: V3 = [51, 12, 0];
+  const cam: Cam = {pos: [aim[0] + 88 * Math.sin(angle), aim[1] - 88 * Math.cos(angle), 40], aim, fov: 34};
   const region = {x: w.safe.left, y: H * 0.42, w: w.safe.width, h: H * 0.26};
-  const fit = fitToRegion(makeProject(wideA, W, H), corners, region);
+  const fit = fitToRegion(makeProject(cam, W, H), corners, region);
   const P = makeProject(cam, W, H, fit);
   const focus = Math.hypot(cam.aim[0] - cam.pos[0], cam.aim[1] - cam.pos[1], cam.aim[2] - cam.pos[2]);
   const specs = [
@@ -57,14 +57,13 @@ export const Budget: RedesignScene = ({t, start, theme, layout}) => {
     {id: 'left', k: kLeft, color: p.left, i: 2},
   ];
   const boxes: BoxSpec[] = specs.map((s) => {
-    const b: BoxSpec = {id: s.id, x0: xs[s.i].x0, x1: xs[s.i].x1, y0: 0, y1: DEPTH, h: Math.max(0.05, THICK * s.k), color: mixHex(p.neutral, s.color, Math.min(1, s.k)), opacity: Math.min(1, s.k * 3)};
+    const b: BoxSpec = {id: s.id, x0: xs[s.i].x0, x1: xs[s.i].x1, y0: 0, y1: DEPTH, h: THICK, color: mixHex(p.neutral, s.color, Math.min(1, s.k)), opacity: 0.3 + 0.7 * Math.min(1, s.k)};
     return {...b, blur: dofBlur(cam, b, focus, (2.4 * H) / 1080)};
   });
 
   // typography
   const title = spring(local, 0.25, 0.6);
   const twice = spring(local, tTwice, 0.6) * (1 - spring(local, tNum - 0.5, 0.5));
-  const num = rollingText(local, {from: 0, to: left, start: tNum, duration: 0.7, prefix: '$'});
   const heroFs = fitFontSize(w, usd(left), 0.3);
   const heroIn = spring(local, tNum - 0.1, 0.6);
   const centred: React.CSSProperties = {position: 'absolute', left: W / 2, whiteSpace: 'nowrap', textAlign: 'center'};
@@ -75,10 +74,12 @@ export const Budget: RedesignScene = ({t, start, theme, layout}) => {
   const before = [{at: tFood, s: 'Before food.'}, {at: tGas, s: 'Before gas.'}, {at: tIns, s: 'Before health insurance.'}];
   const slabName = 96 * k;
   const slabAmount = (w.ts.figure as {fontSize: number}).fontSize * 1.08;
-  const labelFade = Math.max(0, 1 - toClose * 2.2);
+  // leave before the next scene dissolves in (17.1 s scene, 0.5 s transition)
+  const exit = Math.min(1, Math.max(0, (16.6 - local) / 0.15));
 
   return (
     <Backdrop w={w}>
+      <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, opacity: exit}}>
       <SlabStage w={w} cam={cam} fit={fit} boxes={boxes} floor={{x0: -3000, x1: 3000, y0: -30, y1: 4000}} pool={[45, DEPTH * 0.5, 0]} unitPx={k * 2} />
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{position: 'absolute', left: 0, top: 0}}>
         <path d={leader} fill="none" stroke={rgba(p.leftText, 0.9)} strokeWidth={9 * k} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - lead} />
@@ -92,14 +93,14 @@ export const Budget: RedesignScene = ({t, start, theme, layout}) => {
         <span style={{...w.ts.hero(1.1), color: p.daycareText}}>2×</span>
         <span style={{...w.ts.headline, color: p.ink2, marginLeft: 40 * k}}>the rent</span>
       </div>
-      <div data-safe="hero-316" style={{...centred, top: H * 0.29, transform: `translate(-50%, -50%) scale(${0.92 + 0.08 * Math.min(1.04, num.k)})`, opacity: heroIn}}>
-        <HeroNumber w={w} text={num.text} reserve={usd(left)} fontSize={heroFs} tint="left" sweep={num.sweep} />
+      <div data-safe="hero-316" style={{...centred, top: H * 0.29, transform: `translate(-50%, -50%) scale(${0.92 + 0.08 * heroIn})`, opacity: heroIn}}>
+        <HeroNumber w={w} text={usd(left)} reserve={usd(left)} fontSize={heroFs} tint="left" />
       </div>
 
       {specs.slice(0, 2).map((s) => {
         const front = P([(xs[s.i].x0 + xs[s.i].x1) / 2, 0, 0]);
         return (
-          <div key={s.id} data-safe={`label-${s.id}`} style={{position: 'absolute', left: front.x, top: front.y + 36 * k, transform: `translate(-50%, ${(1 - s.k) * 30 * k}px)`, opacity: s.k * labelFade, textAlign: 'center', whiteSpace: 'nowrap'}}>
+          <div key={s.id} data-safe={`label-${s.id}`} style={{position: 'absolute', left: front.x, top: front.y + 36 * k, transform: `translate(-50%, ${(1 - s.k) * 30 * k}px)`, opacity: s.k, textAlign: 'center', whiteSpace: 'nowrap'}}>
             <div style={{...w.ts.label, fontSize: slabName, lineHeight: 1.1, color: p.ink2}}>{s.id === 'rent' ? 'Rent' : 'Daycare'}</div>
             <div style={{...w.ts.figure, fontSize: slabAmount, lineHeight: 1.05}}>{usd(s.id === 'rent' ? rent : daycare)}</div>
           </div>
@@ -111,6 +112,7 @@ export const Budget: RedesignScene = ({t, start, theme, layout}) => {
           const kk = spring(local, b.at, 0.5);
           return <div key={b.s} style={{...w.ts.after, lineHeight: 1.1, whiteSpace: 'nowrap', opacity: kk, transform: `translateY(${(1 - kk) * 36 * k}px)`}}>{b.s}</div>;
         })}
+      </div>
       </div>
     </Backdrop>
   );
