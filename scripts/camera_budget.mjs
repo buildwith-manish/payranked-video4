@@ -13,7 +13,7 @@ const files = [...readdirSync(resolve(dir, 'scenes')).filter((f) => f.endsWith('
 // Ways of moving the viewer. The 3D camera is ONE family however it is expressed (a stage component, the shared act view, or
 // a camera built from springs); a 2D push is another. A scene may use one family, not both.
 const SOURCES = [
-  {name: '3d-camera', family: '3d', re: /SlabStage|CountdownStage|CountdownWorld|actView\(|const cam\s*=/g, move: true},
+  {name: '3d-camera', family: '3d', re: /SlabStage|CountdownStage|CountdownWorld|actView\(|data-camera-move|const cam\b[^=\n]*=/g, move: true},
   {name: 'drift', family: 'push', re: /driftStyle\(/g, move: true},
   {name: 'breathe', family: 'push', re: /\bbreathe\(/g, move: true},
   {name: 'push', family: 'push', re: /pushStyle\(/g, move: true},

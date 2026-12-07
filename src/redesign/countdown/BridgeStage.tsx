@@ -442,13 +442,13 @@ export const BridgeStage: React.FC<BridgeStageProps> = ({w, lay, id, bridge, t, 
                   boxShadow: `inset 0 0 0 ${px(1.5)} ${rgba(p.taxText, 0.7)}, 0 ${px(8)}px ${px(18)}px ${rgba(p.deep, 0.4)}`,
                 }}
               />
-              <div data-safe="tax-fica-tag" style={{position: 'absolute', left: bx + px(8), top: baseY - ficaH * 0.5, transform: 'translateY(-50%)', ...slotCap, fontSize: px(26), color: p.ink, lineHeight: 1.15, opacity: inK}}>
+              <div data-safe="tax-fica-tag" style={{position: 'absolute', left: bx + px(8), top: baseY - ficaH * 0.5, transform: 'translateY(-50%)', ...slotCap, fontSize: px(28), color: p.ink, lineHeight: 1.15, opacity: inK}}>
                 {`FICA ${usd(n.ficaAnnual)}/yr`}
               </div>
-              <div data-safe="tax-fed-tag" style={{position: 'absolute', left: slab.x, top: baseY - (ficaH + fedH) - px(24) - refundK * px(10), width: slab.width, textAlign: 'center', ...slotCap, fontSize: px(25), color: p.taxText, lineHeight: 1.15, opacity: inK}}>
+              <div data-safe="tax-fed-tag" style={{position: 'absolute', left: slab.x, top: baseY - (ficaH + fedH) - px(24) - refundK * px(10), width: slab.width, textAlign: 'center', ...slotCap, fontSize: px(28), color: p.taxText, lineHeight: 1.15, opacity: inK}}>
                 {refundK > 0.4 ? 'credit back' : `fed −${usd(-n.fedAnnual)}/yr`}
               </div>
-              <div data-safe="tax-net-tag" style={{position: 'absolute', left: slab.x - px(8), top: slab.bottom - px(34), width: slab.width + px(16), textAlign: 'center', ...slotCap, fontSize: px(25), color: p.ink2, lineHeight: 1.15, opacity: inK, whiteSpace: 'nowrap'}}>
+              <div data-safe="tax-net-tag" style={{position: 'absolute', left: slab.x - px(8), top: slab.bottom - px(34), width: slab.width + px(16), textAlign: 'center', ...slotCap, fontSize: px(28), color: p.ink2, lineHeight: 1.15, opacity: inK, whiteSpace: 'nowrap'}}>
                 {`#5 net tax ${usd(n.netTaxMonth)}/mo`}
               </div>
             </>
@@ -464,11 +464,11 @@ export const BridgeStage: React.FC<BridgeStageProps> = ({w, lay, id, bridge, t, 
           return (
             <>
               <div aria-hidden style={{position: 'absolute', left: bx, top: topY, width: bw * enterK, height: px(22), borderRadius: px(11), background: `linear-gradient(${w.lit}deg, ${mixHex(p.left, p.ink, 0.3)}, ${p.left} 60%, ${mixHex(p.left, p.deep, 0.35)})`}} />
-              <div data-safe="anchor-most" style={{position: 'absolute', left: bx, top: topY - px(20), ...slotCap, fontSize: px(24), color: p.leftText, lineHeight: 1.1, opacity: enterK, whiteSpace: 'nowrap'}}>
+              <div data-safe="anchor-most" style={{position: 'absolute', left: bx, top: topY - px(20), ...slotCap, fontSize: px(28), color: p.leftText, lineHeight: 1.1, opacity: enterK, whiteSpace: 'nowrap'}}>
                 {`#10 ${usd(WORLD_ANCHORS.atlanta.left)}`}
               </div>
               <div aria-hidden style={{position: 'absolute', left: bx, top: botY, width: bw, height: px(22), borderRadius: px(11), background: rgba(p.left, 0.08 + 0.06 * k1), boxShadow: `inset 0 0 0 ${px(1.5)} ${rgba(p.leftText, 0.25 + 0.4 * k1)}`}} />
-              <div data-safe="anchor-least" style={{position: 'absolute', left: bx, top: botY - px(20), ...slotCap, fontSize: px(24), color: p.ink2, lineHeight: 1.1, opacity: enterK, whiteSpace: 'nowrap'}}>
+              <div data-safe="anchor-least" style={{position: 'absolute', left: bx, top: botY - px(20), ...slotCap, fontSize: px(28), color: p.ink2, lineHeight: 1.1, opacity: enterK, whiteSpace: 'nowrap'}}>
                 #1 · next
               </div>
             </>
