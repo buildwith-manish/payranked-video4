@@ -1,0 +1,120 @@
+{
+  "canvas": {
+    "width": 3840,
+    "height": 2160,
+    "fps": 60,
+    "scale": 1
+  },
+  "note": "Median wall ms per renderStill at full 4K on this CI runner (software GL), rotated order after warm-up; includes PNG/JPEG encode + write, same for every tier.",
+  "bundleSeconds": 2.89,
+  "reps": 3,
+  "samples": [
+    {
+      "id": "countdown-10",
+      "local": 10.4,
+      "abs": 90.9,
+      "frame": 5454
+    },
+    {
+      "id": "countdown-5",
+      "local": 10.2,
+      "abs": 156.6,
+      "frame": 9396
+    },
+    {
+      "id": "countdown-1",
+      "local": 7.4,
+      "abs": 221.6,
+      "frame": 13296
+    }
+  ],
+  "medianMs": {
+    "none": 3153.6,
+    "card": 3521.8,
+    "pill": 4234.4,
+    "liquid": 4271
+  },
+  "netMs": {
+    "card": 368.2,
+    "pill": 1080.8,
+    "liquid": 1117.4
+  },
+  "ratio": {
+    "grossLiquidOverCard": 1.213,
+    "netLiquidOverCard": 3.035,
+    "grossPillOverCard": 1.202
+  },
+  "target": 1.5,
+  "triggers": {
+    "grossOverTarget": false,
+    "netOverTarget": true
+  },
+  "rule": "if liquid > 1.5x card (gross or net-of-none) -> use card / lit-opaque core",
+  "decision": "USE_CARD_OR_OPAQUE",
+  "perSampleMedianMs": {
+    "countdown-10@10.4": {
+      "none": 1828,
+      "card": 3522,
+      "pill": 4228,
+      "liquid": 4271
+    },
+    "countdown-5@10.2": {
+      "none": 4331,
+      "card": 4245,
+      "pill": 4250,
+      "liquid": 3622
+    },
+    "countdown-1@7.4": {
+      "none": 3186,
+      "card": 2985,
+      "pill": 4234,
+      "liquid": 4482
+    }
+  },
+  "rawMs": {
+    "none": [
+      1836,
+      4331,
+      3186,
+      1578,
+      4378,
+      3154,
+      1828,
+      3098,
+      3743
+    ],
+    "card": [
+      3513,
+      2888,
+      2778,
+      5084,
+      4245,
+      4191,
+      3522,
+      4822,
+      2985
+    ],
+    "pill": [
+      3725,
+      4893,
+      4234,
+      5027,
+      4250,
+      5106,
+      4228,
+      2782,
+      4194
+    ],
+    "liquid": [
+      4984,
+      3622,
+      4159,
+      3498,
+      3490,
+      4976,
+      4271,
+      4893,
+      4482
+    ]
+  }
+}

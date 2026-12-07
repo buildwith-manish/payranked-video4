@@ -1,0 +1,734 @@
+{
+  "ok": true,
+  "canvas": {
+    "fps": 60,
+    "width": 3840,
+    "height": 2160
+  },
+  "note": "objectBeatQuietEstimate is a static schedule ESTIMATE; Phase C rendered motion audit (grade-on AND finish-off) is authoritative",
+  "surfaceRows": [
+    {
+      "core": "liquid",
+      "perf": "default",
+      "rail": "card",
+      "pill": "pill",
+      "liquidCount": 1
+    },
+    {
+      "core": "matte",
+      "perf": "none",
+      "rail": "matte",
+      "pill": "matte",
+      "liquidCount": 0
+    },
+    {
+      "core": "card",
+      "perf": "card",
+      "rail": "card",
+      "pill": "matte",
+      "liquidCount": 0
+    },
+    {
+      "core": "card",
+      "perf": "pill",
+      "rail": "card",
+      "pill": "pill",
+      "liquidCount": 0
+    },
+    {
+      "core": "liquid",
+      "perf": "liquid",
+      "rail": "card",
+      "pill": "pill",
+      "liquidCount": 1
+    },
+    {
+      "core": "opaque",
+      "perf": "default",
+      "rail": "card",
+      "pill": "pill",
+      "liquidCount": 0
+    },
+    {
+      "core": "matte",
+      "perf": "none",
+      "rail": "matte",
+      "pill": "matte",
+      "liquidCount": 0
+    },
+    {
+      "core": "card",
+      "perf": "card",
+      "rail": "card",
+      "pill": "matte",
+      "liquidCount": 0
+    },
+    {
+      "core": "card",
+      "perf": "pill",
+      "rail": "card",
+      "pill": "pill",
+      "liquidCount": 0
+    },
+    {
+      "core": "liquid",
+      "perf": "liquid",
+      "rail": "card",
+      "pill": "pill",
+      "liquidCount": 1
+    }
+  ],
+  "cities": [
+    {
+      "rank": 10,
+      "scene": "countdown-10",
+      "city": "Atlanta",
+      "duration": 13.8,
+      "move": "slowPush-focusLeft",
+      "money": {
+        "rent": 1813,
+        "daycare": 1947,
+        "tax": 491.417,
+        "takeHome": 5725,
+        "incomeMonth": 6216.417,
+        "left": 1965,
+        "identityResidual": 0
+      },
+      "sharePct": {
+        "rent": 29.2,
+        "daycare": 31.3,
+        "tax": 7.9,
+        "left": 31.6
+      },
+      "coreDesignPx": {
+        "height": 164.4,
+        "radius": 22
+      },
+      "railSharePct": 100,
+      "deltaPill": "Most left of the 10",
+      "cue": {
+        "num": 0.13,
+        "name": 1.02,
+        "rent": 1.94,
+        "daycare": 4.84,
+        "tax": 7.28,
+        "driver": 11.302,
+        "left": 7.98,
+        "amount": 9.1,
+        "needed": null,
+        "halfPay": null,
+        "rollStart": 8.92,
+        "rollDuration": 0.7,
+        "rollEnd": 9.92,
+        "handoff": 12.152,
+        "handoffDuration": 1.05,
+        "handoffEnd": 13.202
+      },
+      "inSceneHandoff": true,
+      "edgePasses": 2,
+      "maxLandingScale": 1.035,
+      "voMeasuredShare": 0.875,
+      "peakCameraPxPerFrame4k": 0.391,
+      "peakCameraPxPerFrame1080": 0.195,
+      "cameraRectRoundTripMaxPx": 0,
+      "handoffScreenContinuityMaxPx": 0,
+      "handoffPeakScreenPxPerFrame4k": 156.82,
+      "objectBeatQuietEstimate": {
+        "seconds": 0.6,
+        "after": "before callout @11.22s"
+      },
+      "slotCaptionClearanceDpx": {
+        "takeHomeToCostShare": null,
+        "takeHomeToHalfPay": null,
+        "halfPayLineToLabel": null,
+        "costShareLineToLabel": null
+      }
+    },
+    {
+      "rank": 9,
+      "scene": "countdown-9",
+      "city": "Dallas",
+      "duration": 10.7,
+      "move": "slowPush-focusRail",
+      "money": {
+        "rent": 1744,
+        "daycare": 1871,
+        "tax": 435.917,
+        "takeHome": 5497,
+        "incomeMonth": 5932.917,
+        "left": 1882,
+        "identityResidual": 0
+      },
+      "sharePct": {
+        "rent": 29.4,
+        "daycare": 31.5,
+        "tax": 7.3,
+        "left": 31.7
+      },
+      "coreDesignPx": {
+        "height": 165,
+        "radius": 22
+      },
+      "railSharePct": 95.8,
+      "deltaPill": "−$83 vs Atlanta",
+      "cue": {
+        "num": 0.14,
+        "name": 1.03,
+        "rent": 2.027,
+        "daycare": 4.98,
+        "tax": 7.39,
+        "driver": null,
+        "left": 8.09,
+        "amount": 8.56,
+        "needed": null,
+        "halfPay": null,
+        "rollStart": 8.38,
+        "rollDuration": 0.6,
+        "rollEnd": 9.28,
+        "handoff": 9.85,
+        "handoffDuration": 0.65,
+        "handoffEnd": 10.5
+      },
+      "inSceneHandoff": true,
+      "edgePasses": 1,
+      "maxLandingScale": 1.035,
+      "voMeasuredShare": 0.75,
+      "peakCameraPxPerFrame4k": 0.504,
+      "peakCameraPxPerFrame1080": 0.252,
+      "cameraRectRoundTripMaxPx": 0,
+      "handoffScreenContinuityMaxPx": 0,
+      "handoffPeakScreenPxPerFrame4k": 246.95,
+      "objectBeatQuietEstimate": {
+        "seconds": 1.18,
+        "after": "before tax peel @7.39s"
+      },
+      "slotCaptionClearanceDpx": {
+        "takeHomeToCostShare": null,
+        "takeHomeToHalfPay": null,
+        "halfPayLineToLabel": null,
+        "costShareLineToLabel": null
+      }
+    },
+    {
+      "rank": 8,
+      "scene": "countdown-8",
+      "city": "Miami",
+      "duration": 14.4,
+      "move": "slowPush-compareRentDaycare",
+      "money": {
+        "rent": 2151,
+        "daycare": 1799,
+        "tax": 429.583,
+        "takeHome": 5472,
+        "incomeMonth": 5901.583,
+        "left": 1522,
+        "identityResidual": 0
+      },
+      "sharePct": {
+        "rent": 36.4,
+        "daycare": 30.5,
+        "tax": 7.3,
+        "left": 25.8
+      },
+      "coreDesignPx": {
+        "height": 134.1,
+        "radius": 22
+      },
+      "railSharePct": 77.5,
+      "deltaPill": "−$360 vs Dallas · rent > daycare",
+      "cue": {
+        "num": 1.14,
+        "name": 1.92,
+        "rent": 2.88,
+        "daycare": 5.82,
+        "tax": 11.42,
+        "driver": 7.59,
+        "left": 12.12,
+        "amount": 12.55,
+        "needed": null,
+        "halfPay": null,
+        "rollStart": 12.37,
+        "rollDuration": 0.7,
+        "rollEnd": 13.37,
+        "handoff": 14.5,
+        "handoffDuration": 0.9,
+        "handoffEnd": 15.4
+      },
+      "inSceneHandoff": false,
+      "edgePasses": 3,
+      "maxLandingScale": 1.035,
+      "voMeasuredShare": 0.606,
+      "peakCameraPxPerFrame4k": 0.361,
+      "peakCameraPxPerFrame1080": 0.18,
+      "cameraRectRoundTripMaxPx": 0,
+      "handoffScreenContinuityMaxPx": 0,
+      "handoffPeakScreenPxPerFrame4k": 0,
+      "objectBeatQuietEstimate": {
+        "seconds": 0.77,
+        "after": "before title + month @1.17s"
+      },
+      "slotCaptionClearanceDpx": {
+        "takeHomeToCostShare": null,
+        "takeHomeToHalfPay": null,
+        "halfPayLineToLabel": null,
+        "costShareLineToLabel": null
+      }
+    },
+    {
+      "rank": 7,
+      "scene": "countdown-7",
+      "city": "Phoenix",
+      "duration": 11.4,
+      "move": "slowPush-focusDaycare",
+      "money": {
+        "rent": 1836,
+        "daycare": 2433,
+        "tax": 495.917,
+        "takeHome": 5743,
+        "incomeMonth": 6238.917,
+        "left": 1474,
+        "identityResidual": 0
+      },
+      "sharePct": {
+        "rent": 29.4,
+        "daycare": 39,
+        "tax": 7.9,
+        "left": 23.6
+      },
+      "coreDesignPx": {
+        "height": 122.9,
+        "radius": 22
+      },
+      "railSharePct": 75,
+      "deltaPill": "$48 less than Miami",
+      "cue": {
+        "num": 1.4,
+        "name": 2.23,
+        "rent": 2.53,
+        "daycare": 3.18,
+        "tax": 7.72,
+        "driver": 6.29,
+        "left": 8.42,
+        "amount": 8.85,
+        "needed": null,
+        "halfPay": null,
+        "rollStart": 8.67,
+        "rollDuration": 0.7,
+        "rollEnd": 9.67,
+        "handoff": 10.52,
+        "handoffDuration": 0.68,
+        "handoffEnd": 11.2
+      },
+      "inSceneHandoff": true,
+      "edgePasses": 1,
+      "maxLandingScale": 1.035,
+      "voMeasuredShare": 0.76,
+      "peakCameraPxPerFrame4k": 0.474,
+      "peakCameraPxPerFrame1080": 0.237,
+      "cameraRectRoundTripMaxPx": 0,
+      "handoffScreenContinuityMaxPx": 0,
+      "handoffPeakScreenPxPerFrame4k": 231.65,
+      "objectBeatQuietEstimate": {
+        "seconds": 1.08,
+        "after": "before title + month @1.48s"
+      },
+      "slotCaptionClearanceDpx": {
+        "takeHomeToCostShare": null,
+        "takeHomeToHalfPay": null,
+        "halfPayLineToLabel": null,
+        "costShareLineToLabel": null
+      }
+    },
+    {
+      "rank": 6,
+      "scene": "countdown-6",
+      "city": "Los Angeles",
+      "duration": 13,
+      "move": "slowPush-liftTakehome",
+      "money": {
+        "rent": 2170,
+        "daycare": 2444,
+        "tax": 560.5,
+        "takeHome": 6007,
+        "incomeMonth": 6567.5,
+        "left": 1393,
+        "identityResidual": 0
+      },
+      "sharePct": {
+        "rent": 33,
+        "daycare": 37.2,
+        "tax": 8.5,
+        "left": 21.2
+      },
+      "coreDesignPx": {
+        "height": 110.3,
+        "radius": 22
+      },
+      "railSharePct": 70.9,
+      "deltaPill": "−$81 vs Phoenix",
+      "cue": {
+        "num": 0.84,
+        "name": 1.99,
+        "rent": 2.29,
+        "daycare": 3.015,
+        "tax": 8.71,
+        "driver": 7.67,
+        "left": 9.41,
+        "amount": 9.96,
+        "needed": null,
+        "halfPay": null,
+        "rollStart": 9.78,
+        "rollDuration": 0.7,
+        "rollEnd": 10.78,
+        "handoff": 11.63,
+        "handoffDuration": 1.05,
+        "handoffEnd": 12.68
+      },
+      "inSceneHandoff": true,
+      "edgePasses": 2,
+      "maxLandingScale": 1.035,
+      "voMeasuredShare": 0.793,
+      "peakCameraPxPerFrame4k": 0.416,
+      "peakCameraPxPerFrame1080": 0.208,
+      "cameraRectRoundTripMaxPx": 0,
+      "handoffScreenContinuityMaxPx": 0,
+      "handoffPeakScreenPxPerFrame4k": 148.67,
+      "objectBeatQuietEstimate": {
+        "seconds": 0.94,
+        "after": "before callout @7.59s"
+      },
+      "slotCaptionClearanceDpx": {
+        "takeHomeToCostShare": null,
+        "takeHomeToHalfPay": null,
+        "halfPayLineToLabel": null,
+        "costShareLineToLabel": null
+      }
+    },
+    {
+      "rank": 5,
+      "scene": "countdown-5",
+      "city": "Houston",
+      "duration": 17.6,
+      "move": "slowPush-exposeTakehome",
+      "money": {
+        "rent": 1550,
+        "daycare": 1784,
+        "tax": 209.333,
+        "takeHome": 4571,
+        "incomeMonth": 4780.333,
+        "left": 1237,
+        "identityResidual": 0
+      },
+      "sharePct": {
+        "rent": 32.4,
+        "daycare": 37.3,
+        "tax": 4.4,
+        "left": 25.9
+      },
+      "coreDesignPx": {
+        "height": 134.6,
+        "radius": 22
+      },
+      "railSharePct": 63,
+      "deltaPill": "−$156 vs LA · cheapest care",
+      "cue": {
+        "num": 0.13,
+        "name": 1.11,
+        "rent": 1.41,
+        "daycare": 2.03,
+        "tax": 7.53,
+        "driver": 6.58,
+        "left": 8.23,
+        "amount": 8.83,
+        "needed": 12.57,
+        "halfPay": 16.08,
+        "rollStart": 8.65,
+        "rollDuration": 0.7,
+        "rollEnd": 9.65,
+        "handoff": 13.42,
+        "handoffDuration": 1.05,
+        "handoffEnd": 14.47
+      },
+      "inSceneHandoff": true,
+      "edgePasses": 4,
+      "maxLandingScale": 1.035,
+      "voMeasuredShare": 0.711,
+      "peakCameraPxPerFrame4k": 0.307,
+      "peakCameraPxPerFrame1080": 0.154,
+      "cameraRectRoundTripMaxPx": 0,
+      "handoffScreenContinuityMaxPx": 0,
+      "handoffPeakScreenPxPerFrame4k": 147.52,
+      "objectBeatQuietEstimate": {
+        "seconds": 0.94,
+        "after": "before callout @12.49s"
+      },
+      "slotCaptionClearanceDpx": {
+        "takeHomeToCostShare": 11.5,
+        "takeHomeToHalfPay": 24.18,
+        "halfPayLineToLabel": 9.09,
+        "costShareLineToLabel": 12.5
+      }
+    },
+    {
+      "rank": 4,
+      "scene": "countdown-4",
+      "city": "Philadelphia",
+      "duration": 10.2,
+      "move": "slowPush-settleEarly",
+      "money": {
+        "rent": 1638,
+        "daycare": 2308,
+        "tax": 348.583,
+        "takeHome": 5140,
+        "incomeMonth": 5488.583,
+        "left": 1194,
+        "identityResidual": 0
+      },
+      "sharePct": {
+        "rent": 29.8,
+        "daycare": 42.1,
+        "tax": 6.4,
+        "left": 21.8
+      },
+      "coreDesignPx": {
+        "height": 113.1,
+        "radius": 22
+      },
+      "railSharePct": 60.8,
+      "deltaPill": "−$43 vs Houston",
+      "cue": {
+        "num": 0.13,
+        "name": 1.07,
+        "rent": 1.31,
+        "daycare": 1.557,
+        "tax": 2,
+        "driver": 4.454,
+        "left": 2.32,
+        "amount": 2.89,
+        "needed": null,
+        "halfPay": null,
+        "rollStart": 2.71,
+        "rollDuration": 0.7,
+        "rollEnd": 3.71,
+        "handoff": 5.304,
+        "handoffDuration": 1.05,
+        "handoffEnd": 6.354
+      },
+      "inSceneHandoff": true,
+      "edgePasses": 3,
+      "maxLandingScale": 1.035,
+      "voMeasuredShare": 0.542,
+      "peakCameraPxPerFrame4k": 0.53,
+      "peakCameraPxPerFrame1080": 0.265,
+      "cameraRectRoundTripMaxPx": 0,
+      "handoffScreenContinuityMaxPx": 0,
+      "handoffPeakScreenPxPerFrame4k": 147.09,
+      "objectBeatQuietEstimate": {
+        "seconds": 0.55,
+        "after": "before edge light pass @9.30s"
+      },
+      "slotCaptionClearanceDpx": {
+        "takeHomeToCostShare": null,
+        "takeHomeToHalfPay": null,
+        "halfPayLineToLabel": null,
+        "costShareLineToLabel": null
+      }
+    },
+    {
+      "rank": 3,
+      "scene": "countdown-3",
+      "city": "Chicago",
+      "duration": 14,
+      "move": "slowPush-shortfall",
+      "money": {
+        "rent": 1620,
+        "daycare": 2370,
+        "tax": 347.917,
+        "takeHome": 5138,
+        "incomeMonth": 5485.917,
+        "left": 1148,
+        "identityResidual": 0
+      },
+      "sharePct": {
+        "rent": 29.5,
+        "daycare": 43.2,
+        "tax": 6.3,
+        "left": 20.9
+      },
+      "coreDesignPx": {
+        "height": 108.8,
+        "radius": 22
+      },
+      "railSharePct": 58.4,
+      "deltaPill": "−$46 vs Philadelphia",
+      "cue": {
+        "num": 0.13,
+        "name": 1.03,
+        "rent": 1.33,
+        "daycare": 1.865,
+        "tax": 4.79,
+        "driver": 3.74,
+        "left": 5.49,
+        "amount": 6.08,
+        "needed": 10.27,
+        "halfPay": null,
+        "rollStart": 5.9,
+        "rollDuration": 0.7,
+        "rollEnd": 6.9,
+        "handoff": 11.12,
+        "handoffDuration": 1.05,
+        "handoffEnd": 12.17
+      },
+      "inSceneHandoff": true,
+      "edgePasses": 3,
+      "maxLandingScale": 1.035,
+      "voMeasuredShare": 0.758,
+      "peakCameraPxPerFrame4k": 0.387,
+      "peakCameraPxPerFrame1080": 0.193,
+      "cameraRectRoundTripMaxPx": 0,
+      "handoffScreenContinuityMaxPx": 0,
+      "handoffPeakScreenPxPerFrame4k": 146.97,
+      "objectBeatQuietEstimate": {
+        "seconds": 0.63,
+        "after": "scene tail from 13.37s"
+      },
+      "slotCaptionClearanceDpx": {
+        "takeHomeToCostShare": null,
+        "takeHomeToHalfPay": null,
+        "halfPayLineToLabel": 9.09,
+        "costShareLineToLabel": 13.06
+      }
+    },
+    {
+      "rank": 2,
+      "scene": "countdown-2",
+      "city": "New York",
+      "duration": 7.2,
+      "move": "slowPush-tightenSliver",
+      "money": {
+        "rent": 1932,
+        "daycare": 2833,
+        "tax": 470.833,
+        "takeHome": 5640,
+        "incomeMonth": 6110.833,
+        "left": 875,
+        "identityResidual": 0
+      },
+      "sharePct": {
+        "rent": 31.6,
+        "daycare": 46.4,
+        "tax": 7.7,
+        "left": 14.3
+      },
+      "coreDesignPx": {
+        "height": 74.5,
+        "radius": 22
+      },
+      "railSharePct": 44.5,
+      "deltaPill": "−$273 vs Chicago",
+      "cue": {
+        "num": 0.13,
+        "name": 0.96,
+        "rent": 1.26,
+        "daycare": 1.706,
+        "tax": 4.467,
+        "driver": null,
+        "left": 5.167,
+        "amount": 6.02,
+        "needed": null,
+        "halfPay": null,
+        "rollStart": 5.7,
+        "rollDuration": 0.45,
+        "rollEnd": 6.45,
+        "handoff": 7.3,
+        "handoffDuration": 0.9,
+        "handoffEnd": 8.2
+      },
+      "inSceneHandoff": false,
+      "edgePasses": 1,
+      "maxLandingScale": 1.035,
+      "voMeasuredShare": 0.467,
+      "peakCameraPxPerFrame4k": 0.753,
+      "peakCameraPxPerFrame1080": 0.377,
+      "cameraRectRoundTripMaxPx": 0,
+      "handoffScreenContinuityMaxPx": 0,
+      "handoffPeakScreenPxPerFrame4k": 0,
+      "objectBeatQuietEstimate": {
+        "seconds": 0.55,
+        "after": "before edge light pass @3.49s"
+      },
+      "slotCaptionClearanceDpx": {
+        "takeHomeToCostShare": null,
+        "takeHomeToHalfPay": null,
+        "halfPayLineToLabel": null,
+        "costShareLineToLabel": null
+      }
+    },
+    {
+      "rank": 1,
+      "scene": "countdown-1",
+      "city": "Washington",
+      "duration": 13.9,
+      "move": "slowPush-holdSliver",
+      "money": {
+        "rent": 2168,
+        "daycare": 4474,
+        "tax": 793.167,
+        "takeHome": 6958,
+        "incomeMonth": 7751.167,
+        "left": 316,
+        "identityResidual": 0
+      },
+      "sharePct": {
+        "rent": 28,
+        "daycare": 57.7,
+        "tax": 10.2,
+        "left": 4.1
+      },
+      "coreDesignPx": {
+        "height": 21.2,
+        "radius": 9.5
+      },
+      "railSharePct": 16.1,
+      "deltaPill": "−$559 vs New York",
+      "cue": {
+        "num": 0.13,
+        "name": 1.01,
+        "rent": 1.72,
+        "daycare": 2.47,
+        "tax": 4.19,
+        "driver": 2.47,
+        "left": 4.89,
+        "amount": 5.96,
+        "needed": 9.37,
+        "halfPay": 12.26,
+        "rollStart": 5.78,
+        "rollDuration": 0.7,
+        "rollEnd": 6.78,
+        "handoff": 10.22,
+        "handoffDuration": 1.05,
+        "handoffEnd": 11.27
+      },
+      "inSceneHandoff": true,
+      "edgePasses": 1,
+      "maxLandingScale": 1.035,
+      "voMeasuredShare": 0.838,
+      "peakCameraPxPerFrame4k": 0.414,
+      "peakCameraPxPerFrame1080": 0.207,
+      "cameraRectRoundTripMaxPx": 0,
+      "handoffScreenContinuityMaxPx": 0,
+      "handoffPeakScreenPxPerFrame4k": 147.83,
+      "objectBeatQuietEstimate": {
+        "seconds": 0.99,
+        "after": "before half-pay tick pulse @12.26s"
+      },
+      "slotCaptionClearanceDpx": {
+        "takeHomeToCostShare": null,
+        "takeHomeToHalfPay": null,
+        "halfPayLineToLabel": 9.09,
+        "costShareLineToLabel": 11.23
+      }
+    }
+  ],
+  "problems": []
+}

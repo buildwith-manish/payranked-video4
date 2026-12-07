@@ -1,0 +1,13 @@
+bundling src/index.ts ...
+browser: @sparticuz/chromium
+PayRanked-Video4: 9 frames, 4 finding(s)
+
+Text below 4.5:1 (10th-percentile pixel)
+composition       status     text  ratio   text on background  size         seen             samples
+----------------  ---------  ----  ------  ------------------  -----------  ---------------  -------
+PayRanked-Video4  transient  −$    2.63:1  #fdcab4 on #e93a1c  160px large  2:28.65-3:36.92  2
+PayRanked-Video4  transient  4     3.56:1  #fed4be on #cd341e  160px large  3:36.92-3:36.92  1
+PayRanked-Video4  transient  4     3.15:1  #fba58e on #b32b1c  160px large  3:36.92-3:36.92  1
+PayRanked-Video4  transient  ,     3.05:1  #fba58e on #b92d1c  160px large  3:36.92-3:36.92  1
+
+JSON: out/countdown/qa/opaque-contrast/contrast.json

@@ -1,0 +1,31 @@
+file                       camera move(s)                     accents
+scenes/Budget.tsx          3d-camera                          -
+scenes/Calculator.tsx      drift                              -
+scenes/CitiesDots.tsx      3d-camera                          -
+scenes/CopayCap.tsx        drift                              -
+scenes/CountdownBeats.tsx  3d-camera                          -
+scenes/CountdownCity.tsx   3d-camera                          accent-breathe
+scenes/CountdownIntro.tsx  3d-camera                          -
+scenes/CountdownTease.tsx  3d-camera                          -
+scenes/DoThis.tsx          drift                              -
+scenes/End.tsx             breathe                            -
+scenes/FsaIntro.tsx        drift                              -
+scenes/FsaVsCredit.tsx     drift                              -
+scenes/HomeCare.tsx        drift                              -
+scenes/HomeCareDc.tsx      drift                              -
+scenes/Hook.tsx            3d-camera                          -
+scenes/HoustonRank.tsx     drift                              -
+scenes/IncomeMeasure.tsx   push                               -
+scenes/IncomeNeeded.tsx    push                               -
+scenes/Next.tsx            drift                              -
+scenes/RealityCheck.tsx    drift                              -
+scenes/RealityWaterfall.tsx push                               -
+scenes/Subsidy.tsx         drift                              -
+scenes/Toddler.tsx         drift                              -
+scenes/ToddlerSavings.tsx  drift                              -
+scenes/Twist.tsx           drift                              -
+scenes/Verdict.tsx         drift                              -
+act3.tsx                   3d-camera                          -
+pieces3d.tsx               3d-camera                          -
+
+32 scene file(s) scanned; 0 with more than one camera move (families: 3d-camera / push)

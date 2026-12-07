@@ -1,0 +1,17 @@
+bundling src/index.ts ...
+browser: @sparticuz/chromium
+PayRanked-Video4: 9 frames, 0 finding(s)
+
+Layout lint
+composition       rule  what   detail
+----------------  ----  -----  ------
+PayRanked-Video4  -     clean  -
+
+JSON: out/countdown/qa/liquid-layout/layout-lint.json
+
+Scene budget (max over sampled frames, count/limit, ! = over)
+scene             hero  secondary  rail  footer  effects  text blocks  warnings  untagged
+----------------  ----  ---------  ----  ------  -------  -----------  --------  --------
+PayRanked-Video4  0/1   0/3        1/1   0/1     4/2 !    6/6          1         10
+::notice title=Scene budget PayRanked-Video4::4 simultaneous effects, budget 2 (at 90.9s) | untagged text blocks (info): PayRanked, #10, Most left of the 10, #5, daycare peels off
+::notice title=Scene budget::1 warning(s) in 1 scene(s)

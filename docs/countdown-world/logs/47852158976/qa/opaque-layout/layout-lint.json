@@ -1,0 +1,111 @@
+{
+  "generatedAt": "2026-12-07T15:40:24.899Z",
+  "config": {
+    "designWidth": {
+      "landscape": 1920,
+      "portrait": 1080
+    },
+    "minText": 28,
+    "minLabel": 36,
+    "hero": {
+      "min": 120,
+      "max": 200
+    },
+    "heroZone": {
+      "left": 96,
+      "top": 136,
+      "right": 1824,
+      "bottom": 974
+    },
+    "heroZoneMinShare": 0.6,
+    "maxSecondary": 3,
+    "maxSimultaneous": 3,
+    "rail": {
+      "left": 1264,
+      "top": 54,
+      "right": 1824,
+      "bottom": 118
+    },
+    "footer": {
+      "left": 96,
+      "top": 998,
+      "right": 1824,
+      "bottom": 1032
+    },
+    "overlapTolerancePx": 2,
+    "minOpacity": 0.5,
+    "chipVisibleOpacity": 0.05,
+    "budget": {
+      "hero": 1,
+      "secondary": 3,
+      "rail": 1,
+      "footer": 1,
+      "effects": 2,
+      "textBlocks": 6
+    },
+    "strict": false
+  },
+  "compositions": [
+    {
+      "id": "PayRanked-Video4",
+      "sampledFrames": 9,
+      "findings": [],
+      "budget": {
+        "worst": {
+          "hero": {
+            "max": 0,
+            "time": 82.1
+          },
+          "secondary": {
+            "max": 0,
+            "time": 82.1
+          },
+          "rail": {
+            "max": 1,
+            "time": 82.1
+          },
+          "footer": {
+            "max": 0,
+            "time": 82.1
+          },
+          "effects": {
+            "max": 3,
+            "time": 90.9
+          },
+          "textBlocks": {
+            "max": 6,
+            "time": 156.6
+          }
+        },
+        "limits": {
+          "hero": 1,
+          "secondary": 3,
+          "rail": 1,
+          "footer": 1,
+          "effects": 2,
+          "textBlocks": 6
+        },
+        "warnings": [
+          {
+            "rule": "budget-effects",
+            "label": "simultaneous effects",
+            "detail": "3 simultaneous effects, budget 2 (at 90.9s)"
+          }
+        ],
+        "untagged": [
+          "PayRanked",
+          "#10",
+          "Most left of the 10",
+          "#5",
+          "daycare peels off",
+          "take-home line",
+          "−$156 vs LA · cheapest care",
+          "#1",
+          "−$559 vs New York",
+          "86%"
+        ],
+        "untaggedCount": 10
+      }
+    }
+  ]
+}

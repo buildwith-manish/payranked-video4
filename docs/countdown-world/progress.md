@@ -160,26 +160,42 @@ _CI run log so far (auto `QA gate` / `Redesign` / `Finish checks` runs cancelled
   `90 / 92 dpx` before slab right edge; `countdown_data_check.mjs` now measures kit `caption` (`30 dpx`, Inter 500, `0.01em`
   tracking) and asserts `take-home → % ≥ 4 dpx` vertical box gap and hairline → `%` label `≥ 6 dpx` horizontal gap. Local
   exact-metrics mirror: HOU `take-home → 70%` **`+11.50 dpx`** (was `−8.50`), `→ 50%` **`+24.18 dpx`**, `50%` line gap
-  **`9.09 dpx`**, cost-share line gap **HOU `12.50` / CHI `13.06` / DC `11.22 dpx`**. Run id + committed JPG paths recorded
-  below once green.
+  **`9.09 dpx`**, cost-share line gap **HOU `12.50` / CHI `13.06` / DC `11.22 dpx`**.
+- Run [`47852158976`](https://github.com/buildwith-manish/payranked-video4/actions/runs/47852158976) (`1e6125d`,
+  `checks=true, perf=false`): **ALL GATES GREEN** (`job=success`, step 20 `.outcome` fail-step `skipped`; `perf4k` / `perfkit`
+  intentionally `skipped`). `tsc`, `redesign_check`, `countdown_data_check` (including the new `slotCaptionClearanceDpx` gate:
+  CI reports HOU `11.50 / 24.18 / 9.09 / 12.50 dpx`, CHI `9.09 / 13.06 dpx`, DC `9.09 / 11.23 dpx`, `problems: []`),
+  `camera_budget`, `audio:check`, `kit_project_check`, `config_check`, dark-flag gate all exit **0**. **28 / 28** 4K stills
+  (**median 6.45 s**), `herodom` **PASS** (`lh=1.12x`, `10/10` + `7/7` base glyph rects in-frame), `heroink` **14 / 14 PASS**
+  (`mint 83,906–111,185`, `lit 63,369–82,533`, `maxG 253–254` — identical to `47845794025` because the caption/hairline
+  edits sit outside `HERO_BOX`), DOM QA `0` exits on both variants (same 4 transient
+  coral-cross contrast rows; same warn-only `effects 4/2` liquid / `3/2` opaque notice). **Re-viewed** HOU `14.8 s`
+  (liquid), HOU `10.2 s` (opaque) and DC `12.8 s` (liquid): `take-home line` now clears `70%`, both hairlines stop cleanly
+  before `%` labels, and handoffs land in rail. Auto runs `47852163121`, `47852163047`, `47852163777` cancelled.
 
 ### Phase A measured summary (look-dev gate)
 
-- **Code / flags**: `main` @ `abb3ef1` (+ round-3 caption commit, recorded below) == `origin/main`; rollback tag
-  `pre-countdown-world` (`979a457`). `MAP_COUNTDOWN=false`, `COUNTDOWN_WORLD=false` by default; `kit/` untouched at `feca840e`;
+- **Code / flags**: `main` @ `1e6125d` (+ docs/evidence commit) == `origin/main`; rollback tag `pre-countdown-world`
+  (`979a457`). `MAP_COUNTDOWN=false`, `COUNTDOWN_WORLD=false` by default; `kit/` untouched at `feca840e`;
   `docs/map-countdown/*` untouched; only `countdown-10`, `countdown-5`, `countdown-1` route to `CountdownWorldScene` when
   `countdownWorld:true`.
-- **Measured exits (green run `47845794025` / `abb3ef1`)**: `tsc` 0, `redesign_check` 0, `countdown_data_check` 0 (accounting
+- **Measured exits (green runs `47845794025` / `abb3ef1` with 4K perf, and `47852158976` / `1e6125d` final look-dev)**:
+  `tsc` 0, `redesign_check` 0, `countdown_data_check` 0 (accounting
   residual 0, ≤1 liquid surface across all flag/perf combos, `maxLandingScale ≤ 1.035`, camera round-trip `0`, handoff screen
-  continuity `<1e-6 px`, C0 launch on integer 60 fps grid, 0 peel header intrusions, static quiet-gap estimate `≤1.18 s`),
+  continuity `<1e-6 px`, C0 launch on integer 60 fps grid, 0 peel header intrusions, in-slot caption clearances
+  `≥ 9.09 dpx` horizontal / `≥ 11.50 dpx` vertical, static quiet-gap estimate `≤1.18 s`),
   `camera_budget` 32 files / 0 multi-move, `audio:check` 0 (`49` clips / `41` scenes / `507.300 s` / `8.3 ms` max rounding),
   `kit_project_check` 0, `config_check` 0, `herodom` 0, `heroink` 14/14, safe-area 0/0, contrast 0/0 (4 transient coral-cross
   rows), layout-lint 0/0 (1 warn-only `effects` notice per variant).
 - **Material call**: per the pre-agreed conservative rule (`liquid ≤ 1.5× card`, treating either gross or net `>1.5×` as over),
   **do not default to `liquid` core**: harness decision is **`USE_CARD_OR_OPAQUE`** (`1.21×` gross passes, `3.03×` net trips,
-  with high shared-runner variance). Recommendation: **`card` core** (`pill` tier = `card` core + `card` rail + `pill` tag) if
-  keeping glass refraction on the remainder, or **lit-`opaque` core** for the brightest mint read + closest match to the landed
-  rail bar + zero core `backdrop-filter`; user picks at this gate. `COUNTDOWN_WORLD` stays dark regardless.
+  with high shared-runner variance). Note `countdownPerf: 'pill'` (`card` core + `card` rail + `pill` tag, `4234.4 ms`) costs
+  almost as much as `liquid` (`4271.0 ms`), whereas **`countdownPerf: 'card'`** (`card` core + `card` rail + `matte` tag,
+  **`3521.8 ms`**, `+368.2 ms` over `none`) is the cheap glass tier — its core keeps the same `mintWash` over kit
+  `glassStyle('card')`, **timed but not yet rendered as stills**. The two rendered A/B variants are **`liquid`** (subtle rim /
+  refraction) and **lit-`opaque`** (`countdownCore: 'opaque'`, default perf: opaque core + `card` rail + `pill` tag): brightest
+  saturated mint, closest match to the landed rail bar, zero core `backdrop-filter`. User picks at this gate (optionally with a
+  `card`-core still pass first); `COUNTDOWN_WORLD` stays dark regardless.
 - **Squint / remove-logo check (stills only)**: `#10 / #5 / #1` + mint remainder + falling rail carry the ranking story without
   `PayRanked`; cost colours (blue rent / coral care / violet tax) stay separable; peeled empty upper slot is intentionally
   recessed with direct `%` / `take-home` captions.
@@ -188,9 +204,14 @@ _CI run log so far (auto `QA gate` / `Redesign` / `Finish checks` runs cancelled
   slot separation or deeper cast edge), no black label card; (2) warn-only `effects 4/2` (`liquid`) / `3/2` (`opaque`) from
   counting core + rail + pill `backdrop-filter` + sibling focus pull against kit's generic `2` default (C9); (3) comma descender
   sits ~8–12 px @4K above caption ascenders.
-- **Committed evidence**: `docs/countdown-world/stills/{liquid,opaque}/...` (28 × `960×540` JPGs from the final green round)
-  and `docs/countdown-world/logs/<runId>/...` (`summary.md`, `perf.json` + `perf.log` from `47845794025`, `hero_ink` /
-  `hero_dom` / static / audio / camera / QA logs + JSONs). 4K 1:1 crops remain CI-artifact-only (`countdown-4k-crops`).
+- **Committed evidence**: `docs/countdown-world/stills/{liquid,opaque}/countdown-{10,5,1}/*.jpg` (**28 × `960×540` JPGs**
+  from green run **`47852158976`** / `1e6125d`, index in `stills/README.md`), `docs/countdown-world/logs/47852158976/`
+  (`summary.md`, `hero-dom.log`, `checks/*` incl. `countdown_data_check.{log,json}` with `slotCaptionClearanceDpx`,
+  `hero_ink.{log,json}`, `hero_dom.json`, static / `audio:check` / `camera_budget` / `tsc` / project / config / dark-flag logs,
+  `qa/*` safe-area + contrast + layout-lint logs & JSONs for both variants) and `docs/countdown-world/logs/47845794025/`
+  (measured **`perf/perf.json` + `perf.log`**, `kit-perf.log`, `summary.md`, `checks/*`). Index: `logs/README.md`.
+  4K 1:1 crops remain CI-artifact-only (`countdown-4k-crops`, run `47852158976` artifact `16075667975`; run `47845794025`
+  artifact `16073692353`).
 
 Local dependency-free checks run before push (sandbox has no `node_modules` / `tsc` / Chromium / ffmpeg — no local install):
 - `node scripts/redesign_check.mjs` — **PASS** (41 scenes owned, `527.300 s` sum, `507.300 s` / `30,438` frames timeline).
@@ -209,13 +230,17 @@ Local dependency-free checks run before push (sandbox has no `node_modules` / `t
 
 ### Not verified
 
-- `tsc --noEmit` on the latest fix SHA (green on `f26c624`; no local `node_modules`) and esbuild `countdown_data_check.mjs` +
-  downstream `camera_budget` / `audio:check` / `kit_project_check` / `config_check` past the fixed launch-boundary assertion.
-- All 28 4K look-dev stills (`liquid` vs `opaque`) and 1:1 4K crops — not yet rendered/viewed.
-- 4K `none / card / pill / liquid` cost and whether `liquid` beats the `1.5× card` gate; warm-fringe look at `strength = 0.55`.
-- Safe area, contrast (pixel-measured) and layout lint on the new scenes; dark-gradient banding on real encoded frames.
-- Rendered motion audit in **both** grade-on and finish-off modes (Phase C); city-to-city morphs and the 7 non-spike ranks (Phase B).
-- Real-time feel, how motion reads at 60 fps playback, and audio by ear — **always Not verified** from stills/logs alone.
+- **`card` core visual stills**: `countdownPerf: 'card'` (`card` core + `card` rail + `matte` tag) is timing-measured
+  (`3521.8 ms` median) in `47845794025` and type/data-checked, but only `liquid` and `opaque` were rendered/viewed as stills.
+- **4K perf repeatability**: `47845794025` is one 3-rep pass on a shared GitHub runner with non-monotonic per-frame medians
+  (HOU `liquid` faster than `card`; `card → pill` `+712.6 ms` vs `pill → liquid` `+36.6 ms`). Gross `1.21×` passes; net `3.03×`
+  trips `>1.5×`. Treat `USE_CARD_OR_OPAQUE` as conservative, not a precise per-effect breakdown.
+- **Dark-gradient banding on real encoded frames**: `kit_banding_check.mjs --enforce` + `rowStats` luma runs on encoded
+  countdown frames (C7) are deferred to Phase C; JPG stills are lossy and do not prove encode banding.
+- **Rendered motion audit** in **both** grade-on and finish-off modes (`finish:'off'`, dither excluded) — Phase C; 60 fps rest /
+  finite / velocity checks so far are analytic (`countdown_data_check`) plus stills.
+- **City-to-city morphs, cross-cut #8 Miami / #2 NY handoffs, the 5 bridge scenes and the 7 non-spike ranks** — Phase B.
+- **Real-time feel, how motion reads at 60 fps playback, and audio by ear** — **always Not verified** from stills/logs alone.
 
 **GATE: STOP after Phase A report for go-ahead before Phase B.**
 

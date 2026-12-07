@@ -1,0 +1,112 @@
+{
+  "generatedAt": "2026-12-07T15:37:31.564Z",
+  "settings": {
+    "required": 4.5,
+    "minOpacity": 0.35,
+    "maxBlur": 0.5,
+    "minVisible": 0.6,
+    "minSamples": 2
+  },
+  "compositions": [
+    {
+      "id": "PayRanked-Video4",
+      "width": 3840,
+      "height": 2160,
+      "sampledFrames": 9,
+      "textRunsMeasured": 139,
+      "skippedObservations": {
+        "faint": 0,
+        "blurred": 0,
+        "clipped": 30,
+        "notPainted": 0
+      },
+      "findings": [
+        {
+          "key": "div:23/div:0/div:0/div:1/div:1/div:1/div:0/div:0/div:4/div:0/span:0/span:2/span:0/span:0",
+          "firstTime": 148.65,
+          "lastTime": 216.91666666666666,
+          "samples": 2,
+          "worstTime": 148.65,
+          "worst": {
+            "text": "−$",
+            "fontSize": 160,
+            "large": true,
+            "opacity": 0.92,
+            "ratio": 2.6286954972545282,
+            "median": 10.244659144178193,
+            "background": "#e93a1c",
+            "foreground": "#fdcab4",
+            "method": "rendered",
+            "pixels": 11385
+          },
+          "stableSamples": 1,
+          "status": "transient"
+        },
+        {
+          "key": "div:23/div:0/div:0/div:1/div:1/div:1/div:0/div:0/div:4/div:0/span:0/span:2/span:0/div:1/span:0",
+          "firstTime": 216.91666666666666,
+          "lastTime": 216.91666666666666,
+          "samples": 1,
+          "worstTime": 216.91666666666666,
+          "worst": {
+            "text": "4",
+            "fontSize": 160,
+            "large": true,
+            "opacity": 0.95,
+            "ratio": 3.5621919251709007,
+            "median": 3.627015105237299,
+            "background": "#cd341e",
+            "foreground": "#fed4be",
+            "method": "rendered",
+            "pixels": 6940
+          },
+          "stableSamples": 1,
+          "status": "transient"
+        },
+        {
+          "key": "div:23/div:0/div:0/div:1/div:1/div:1/div:0/div:0/div:4/div:0/span:0/span:2/span:0/div:3/span:0",
+          "firstTime": 216.91666666666666,
+          "lastTime": 216.91666666666666,
+          "samples": 1,
+          "worstTime": 216.91666666666666,
+          "worst": {
+            "text": "4",
+            "fontSize": 160,
+            "large": true,
+            "opacity": 0.95,
+            "ratio": 3.153508631445103,
+            "median": 3.3166890519418364,
+            "background": "#b32b1c",
+            "foreground": "#fba58e",
+            "method": "declared",
+            "pixels": 6938
+          },
+          "stableSamples": 1,
+          "status": "transient"
+        },
+        {
+          "key": "div:23/div:0/div:0/div:1/div:1/div:1/div:0/div:0/div:4/div:0/span:0/span:2/span:0/span:2",
+          "firstTime": 216.91666666666666,
+          "lastTime": 216.91666666666666,
+          "samples": 1,
+          "worstTime": 216.91666666666666,
+          "worst": {
+            "text": ",",
+            "fontSize": 160,
+            "large": true,
+            "opacity": 0.95,
+            "ratio": 3.0540889154469744,
+            "median": 3.153508631445103,
+            "background": "#b92d1c",
+            "foreground": "#fba58e",
+            "method": "declared",
+            "pixels": 1301
+          },
+          "stableSamples": 1,
+          "status": "transient"
+        }
+      ],
+      "image": null
+    }
+  ]
+}

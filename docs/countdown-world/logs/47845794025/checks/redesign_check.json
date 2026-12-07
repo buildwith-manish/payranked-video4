@@ -1,0 +1,355 @@
+{
+  "ok": true,
+  "scenes": [
+    {
+      "id": "hook",
+      "drawnBy": "redesign",
+      "duration": 9.7,
+      "lines": [
+        "p1-01",
+        "p1-02"
+      ]
+    },
+    {
+      "id": "takehome",
+      "drawnBy": "redesign",
+      "duration": 3.1,
+      "lines": [
+        "p1-03"
+      ]
+    },
+    {
+      "id": "budget",
+      "drawnBy": "redesign",
+      "duration": 17.1,
+      "lines": [
+        "p1-04",
+        "p1-05"
+      ]
+    },
+    {
+      "id": "cities-dots",
+      "drawnBy": "redesign",
+      "duration": 18.8,
+      "lines": [
+        "p1-06"
+      ]
+    },
+    {
+      "id": "method",
+      "drawnBy": "redesign",
+      "duration": 21.5,
+      "lines": [
+        "p1-07",
+        "p1-08"
+      ]
+    },
+    {
+      "id": "countdown-intro",
+      "drawnBy": "redesign",
+      "duration": 13.3,
+      "lines": [
+        "p1-09",
+        "p1-10"
+      ]
+    },
+    {
+      "id": "countdown-10",
+      "drawnBy": "redesign",
+      "duration": 13.8,
+      "lines": [
+        "p1-11"
+      ]
+    },
+    {
+      "id": "countdown-9",
+      "drawnBy": "redesign",
+      "duration": 10.7,
+      "lines": [
+        "p1-12"
+      ]
+    },
+    {
+      "id": "countdown-8",
+      "drawnBy": "redesign",
+      "duration": 14.4,
+      "lines": [
+        "p1-13"
+      ]
+    },
+    {
+      "id": "countdown-7",
+      "drawnBy": "redesign",
+      "duration": 11.4,
+      "lines": [
+        "p1-14"
+      ]
+    },
+    {
+      "id": "countdown-6",
+      "drawnBy": "redesign",
+      "duration": 13,
+      "lines": [
+        "p1-15"
+      ]
+    },
+    {
+      "id": "countdown-tease",
+      "drawnBy": "redesign",
+      "duration": 5.6,
+      "lines": [
+        "p1-16"
+      ]
+    },
+    {
+      "id": "countdown-5",
+      "drawnBy": "redesign",
+      "duration": 17.6,
+      "lines": [
+        "p1-17"
+      ]
+    },
+    {
+      "id": "countdown-4",
+      "drawnBy": "redesign",
+      "duration": 10.2,
+      "lines": [
+        "p1-18"
+      ]
+    },
+    {
+      "id": "countdown-halfway",
+      "drawnBy": "redesign",
+      "duration": 8.5,
+      "lines": [
+        "p1-19"
+      ]
+    },
+    {
+      "id": "countdown-3",
+      "drawnBy": "redesign",
+      "duration": 14,
+      "lines": [
+        "p2-01"
+      ]
+    },
+    {
+      "id": "countdown-2",
+      "drawnBy": "redesign",
+      "duration": 7.2,
+      "lines": [
+        "p2-02"
+      ]
+    },
+    {
+      "id": "countdown-flag",
+      "drawnBy": "redesign",
+      "duration": 11.2,
+      "lines": [
+        "p2-03"
+      ]
+    },
+    {
+      "id": "countdown-guess",
+      "drawnBy": "redesign",
+      "duration": 2.6,
+      "lines": [
+        "p2-04"
+      ]
+    },
+    {
+      "id": "countdown-1",
+      "drawnBy": "redesign",
+      "duration": 13.9,
+      "lines": [
+        "p2-05"
+      ]
+    },
+    {
+      "id": "twist",
+      "drawnBy": "redesign",
+      "duration": 27.9,
+      "lines": [
+        "p2-06",
+        "p2-07"
+      ]
+    },
+    {
+      "id": "reality-waterfall",
+      "drawnBy": "redesign",
+      "duration": 23,
+      "lines": [
+        "p2-08",
+        "p2-09",
+        "p2-10"
+      ]
+    },
+    {
+      "id": "reality-check",
+      "drawnBy": "redesign",
+      "duration": 8.5,
+      "lines": [
+        "p2-11"
+      ]
+    },
+    {
+      "id": "income-measure",
+      "drawnBy": "redesign",
+      "duration": 15.1,
+      "lines": [
+        "p2-12"
+      ]
+    },
+    {
+      "id": "home-care",
+      "drawnBy": "redesign",
+      "duration": 18.6,
+      "lines": [
+        "p2-13",
+        "p2-14"
+      ]
+    },
+    {
+      "id": "home-care-dc",
+      "drawnBy": "redesign",
+      "duration": 9.5,
+      "lines": [
+        "p2-15"
+      ]
+    },
+    {
+      "id": "toddler",
+      "drawnBy": "redesign",
+      "duration": 17.3,
+      "lines": [
+        "p2-16",
+        "p2-17"
+      ]
+    },
+    {
+      "id": "toddler-savings",
+      "drawnBy": "redesign",
+      "duration": 21,
+      "lines": [
+        "p3-01"
+      ]
+    },
+    {
+      "id": "houston-rank",
+      "drawnBy": "redesign",
+      "duration": 6.9,
+      "lines": [
+        "p3-02"
+      ]
+    },
+    {
+      "id": "subsidy",
+      "drawnBy": "redesign",
+      "duration": 11.6,
+      "lines": [
+        "p3-03"
+      ]
+    },
+    {
+      "id": "copay-cap",
+      "drawnBy": "redesign",
+      "duration": 8,
+      "lines": [
+        "p3-04"
+      ]
+    },
+    {
+      "id": "fsa-intro",
+      "drawnBy": "redesign",
+      "duration": 13.7,
+      "lines": [
+        "p3-05",
+        "p3-06"
+      ]
+    },
+    {
+      "id": "fsa-vs-credit",
+      "drawnBy": "redesign",
+      "duration": 11.8,
+      "lines": [
+        "p3-07"
+      ]
+    },
+    {
+      "id": "do-this",
+      "drawnBy": "redesign",
+      "duration": 11.3,
+      "lines": [
+        "p3-08"
+      ]
+    },
+    {
+      "id": "not-advice",
+      "drawnBy": "redesign",
+      "duration": 3,
+      "lines": [
+        "p3-09"
+      ]
+    },
+    {
+      "id": "verdict",
+      "drawnBy": "redesign",
+      "duration": 6.9,
+      "lines": [
+        "p3-10"
+      ]
+    },
+    {
+      "id": "income-needed",
+      "drawnBy": "redesign",
+      "duration": 40.1,
+      "lines": [
+        "p3-11"
+      ]
+    },
+    {
+      "id": "calculator",
+      "drawnBy": "redesign",
+      "duration": 12.4,
+      "lines": [
+        "p3-12"
+      ]
+    },
+    {
+      "id": "next",
+      "drawnBy": "redesign",
+      "duration": 13.1,
+      "lines": [
+        "p3-14"
+      ]
+    },
+    {
+      "id": "sources",
+      "drawnBy": "redesign",
+      "duration": 5,
+      "lines": [
+        ""
+      ]
+    },
+    {
+      "id": "end",
+      "drawnBy": "redesign",
+      "duration": 5,
+      "lines": [
+        ""
+      ]
+    }
+  ],
+  "sum": 527.3,
+  "timeline": 507.29999999999995,
+  "expected": {
+    "sum": 527.3,
+    "timeline": 507.3,
+    "tolerance": 0.016666666666666666
+  },
+  "problems": [],
+  "notes": [
+    "voice: scene \"sources\" is silent (no line ids)",
+    "voice: scene \"end\" is silent (no line ids)"
+  ]
+}

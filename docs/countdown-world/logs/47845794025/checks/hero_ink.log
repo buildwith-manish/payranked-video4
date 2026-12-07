@@ -1,0 +1,15 @@
+liquid countdown-10_10p4s     mint= 111165 (>=4000) lit=  82531 (>=2200) maxG=254 OK
+liquid countdown-10_13p25s    mint= 111182 (>=4000) lit=  82531 (>=2200) maxG=253 OK
+liquid countdown-5_10p2s      mint=  97343 (>=4000) lit=  75225 (>=2200) maxG=253 OK
+liquid countdown-5_14p8s      mint=  97341 (>=4000) lit=  75221 (>=2200) maxG=253 OK
+liquid countdown-1_7p4s       mint=  83906 (>=4000) lit=  63369 (>=2200) maxG=253 OK
+liquid countdown-1_10p8s      mint=  83907 (>=4000) lit=  63372 (>=2200) maxG=254 OK
+liquid countdown-1_12p8s      mint=  83907 (>=4000) lit=  63378 (>=2200) maxG=253 OK
+opaque countdown-10_10p4s     mint= 111185 (>=4000) lit=  82533 (>=2200) maxG=254 OK
+opaque countdown-10_13p25s    mint= 111182 (>=4000) lit=  82531 (>=2200) maxG=253 OK
+opaque countdown-5_10p2s      mint=  97341 (>=4000) lit=  75214 (>=2200) maxG=253 OK
+opaque countdown-5_14p8s      mint=  97341 (>=4000) lit=  75221 (>=2200) maxG=253 OK
+opaque countdown-1_7p4s       mint=  83906 (>=4000) lit=  63369 (>=2200) maxG=253 OK
+opaque countdown-1_10p8s      mint=  83907 (>=4000) lit=  63372 (>=2200) maxG=254 OK
+opaque countdown-1_12p8s      mint=  83907 (>=4000) lit=  63378 (>=2200) maxG=253 OK
+hero ink check: 14/14 pass, 0 problem(s)

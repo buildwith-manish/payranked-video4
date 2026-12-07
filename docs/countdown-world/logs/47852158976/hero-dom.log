@@ -1,0 +1,8 @@
+bundling src/index.ts ...
+browser: @sparticuz/chromium
+t=82.70s (frame 4962) OK | hero: absent | loss: op=0.955 lh=0x box=952,1107 669x179 inkRects=10/10 color=rgb(255, 255, 255)
+t=89.80s (frame 5388) OK | hero: op=1 lh=1.12x box=952,1079 1084x340 inkRects=10/10 color=rgb(255, 255, 255) | loss: absent
+t=90.90s (frame 5454) OK | hero: op=1 lh=1.12x box=952,1079 1088x340 inkRects=10/10 color=rgb(255, 255, 255) | loss: absent
+t=156.60s (frame 9396) OK | hero: op=1 lh=1.12x box=952,1079 1088x340 inkRects=10/10 color=rgb(255, 255, 255) | loss: absent
+t=221.60s (frame 13296) OK | hero: op=1 lh=1.12x box=952,1079 813x340 inkRects=7/7 color=rgb(255, 255, 255) | loss: absent
+hero box gate: PASS -> /home/runner/work/payranked-video4/payranked-video4/out/countdown/checks/hero_dom.json

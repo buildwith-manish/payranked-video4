@@ -1,0 +1,11 @@
+bundling kit/src/kit/demo/entry.tsx ...
+### Glass perf (software GL, 1080p, 3 hero cards per still)
+| scene | ms/frame (median) | net of glass-free scene |
+|---|---|---|
+| no glass | 410.3 | - |
+| card | 451.3 | 41.0 |
+| liquid | 473.6 | 63.4 |
+
+liquid/card: gross 1.05x, net 1.54x (target <= 1.5x)
+::notice title=glass-perf::none=410.3ms card=451.3ms liquid=473.6ms gross=1.05x net(card=41.0,liquid=63.4)=1.54x target=1.5x
+::warning::liquid net cost 1.54x card exceeds target 1.5x
