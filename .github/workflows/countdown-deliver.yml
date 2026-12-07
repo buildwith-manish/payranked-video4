@@ -153,7 +153,7 @@ jobs:
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 75
-    name: g${{ matrix.group }}/${{ matrix.groups }} · #${{ matrix.id }} [${{ matrix.start }}-${{ matrix.end }}]
+    name: "g${{ matrix.group }}/${{ matrix.groups }} · c${{ matrix.id }} [${{ matrix.start }}-${{ matrix.end }}]"
     strategy:
       fail-fast: false
       max-parallel: ${{ fromJSON(inputs.parallel) }}
