@@ -1,7 +1,8 @@
 name: Map countdown stills and checks
 # Map countdown CI (never in a sandbox). Fetches the kit's baked Census regions, typechecks, renders review stills of the
 # real PayRanked-Video4 composition with MAP_COUNTDOWN on, and runs the non-loudness QA checks on those frames.
-# Publishes ONLY Actions artifacts (no output branches). Curated <=960 px JPGs are committed under docs/map-countdown/stills/;
+# Split into parallel jobs: `checks` (tsc + guardrails + camera report), `stills` (4-shard matrix over the scene plan), `motion` (optional,
+# parallel) and a final `gate`. Publishes ONLY Actions artifacts (no output branches). Curated <=960 px JPGs are committed under docs/map-countdown/stills/;
 # 4K 1:1 crops stay as the `map-4k-crops` artifact. The slow loudness gate is intentionally NOT run here.
 on:
   push:
@@ -31,9 +32,10 @@ concurrency:
 permissions:
   contents: read
 jobs:
-  map-stills:
+  checks:
+    name: tsc + guardrails + camera report
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     env:
       MAP_COUNTDOWN: '1'
     steps:
@@ -69,23 +71,89 @@ jobs:
           node scripts/audio_manifest.mjs --check | tee out/map/checks/audio_check.log | tail -10
           node kit/scripts/kit_project_check.mjs | tee out/map/checks/project_check.log | tail -10
           node kit/scripts/pipeline/config_check.mjs | tee out/map/checks/config_check.log | tail -10
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - run: pip install pillow numpy
       - name: Camera path report (move durations + peak frame-to-frame camera delta)
-        id: camreport
         continue-on-error: true
         run: |
           set -o pipefail
           mkdir -p out/map
           node scripts/map_camera_report.mjs --json out/map/camera-report.json 2>&1 | tee out/map/camera-report.txt
+      - name: Upload check reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: map-checks
+          path: |
+            out/map/*.json
+            out/map/*.txt
+            out/map/*.log
+            out/map/checks
+          retention-days: 14
+          if-no-files-found: warn
+
+  stills:
+    name: stills ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: A
+            scenes: countdown-intro,countdown-10,countdown-9
+          - shard: B
+            scenes: countdown-8,countdown-7,countdown-6
+          - shard: C
+            scenes: countdown-5,countdown-4
+          - shard: D
+            scenes: countdown-3,countdown-2,countdown-1
+    env:
+      MAP_COUNTDOWN: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - name: Kit dependencies (playwright-core for DOM QA scripts)
+        run: if [ -f kit/package-lock.json ]; then npm ci --prefix kit; fi
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/remotion
+          key: ${{ runner.os }}-remotion-chromium-${{ hashFiles('package-lock.json') }}
+      - name: Fetch baked map regions (states, outline, counties, cbsa)
+        env:
+          KIT_TOKEN: ${{ secrets.KIT_TOKEN }}
+        run: node kit/scripts/kit_fetch_data.mjs --dest-root . --only states,outline,counties,cbsa
+      - name: ffmpeg (use the runner's preinstalled copy; apt only if absent)
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          ffmpeg -version | head -1
+      - run: pip install pillow numpy
+      - name: Slice the still plan for this shard
+        id: slice
+        env:
+          SCENES: ${{ matrix.scenes }}
+        run: |
+          PLAN="${{ inputs.plan || 'scripts/map_stills.pins.json' }}"
+          mkdir -p out/map
+          node -e "
+            const plan = JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'));
+            const keep = new Set(process.env.SCENES.split(','));
+            const out = Object.fromEntries(Object.entries(plan).filter(([k]) => keep.has(k)));
+            require('fs').writeFileSync('out/map/plan-shard.json', JSON.stringify(out, null, 1));
+            console.log('shard scenes in plan:', Object.keys(out).join(',') || '(none)');
+            require('fs').appendFileSync(process.env.GITHUB_OUTPUT, 'empty=' + (Object.keys(out).length ? 'false' : 'true') + '\n');
+          " "$PLAN"
       - name: Render map stills (MAP_COUNTDOWN on) + canvas check
         id: stills
+        if: ${{ steps.slice.outputs.empty == 'false' }}
         continue-on-error: true
         run: |
           set -o pipefail
-          PLAN="${{ inputs.plan || 'scripts/map_stills.pins.json' }}"
           set +e
-          node scripts/map_stills.mjs --plan="$PLAN" --out=out/map-stills 2>&1 | tee out/map/render.log | tail -30
+          node scripts/map_stills.mjs --plan=out/map/plan-shard.json --out=out/map-stills 2>&1 | tee out/map/render.log | tail -30
           RC=${PIPESTATUS[0]}
           set -e
           # Always publish JPGs + 4K crops for whichever frames rendered, even if one frame failed, so partial runs are inspectable.
@@ -101,8 +169,7 @@ jobs:
           T=$(node -p "require('./out/map-stills/times.json').join(',')")
           mkdir -p out/map/qa
           : > out/map/qa/status.env
-          # Sequential: each check hardcodes a 3840x2160 Playwright viewport with a 30 s page.screenshot timeout; running
-          # 3 concurrent 4K Chromium instances on the 4-vCPU runner starved raster and timed out all three (EXIT=2).
+          # Sequential inside a shard: each check hardcodes a 3840x2160 Playwright viewport with a 30 s page.screenshot timeout.
           node kit/scripts/kit_safe_area_check.mjs --comp PayRanked-Video4 --entry src/index.ts --times "$T" --props '{"mapCountdown":true}' --no-images --out out/map/qa/safe-area > out/map/qa/safe-area.log 2>&1; echo "SAFE_AREA_EXIT=$?" > out/map/qa/sa.env
           node kit/scripts/kit_contrast_check.mjs --comp PayRanked-Video4 --entry src/index.ts --times "$T" --props '{"mapCountdown":true}' --no-images --out out/map/qa/contrast > out/map/qa/contrast.log 2>&1; echo "CONTRAST_EXIT=$?" > out/map/qa/co.env
           node kit/scripts/kit_layout_lint.mjs --comp PayRanked-Video4 --entry src/index.ts --times "$T" --props '{"mapCountdown":true}' --out out/map/qa/layout > out/map/qa/layout.log 2>&1; echo "LAYOUT_EXIT=$?" > out/map/qa/ll.env
@@ -112,10 +179,65 @@ jobs:
           cat out/map/qa/sa.env out/map/qa/co.env out/map/qa/ll.env | tee out/map/qa/status.env
           SA=$(cut -d= -f2 out/map/qa/sa.env); CO=$(cut -d= -f2 out/map/qa/co.env); LL=$(cut -d= -f2 out/map/qa/ll.env)
           test "$SA" -eq 0 -a "$CO" -eq 0 -a "$LL" -eq 0
+      - name: Upload small stills + reports (this shard)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: map-stills-${{ matrix.shard }}
+          path: |
+            out/map/jpg
+            out/map/plan-shard.json
+            out/map/*.log
+            out/map/qa
+            out/map-stills/report.json
+            out/map-stills/times.json
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Upload 4K 1:1 crops (artifact only, never committed)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: map-4k-crops-${{ matrix.shard }}
+          path: out/map/crop4k
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Fail this shard if a check failed
+        if: ${{ steps.stills.outcome == 'failure' || steps.domqa.outcome == 'failure' }}
+        run: |
+          echo "stills=${{ steps.stills.outcome }} domqa=${{ steps.domqa.outcome }}"
+          exit 1
+
+  motion:
+    name: motion audit (optional)
+    if: ${{ inputs.motion }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      MAP_COUNTDOWN: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - name: Kit dependencies (playwright-core for DOM QA scripts)
+        run: if [ -f kit/package-lock.json ]; then npm ci --prefix kit; fi
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/remotion
+          key: ${{ runner.os }}-remotion-chromium-${{ hashFiles('package-lock.json') }}
+      - name: Fetch baked map regions (states, outline, counties, cbsa)
+        env:
+          KIT_TOKEN: ${{ secrets.KIT_TOKEN }}
+        run: node kit/scripts/kit_fetch_data.mjs --dest-root . --only states,outline,counties,cbsa
+      - name: ffmpeg (use the runner's preinstalled copy; apt only if absent)
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          ffmpeg -version | head -1
+      - run: pip install pillow numpy
       - name: Motion audit (15 countdown scenes, 3 s quiet window + kit static stretch)
-        if: ${{ steps.stills.outcome == 'success' && inputs.motion }}
-        continue-on-error: true
-        id: motion
         run: |
           set -o pipefail
           SC="countdown-intro,countdown-10,countdown-9,countdown-8,countdown-7,countdown-6,countdown-tease,countdown-5,countdown-4,countdown-halfway,countdown-3,countdown-2,countdown-flag,countdown-guess,countdown-1"
@@ -124,35 +246,25 @@ jobs:
           python3 scripts/redesign_motion_diff.py --dir out/map-motion --md out/map-motion/motion-audit.md --json out/map-motion/audit.json | tee out/map-motion/diff.log
           node scripts/map_motion_peaks.mjs --out=out/map-motion 2>&1 | tee out/map-motion/peaks.log | tail -30
           node kit/scripts/kit_motion_audit.mjs --comp PayRanked-Video4 --entry src/index.ts --fps 5 --scale 0.15 --min-static 2 --start 67.7 --end 228.1 --props '{"mapCountdown":true,"finish":"off"}' --out out/map-motion/kit 2>&1 | tee out/map-motion/kit.log | tail -30
-      - name: Upload small stills + all reports
+      - name: Upload motion reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: map-stills
+          name: map-motion
           path: |
-            out/map/jpg
-            out/map/*.json
-            out/map/*.txt
-            out/map/*.log
-            out/map/checks
-            out/map/qa
-            out/map-stills/report.json
-            out/map-stills/times.json
             out/map-motion/*.md
             out/map-motion/*.json
             out/map-motion/*.log
           retention-days: 14
           if-no-files-found: warn
-      - name: Upload 4K 1:1 crops (artifact only, never committed)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: map-4k-crops
-          path: out/map/crop4k
-          retention-days: 7
-          if-no-files-found: warn
-      - name: Fail if any map check failed
-        if: ${{ steps.camreport.outcome == 'failure' || steps.stills.outcome == 'failure' || steps.domqa.outcome == 'failure' || steps.motion.outcome == 'failure' }}
-        run: |
-          echo "camreport=${{ steps.camreport.outcome }} stills=${{ steps.stills.outcome }} domqa=${{ steps.domqa.outcome }} motion=${{ steps.motion.outcome }}"
-          exit 1
+
+  gate:
+    name: gate (all jobs)
+    if: always()
+    needs: [checks, stills, motion]
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "checks=${{ needs.checks.result }} stills=${{ needs.stills.result }} motion=${{ needs.motion.result }}"
+          test "${{ needs.checks.result }}" = "success" -a "${{ needs.stills.result }}" = "success"
+          test "${{ needs.motion.result }}" = "success" -o "${{ needs.motion.result }}" = "skipped"
