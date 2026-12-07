@@ -31,12 +31,16 @@ try {
         const want = path.basename(base).toLowerCase();
         if (!existsSync(dir)) return undefined;
         const names = readdirSync(dir);
-        // esbuild checks .tsx before .ts; some kit folders have `thumbLab.ts` beside `ThumbLab.tsx` (macOS-authored).
+        // Exact case first (.ts then .tsx, same as tsc/webpack — `callout.ts` beside `Callout.tsx` is a logic+view pair);
+        // case-insensitive only as a last resort. Returning the path directly avoids esbuild's .tsx-first probe failing
+        // on macOS-authored sibling pairs.
+        const baseName = path.basename(base);
         const hit =
-          names.find((n) => n === `${path.basename(base)}.tsx`) ??
-          names.find((n) => n.toLowerCase() === `${want}.tsx`) ??
-          names.find((n) => n === `${path.basename(base)}.ts`) ??
-          names.find((n) => n.toLowerCase() === `${want}.ts`);
+          names.find((n) => n === `${baseName}.ts`) ??
+          names.find((n) => n === `${baseName}.tsx`) ??
+          names.find((n) => n === `${baseName}.js`) ??
+          names.find((n) => n.toLowerCase() === `${want}.ts`) ??
+          names.find((n) => n.toLowerCase() === `${want}.tsx`);
         if (hit) return {path: path.join(dir, hit)};
         if (existsSync(base) && statSync(base).isDirectory()) return undefined;
         return undefined;

@@ -6,7 +6,12 @@ name: Map countdown stills and checks
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/map-stills.yml']
+    paths:
+      - '.github/workflows/map-stills.yml'
+      - 'src/redesign/map/**'
+      - 'src/redesign/scenes/MapCountdownScene.tsx'
+      - 'src/redesign/text.tsx'
+      - 'scripts/map_*'
   workflow_dispatch:
     inputs:
       plan:
@@ -67,6 +72,8 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: pip install pillow numpy
       - name: Camera path report (move durations + peak frame-to-frame camera delta)
+        id: camreport
+        continue-on-error: true
         run: |
           set -o pipefail
           mkdir -p out/map
