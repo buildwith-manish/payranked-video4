@@ -1,0 +1,332 @@
+name: Countdown deliver (grouped preview / master)
+# Repo-owned grouped renderer for PayRanked-Video4 (native canvas is ALREADY 3840x2160 @ 60 fps: scale 1 = 4K, 0.5 = 1080p,
+# 0.25 = 540p — never 2x). Gates run before any raster; plan/chunks/audio share ONE --props JSON; matrix runs in wave
+# groups of `parallel` pieces; merge verifies the exact numeric chunk set, loudness-normalises (-14 LUFS / -1.5 dBTP),
+# muxes AAC 320k 48k +faststart, and checks final width/height/60fps/exact decoded frame count/duration.
+# Manual-only: different output_name values run side by side; re-dispatching the SAME output_name cancels its stale run.
+on:
+  workflow_dispatch:
+    inputs:
+      core:
+        description: 'Countdown remainder core material'
+        type: choice
+        options: ['card', 'opaque', 'liquid']
+        default: 'card'
+      scale:
+        description: 'Render scale on native 3840x2160 (1=4K, 0.5=1080p, 0.25=540p)'
+        default: '0.25'
+      pieces:
+        description: 'Total chunks (<=256)'
+        default: '32'
+      parallel:
+        description: 'Group size: chunks rendering concurrently per wave'
+        default: '16'
+      frames:
+        description: 'Optional frame range a-b (empty = whole film)'
+        default: ''
+      crf:
+        description: 'x264 CRF (23 quick preview; 17-18 upload 1080p; 16-17 4K)'
+        default: '23'
+      preset:
+        description: 'x264 preset (veryfast preview; fast final)'
+        default: 'veryfast'
+      output_name:
+        description: 'Output MP4 / artifact base name (no extension)'
+        default: 'cw-preview-540p'
+      run_gates:
+        description: 'Run tsc + countdown data/world check + static guards before rendering'
+        type: boolean
+        default: true
+      resume_from_run:
+        description: 'Optional earlier run id: reuse matching finished chunks (same range/props/scale/crf/preset/sha)'
+        default: ''
+concurrency:
+  group: countdown-deliver-${{ inputs.output_name }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  actions: read
+env:
+  KIT: kit
+  KIT_NO_DOWNLOAD: '1'
+  COMP: PayRanked-Video4
+  ENTRY: src/index.ts
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - name: Install repo + kit dependencies
+        run: |
+          npm ci
+          if [ -f "$KIT/package-lock.json" ]; then npm ci --prefix "$KIT"; fi
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/remotion
+            ~/.cache/ms-playwright
+            /tmp/chromium
+          key: ${{ runner.os }}-kit-chromium-123.0.1-${{ hashFiles('package-lock.json') }}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install pillow numpy
+      - name: Typecheck (tsc --noEmit)
+        if: ${{ inputs.run_gates }}
+        run: |
+          set -o pipefail
+          mkdir -p out/countdown/checks
+          npx tsc --noEmit 2>&1 | tee out/countdown/checks/tsc.log | tail -50; test ${PIPESTATUS[0]} -eq 0
+      - name: Static guards + Phase B world/data check + audio/project/config checks
+        if: ${{ inputs.run_gates }}
+        run: |
+          set -euo pipefail
+          mkdir -p out/countdown/checks
+          node scripts/redesign_check.mjs --json out/countdown/checks/redesign_check.json | tail -4
+          node scripts/countdown_data_check.mjs --json out/countdown/checks/countdown_data_check.json 2>&1 | tee out/countdown/checks/countdown_data_check.log
+          node scripts/camera_budget.mjs | tail -3
+          node scripts/audio_manifest.mjs --check | tail -5
+          node kit/scripts/kit_project_check.mjs | tail -5
+          node kit/scripts/pipeline/config_check.mjs | tail -5
+          grep -q "const DEFAULT_COUNTDOWN_WORLD = false" src/flags.ts
+          grep -q "const DEFAULT_MAP_COUNTDOWN = false" src/flags.ts
+      - name: Upload gate reports
+        if: ${{ always() && inputs.run_gates }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.output_name }}-gates
+          path: out/countdown/checks/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  plan:
+    needs: gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      total: ${{ steps.plan.outputs.total }}
+      fps: ${{ steps.plan.outputs.fps }}
+      first: ${{ steps.plan.outputs.first }}
+      last: ${{ steps.plan.outputs.last }}
+      width: ${{ steps.plan.outputs.width }}
+      height: ${{ steps.plan.outputs.height }}
+      props: ${{ steps.plan.outputs.props }}
+      groups: ${{ steps.plan.outputs.groups }}
+      chunks: ${{ steps.plan.outputs.chunks }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: |
+          npm ci
+          if [ -f "$KIT/package-lock.json" ]; then npm ci --prefix "$KIT"; fi
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/remotion
+            ~/.cache/ms-playwright
+            /tmp/chromium
+          key: ${{ runner.os }}-kit-chromium-123.0.1-${{ hashFiles('package-lock.json') }}
+      - id: plan
+        run: |
+          node scripts/countdown_deliver_plan.mjs \
+            --comp "$COMP" --entry "$ENTRY" --kit "$KIT" \
+            --core "${{ inputs.core }}" --scale "${{ inputs.scale }}" \
+            --pieces "${{ inputs.pieces }}" --parallel "${{ inputs.parallel }}" \
+            --frames "${{ inputs.frames }}" --crf "${{ inputs.crf }}" --preset "${{ inputs.preset }}" \
+            --output-name "${{ inputs.output_name }}" --out out/plan/plan.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.output_name }}-plan
+          path: out/plan/plan.json
+          retention-days: 7
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    name: g${{ matrix.group }}/${{ matrix.groups }} · #${{ matrix.id }} [${{ matrix.start }}-${{ matrix.end }}]
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.parallel) }}
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.output_name }}-plan
+          path: out/plan
+      - name: Try matching chunk from resume_from_run
+        if: ${{ inputs.resume_from_run != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: cw-chunk-${{ matrix.id }}
+          path: out/resume
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.resume_from_run }}
+        continue-on-error: true
+      - name: Adopt matching resumed chunk (exact plan + props + settings + sha)
+        if: ${{ inputs.resume_from_run != '' }}
+        id: adopt
+        run: |
+          mkdir -p out/clips out/resume
+          node scripts/countdown_deliver_chunk.mjs --plan out/plan/plan.json --id ${{ matrix.id }} --adopt out/resume --dir out/clips
+      - uses: actions/setup-node@v4
+        if: ${{ inputs.resume_from_run == '' || steps.adopt.outputs.have != 'true' }}
+        with: { node-version: 20, cache: npm }
+      - name: Install + ffmpeg
+        if: ${{ inputs.resume_from_run == '' || steps.adopt.outputs.have != 'true' }}
+        run: |
+          npm ci
+          if [ -f "$KIT/package-lock.json" ]; then npm ci --prefix "$KIT"; fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - uses: actions/cache@v4
+        if: ${{ inputs.resume_from_run == '' || steps.adopt.outputs.have != 'true' }}
+        with:
+          path: |
+            ~/.cache/remotion
+            ~/.cache/ms-playwright
+            /tmp/chromium
+          key: ${{ runner.os }}-kit-chromium-123.0.1-${{ hashFiles('package-lock.json') }}
+      - name: Render chunk (h264 bt709 video-only, exact input props) + decoded-frame probe
+        if: ${{ inputs.resume_from_run == '' || steps.adopt.outputs.have != 'true' }}
+        env:
+          PROPS: ${{ needs.plan.outputs.props }}
+        run: |
+          set -uo pipefail
+          mkdir -p out/clips
+          ID=${{ matrix.id }}; START=${{ matrix.start }}; END=${{ matrix.end }}
+          SECONDS=0
+          npx remotion render "$ENTRY" "$COMP" "out/clips/chunk-$ID.mp4" \
+            --frames=$START-$END --codec=h264 --crf="${{ inputs.crf }}" --x264-preset="${{ inputs.preset }}" --color-space=bt709 --muted \
+            --concurrency=$(nproc) --scale="${{ inputs.scale }}" --props="$PROPS" --log=error > render.log 2>&1
+          RC=$?; EL=$SECONDS
+          if [ "$RC" -ne 0 ]; then echo "::error::chunk $ID failed: $(tail -c 900 render.log | tr '\n' ' ')"; exit "$RC"; fi
+          ELAPSED=$EL node scripts/countdown_deliver_chunk.mjs --plan out/plan/plan.json --id "$ID" --dir out/clips
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cw-chunk-${{ matrix.id }}
+          path: |
+            out/clips/chunk-${{ matrix.id }}.mp4
+            out/clips/chunk-${{ matrix.id }}.json
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  audio:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: |
+          npm ci
+          if [ -f "$KIT/package-lock.json" ]; then npm ci --prefix "$KIT"; fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/remotion
+            ~/.cache/ms-playwright
+            /tmp/chromium
+          key: ${{ runner.os }}-kit-chromium-123.0.1-${{ hashFiles('package-lock.json') }}
+      - name: Render soundtrack once (same input props as video) + length check
+        env:
+          PROPS: ${{ needs.plan.outputs.props }}
+        run: |
+          set -uo pipefail
+          mkdir -p out/audio
+          FR=""; if [ -n "${{ inputs.frames }}" ]; then FR="--frames=${{ inputs.frames }}"; fi
+          SECONDS=0
+          npx remotion render "$ENTRY" "$COMP" out/audio/audio.wav --codec=wav --props="$PROPS" --log=error $FR > audio.log 2>&1
+          RC=$?; EL=$SECONDS
+          [ "$RC" -eq 0 ] || { echo "::error::audio render failed: $(tail -c 900 audio.log | tr '\n' ' ')"; exit "$RC"; }
+          D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/audio/audio.wav)
+          E=$(python3 -c "print(round(${{ needs.plan.outputs.total }} / ${{ needs.plan.outputs.fps }}, 3))")
+          printf '{"audioSeconds": %s, "expectedSeconds": %s, "renderSeconds": %s}\n' "$D" "$E" "$EL" > out/audio/audio-report.json
+          cat out/audio/audio-report.json
+          python3 -c "import sys; sys.exit(0 if abs(float('$D') - float('$E')) < 0.5 else 1)" || { echo 'ERROR: soundtrack length mismatch'; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cw-audio
+          path: out/audio/
+          retention-days: 7
+          overwrite: true
+
+  merge:
+    needs: [plan, render, audio]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.output_name }}-plan
+          path: out/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cw-chunk-*
+          path: out/clips
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: cw-audio
+          path: out/audio
+      - name: Verify exact numeric chunk set + write concat list and group timings
+        run: python3 scripts/countdown_deliver_merge.py pre --root out
+      - name: Concat + two-pass loudnorm (-14 LUFS / -1.5 dBTP) + AAC 320k 48k +faststart + final probe
+        run: |
+          set -euo pipefail
+          trap 'echo "::error::merge failed at: $BASH_COMMAND"' ERR
+          cd out
+          ffmpeg -y -v error -f concat -safe 0 -i concat.txt -c copy -an video_only.mp4
+          stats=$(ffmpeg -hide_banner -nostats -i audio/audio.wav -af "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json" -f null - 2>&1 | sed -n '/^{/,/^}/p')
+          get() { echo "$stats" | python3 -c "import sys,json; print(json.load(sys.stdin)['$1'])"; }
+          AF="loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=$(get input_i):measured_TP=$(get input_tp):measured_LRA=$(get input_lra):measured_thresh=$(get input_thresh):offset=$(get target_offset):linear=true"
+          case "$(get input_i)" in *inf*) echo "soundtrack is silent: loudnorm skipped"; AF="anull";; esac
+          OUT="${{ inputs.output_name }}.mp4"
+          ffmpeg -y -v error -i video_only.mp4 -i audio/audio.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 320k -ar 48000 \
+            -af "$AF" -shortest -movflags +faststart "$OUT"
+          ffprobe -v error -count_frames -show_entries stream=index,codec_type,codec_name,width,height,avg_frame_rate,nb_read_frames,sample_rate,duration:format=duration,size -of json "$OUT" > final-probe.json
+          echo "$stats" > loudnorm-pass1.json
+          cd ..
+          python3 scripts/countdown_deliver_merge.py post --root out
+          {
+            echo "## ${{ inputs.output_name }} (${{ github.sha }})"
+            echo
+            echo '```'
+            cat out/group-summary.md
+            echo '```'
+            echo "props: \`${{ needs.plan.outputs.props }}\` · scale=${{ inputs.scale }} · crf=${{ inputs.crf }} · preset=${{ inputs.preset }}"
+            echo '```json'
+            python3 -c "import json; print(json.dumps(json.load(open('out/render-report.json'))['final'], indent=2))"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          ls -lh "out/${{ inputs.output_name }}.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.output_name }}
+          path: |
+            out/${{ inputs.output_name }}.mp4
+            out/render-report.json
+          retention-days: 14
+          overwrite: true
