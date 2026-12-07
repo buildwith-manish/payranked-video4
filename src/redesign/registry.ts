@@ -1,6 +1,7 @@
 // Redesigned scenes by scene id. A scene id that is not here keeps rendering as the kit placeholder.
-import {MAP_COUNTDOWN} from '../flags';
+import {COUNTDOWN_WORLD, MAP_COUNTDOWN} from '../flags';
 import type {RedesignScene} from './scene';
+import {CountdownWorldScene} from './scenes/CountdownWorldScene';
 import {MapCountdownScene} from './scenes/MapCountdownScene';
 import {Budget} from './scenes/Budget';
 import {CitiesDots} from './scenes/CitiesDots';
@@ -94,5 +95,20 @@ export const MAP_SCENE_IDS: readonly string[] = [
 
 const MAP_SCENE_SET: ReadonlySet<string> = new Set(MAP_SCENE_IDS);
 
-export const resolveScene = (id: string): RedesignScene | undefined =>
-  MAP_COUNTDOWN && MAP_SCENE_SET.has(id) ? MapCountdownScene : OWNED[id];
+/**
+ * Countdown-world slab set piece (ship dark, separate from MAP_COUNTDOWN). Phase A look-dev overrides ONLY #10 Atlanta,
+ * #5 Houston and #1 Washington when `COUNTDOWN_WORLD` is explicitly enabled; Phase B expands this list after the Phase A gate.
+ * `OWNED` stays the only scene-literal object in this file for `scripts/redesign_check.mjs`.
+ */
+export const WORLD_SCENE_IDS: readonly string[] = [
+  'countdown-10',
+  'countdown-5',
+  'countdown-1',
+];
+
+const WORLD_SCENE_SET: ReadonlySet<string> = new Set(WORLD_SCENE_IDS);
+
+export const resolveScene = (id: string): RedesignScene | undefined => {
+  if (COUNTDOWN_WORLD && WORLD_SCENE_SET.has(id)) return CountdownWorldScene;
+  return MAP_COUNTDOWN && MAP_SCENE_SET.has(id) ? MapCountdownScene : OWNED[id];
+};

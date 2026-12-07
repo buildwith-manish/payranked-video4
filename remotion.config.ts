@@ -12,12 +12,17 @@ Config.setOverwriteOutput(true);
 // Map tiles, fonts and big data can be slow on a CI runner: give delayRender room.
 Config.setDelayRenderTimeoutInMilliseconds(120000);
 // `import ... from 'ios-motion-kit'` resolves to the kit submodule (tsconfig.json has the matching path).
-// Also inline MAP_COUNTDOWN so `MAP_COUNTDOWN=1 npx remotion ...` reaches src/flags.ts in the browser bundle.
+// Also inline countdown flags so `MAP_COUNTDOWN=1` / `COUNTDOWN_WORLD=1 npx remotion ...` reach src/flags.ts in the browser bundle.
 Config.overrideWebpackConfig((config) => ({
   ...config,
   plugins: [
     ...(config.plugins ?? []),
-    new DefinePlugin({'process.env.MAP_COUNTDOWN': JSON.stringify(process.env.MAP_COUNTDOWN ?? '')}) as never,
+    new DefinePlugin({
+      'process.env.MAP_COUNTDOWN': JSON.stringify(process.env.MAP_COUNTDOWN ?? ''),
+      'process.env.COUNTDOWN_WORLD': JSON.stringify(process.env.COUNTDOWN_WORLD ?? ''),
+      'process.env.COUNTDOWN_CORE': JSON.stringify(process.env.COUNTDOWN_CORE ?? ''),
+      'process.env.COUNTDOWN_PERF': JSON.stringify(process.env.COUNTDOWN_PERF ?? ''),
+    }) as never,
   ],
   resolve: {
     ...config.resolve,
