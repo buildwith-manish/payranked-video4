@@ -1,0 +1,184 @@
+name: Countdown Phase C (world motion + banding + encoded probe)
+# Manual-only Phase C verification (pushes never burn raster here, and cancel-in-progress is FALSE so a push never kills an
+# in-flight audit — see finish-checks.yml note for 47673779219). Audits the REAL PayRanked-Video4 with COUNTDOWN_WORLD on in
+# BOTH grade-on and finish:'off' modes across the 15-scene world AND the three restyled downstream scenes, enforces kit's
+# calibrated banding gate, and (when given video_run_id) probes the actual merged MP4: streams, measured EBU R128 loudness
+# / true peak, and smooth-ROI luma rowStats on decoded Y planes.
+on:
+  workflow_dispatch:
+    inputs:
+      core:
+        description: 'Countdown remainder core material'
+        type: choice
+        options: ['card', 'opaque']
+        default: 'card'
+      video_run_id:
+        description: 'Optional deliver run id whose merged MP4 artifact should be probed'
+        default: ''
+      video_artifact:
+        description: 'Artifact / MP4 base name in video_run_id (e.g. cw-world-540p or payranked-v4-1080p60-upload)'
+        default: 'cw-world-540p'
+      motion:
+        description: 'Run rendered static-stretch audit (grade-on + finish:off)'
+        type: boolean
+        default: true
+      banding:
+        description: 'Run kit_banding_check --enforce (+ merged MP4 probe when video_run_id is set)'
+        type: boolean
+        default: true
+concurrency:
+  group: countdown-motion-${{ github.ref }}-${{ inputs.video_run_id || 'src' }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+  actions: read
+env:
+  KIT: kit
+  KIT_NO_DOWNLOAD: '1'
+  COMP: PayRanked-Video4
+  ENTRY: src/index.ts
+
+jobs:
+  motion:
+    if: ${{ inputs.motion }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - name: Install + ffmpeg
+        run: |
+          npm ci
+          if [ -f "$KIT/package-lock.json" ]; then npm ci --prefix "$KIT"; fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/remotion
+            ~/.cache/ms-playwright
+            /tmp/chromium
+          key: ${{ runner.os }}-kit-chromium-123.0.1-${{ hashFiles('package-lock.json') }}
+      - name: World motion audit (67.7-228.1s) — grade-on AND finish:off
+        id: world
+        continue-on-error: true
+        run: |
+          set +e
+          mkdir -p out/phasec/motion
+          : > out/phasec/motion/status.env
+          RC=0
+          for MODE in grade finish-off; do
+            if [ "$MODE" = "finish-off" ]; then FO=',"finish":"off"'; else FO=''; fi
+            PROPS="{\"countdownWorld\":true,\"mapCountdown\":false,\"countdownCore\":\"${{ inputs.core }}\"$FO}"
+            node kit/scripts/kit_motion_audit.mjs --comp "$COMP" --entry "$ENTRY" --fps 5 --scale 0.15 --min-static 2 \
+              --start 67.7 --end 228.1 --props "$PROPS" --out "out/phasec/motion/world-$MODE" \
+              > "out/phasec/motion/world-$MODE.log" 2>&1
+            C=$?
+            echo "world_${MODE}_EXIT=$C" >> out/phasec/motion/status.env
+            tail -12 "out/phasec/motion/world-$MODE.log"
+            [ "$C" -eq 0 ] || RC=1
+          done
+          exit $RC
+      - name: Downstream restyle motion audit (twist / home-care-dc / houston-rank) — grade-on AND finish:off
+        id: downstream
+        continue-on-error: true
+        run: |
+          set +e
+          mkdir -p out/phasec/motion
+          : > out/phasec/motion/downstream.env
+          RC=0
+          for RANGE in "twist:227.6:255.5" "home-care-dc:318.2:327.7" "houston-rank:364.5:371.4"; do
+            S=${RANGE%%:*}; REST=${RANGE#*:}; A=${REST%%:*}; B=${REST##*:}
+            for MODE in grade finish-off; do
+              if [ "$MODE" = "finish-off" ]; then FO=',"finish":"off"'; else FO=''; fi
+              PROPS="{\"countdownWorld\":true,\"mapCountdown\":false,\"countdownCore\":\"${{ inputs.core }}\"$FO}"
+              node kit/scripts/kit_motion_audit.mjs --comp "$COMP" --entry "$ENTRY" --fps 5 --scale 0.15 --min-static 2 \
+                --start "$A" --end "$B" --props "$PROPS" --out "out/phasec/motion/$S-$MODE" \
+                > "out/phasec/motion/$S-$MODE.log" 2>&1
+              C=$?
+              echo "${S//-/_}_${MODE}_EXIT=$C" >> out/phasec/motion/downstream.env
+              tail -10 "out/phasec/motion/$S-$MODE.log"
+              [ "$C" -eq 0 ] || RC=1
+            done
+          done
+          exit $RC
+      - name: Motion gate (check real step outcomes)
+        if: ${{ always() }}
+        run: |
+          cat out/phasec/motion/status.env out/phasec/motion/downstream.env 2>/dev/null || true
+          echo "world=${{ steps.world.outcome }} downstream=${{ steps.downstream.outcome }}"
+          [ "${{ steps.world.outcome }}" = "success" ] && [ "${{ steps.downstream.outcome }}" = "success" ]
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: countdown-phasec-motion
+          path: out/phasec/motion/
+          if-no-files-found: warn
+          retention-days: 14
+
+  banding:
+    if: ${{ inputs.banding }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: |
+          npm ci
+          if [ -f "$KIT/package-lock.json" ]; then npm ci --prefix "$KIT"; fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          python3 -m pip install --quiet numpy
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/remotion
+            ~/.cache/ms-playwright
+            /tmp/chromium
+          key: ${{ runner.os }}-kit-chromium-123.0.1-${{ hashFiles('package-lock.json') }}
+      - name: Calibrated kit banding gate (--enforce)
+        id: kitbanding
+        continue-on-error: true
+        run: node kit/scripts/kit_banding_check.mjs --enforce --out out/phasec/kit-banding
+      - name: Self-test real-frame rowStats probe
+        run: PYTHONDONTWRITEBYTECODE=1 python3 scripts/countdown_encoded_probe.py --self-test
+      - name: Download merged deliverable for encoded probe
+        if: ${{ inputs.video_run_id != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.video_artifact }}
+          path: out/phasec/deliver
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.video_run_id }}
+      - name: Probe merged MP4 (streams, EBU R128 loudness / true peak, smooth-ROI luma rowStats)
+        if: ${{ inputs.video_run_id != '' }}
+        id: mp4probe
+        continue-on-error: true
+        run: |
+          W=$(node -p "require('./out/phasec/deliver/render-report.json').final.width")
+          H=$(node -p "require('./out/phasec/deliver/render-report.json').final.height")
+          F=$(node -p "require('./out/phasec/deliver/render-report.json').final.videoFrames")
+          PYTHONDONTWRITEBYTECODE=1 python3 scripts/countdown_encoded_probe.py \
+            --mp4 "out/phasec/deliver/${{ inputs.video_artifact }}.mp4" --out out/phasec/encoded-probe.json \
+            --expect-width "$W" --expect-height "$H" --expect-frames "$F" --loudness-gate
+      - name: Banding + encoded-probe gate
+        if: ${{ always() }}
+        run: |
+          echo "kitbanding=${{ steps.kitbanding.outcome }} mp4probe=${{ steps.mp4probe.outcome }}"
+          [ "${{ steps.kitbanding.outcome }}" = "success" ] || exit 1
+          if [ -n "${{ inputs.video_run_id }}" ]; then [ "${{ steps.mp4probe.outcome }}" = "success" ]; fi
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: countdown-phasec-banding
+          path: |
+            out/phasec/kit-banding/
+            out/phasec/encoded-probe.json
+          if-no-files-found: warn
+          retention-days: 14
