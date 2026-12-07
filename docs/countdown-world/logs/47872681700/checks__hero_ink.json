@@ -1,0 +1,332 @@
+{
+  "ok": true,
+  "heroBoxDesignPx": [
+    455,
+    520,
+    1300,
+    704
+  ],
+  "stills": [
+    {
+      "variant": "card",
+      "scene": "countdown-10",
+      "local": 10.4,
+      "file": "out/countdown-stills/png/card/countdown-10/countdown-10_10p4s.png",
+      "size": [
+        3840,
+        2160
+      ],
+      "mintPx": 111165,
+      "litPx": 82531,
+      "minMintPx": 4000,
+      "minLitPx": 2200,
+      "maxG": 254,
+      "ok": true
+    },
+    {
+      "variant": "card",
+      "scene": "countdown-9",
+      "local": 9.8,
+      "file": "out/countdown-stills/png/card/countdown-9/countdown-9_9p8s.png",
+      "size": [
+        3840,
+        2160
+      ],
+      "mintPx": 110303,
+      "litPx": 83161,
+      "minMintPx": 4000,
+      "minLitPx": 2200,
+      "maxG": 254,
+      "ok": true
+    },
+    {
+      "variant": "card",
+      "scene": "countdown-8",
+      "local": 13.7,
+      "file": "out/countdown-stills/png/card/countdown-8/countdown-8_13p7s.png",
+      "size": [
+        3840,
+        2160
+      ],
+      "mintPx": 102565,
+      "litPx": 77072,
+      "minMintPx": 4000,
+      "minLitPx": 2200,
+      "maxG": 254,
+      "ok": true
+    },
+    {
+      "variant": "card",
+      "scene": "countdown-7",
+      "local": 10.1,
+      "file": "out/countdown-stills/png/card/countdown-7/countdown-7_10p1s.png",
+      "size": [
+        3840,
+        2160
+      ],
+      "mintPx": 99320,
+      "litPx": 75734,
+      "minMintPx": 4000,
+      "minLitPx": 2200,
+      "maxG": 253,
+      "ok": true
+    },
+    {
+      "variant": "card",
+      "scene": "countdown-6",
+      "local": 11.2,
+      "file": "out/countdown-stills/png/card/countdown-6/countdown-6_11p2s.png",
+      "size": [
+        3840,
+        2160
+      ],
+      "mintPx": 106628,
+      "litPx": 78373,
+      "minMintPx": 4000,
+      "minLitPx": 2200,
+      "maxG": 254,
+      "ok": true
+    },
+    {
+      "variant": "card",
+      "scene": "countdown-5",
+      "local": 10.2,
+      "file": "out/countdown-stills/png/card/countdown-5/countdown-5_10p2s.png",
+      "size": [
+        3840,
+        2160
+      ],
+      "mintPx": 97343,
+      "litPx": 75225,
+      "minMintPx": 4000,
+      "minLitPx": 2200,
+      "maxG": 253,
+      "ok": true
+    },
+    {
+      "variant": "card",
+      "scene": "countdown-4",
+      "local": 4.3,
+      "file": "out/countdown-stills/png/card/countdown-4/countdown-4_4p3s.png",
+      "size": [
+        3840,
+        2160
+      ],
+      "mintPx": 103996,
+      "litPx": 75038,
+      "minMintPx": 4000,
+      "minLitPx": 2200,
+      "maxG": 253,
+      "ok": true
+    },
+    {
+      "variant": "card",
+      "scene": "countdown-3",
+      "local": 7.5,
+      "file": "out/countdown-stills/png/card/countdown-3/countdown-3_7p5s.png",
+      "size": [
+        3840,
+        2160
+      ],
+      "mintPx": 104249,
+      "litPx": 73319,
+      "minMintPx": 4000,
+      "minLitPx": 2200,
+      "maxG": 254,
+      "ok": true
+    },
+    {
+      "variant": "card",
+      "scene": "countdown-2",
+      "local": 6.6,
+      "file": "out/countdown-stills/png/card/countdown-2/countdown-2_6p6s.png",
+      "size": [
+        3840,
+        2160
+      ],
+      "mintPx": 87383,
+      "litPx": 70176,
+      "minMintPx": 4000,
+      "minLitPx": 2200,
+      "maxG": 253,
+      "ok": true
+    },
+    {
+      "variant": "card",
+      "scene": "countdown-1",
+      "local": 7.4,
+      "file": "out/countdown-stills/png/card/countdown-1/countdown-1_7p4s.png",
+      "size": [
+        3840,
+        2160
+      ],
+      "mintPx": 83906,
+      "litPx": 63369,
+      "minMintPx": 4000,
+      "minLitPx": 2200,
+      "maxG": 253,
+      "ok": true
+    },
+    {
+      "variant": "opaque",
+      "scene": "countdown-10",
+      "local": 10.4,
+      "file": "out/countdown-stills/png/opaque/countdown-10/countdown-10_10p4s.png",
+      "size": [
+        3840,
+        2160
+      ],
+      "mintPx": 111185,
+      "litPx": 82533,
+      "minMintPx": 4000,
+      "minLitPx": 2200,
+      "maxG": 254,
+      "ok": true
+    },
+    {
+      "variant": "opaque",
+      "scene": "countdown-9",
+      "local": 9.8,
+      "file": "out/countdown-stills/png/opaque/countdown-9/countdown-9_9p8s.png",
+      "size": [
+        3840,
+        2160
+      ],
+      "mintPx": 110300,
+      "litPx": 83153,
+      "minMintPx": 4000,
+      "minLitPx": 2200,
+      "maxG": 254,
+      "ok": true
+    },
+    {
+      "variant": "opaque",
+      "scene": "countdown-8",
+      "local": 13.7,
+      "file": "out/countdown-stills/png/opaque/countdown-8/countdown-8_13p7s.png",
+      "size": [
+        3840,
+        2160
+      ],
+      "mintPx": 102574,
+      "litPx": 77073,
+      "minMintPx": 4000,
+      "minLitPx": 2200,
+      "maxG": 254,
+      "ok": true
+    },
+    {
+      "variant": "opaque",
+      "scene": "countdown-7",
+      "local": 10.1,
+      "file": "out/countdown-stills/png/opaque/countdown-7/countdown-7_10p1s.png",
+      "size": [
+        3840,
+        2160
+      ],
+      "mintPx": 99329,
+      "litPx": 75721,
+      "minMintPx": 4000,
+      "minLitPx": 2200,
+      "maxG": 253,
+      "ok": true
+    },
+    {
+      "variant": "opaque",
+      "scene": "countdown-6",
+      "local": 11.2,
+      "file": "out/countdown-stills/png/opaque/countdown-6/countdown-6_11p2s.png",
+      "size": [
+        3840,
+        2160
+      ],
+      "mintPx": 106624,
+      "litPx": 78368,
+      "minMintPx": 4000,
+      "minLitPx": 2200,
+      "maxG": 254,
+      "ok": true
+    },
+    {
+      "variant": "opaque",
+      "scene": "countdown-5",
+      "local": 10.2,
+      "file": "out/countdown-stills/png/opaque/countdown-5/countdown-5_10p2s.png",
+      "size": [
+        3840,
+        2160
+      ],
+      "mintPx": 97341,
+      "litPx": 75214,
+      "minMintPx": 4000,
+      "minLitPx": 2200,
+      "maxG": 253,
+      "ok": true
+    },
+    {
+      "variant": "opaque",
+      "scene": "countdown-4",
+      "local": 4.3,
+      "file": "out/countdown-stills/png/opaque/countdown-4/countdown-4_4p3s.png",
+      "size": [
+        3840,
+        2160
+      ],
+      "mintPx": 104016,
+      "litPx": 75026,
+      "minMintPx": 4000,
+      "minLitPx": 2200,
+      "maxG": 253,
+      "ok": true
+    },
+    {
+      "variant": "opaque",
+      "scene": "countdown-3",
+      "local": 7.5,
+      "file": "out/countdown-stills/png/opaque/countdown-3/countdown-3_7p5s.png",
+      "size": [
+        3840,
+        2160
+      ],
+      "mintPx": 104254,
+      "litPx": 73316,
+      "minMintPx": 4000,
+      "minLitPx": 2200,
+      "maxG": 254,
+      "ok": true
+    },
+    {
+      "variant": "opaque",
+      "scene": "countdown-2",
+      "local": 6.6,
+      "file": "out/countdown-stills/png/opaque/countdown-2/countdown-2_6p6s.png",
+      "size": [
+        3840,
+        2160
+      ],
+      "mintPx": 87383,
+      "litPx": 70176,
+      "minMintPx": 4000,
+      "minLitPx": 2200,
+      "maxG": 253,
+      "ok": true
+    },
+    {
+      "variant": "opaque",
+      "scene": "countdown-1",
+      "local": 7.4,
+      "file": "out/countdown-stills/png/opaque/countdown-1/countdown-1_7p4s.png",
+      "size": [
+        3840,
+        2160
+      ],
+      "mintPx": 83906,
+      "litPx": 63369,
+      "minMintPx": 4000,
+      "minLitPx": 2200,
+      "maxG": 253,
+      "ok": true
+    }
+  ],
+  "problems": []
+}

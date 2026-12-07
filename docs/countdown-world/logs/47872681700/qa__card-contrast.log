@@ -1,0 +1,11 @@
+bundling src/index.ts ...
+browser: @sparticuz/chromium
+PayRanked-Video4: 15 frames, 2 finding(s)
+
+Text below 4.5:1 (10th-percentile pixel)
+composition       status     text            ratio   text on background  size        seen             samples
+----------------  ---------  --------------  ------  ------------------  ----------  ---------------  -------
+PayRanked-Video4  fail       FICA $4,388/yr  3.62:1  #ffffff on #6565cd  52px large  3:25.60-3:31.20  2
+PayRanked-Video4  transient  credit back     1.51:1  #adacd7 on #03112e  50px large  3:25.60-3:31.20  2
+
+JSON: out/countdown/qa/card-contrast/contrast.json

@@ -1,0 +1,6 @@
+bundling src/index.ts ...
+browser: @sparticuz/chromium
+t=321.55s (frame 19293) OK | hero: op=1 lh=1.12x box=200,449 745x312 inkRects=7/7 color=rgb(255, 255, 255) | loss: absent
+t=322.40s (frame 19344) OK | hero: op=1 lh=1.12x box=200,448 749x314 inkRects=7/7 color=rgb(255, 255, 255) | loss: absent
+t=326.60s (frame 19596) OK | hero: op=1 lh=1.12x box=200,448 749x314 inkRects=7/7 color=rgb(255, 255, 255) | loss: absent
+hero box gate: PASS -> /home/runner/work/payranked-video4/payranked-video4/out/countdown/checks/hero_dom.json

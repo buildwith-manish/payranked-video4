@@ -1,0 +1,44 @@
+{
+  "ok": true,
+  "heroBoxDesignPx": [
+    455,
+    520,
+    1300,
+    704
+  ],
+  "stills": [
+    {
+      "variant": "card",
+      "scene": "home-care-dc",
+      "local": 3.35,
+      "file": "out/countdown-stills/png/card/home-care-dc/home-care-dc_3p35s.png",
+      "size": [
+        3840,
+        2160
+      ],
+      "mintPx": 70889,
+      "litPx": 61402,
+      "minMintPx": 4000,
+      "minLitPx": 2200,
+      "maxG": 247,
+      "ok": true
+    },
+    {
+      "variant": "card",
+      "scene": "home-care-dc",
+      "local": 8.4,
+      "file": "out/countdown-stills/png/card/home-care-dc/home-care-dc_8p4s.png",
+      "size": [
+        3840,
+        2160
+      ],
+      "mintPx": 75676,
+      "litPx": 59333,
+      "minMintPx": 4000,
+      "minLitPx": 2200,
+      "maxG": 240,
+      "ok": true
+    }
+  ],
+  "problems": []
+}

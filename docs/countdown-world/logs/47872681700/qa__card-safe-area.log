@@ -1,0 +1,10 @@
+bundling src/index.ts ...
+browser: @sparticuz/chromium
+PayRanked-Video4: 15 frames, 0 finding(s)
+
+Outside the title-safe area
+composition       type  what        overshoot  seen  samples
+----------------  ----  ----------  ---------  ----  -------
+PayRanked-Video4  -     all inside  -          -     -
+
+JSON: out/countdown/qa/card-safe-area/safe-area.json

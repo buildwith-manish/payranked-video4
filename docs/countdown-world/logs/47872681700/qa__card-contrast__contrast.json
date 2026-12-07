@@ -1,0 +1,70 @@
+{
+  "generatedAt": "2026-12-07T17:15:48.949Z",
+  "settings": {
+    "required": 4.5,
+    "minOpacity": 0.35,
+    "maxBlur": 0.5,
+    "minVisible": 0.6,
+    "minSamples": 2
+  },
+  "compositions": [
+    {
+      "id": "PayRanked-Video4",
+      "width": 3840,
+      "height": 2160,
+      "sampledFrames": 15,
+      "textRunsMeasured": 167,
+      "skippedObservations": {
+        "faint": 1,
+        "blurred": 0,
+        "clipped": 32,
+        "notPainted": 0
+      },
+      "findings": [
+        {
+          "key": "div:23/div:0/div:0/div:1/div:1/div:1/div:0/div:0/div:3/div:5",
+          "firstTime": 205.6,
+          "lastTime": 211.2,
+          "samples": 2,
+          "worstTime": 205.6,
+          "worst": {
+            "text": "FICA $4,388/yr",
+            "fontSize": 52,
+            "large": true,
+            "opacity": 1,
+            "ratio": 3.616412720569078,
+            "median": 4.887849383201106,
+            "background": "#6565cd",
+            "foreground": "#ffffff",
+            "method": "declared",
+            "pixels": 6129
+          },
+          "stableSamples": 2,
+          "status": "fail"
+        },
+        {
+          "key": "div:23/div:0/div:0/div:1/div:1/div:1/div:0/div:0/div:3/div:6",
+          "firstTime": 205.6,
+          "lastTime": 211.2,
+          "samples": 2,
+          "worstTime": 211.2,
+          "worst": {
+            "text": "credit back",
+            "fontSize": 50,
+            "large": true,
+            "opacity": 1,
+            "ratio": 1.5114094722021467,
+            "median": 8.597323679533595,
+            "background": "#03112e",
+            "foreground": "#adacd7",
+            "method": "declared",
+            "pixels": 3917
+          },
+          "stableSamples": 1,
+          "status": "transient"
+        }
+      ],
+      "image": null
+    }
+  ]
+}

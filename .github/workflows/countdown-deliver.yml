@@ -1,4 +1,5 @@
 name: Countdown deliver (grouped preview / master)
+run-name: "Deliver · ${{ inputs.output_name }} (${{ inputs.scale }}x · crf${{ inputs.crf }} · ${{ inputs.preset }})"
 # Repo-owned grouped renderer for PayRanked-Video4 (native canvas is ALREADY 3840x2160 @ 60 fps: scale 1 = 4K, 0.5 = 1080p,
 # 0.25 = 540p — never 2x). Gates run before any raster; plan/chunks/audio share ONE --props JSON; matrix runs in wave
 # groups of `parallel` pieces; merge verifies the exact numeric chunk set, loudness-normalises (-14 LUFS / -1.5 dBTP),
@@ -229,7 +230,8 @@ jobs:
   audio:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    # Audio-only render still evaluates all 30,438 browser frames; give it headroom above one full render wave.
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
         with:
@@ -256,7 +258,7 @@ jobs:
           mkdir -p out/audio
           FR=""; if [ -n "${{ inputs.frames }}" ]; then FR="--frames=${{ inputs.frames }}"; fi
           SECONDS=0
-          npx remotion render "$ENTRY" "$COMP" out/audio/audio.wav --codec=wav --props="$PROPS" --log=error $FR > audio.log 2>&1
+          npx remotion render "$ENTRY" "$COMP" out/audio/audio.wav --codec=wav --concurrency=2 --props="$PROPS" --log=error $FR > audio.log 2>&1
           RC=$?; EL=$SECONDS
           [ "$RC" -eq 0 ] || { echo "::error::audio render failed: $(tail -c 900 audio.log | tr '\n' ' ')"; exit "$RC"; }
           D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/audio/audio.wav)

@@ -266,3 +266,48 @@ the run) → repeat `concurrency=2` and compare speed/OOM safety → merge exact
 mux AAC 320 kbps 48 kHz, verify 3840×2160 @60 fps, `30,438 frames ±1` against plan `total`, `507.300 s ±1 frame` (note
 `Math.ceil(507.3*60)` float vs `Math.round` = 30,438), audio alignment → `master.mp4` → cleanup **only** this run's
 `master-chunk-*` after merge success (`permissions: actions: write`), keeping `master` + `master-audio`, printing freed bytes.
+
+---
+
+## Status update — Phase B + approved downstream restyles + grouped delivery (2026-12-07 UTC)
+
+- **Material A/B (`card` vs `opaque`, run `47872681700` @ `729e551`)**: **keep `card`** (default `card` core + matte delta tag).
+  `card` gives visible key-light shading across the remainder core vs `opaque`'s flat mint fill and avoids the extra pill
+  outline on the delta tag, at the measured `3,521.8 ms` 4K budget (vs `liquid` `4,271.0 ms`). 62/62 4K stills rendered;
+  `herodom` PASS (11/11 frames, `lh=1.12x`, all base glyph rects in-frame); `heroink` **20/20 PASS** (`card` 10/10,
+  `opaque` 10/10; `mint 83,906–111,185 px`, `maxG 253–254`); `card` safe-area **15 frames, 0 findings**. `card` contrast
+  caught one settled failure in `countdown-flag` (`FICA $4,388/yr`, `3.62:1` over the `+36%`-lifted periwinkle stop) plus one
+  `transient` mid-fade fed-tag sample; fixed in **`14b05ea`** (deeper violet FICA base `36%` toward `deep`, restrained `12%`
+  top stop → `≥5.5:1` worst stop / `~7.5:1` mid; FICA tag rides `ficaH*inK`; fed/credit tag clears raised hatch and swaps at
+  a zero-opacity notch). Full DOM QA re-run: **`47878538410`** (`14b05ea`). Note: `47872681700` DOM QA was auto-cancelled by
+  the old single `countdown-stills` concurrency group when downstream QA was dispatched; `14b05ea` scopes concurrency by
+  `ref + plan` (same plan still supersedes stale runs; distinct plans run side by side).
+- **Approved downstream restyles — one small commit each, all `OWNED` literals intact**:
+  - **`47adbf2` `twist`** (+ shared `src/redesign/countdown/RankTable.tsx`, typed-cam recognition in `camera_budget.mjs`,
+    five `BridgeStage` slab tags raised to `28 dpx` lint floor): enters on landed money-left rail (`left / $1,965`), re-keys
+    to coral daycare (`daycare / $4,474`) with green remainder footprints on "But Houston", springs back to green on "yet 5th
+    worst", adds take-home hairlines (max DC `$6,958`) for HOU `$4,571` (lowest) and LA `$6,007` (2nd), closes on one green
+    scale + care-rank ticks.
+  - **`ce6c35f` `home-care-dc`**: ten key-lit columns on one after-tax scale (max ATL `$2,305`); DC grows `$316 → $895`
+    (`hero` + column + top tag share kit `rollValueAt`); dashed infant-centre ticks appear on all ten from "better than $316",
+    honestly showing LA `$1,393 → $1,271` (`−$122`).
+  - **`71a397a` `houston-rank`** (+ `scripts/countdown_stills.downstream.json`, optional per-scene `heroBoxes` in
+    `countdown_hero_ink_check.py`; countdown `HERO_BOX` unchanged): starts on exact infant rail, keeps `$1,965` dashed
+    reference with `+6%` headroom so ATL `$2,053` extends `+4.48%`; only true movers re-sort (HOU `#5→#3`, CHI `#3→#5`,
+    MIA `#8→#7`, PHX `#7→#8`); closes on `$516` vs `$2,053` = `3.98×` (infants `6.22×`).
+  - **Targeted CI `47876745819` (`71a397a`) → `success`**: `tsc` ✓, static/data/audio/camera guards ✓, 14/14 4K stills ✓,
+    `herodom` ✓, `heroink` 2/2 ✓ (`home-care-dc`), safe-area **13 frames / 0 findings**, contrast **262 text runs / 0
+    findings** (`exit 0`), layout lint **13 frames / 0 findings (`clean`)** (`exit 0`; only warn-only scene-budget notices).
+- **Grouped delivery (`countdown-deliver.yml`)** — canvas is natively `3840×2160@60`, so `scale=0.25` = 540p, `0.5` = 1080p,
+  `1` = 4K; plan/chunks/audio share exact `{"countdownWorld":true,"mapCountdown":false,"countdownCore":"card"}`:
+  - **`47872686476` `cw-preview-540p-g1`** (`729e551`, pre-restyle full-film preview): `gates` + `plan` green; 31/32 chunks
+    green; `audio` + last chunk + `merge` tracked on the live board.
+  - **`8b12dde`**: quoted matrix `name:` (unquoted `#` truncated job names) → dispatched
+    **`payranked-v4-1080p60-upload`** (`scale=0.5`, `crf=17`, `veryfast`, 32 chunks / 2×16 waves — fastest uploadable HD)
+    and **`payranked-v4-4k60-master`** (`scale=1`, `crf=17`, `fast`, 64 chunks / 4×16 waves — ~476 fr/chunk keeps every 4K
+    job well under the 75-min timeout).
+  - Audio-only `--codec=wav` still steps all 30,438 browser frames: `timeout-minutes` raised `35 → 70` + `--concurrency=2`
+    + workflow `run-name` on `main` (in-flight dispatches keep their pinned workflow; any resume run gets the headroom).
+- **Still not verified from stills alone**: real-time 60 fps feel, merged soundtrack by ear (`-14 LUFS / -1.5 dBTP` target,
+  exact `30,438` decoded frames probed by `merge`), Phase C motion audit (grade-on + `finish:'off'`) and encoded-frame
+  `kit_banding_check.mjs --enforce` / `rowStats` luma runs.

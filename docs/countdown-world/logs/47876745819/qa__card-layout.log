@@ -1,0 +1,17 @@
+bundling src/index.ts ...
+browser: @sparticuz/chromium
+PayRanked-Video4: 13 frames, 0 finding(s)
+
+Layout lint
+composition       rule  what   detail
+----------------  ----  -----  ------
+PayRanked-Video4  -     clean  -
+
+JSON: out/countdown/qa/card-layout/layout-lint.json
+
+Scene budget (max over sampled frames, count/limit, ! = over)
+scene             hero  secondary  rail  footer  effects  text blocks  warnings  untagged
+----------------  ----  ---------  ----  ------  -------  -----------  --------  --------
+PayRanked-Video4  0/1   0/3        1/1   0/1     28/2 !   15/6 !       2         5
+::notice title=Scene budget PayRanked-Video4::28 simultaneous effects, budget 2 (at 364.9s); 15 text blocks, budget 6 (at 364.9s) | untagged text blocks (info): PayRanked, Washington, $895, Phoenix, Saved
+::notice title=Scene budget::2 warning(s) in 1 scene(s)

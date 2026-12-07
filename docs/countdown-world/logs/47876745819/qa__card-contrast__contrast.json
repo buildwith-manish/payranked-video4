@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-12-07T17:25:02.240Z",
+  "settings": {
+    "required": 4.5,
+    "minOpacity": 0.35,
+    "maxBlur": 0.5,
+    "minVisible": 0.6,
+    "minSamples": 2
+  },
+  "compositions": [
+    {
+      "id": "PayRanked-Video4",
+      "width": 3840,
+      "height": 2160,
+      "sampledFrames": 13,
+      "textRunsMeasured": 262,
+      "skippedObservations": {
+        "faint": 16,
+        "blurred": 18,
+        "clipped": 162,
+        "notPainted": 2
+      },
+      "findings": [],
+      "image": null
+    }
+  ]
+}
