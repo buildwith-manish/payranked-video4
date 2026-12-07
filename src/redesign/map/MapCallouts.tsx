@@ -131,8 +131,8 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
   const national = gv.zoom < 0.9;
   if (national) return null;
 
-  const nextCityCueLeft = activeIndex < CITIES.length - 1 ? CITIES[activeIndex + 1].cue.left : Infinity;
-  const goneK = spring(t, nextCityCueLeft - 0.3, 0.45);
+  // Never pass Infinity to iosSpring ("time must be finite"): the last city has no hand-off.
+  const goneK = activeIndex < CITIES.length - 1 ? spring(t, CITIES[activeIndex + 1].cue.left - 0.3, 0.45) : 0;
   const liveOp = 1 - goneK;
   if (liveOp < 0.02) return null;
 
@@ -166,8 +166,8 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
     ] as const);
   for (const [b, word, color, textColor, at] of bandRows) {
     const inK = spring(t, at - 0.05, 0.4);
-    const outAt = Math.min(bandOutAt(b), neededAt > 0 && Number.isFinite(neededAt) ? neededAt - 0.25 : Infinity);
-    const outK = spring(t, outAt, 0.4);
+    const outAt = Math.min(bandOutAt(b), Number.isFinite(neededAt) ? neededAt - 0.25 : Infinity);
+    const outK = Number.isFinite(outAt) ? spring(t, outAt, 0.4) : 0;
     const op = inK * (1 - outK) * liveOp;
     if (op > 0.01 && activeCol.bandAnchor[b][1] < activeCol.baseScreen[1] - 4) {
       specs.push({

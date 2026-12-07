@@ -84,13 +84,13 @@ try {
     const isCut = cutTimes.has(f);
     if (!isCut && speed > peakSmooth.speed) peakSmooth = {speed, t: f / canvas.fps};
     if (speed > peakAny.speed) peakAny = {speed, t: f / canvas.fps, cut: isCut};
-    if (speed > 1) samples.push({f, t: Number((f / canvas.fps).toFixed(4)), px4k: Number(speed.toFixed(2)), cut: isCut});
+    if (speed > 1e-4) samples.push({f, t: Number((f / canvas.fps).toFixed(4)), px4k: speed, cut: isCut});
   }
   const scale1080 = 1080 / canvas.height;
   const moves = pathPlan.moves.map((m) => {
     const inside = samples.filter((s) => s.t > m.from && s.t <= m.to + 1e-6);
-    const peak = inside.reduce((a, s) => Math.max(a, s.px4k), 0);
-    return {...m, from: Number(m.from.toFixed(3)), to: Number(m.to.toFixed(3)), duration: Number(m.duration.toFixed(3)), peakPx4k: peak, peakPx1080: Number((peak * scale1080).toFixed(2))};
+    const best = inside.reduce((a, s) => (s.px4k > a.px4k ? s : a), {px4k: 0, t: (m.from + m.to) / 2});
+    return {...m, from: Number(m.from.toFixed(3)), to: Number(m.to.toFixed(3)), duration: Number(m.duration.toFixed(3)), peakT: Number(best.t.toFixed(4)), peakPx4k: Number(best.px4k.toFixed(2)), peakPx1080: Number((best.px4k * scale1080).toFixed(2))};
   });
   const report = {
     canvas,

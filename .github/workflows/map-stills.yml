@@ -84,10 +84,14 @@ jobs:
         run: |
           set -o pipefail
           PLAN="${{ inputs.plan || 'scripts/map_stills.pins.json' }}"
+          set +e
           node scripts/map_stills.mjs --plan="$PLAN" --out=out/map-stills 2>&1 | tee out/map/render.log | tail -30
-          test ${PIPESTATUS[0]} -eq 0
+          RC=${PIPESTATUS[0]}
+          set -e
+          # Always publish JPGs + 4K crops for whichever frames rendered, even if one frame failed, so partial runs are inspectable.
           python3 scripts/redesign_jpg.py out/map-stills/png out/map/jpg
           python3 scripts/redesign_crop.py out/map-stills/png out/map/crop4k
+          exit $RC
       - name: Safe area, contrast and layout lint on the rendered still frames
         if: ${{ always() && (inputs.checks || github.event_name == 'push') }}
         continue-on-error: true
@@ -150,6 +154,8 @@ jobs:
           path: out/map/crop4k
           retention-days: 7
           if-no-files-found: warn
-      - name: Fail if stills failed
-        if: ${{ steps.stills.outcome == 'failure' }}
-        run: exit 1
+      - name: Fail if any map check failed
+        if: ${{ steps.camreport.outcome == 'failure' || steps.stills.outcome == 'failure' || steps.domqa.outcome == 'failure' || steps.motion.outcome == 'failure' }}
+        run: |
+          echo "camreport=${{ steps.camreport.outcome }} stills=${{ steps.stills.outcome }} domqa=${{ steps.domqa.outcome }} motion=${{ steps.motion.outcome }}"
+          exit 1

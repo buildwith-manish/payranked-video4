@@ -25,8 +25,8 @@ const cuts = camReport.moves.filter((m) => m.kind === 'cut');
 // 30 consecutive frames (0.5 s) centred on each move's peak-velocity sample; 12 frames around each hard cut.
 const bursts = [];
 for (const m of nonCut) {
-  const inside = Math.round(((m.from + m.to) / 2) * fps);
-  // find the fastest 1/60 s step inside the move from its reported samples if present, else sample around midpoint
+  const inside = Math.round((m.peakT ?? (m.from + m.to) / 2) * fps);
+  // centre on the exact 1/60 s peak-velocity sample from camera-report.json (fallback: move midpoint)
   const centre = Math.min(Math.round(m.to * fps) - 16, Math.max(Math.round(m.from * fps) + 16, inside));
   bursts.push({label: m.label, cut: false, from: centre - 15, count: 31});
 }

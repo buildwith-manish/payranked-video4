@@ -88,7 +88,8 @@ const raw: MapCity[] = CITY_SCENES.map((c, i) => {
   if (dur === undefined) throw new Error(`map/cities: no duration for ${c.scene}`);
   const at = (phrase: string, fallbackLocal: number): number => {
     try {
-      return start + said(c.scene, 0, c.text, phrase);
+      const abs = start + said(c.scene, 0, c.text, phrase);
+      return Number.isFinite(abs) ? abs : start + fallbackLocal;
     } catch {
       return start + fallbackLocal;
     }
