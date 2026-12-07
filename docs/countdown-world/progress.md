@@ -1,0 +1,102 @@
+# Countdown world — progress and phase gates
+
+Supersedes the plain 3D box-on-map direction going forward; map work (`src/redesign/map/*`, `MAP_COUNTDOWN`, `docs/map-countdown/`)
+remains in the repo **dark** (`DEFAULT_MAP_COUNTDOWN = false`). The pre-map countdown scenes in `OWNED` remain the default render.
+
+## Locked setup decisions
+
+- **`finish` preflight**: `git log main..origin/finish` was **empty (0 unmerged commits)**. `origin/finish` = `b07f201` (same as
+  `pre-map-countdown`); `main` = `979a457` is **18 commits ahead** (Steps 1–4 of the map prototype).
+- **Base / branch (user decision)**: work **directly on `main`**, small **`countdown:`** commits, `git pull --rebase origin main`
+  before every push, never force-push, STOP on any rebase conflict. Annotated tag **`pre-countdown-world`** points at `979a457`
+  (created locally before any code/doc edit; push status tracked below).
+- **Flags (user decision)**: map stays dark under `MAP_COUNTDOWN`; new slab world ships dark under **`COUNTDOWN_WORLD`**
+  (`DEFAULT_COUNTDOWN_WORLD = false`), opt-in via input props `{"countdownWorld":true,"countdownCore":"liquid"|"opaque","countdownPerf":"none"|"card"|"pill"|"liquid"}`
+  or env `COUNTDOWN_WORLD` / `COUNTDOWN_CORE` / `COUNTDOWN_PERF`. Phase A routes only `countdown-10`, `countdown-5`, `countdown-1`
+  (`WORLD_SCENE_IDS`); all other scenes keep `OWNED` (or map if someone explicitly enables `MAP_COUNTDOWN`).
+- **Stills & logs (user decision)**: curated ≤960 px JPGs + measured perf/QA logs committed under `docs/countdown-world/` with
+  `countdown:` commits; full reports in CI artifacts `countdown-stills` (14 d) and `countdown-4k-crops` (7 d, never committed).
+- **Scope (user decision)**: 15 `countdown-*` scenes only for now. `twist`, `houston-rank`, `home-care-dc` stay on `OWNED`;
+  data/continuity alignment is enforced in `data.ts` and listed in `beat-table.md` for the Phase B gate.
+- **Auth note**: sandbox snapshots do not preserve `.git/config` or shell env; pushes / REST dispatches require the user-supplied
+  PAT passed per command via `-c http.extraheader=...` / `Authorization` header only (never written to disk or printed).
+
+## Phase A — Look-dev spike (`#10 Atlanta`, `#5 Houston`, `#1 Washington`)
+
+Design + 10-rank table + Miami/Houston/DC variations + kit reuse/gaps: [`beat-table.md`](./beat-table.md) and
+[`../kit-gaps.md`](../kit-gaps.md#countdown-world-gaps-phase-a-peeling-slab-look-dev-pin-feca840).
+
+What is built for the spike:
+- `src/redesign/countdown/data.ts` — 10-city join + **build-failing** `rent + daycare + tax + left === income/12` guard,
+  FICA cross-check, `countdown_cards` / `money_left_after_tax` / `twist_ranks` / `toddler_ranks` agreement, measured VO cues.
+- `layout.ts`, `choreo.ts`, `copy.ts` — pure monolith/rail/hero geometry; finite-snapped peel springs + per-frame velocity;
+  one `sampleCamera` slow push + `rackSharpness` sibling focus pull per rank; `sharedElement` remainder→rail handoff;
+  bounded exposed-edge light passes (`≤ +3.5%` numeral landing pulse; exact rest).
+- `materials.tsx`, `LitRollNumber.tsx`, `Rail.tsx`, `CityStage.tsx`, `scenes/CountdownWorldScene.tsx` — **liquid core**
+  (`liquidStyle` strength `0.55`, ≤1 liquid/frame) vs **lit-opaque core** A/B variants; opaque motion-blurred peel bills;
+  `card`/matte rail on one `$` scale; at most one `pill`/matte delta tag; direct-on-background tabular figures + captions.
+- `scripts/countdown_data_check.mjs` — headless esbuild gate (M7 case shim inside `kit/` only): identity, cue order,
+  `liquidCount <= 1` across all flag combos, title-safe / hero-zone geometry, 60 fps finite/rest checks, handoff landing,
+  static quiet-gap estimate.
+- `scripts/countdown_stills.mjs` + `countdown_stills.phaseA.json` — **28 full-4K stills** (14 per variant across #10/#5/#1:
+  full month, mid-peel, settled remainder, handoff/landed), ≤960 px JPGs, 1:1 4K crops; 18 DOM-QA frames (9 per variant).
+- `scripts/countdown_glass_perf.mjs` — **4K** `none / card / pill / liquid` timing on the same `#10 @10.4 s`, `#5 @10.2 s`,
+  `#1 @7.4 s` frames (warm-up, rotated order, 3 reps), gross + net-of-none ratios, rule **liquid > 1.5× card → use card /
+  lit-opaque core and report**; plus `kit_glass_perf.mjs` 1080p reference.
+- `.github/workflows/countdown-stills.yml` — manual targeted CI: `tsc`, `redesign_check`, `countdown_data_check`,
+  `camera_budget`, `audio:check` (8.3 ms @60 fps), `kit_project_check`, `config_check`, dark-flag assertion → 4K stills →
+  4K perf + kit perf → sequential DOM QA (M8) → artifacts + `.outcome` final gate.
+
+### Built and checked (measured)
+
+_To be filled from the Phase A GitHub Actions run (run id, commit SHA, per-check exits, 4K perf table + decision, all 28 viewed
+stills + 4K crops, squint / remove-logo check, material recommendation and why, committed JPG paths). Nothing in this section
+is claimed before CI measures it._
+
+Local dependency-free checks run before push (sandbox has no `node_modules` / `tsc` / Chromium / ffmpeg — no local install):
+- `node scripts/redesign_check.mjs` — **PASS** (41 scenes owned, `527.300 s` sum, `507.300 s` / `30,438` frames timeline).
+- `node scripts/camera_budget.mjs` — **PASS** (32 scene files scanned, 0 over one camera move).
+- `node --check` on `countdown_data_check.mjs`, `countdown_stills.mjs`, `countdown_glass_perf.mjs` — **PASS**; workflow YAML parses.
+- Raw hex / raw px scan of `src/redesign/countdown/**` + `CountdownWorldScene.tsx` — **0** raw hex colours; sizes via `w.px` / scale.
+- Python arithmetic mirror of `data.ts` + `edgePassesFor` across all 10 ranks — **0** ordering/handoff problems; 8 in-scene
+  handoffs land ≤ `duration − 0.15 s`, #8 Miami and #2 NY defer to the next scene; schedule quiet-gap **estimate** ~0.79–1.53 s.
+- Pre-CI read-through against real kit sources caught and fixed before any push: (a) duplicate block-scoped `const left`
+  (`TS2451` + wrong `share.left`) → cue renamed `leftSpoken`; (b) rail panel double-offset by `(panel.x, panel.y)` inside the
+  already-offset `data-safe="rail"` wrapper → panel-local `{x:0,y:0}` surface; (c) `countdown_glass_perf.mjs` imported
+  `appendFileSync` from `node:module` instead of `node:fs` (ESM startup `SyntaxError`); (d) camera-wrapped core vs un-pushed
+  rail would pop ~40 px at handoff → screen-space `sharedElement` + inverse-camera `localRect` + 60 fps `<1e-6 px` continuity
+  gate; (e) `ease:'ios'` moved onto the `t:0` keyframe `sampleCamera` actually reads (its default is also `iosEase`).
+
+### Not verified
+
+- `tsc --noEmit` and esbuild `countdown_data_check.mjs` in CI (no local `node_modules`; first workflow run gates on both).
+- All 28 4K look-dev stills (`liquid` vs `opaque`) and 1:1 4K crops — not yet rendered/viewed.
+- 4K `none / card / pill / liquid` cost and whether `liquid` beats the `1.5× card` gate; warm-fringe look at `strength = 0.55`.
+- Safe area, contrast (pixel-measured) and layout lint on the new scenes; dark-gradient banding on real encoded frames.
+- Rendered motion audit in **both** grade-on and finish-off modes (Phase C); city-to-city morphs and the 7 non-spike ranks (Phase B).
+- Real-time feel, how motion reads at 60 fps playback, and audio by ear — **always Not verified** from stills/logs alone.
+
+**GATE: STOP after Phase A report for go-ahead before Phase B.**
+
+## Phase B — all 10 ranks + continuity (not started)
+
+Waiting on Phase A approval + material decision. Planned: expand to one absolute-time world across all 15 `countdown-*` scenes
+behind `COUNTDOWN_WORLD` (including `countdown-intro`, `countdown-tease`, `countdown-halfway`, `countdown-flag`,
+`countdown-guess`), carry #8 Miami → `countdown-halfway` and #2 NY → `countdown-flag` remainders across cuts, morph slab
+city-to-city without flying an empty map, keep old scenes + `MAP_COUNTDOWN` intact, and report `twist` / `houston-rank` /
+`home-care-dc` restyle impact before any swap on `main`.
+
+## Phase C — full Actions verification (not started)
+
+Planned: `tsc`, `redesign_check`, `countdown_data_check`, project/config checks, `audio:check` (≤8.3 ms), `camera_budget`,
+contrast + safe area + layout lint, rendered motion audit in **grade-on AND finish-off** modes (dither never counts as motion),
+1:1 4K crops of moving elements, and dark-gradient banding (`kit_banding_check.mjs --enforce` + real-frame `rowStats` luma runs).
+
+## Phase D — `master-split.yml` (not started)
+
+Planned per brief (modelled on read-only `preview-split.yml`, audio via `scripts/mix_wav.mjs`): smoke `pieces=4, parallel=4,
+frames=0-599` + size/minutes projection & quota gate → STOP → full `pieces=120, parallel=40, concurrency=4` (no pushes during
+the run) → repeat `concurrency=2` and compare speed/OOM safety → merge exact N chunks (`sort -V`, `ffmpeg -f concat -safe 0 -c copy`),
+mux AAC 320 kbps 48 kHz, verify 3840×2160 @60 fps, `30,438 frames ±1` against plan `total`, `507.300 s ±1 frame` (note
+`Math.ceil(507.3*60)` float vs `Math.round` = 30,438), audio alignment → `master.mp4` → cleanup **only** this run's
+`master-chunk-*` after merge success (`permissions: actions: write`), keeping `master` + `master-audio`, printing freed bytes.
