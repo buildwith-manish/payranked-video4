@@ -1,12 +1,13 @@
-// 3D stacked slab columns standing on the ground plane. Every corner goes through `gv.projectPlane(px, py, z)` — the
-// exact same matrix as the CSS ground SVG — so slabs stand squarely on their city pins at any pitch and bearing.
-// Faces are culled against the true perspective eye point and shaded from the world's single key light (top-left).
-// No CSS box-shadow / text-shadow glow (keeps layout-lint effect budget at <= 2); halos are SVG radial gradients.
+// Flat PAY RINGS lying on the ground plane around each city pin (replaces the old stacked 3D slabs). Every vertex goes through
+// `gv.projectPlane(px, py, 0)` — the exact same matrix as the CSS ground SVG — so rings sit squarely on their pins at any pitch and
+// bearing. Ring size = gross monthly income (one shared scale); arc angle = share of gross: rent, daycare, tax, then the green
+// money-left arc that closes the ring at 12 o'clock. No CSS box-shadow / text-shadow glow (layout-lint effect budget <= 2): the
+// green halo is an SVG radial gradient. Kept under the old file name so MapWorld / MapCallouts imports stay valid.
 import React from 'react';
 import type {P2} from 'ios-motion-kit';
 import {mixHex, rgba, type World} from '../tokens';
 import type {Band} from './cities';
-import type {ColumnGeom} from './columnGeometry';
+import {RING_GAP, type BandGeom, type ColumnGeom} from './columnGeometry';
 import {clamp01, type GroundView} from './projection';
 
 export interface MapColumnsProps {
@@ -19,100 +20,77 @@ export interface MapColumnsProps {
 
 const poly = (pts: P2[]): string => pts.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' ');
 
-const ColumnPrism: React.FC<{w: World; gv: GroundView; col: ColumnGeom; escalation: number}> = ({w, gv, col, escalation}) => {
+const ringPoint = (gv: GroundView, col: ColumnGeom, r: number, ang: number): P2 => {
+  const [x, y] = gv.projectPlane(col.px + r * Math.cos(ang), col.py + r * Math.sin(ang), 0);
+  return [x, y];
+};
+
+/** Annular sector between angles [a0, a1] (radians) as one projected polygon. */
+const sector = (gv: GroundView, col: ColumnGeom, a0: number, a1: number): P2[] => {
+  const n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 0.07));
+  const outer: P2[] = [];
+  const inner: P2[] = [];
+  for (let i = 0; i <= n; i++) {
+    const a = a0 + ((a1 - a0) * i) / n;
+    outer.push(ringPoint(gv, col, col.R, a));
+    inner.push(ringPoint(gv, col, col.r0, a));
+  }
+  return [...outer, ...inner.reverse()];
+};
+
+const bandSector = (gv: GroundView, col: ColumnGeom, b: BandGeom): P2[] | null => {
+  const span = b.a1 - b.a0 - RING_GAP;
+  if (span <= 0.002 || b.k <= 0.004) return null;
+  const s0 = b.a0 + RING_GAP / 2;
+  return sector(gv, col, s0, s0 + span * b.k);
+};
+
+const RingGlyph: React.FC<{w: World; gv: GroundView; col: ColumnGeom; escalation: number}> = ({w, gv, col, escalation}) => {
   const {p} = w;
-  const {px, py, halfW} = col;
-  const b = (gv.bearing * Math.PI) / 180;
-  const pr = (gv.pitch * Math.PI) / 180;
-  const cosB = Math.cos(b), sinB = Math.sin(b);
-  const eyeRy = gv.D * Math.sin(pr);
-  const hwS = halfW * gv.k;
   const u = w.px(1) * (gv.zoom < 0.8 ? 0.75 : 1);
-
-  // Cast shadow on the ground plane, thrown away from the top-left key light (+x, +y on screen, rotated by -bearing).
-  const reach = col.topZ * 0.34;
-  const sdx = (0.7071 * cosB + 0.7071 * sinB) * reach;
-  const sdy = (-0.7071 * sinB + 0.7071 * cosB) * reach;
-  const shadowPts: P2[] = [
-    [px - halfW, py - halfW], [px + halfW, py - halfW],
-    [px + halfW + sdx, py - halfW + sdy], [px - halfW + sdx, py - halfW + sdy],
-  ].map(([x, y]) => {
-    const [sx, sy] = gv.projectPlane(x, y, 0);
-    return [sx, sy] as P2;
-  });
-  const basePts: P2[] = ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([sx, sy]) => {
-    const [x, y] = gv.projectPlane(px + sx * halfW, py + sy * halfW, 0);
-    return [x, y] as P2;
-  });
-
   const leftBand = col.bands[3];
   const leftK = clamp01(leftBand.k);
-  const haloAlpha = (col.active ? 0.32 : 0.14) * (1 - 0.6 * escalation) * leftK * col.opacity;
-  const colScreenW = col.rect ? col.rect.w : 160;
-  const greenScreenH = Math.max(28, (leftBand.z1 - leftBand.z0) * gv.k * Math.sin(pr) * 1.2);
+  const screenW = col.rect ? col.rect.w : 160;
+  // Halo scales with the green arc's share, so DC's $316 sliver glows small and Atlanta's wide arc glows wide.
+  const leftShare = clamp01((leftBand.a1 - leftBand.a0) / (Math.PI * 2));
+  const haloAlpha = (col.active ? 0.34 : 0.14) * (1 - 0.55 * escalation) * leftK * col.opacity;
+  const haloR = screenW * (0.22 + 0.9 * Math.sqrt(leftShare));
+  const desat = col.active ? 0 : 0.14;
+
+  const track = sector(gv, col, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 - 0.0001);
+  // Full disc (outer circle only) so the hole around the pin is matte too.
+  const base: P2[] = Array.from({length: 40}, (_, i) => ringPoint(gv, col, col.R * 1.04, (i / 40) * Math.PI * 2));
 
   return (
     <g opacity={col.opacity}>
-      <polygon points={poly(shadowPts)} fill={rgba(p.deep, 0.26)} />
-      <polygon points={poly(basePts)} fill={rgba(p.deep, 0.38)} />
+      {/* matte disc under the ring so county hairlines never cut through it, then a faint full-circle track */}
+      <polygon points={poly(base)} fill={rgba(p.deep, 0.55)} />
+      <polygon points={poly(track)} fill={rgba(p.ink, col.active ? 0.07 : 0.04)} stroke={rgba(p.ink, col.active ? 0.2 : 0.1)} strokeWidth={1 * u} strokeLinejoin="round" />
       {leftK > 0.02 && haloAlpha > 0.005 ? (
         <ellipse
           cx={col.bandAnchor.left[0]}
           cy={col.bandAnchor.left[1]}
-          rx={colScreenW * 1.15 + 40 * u}
-          ry={greenScreenH * 1.7 + 44 * u}
+          rx={haloR}
+          ry={haloR * 0.72}
           fill="url(#mw-left-halo)"
           opacity={haloAlpha}
         />
       ) : null}
       {col.bands.map((band) => {
-        if (band.z1 - band.z0 < 1e-4) return null;
-        const base = p[band.band as Band];
-        // Hue-soften inactive columns toward neutral violet-grey (never dark p.lift, which turned coral muddy brown).
-        const desat = col.active ? 0 : 0.14;
-        const cAt = (sx: number, sy: number, z: number): P2 => {
-          const [x, y] = gv.projectPlane(px + sx * halfW, py + sy * halfW, z);
-          return [x, y];
-        };
-        const b00 = cAt(-1, -1, band.z0), b10 = cAt(1, -1, band.z0), b11 = cAt(1, 1, band.z0), b01 = cAt(-1, 1, band.z0);
-        const t00 = cAt(-1, -1, band.z1), t10 = cAt(1, -1, band.z1), t11 = cAt(1, 1, band.z1), t01 = cAt(-1, 1, band.z1);
-
-        type Face = {ry: number; pts: P2[]; nx: number; ny: number};
-        const faces: Face[] = [];
-        if (eyeRy * sinB - hwS > 0) faces.push({ry: hwS * sinB, pts: [b10, b11, t11, t10], nx: cosB, ny: sinB});
-        if (-eyeRy * sinB - hwS > 0) faces.push({ry: -hwS * sinB, pts: [b01, b00, t00, t01], nx: -cosB, ny: -sinB});
-        if (eyeRy * cosB - hwS > 0) faces.push({ry: hwS * cosB, pts: [b11, b01, t01, t11], nx: -sinB, ny: cosB});
-        if (-eyeRy * cosB - hwS > 0) faces.push({ry: -hwS * cosB, pts: [b00, b10, t10, t00], nx: sinB, ny: -cosB});
-        faces.sort((a, f) => a.ry - f.ry);
-
-        const topLift = band.band === 'left' ? 0.26 : band.band === 'tax' ? 0.04 : 0.12;
-        const topColor = mixHex(mixHex(base, p.ink, topLift), p.tax, desat);
+        const pts = bandSector(gv, col, band);
+        if (!pts) return null;
+        const isLeft = band.band === 'left';
+        const baseColor = p[band.band as Band];
+        const fill = mixHex(mixHex(baseColor, p.ink, isLeft ? 0.2 : 0.08), p.tax, desat);
         return (
-          <g key={band.band}>
-            {faces.map((f, fi) => {
-              // Key light from screen top-left (lightDir 315 deg).
-              const dot = f.nx * -0.7071 + f.ny * -0.7071;
-              const lit = 0.5 + 0.5 * dot;
-              const side = mixHex(mixHex(mixHex(base, p.deep, 0.28 - 0.22 * lit), p.ink, 0.09 * lit), p.tax, desat);
-              return (
-                <polygon
-                  key={fi}
-                  points={poly(f.pts)}
-                  fill={side}
-                  stroke={rgba(mixHex(base, p.ink, 0.2), col.active ? 0.28 : 0.16)}
-                  strokeWidth={0.9 * u}
-                  strokeLinejoin="round"
-                />
-              );
-            })}
-            <polygon
-              points={poly([t00, t10, t11, t01])}
-              fill={topColor}
-              stroke={band.band === 'left' && col.active ? rgba(p.leftText, 0.85) : rgba(p.ink, col.active ? 0.32 : 0.18)}
-              strokeWidth={(band.band === 'left' && col.active ? 2 : 1.1) * u}
-              strokeLinejoin="round"
-            />
-          </g>
+          <polygon
+            key={band.band}
+            points={poly(pts)}
+            fill={fill}
+            stroke={isLeft && col.active ? rgba(p.leftText, 0.9) : rgba(p.ink, col.active ? 0.3 : 0.16)}
+            strokeWidth={(isLeft && col.active ? 2.2 : 1.1) * u}
+            strokeLinejoin="round"
+          />
         );
       })}
     </g>
@@ -138,7 +116,7 @@ export const MapColumns: React.FC<MapColumnsProps> = ({w, gv, columns, escalatio
         </radialGradient>
       </defs>
       {columns.map((col) => (
-        <ColumnPrism key={col.city.id} w={w} gv={gv} col={col} escalation={escalation} />
+        <RingGlyph key={col.city.id} w={w} gv={gv} col={col} escalation={escalation} />
       ))}
     </svg>
   );

@@ -1,19 +1,32 @@
-// Shared, pure column geometry for MapColumns, MapCallouts and DeltaArcs.
-// ONE dollar scale (`unitsPerDollar(zoom)`) for all ten cities at frame `t`. Stack bottom -> top:
-//   rent (blue) -> daycare (coral) -> tax (violet-grey) -> money-left (green cap). Top of column = gross monthly income;
-//   top of tax = take-home pay (rent + daycare + money-left). Checked against final_table.json in cities.ts.
+// Shared, pure PAY-RING geometry for MapColumns, MapCallouts and DeltaArcs (replaces the old stacked 3D slabs).
+// Each city is a flat ring lying on the ground plane around its pin. Ring OUTER RADIUS is linear in gross monthly income on ONE
+// shared scale (`RING_SCALE * slabHalfWidth(zoom) * gross / MAX_GROSS`), so a bigger ring = a bigger paycheck in every city.
+// Arc ANGLE = share of that gross: clockwise from 12 o'clock rent (blue) -> daycare (coral) -> tax (violet-grey) -> money-left
+// (green), so the green arc closes the ring back at 12 o'clock. Slots are fixed at their final angles; each arc only fills its slot
+// as its spring rises, so arcs never overlap mid-move. Checked against final_table.json in cities.ts.
 import {iosSpring, planePoint, type P2, type ScreenRect} from 'ios-motion-kit';
-import {CITIES, type Band, type MapCity} from './cities';
+import {CITIES, MAX_GROSS, type Band, type MapCity} from './cities';
 import {escalationAt} from './escalation';
 import {slabHalfWidth, unitsPerDollar, type GroundView} from './projection';
+
+/** Outer ring radius of the largest-gross city, in slab-half-widths. ONE constant to tune the ring size. */
+export const RING_SCALE = 2.6;
+/** Inner radius as a fraction of the outer radius (ring thickness = 1 - this). */
+export const RING_INNER = 0.68;
+/** Angular gap between neighbouring arcs, radians. */
+export const RING_GAP = 0.04;
 
 export interface BandGeom {
   band: Band;
   value: number;
-  /** Plane units above ground. */
+  /** Always 0: the ring is flat on the ground (kept so delta arcs can still read z). */
   z0: number;
   z1: number;
+  /** Fill 0..1 of this band's arc slot (spring, clamped). */
   k: number;
+  /** Final arc slot, radians (0 = +x, clockwise on screen); start at -PI/2. */
+  a0: number;
+  a1: number;
 }
 
 export interface ColumnGeom {
@@ -25,9 +38,11 @@ export interface ColumnGeom {
   halfW: number;
   uD: number;
   bands: BandGeom[];
-  /** Gross top height (plane units). */
+  /** Outer / inner ring radius (plane units). */
+  R: number;
+  r0: number;
+  /** Always 0 (flat ring); kept for API compatibility. */
   topZ: number;
-  /** Take-home height = top of tax = bottom of green cap (plane units). */
   takeHomeZ: number;
   baseScreen: P2;
   topScreen: P2;
@@ -55,36 +70,36 @@ export const buildColumn = (
 ): ColumnGeom | null => {
   const ks = bandSprings(c, t);
   if (ks.rent <= 0 && ks.daycare <= 0 && ks.tax <= 0 && ks.left <= 0) return null;
-  const uD = unitsPerDollar(gv.zoom);
   const halfW = slabHalfWidth(gv.zoom);
   const [px, py] = planePoint(gv.projection, c.lat, c.lng);
+  const R = RING_SCALE * halfW * (c.gross / MAX_GROSS);
+  const r0 = R * RING_INNER;
+  const rMid = (R + r0) / 2;
 
-  let z = 0;
+  let a = -Math.PI / 2;
   const mk = (band: Band, value: number): BandGeom => {
-    const h = value * uD * ks[band];
-    const b: BandGeom = {band, value, z0: z, z1: z + h, k: ks[band]};
-    z += h;
-    return b;
+    const a0 = a;
+    a += (value / c.gross) * Math.PI * 2;
+    return {band, value, z0: 0, z1: 0, k: Math.min(1, Math.max(0, ks[band])), a0, a1: a};
   };
   const rent = mk('rent', c.rent);
   const daycare = mk('daycare', c.daycare);
   const tax = mk('tax', c.tax);
   const left = mk('left', c.left);
   const bands = [rent, daycare, tax, left];
-  const topZ = left.z1;
-  const takeHomeZ = tax.z1;
 
-  const mid = (b: BandGeom): P2 => {
-    const [x, y] = gv.projectPlane(px, py, (b.z0 + b.z1) / 2);
+  const at = (r: number, ang: number): P2 => {
+    const [x, y] = gv.projectPlane(px + r * Math.cos(ang), py + r * Math.sin(ang), 0);
     return [x, y];
   };
+  const midOf = (b: BandGeom): P2 => at(rMid, (b.a0 + b.a1) / 2);
   const [bx, by] = gv.projectPlane(px, py, 0);
-  const [tx, ty] = gv.projectPlane(px, py, topZ);
+  const topScreen = at(R, -Math.PI / 2);
 
-  // Conservative screen box across all 8 prism corners.
+  // Conservative screen box around the projected outer circle (null when fully off-screen).
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const zz of [0, topZ]) {
-    const [x, y] = gv.projectPlane(px + sx * halfW, py + sy * halfW, zz);
+  for (let s = 0; s < 24; s++) {
+    const [x, y] = at(R, (s / 24) * Math.PI * 2);
     x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
   }
   const off = x1 < -160 || x0 > canvasW + 160 || y1 < -160 || y0 > canvasH + 160;
@@ -96,10 +111,10 @@ export const buildColumn = (
   const opacity = active ? 1 : past ? (national ? 0.85 : 0.68) : 0.9;
 
   return {
-    city: c, active, opacity, px, py, halfW, uD, bands, topZ, takeHomeZ,
+    city: c, active, opacity, px, py, halfW, uD: unitsPerDollar(gv.zoom), bands, R, r0, topZ: 0, takeHomeZ: 0,
     baseScreen: [bx, by],
-    topScreen: [tx, ty],
-    bandAnchor: {rent: mid(rent), daycare: mid(daycare), tax: mid(tax), left: mid(left)},
+    topScreen,
+    bandAnchor: {rent: midOf(rent), daycare: midOf(daycare), tax: midOf(tax), left: midOf(left)},
     rect: {x: x0, y: y0, w: Math.max(1, x1 - x0), h: Math.max(1, y1 - y0)},
   };
 };

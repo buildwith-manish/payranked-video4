@@ -172,7 +172,7 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
     const outAt = Math.min(bandOutAt(b), Number.isFinite(neededAt) ? neededAt - 0.25 : Infinity);
     const outK = Number.isFinite(outAt) ? spring(t, outAt, 0.4) : 0;
     const op = inK * (1 - outK) * liveOp;
-    if (op > 0.01 && activeCol.bandAnchor[b][1] < activeCol.baseScreen[1] - 4) {
+    if (op > 0.01) {
       specs.push({
         id: `band-${b}`, kind: 'band', city: c, band: b,
         anchor: [activeCol.bandAnchor[b][0], activeCol.bandAnchor[b][1]],
@@ -190,7 +190,8 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
     const inK = spring(t, at - 0.1, 0.45);
     const outK = Number.isFinite(neededAt) ? spring(t, neededAt + 0.8, 0.5) : 0;
     const op = inK * (1 - outK) * liveOp;
-    const [tx, ty] = gv.projectPlane(activeCol.px, activeCol.py, activeCol.takeHomeZ);
+    // Take-home = everything except the tax arc, so the callout sits on the violet-grey tax arc (the gap it excludes).
+    const [tx, ty] = activeCol.bandAnchor.tax;
     if (op > 0.01) {
       specs.push({
         id: 'band-takehome', kind: 'band', city: c, band: 'takeHome',

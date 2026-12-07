@@ -218,3 +218,15 @@ flip change, next step) and wait for the user's review of the Step 4 clip + Step
   the dark-graphite US silhouette, tilted state grid, dashed metro ring and key-lit green pin still read unmistakably as a
   PayRanked data scene rather than stock map imagery; no Apple maps tiles, no phone chrome, no kit glass pin heads. **Pass**,
   except removing the logo would expose a state line crossing that spot on LA — top matte scrim added in Step 3.
+
+## Pay rings replace the 3D slab columns (map countdown)
+- Request: remove the static 3D boxes from the map scenes and put something there; the CountdownWorld slab + sidebar metaphor is dropped.
+- `columnGeometry.ts`: stacked slabs -> flat pay ring per city. Outer radius = `RING_SCALE (2.6) * slabHalfWidth * gross / MAX_GROSS`
+  (one shared scale, so ring size = paycheck); inner radius `RING_INNER` 0.68; arcs clockwise from 12 o'clock rent -> daycare -> tax
+  -> green money-left, closing the ring. Arc slots fixed at final angles, springs only fill them (no overlap mid-move).
+- `MapColumns.tsx`: renders the rings (matte disc, faint track, band arcs, green halo gradient). No box-shadow glow.
+- `MapCallouts.tsx`: band callouts anchor to arc midpoints; take-home callout sits on the tax arc. `DeltaArcs.tsx` unchanged (reads
+  `bandAnchor.left`, band z = 0).
+- NOT verified: no render/tsc run in the sandbox. Ring size constants (`RING_SCALE`, `RING_INNER`, `RING_GAP`) are untested against the
+  NE-corridor pins (Philadelphia / New York / DC) and need a look at CI stills before the flag is flipped.
+- Flag unchanged: `DEFAULT_MAP_COUNTDOWN = false`.
