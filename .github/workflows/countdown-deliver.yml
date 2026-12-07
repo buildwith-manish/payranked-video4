@@ -285,17 +285,18 @@ jobs:
           set -uo pipefail
           mkdir -p out/audio
           SECONDS=0
-          node scripts/mix_wav.mjs --out out/audio/full.wav > mix.log 2>&1
+          mkdir -p out/audio-build
+          node scripts/mix_wav.mjs --out out/audio-build/full.wav > mix.log 2>&1
           RC=$?; EL=$SECONDS
           [ "$RC" -eq 0 ] || { echo "::error::mix_wav failed: $(tail -c 900 mix.log | tr '\n' ' ')"; exit "$RC"; }
-          ELAPSED=$EL node scripts/countdown_deliver_audio.mjs --finalize --plan out/plan/plan.json --full out/audio/full.wav --dir out/audio --root-src src/Root.tsx
+          ELAPSED=$EL node scripts/countdown_deliver_audio.mjs --finalize --plan out/plan/plan.json --full out/audio-build/full.wav --dir out/audio --root-src src/Root.tsx
       - name: Verify soundtrack length against plan
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/audio/audio.wav)
           E=$(python3 -c "print(round(${{ needs.plan.outputs.total }} / ${{ needs.plan.outputs.fps }}, 3))")
           python3 -c "import sys; sys.exit(0 if abs(float('$D') - float('$E')) < 0.5 else 1)" || { echo 'ERROR: soundtrack length mismatch'; exit 1; }
-          python3 -c "import json, pathlib; p=pathlib.Path('out/audio'); m=json.loads((p/'render-meta.json').read_text()) if (p/'render-meta.json').exists() else {'reused': True}; (p/'audio-report.json').write_text(json.dumps({**m, 'audioSeconds': float('$D'), 'expectedSeconds': float('$E')}, indent=2) + '\n')"
+          python3 -c "import json, pathlib; p=pathlib.Path('out/audio'); r=p/'audio-report.json'; m=json.loads(r.read_text()) if r.exists() else {'reused': True}; r.write_text(json.dumps({**m, 'audioSeconds': float('$D'), 'expectedSeconds': float('$E')}, indent=2) + '\n')"
           cat out/audio/audio-report.json
       - uses: actions/upload-artifact@v4
         with:
