@@ -44,10 +44,25 @@ Branch: `main` only. Old countdown code stays in place; new work renders only wh
 - CI: `.github/workflows/map-stills.yml` + `scripts/{map_stills,map_camera_report,map_motion_render,map_motion_peaks}.mjs`.
   Artifacts only (no output branches). Local `redesign_check` and `camera_budget` pass.
 
+### Step 2 CI pass 1 (run `47767617071`, `47767811592` on `6b2f70d`)
+- `47767617071` (`d69f509`): `tsc` failed on `clamp01` imported from `../tokens` instead of `./projection` → fixed in `6b2f70d`.
+- `47767811592` (`6b2f70d`, `checks=true`): **tsc PASS, all guardrails + audio:check + kit project/config PASS, canvas check PASS
+  (3840×2160 @ 60 fps, 30,439 frames), 11/11 stills rendered.** Safe-area found 6 words of the 2-line intro headline 52 design px
+  above title-safe top. Contrast & layout lint did not run because `pipefail` aborted after safe-area exited 1; camera report
+  failed silently on kit barrel case-sensitivity (kit gap **M7**).
+- **Viewed all 11 first-pass stills**: the flag dispatch works (only `MapWorld` rendered), pins land and accumulate in countdown
+  order, BUT the ground plane was invisible/off-frame because (a) `flatViewBox` used unscaled canvas `W H` instead of
+  `W*factor/k H*factor/k` (shrunk the land by `k`), (b) `poseOfPlaneAnchored` shifted `pose.x/y` *and* `makeGroundView` anchored
+  at `(ax, ay)` (double anchor shift pushed ground contact to y≈98 %), and (c) national zoom -0.18 was wider than the map zone.
+- **Step 2 fix pass**: exact scaled-plane `viewBox` + anchor-aware `cull`, single anchor in `makeGroundView`, national zoom
+  `-0.40` + `anchorAt` (US spans x ≈ 1090..3610, right of ladder), constant-screen-width strokes, headline safe-top offsets,
+  `scripts/map_kit_shim.ts` leaf imports for esbuild, DOM QA runs all three checks unconditionally.
+
 ## Exact next step
-Read the Step 2 `map-stills` CI run: confirm `tsc` passes, download the `map-stills` artifact (11 JPGs: intro national +
-all 10 city pins), view every one, fix once if needed, commit viewed 960 px JPGs to `docs/map-countdown/stills/step2/`,
-record squint / remove-logo results, then start Step 3 (columns, callouts, arcs with deltas, ranking ladder, squeeze).
+Download the Step 2 fix-pass `map-stills` artifact (11 JPGs + camera report + safe-area/contrast/layout-lint logs), view all 11
+fixed stills, commit curated 960 px JPGs to `docs/map-countdown/stills/step2/` with squint / remove-logo results below, then
+start Step 3 (columns on shared scale, NumberText callouts, delta arcs, 10-slot ranking ladder, squeeze escalation).
 
 ## Squint test & remove-the-logo test log
-(pending Step 2 CI stills)
+- Step 2 pass 1 (`countdown-10` 10.2 s): squinting, the active green pin head is the single brightest point, but the map itself
+  was absent → **failed**, root cause fixed above. Re-test on fix-pass stills.

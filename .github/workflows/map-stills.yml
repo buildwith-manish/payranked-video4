@@ -67,7 +67,10 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: pip install pillow numpy
       - name: Camera path report (move durations + peak frame-to-frame camera delta)
-        run: node scripts/map_camera_report.mjs --json out/map/camera-report.json | tee out/map/camera-report.txt
+        run: |
+          set -o pipefail
+          mkdir -p out/map
+          node scripts/map_camera_report.mjs --json out/map/camera-report.json 2>&1 | tee out/map/camera-report.txt
       - name: Render map stills (MAP_COUNTDOWN on) + canvas check
         id: stills
         continue-on-error: true
@@ -83,16 +86,24 @@ jobs:
         continue-on-error: true
         id: domqa
         run: |
-          set -o pipefail
+          set +e
           T=$(node -p "require('./out/map-stills/times.json').join(',')")
           mkdir -p out/map/qa
-          node kit/scripts/kit_safe_area_check.mjs --comp PayRanked-Video4 --entry src/index.ts --times "$T" --props '{"mapCountdown":true}' --no-images --out out/map/qa/safe-area 2>&1 | tee out/map/qa/safe-area.log | tail -25
-          echo "SAFE_AREA_EXIT=${PIPESTATUS[0]}" | tee -a out/map/qa/status.env
-          node kit/scripts/kit_contrast_check.mjs --comp PayRanked-Video4 --entry src/index.ts --times "$T" --props '{"mapCountdown":true}' --no-images --out out/map/qa/contrast 2>&1 | tee out/map/qa/contrast.log | tail -25
-          echo "CONTRAST_EXIT=${PIPESTATUS[0]}" | tee -a out/map/qa/status.env
-          node kit/scripts/kit_layout_lint.mjs --comp PayRanked-Video4 --entry src/index.ts --times "$T" --props '{"mapCountdown":true}' --out out/map/qa/layout 2>&1 | tee out/map/qa/layout.log | tail -30
-          echo "LAYOUT_EXIT=${PIPESTATUS[0]}" | tee -a out/map/qa/status.env
+          : > out/map/qa/status.env
+          node kit/scripts/kit_safe_area_check.mjs --comp PayRanked-Video4 --entry src/index.ts --times "$T" --props '{"mapCountdown":true}' --no-images --out out/map/qa/safe-area > out/map/qa/safe-area.log 2>&1
+          SA=$?
+          tail -25 out/map/qa/safe-area.log
+          echo "SAFE_AREA_EXIT=$SA" | tee -a out/map/qa/status.env
+          node kit/scripts/kit_contrast_check.mjs --comp PayRanked-Video4 --entry src/index.ts --times "$T" --props '{"mapCountdown":true}' --no-images --out out/map/qa/contrast > out/map/qa/contrast.log 2>&1
+          CO=$?
+          tail -25 out/map/qa/contrast.log
+          echo "CONTRAST_EXIT=$CO" | tee -a out/map/qa/status.env
+          node kit/scripts/kit_layout_lint.mjs --comp PayRanked-Video4 --entry src/index.ts --times "$T" --props '{"mapCountdown":true}' --out out/map/qa/layout > out/map/qa/layout.log 2>&1
+          LL=$?
+          tail -30 out/map/qa/layout.log
+          echo "LAYOUT_EXIT=$LL" | tee -a out/map/qa/status.env
           cat out/map/qa/status.env
+          test "$SA" -eq 0 -a "$CO" -eq 0 -a "$LL" -eq 0
       - name: Motion audit (15 countdown scenes, 3 s quiet window + kit static stretch)
         if: ${{ always() && inputs.motion }}
         continue-on-error: true

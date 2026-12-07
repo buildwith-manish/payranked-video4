@@ -20,11 +20,12 @@ const outfile = path.join(dir, 'path.mjs');
 try {
   await build({
     stdin: {
-      contents: `export {fitUsOutline, cameraMotionDelta} from './kit/src/kit/index.ts';\nexport {getMapPath} from './src/redesign/map/path.ts';`,
+      contents: `export {fitUsOutline, cameraMotionDelta} from './scripts/map_kit_shim.ts';\nexport {getMapPath} from './src/redesign/map/path.ts';`,
       resolveDir: process.cwd(),
       loader: 'ts',
     },
     bundle: true, platform: 'node', format: 'esm', outfile, logLevel: 'error',
+    alias: {'ios-motion-kit': path.resolve('scripts/map_kit_shim.ts')},
     external: ['react', 'react-dom', 'remotion'],
   });
   const mod = await import(pathToFileURL(outfile).href);

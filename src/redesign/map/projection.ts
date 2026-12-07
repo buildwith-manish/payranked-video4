@@ -5,7 +5,7 @@
 // ground (in plane units). At z = 0 the two agree to floating-point precision, so 3D slab columns stand on the map
 // without drifting, while all text stays upright in a separate screen-space layer.
 import {geoAlbers, type GeoConicProjection, type GeoProjection} from 'd3-geo';
-import {OUTLINE_H, OUTLINE_W, fitScale, mapViewValue, planePoint, viewOfPose, type CameraState, type Canvas, type MapViewValue, type PlaneBox} from 'ios-motion-kit';
+import {OUTLINE_H, OUTLINE_W, fitScale, mapViewValue, planePoint, type CameraState, type Canvas, type MapViewValue, type PlaneBox} from 'ios-motion-kit';
 
 export interface GroundPose {
   pose: CameraState;
@@ -36,10 +36,16 @@ export interface GroundView {
   cy: number;
   /** Expanded, snapped plane box used to select visible shapes (cache-friendly while panning). */
   cull: PlaneBox;
+  /** Re-parameterisation factor from `scaledUsProjection` (scaled plane = plane * factor). */
+  factor: number;
+  /** Scaled-plane units per 1 screen px at the anchor (= factor / k). */
+  unitPx: number;
   /** CSS transform for the ground SVG wrapper (origin ax ay). */
   cssTransform: string;
-  /** Flat (pre-tilt) SVG viewBox string whose (ax, ay) maps to (cx, cy). */
-  flatViewBox: string;
+  /** Flat (pre-tilt) SVG viewBox in SCALED-plane units: (cx*factor, cy*factor) lands at screen (ax, ay) at k/factor px per unit. */
+  viewBox: string;
+  /** Numeric components of `viewBox` (for placing user-space light pools). */
+  vb: {x: number; y: number; w: number; h: number};
   /** Project plane coordinates + height z (plane units along the ground normal) to upright screen px. */
   projectPlane: (px: number, py: number, z?: number) => [number, number, number];
   /** Project lat/lng + height z to upright screen px: [x, y, perspectiveScale]. */
@@ -88,15 +94,14 @@ export const makeGroundView = (canvas: Canvas, projection: GeoProjection, gp: Gr
     return projectPlane(px, py, z);
   };
 
-  // Culling box: the tilted ground reaches farther north (and sideways under bearing) than the flat view.
+  // Culling box: centred on (cx, cy), large enough to cover the off-centre anchor (ax, ay) after tilt + bearing.
   // Snapped to half-view cells so selectShapes reuses its cache across dozens of frames of smooth pan.
-  const flat = viewOfPose(canvas, pose);
   const reachY = 1 / Math.max(0.42, cosP);
-  const hw0 = (flat.x1 - flat.x0) / 2;
-  const hh0 = ((flat.y1 - flat.y0) / 2) * reachY;
+  const hw0 = Math.max(ax, canvas.width - ax) / k;
+  const hh0 = (Math.max(ay, canvas.height - ay) / k) * reachY;
   const rad = Math.hypot(hw0, hh0);
-  const hw = Math.max(hw0 * 1.25, rad * Math.abs(sinB) + hw0 * Math.abs(cosB));
-  const hh = Math.max(hh0 * 1.2, rad * Math.abs(cosB) * 0.75 + hh0 * 0.5);
+  const hw = Math.max(hw0 * 1.3, rad * Math.abs(sinB) + hw0 * Math.abs(cosB));
+  const hh = Math.max(hh0 * 1.25, rad * Math.abs(cosB) * 0.75 + hh0 * 0.5);
   const gx = Math.max(hw * 0.5, 1e-6), gy = Math.max(hh * 0.5, 1e-6);
   const cull: PlaneBox = {
     x0: Math.floor((cx - hw) / gx) * gx,
@@ -104,6 +109,10 @@ export const makeGroundView = (canvas: Canvas, projection: GeoProjection, gp: Gr
     x1: (Math.floor((cx + hw) / gx) + 1) * gx,
     y1: (Math.floor((cy + hh) / gy) + 1) * gy,
   };
+
+  const factor = 2 ** Math.max(0, Math.ceil(zoom));
+  const unitPx = factor / k;
+  const vb = {x: cx * factor - ax * unitPx, y: cy * factor - ay * unitPx, w: canvas.width * unitPx, h: canvas.height * unitPx};
 
   const base = mapViewValue(canvas, projection, pose, frame);
   const mapView: MapViewValue = {
@@ -117,8 +126,9 @@ export const makeGroundView = (canvas: Canvas, projection: GeoProjection, gp: Gr
 
   return {
     canvas, projection, pose, zoom, pitch, bearing, ax, ay, k, D, cx, cy, cull,
+    factor, unitPx, vb,
     cssTransform: `perspective(${D}px) rotateX(${pitch}deg) rotate(${bearing}deg)`,
-    flatViewBox: `${ax - cx * k} ${ay - cy * k} ${canvas.width} ${canvas.height}`,
+    viewBox: `${vb.x} ${vb.y} ${vb.w} ${vb.h}`,
     projectPlane,
     toScreen3,
     mapView,

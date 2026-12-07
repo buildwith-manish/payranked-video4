@@ -24,7 +24,8 @@ export interface MapStageProps {
 
 export const MapStage: React.FC<MapStageProps> = ({w, t, gv, statesTopo, countiesTopo, outlineTopo, cbsaTopo, escalation, activeCbsa}) => {
   const {p} = w;
-  const {projection, factor} = useMemo(() => scaledUsProjection(gv.projection, gv.zoom), [gv.projection, gv.zoom]);
+  const factor = gv.factor;
+  const {projection} = useMemo(() => scaledUsProjection(gv.projection, gv.zoom), [gv.projection, gv.zoom]);
   const cull = useMemo(() => ({
     x0: gv.cull.x0 * factor, y0: gv.cull.y0 * factor, x1: gv.cull.x1 * factor, y1: gv.cull.y1 * factor,
   }), [gv.cull, factor]);
@@ -68,7 +69,8 @@ export const MapStage: React.FC<MapStageProps> = ({w, t, gv, statesTopo, countie
   const landLit = mixHex(mixHex(p.lift, p.base, 0.35), cool, 0.05 + 0.1 * escalation);
   const landRevealed = mixHex(landBase, p.lift, 0.34 + 0.1 * halfwayK);
   const edge = mixHex(p.ink3, cool, 0.18 + 0.22 * escalation);
-  const sw = (designPx: number) => w.px(designPx) * factor;
+  // Stroke widths in SCALED-plane units so a border keeps a constant screen width (w.px(designPx)) at any zoom.
+  const sw = (designPx: number) => w.px(designPx) * gv.unitPx;
 
   return (
     <div
@@ -83,22 +85,22 @@ export const MapStage: React.FC<MapStageProps> = ({w, t, gv, statesTopo, countie
       <svg
         width={w.W}
         height={w.H}
-        viewBox={gv.flatViewBox}
+        viewBox={gv.viewBox}
         style={{position: 'absolute', left: 0, top: 0, overflow: 'visible', display: 'block'}}
       >
         <defs>
           <radialGradient
             id="mw-key-pool"
             gradientUnits="userSpaceOnUse"
-            cx={(w.keyAt.x / 100) * w.W * factor}
-            cy={(w.keyAt.y / 100) * w.H * factor}
-            r={w.W * 0.85 * factor}
+            cx={gv.vb.x + (w.keyAt.x / 100) * gv.vb.w}
+            cy={gv.vb.y + (w.keyAt.y / 100) * gv.vb.h}
+            r={Math.max(gv.vb.w, gv.vb.h) * 0.85}
           >
             <stop offset="0" stopColor={rgba(p.lift, 0.32)} />
             <stop offset="1" stopColor={rgba(p.lift, 0)} />
           </radialGradient>
         </defs>
-        <g transform={`scale(${1 / factor})`}>
+        <g>
           {/* soft outer coastline glow: three concentric low-alpha passes (no blur filter) */}
           {coast ? (
             <>

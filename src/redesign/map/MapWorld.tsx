@@ -75,33 +75,34 @@ const MapWorldInner: React.FC<MapWorldProps & {projection: GeoProjection}> = ({w
         <MapPins w={w} t={t} gv={gv} activeIndex={activeIndex} />
 
         {/* upright screen-space HUD layer (never inside the 3D ground transform) */}
-        <div data-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
+        <div data-qa-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
         {intro ? (
           <KLine
             w={w}
             left={MAP_ZONE_LEFT + w.px(16)}
-            top={w.safe.top + w.px(46)}
+            top={w.safe.top + w.px(92)}
             at={SCENE_START['countdown-intro'] + 0.35}
             text="Which city leaves the least — and the most?"
+            lines={['Which city leaves the least', '— and the most?']}
             size={w.ts.headline}
             color={w.p.ink}
             anchor="left"
             maxWidth={w.W - w.safe.right - (MAP_ZONE_LEFT + w.px(16))}
-            boxProps={{'data-safe': 'map-title'}}
+            boxProps={{'data-qa-safe': 'map-title', 'data-qa-role': 'label'}}
           />
         ) : active ? (
           <KLine
             key={active.id}
             w={w}
             left={MAP_ZONE_LEFT + w.px(16)}
-            top={w.safe.top + w.px(46)}
+            top={w.safe.top + w.px(38)}
             at={active.cue.rankHit}
             text={`#${active.rank}  ${active.name}`}
             size={w.ts.headline}
             color={w.p.ink}
             anchor="left"
             maxWidth={w.W - w.safe.right - (MAP_ZONE_LEFT + w.px(16))}
-            boxProps={{'data-safe': 'map-title'}}
+            boxProps={{'data-qa-safe': 'map-title', 'data-qa-role': 'label'}}
           />
         ) : null}
       </MapViewProvider>

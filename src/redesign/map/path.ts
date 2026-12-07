@@ -48,22 +48,23 @@ const mix = (a: number, b: number, k: number): number => a + (b - a) * k;
 export const anchorAt = (canvas: Pick<Canvas, 'width' | 'height'>, zoom: number): {ax: number; ay: number} => {
   const k = smoothstep(0.5, 3.1, zoom);
   return {
-    ax: canvas.width * mix(0.615, 0.56, k),
-    ay: canvas.height * mix(0.53, 0.74, k),
+    ax: canvas.width * mix(0.612, 0.56, k),
+    ay: canvas.height * mix(0.56, 0.72, k),
   };
 };
 
-/** Kit `poseOfPlane`, with the look-at anchored at `anchorAt` instead of the canvas centre. */
+/**
+ * Kit `poseOfPlane` for a plane point. The off-centre screen anchor `(ax, ay)` lives in `makeGroundView` alone — shifting
+ * `pose.x/y` here as well would apply the anchor offset twice.
+ */
 export const poseOfPlaneAnchored = (
   canvas: Pick<Canvas, 'width' | 'height'>, px: number, py: number, zoom: number,
 ): CameraState => {
   const f = fitScale(canvas);
-  const scale = 2 ** zoom;
-  const {ax, ay} = anchorAt(canvas, zoom);
   return {
-    x: (px - OUTLINE_W / 2) * f + (canvas.width / 2 - ax) / scale,
-    y: (py - OUTLINE_H / 2) * f + (canvas.height / 2 - ay) / scale,
-    scale,
+    x: (px - OUTLINE_W / 2) * f,
+    y: (py - OUTLINE_H / 2) * f,
+    scale: 2 ** zoom,
     rotate: 0,
   };
 };
@@ -73,7 +74,9 @@ export const poseOfPlace = (projection: GeoProjection, canvas: Pick<Canvas, 'wid
   return poseOfPlaneAnchored(canvas, px, py, p.zoom);
 };
 
-const NATIONAL: Place = {lat: 39.0, lng: -96.2, zoom: -0.18, pitch: 14, bearing: 0};
+// At zoom -0.40 the contiguous US (~1540 plane units wide) spans ~2520 px at 4K, centred at ax = 0.612 * W:
+// x ∈ [~1090, ~3610] — right of the persistent ladder (ends at 1016) and inside the right safe edge (3648).
+const NATIONAL: Place = {lat: 39.0, lng: -96.2, zoom: -0.40, pitch: 14, bearing: 0};
 const near = (id: keyof typeof CITY_BY_ID, dLat: number, dLng: number, zoom: number, pitch: number, bearing: number): Place => {
   const c = CITY_BY_ID[id];
   return {lat: c.lat + dLat, lng: c.lng + dLng, zoom, pitch, bearing};
