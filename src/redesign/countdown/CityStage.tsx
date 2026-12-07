@@ -63,8 +63,8 @@ export const CityStage: React.FC<CityStageProps> = ({w, city, t, start}) => {
   const cam = cameraStateAt(w, lay, city, local);
   const ghostBlur = siblingDefocus(w, city, local, 'peels');
 
-  const appear = smoothSpring(local, Math.max(0, city.cue.name - 0.45), 0.65);
-  const titleIn = smoothSpring(local, Math.max(0, city.cue.name - 0.25), 0.6);
+  const appear = smoothSpring(local, Math.max(0, city.cue.name - 0.8), 0.65);
+  const titleIn = smoothSpring(local, Math.max(0, city.cue.name - 0.6), 0.6);
   const loss = activeLoss(city, local);
   const heroOn = local >= city.cue.left - 0.06;
   const heroIn = smoothSpring(local, city.cue.left - 0.06, 0.5);
@@ -200,13 +200,13 @@ export const CityStage: React.FC<CityStageProps> = ({w, city, t, start}) => {
         {/* Opaque bills above the core; directional blur wraps ONLY each moving opaque bill. */}
         {PEEL_KEYS.map((k) => <PeelSlice key={k} w={w} rect={rects[k]} pose={poses[k]} />)}
 
-        {/* Bounded exposed-edge light pass (bridges >1.6 s VO gaps; null at exact rest). Opaque sibling, never an ancestor of glass. */}
-        {pass ? (
+        {/* Bounded exposed-edge light pass (bridges >1.2 s post-entrance VO gaps; null at exact rest). Opaque sibling, never an ancestor of glass. */}
+        {pass && appear > 0.05 ? (
           <div
             aria-hidden
             style={{
               position: 'absolute', left: slab.x + slab.width * pass.x - w.px(32), top: exposedY - w.px(1),
-              width: w.px(64), height: w.px(2.5), borderRadius: w.px(1.5), opacity: pass.opacity, pointerEvents: 'none',
+              width: w.px(64), height: w.px(2.5), borderRadius: w.px(1.5), opacity: pass.opacity * appear, pointerEvents: 'none',
               background: `linear-gradient(90deg, ${rgba(p.ink, 0)} 0%, ${rgba(p.ink, 0.78)} 50%, ${rgba(p.ink, 0)} 100%)`,
             }}
           />

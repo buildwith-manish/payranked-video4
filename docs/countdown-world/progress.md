@@ -49,9 +49,24 @@ What is built for the spike:
 
 ### Built and checked (measured)
 
-_To be filled from the Phase A GitHub Actions run (run id, commit SHA, per-check exits, 4K perf table + decision, all 28 viewed
-stills + 4K crops, squint / remove-logo check, material recommendation and why, committed JPG paths). Nothing in this section
-is claimed before CI measures it._
+_CI run log so far (auto `QA gate` / `Redesign` / `Finish checks` runs cancelled on every push):_
+- Push `5611fab` + `96b1cf3` + `b00dad7` (tag `pre-countdown-world` pushed on `979a457` first). Run
+  [`47830901803`](https://github.com/buildwith-manish/payranked-video4/actions/runs/47830901803) (`b00dad7`): failed fast at
+  **`tsc` (13 × TS18048)** — `const fail = (msg): never => …` arrow did not narrow `if (!d) fail(...)`. Fixed in `f26c624` by
+  declaring `function fail(msg: string): never` (tsc fix round 1/3). Auto runs `47830848899`, `47830848137`, `47830848055` cancelled.
+- Run [`47831360018`](https://github.com/buildwith-manish/payranked-video4/actions/runs/47831360018) (`f26c624`):
+  **`tsc --noEmit` PASS** (empty log), **`redesign_check` PASS**. `countdown_data_check.mjs` passed accounting, cue order,
+  `liquidCount ∈ {0,1}` across all 10 flag/perf combos, safe/heroZone geometry, 60 fps finite/rest, `maxLandingScale = 1.035`,
+  `cameraRectRoundTripMaxPx = 0`, and pre-launch/landed continuity `= 0`; it failed **only** the new launch assertion, which
+  sampled `handoff + 1/60 s` (first-frame travel of a ~2,300 px spring, not a boundary discontinuity). Also measured PHX static
+  estimate `1.83 s`. Fix: assert C0 at `t = handoff` plus per-frame `forwardCameraRect(localRect, cam) === rect` throughout
+  flight (`<1e-6 px`), bridge post-entrance gaps `>1.2 s` (never pre-entrance; `appear` gates the hairline), and start
+  monolith/title entrance at `name − 0.8 / − 0.6` s so all 10 static schedule estimates are `0.55–1.18 s` (data-check fix
+  round 1/3). Auto runs `47831340701`, `47831339923`, `47831339857` cancelled.
+
+_Final Phase A measured section (green run id, SHA, audio/camera/project/config exits, 4K perf table + decision, all 28 viewed
+stills + 4K crops, squint / remove-logo check, material recommendation and why, committed JPG paths) is filled only once the
+look-dev run reaches stills/perf/DOM QA. Nothing unmeasured is claimed here._
 
 Local dependency-free checks run before push (sandbox has no `node_modules` / `tsc` / Chromium / ffmpeg — no local install):
 - `node scripts/redesign_check.mjs` — **PASS** (41 scenes owned, `527.300 s` sum, `507.300 s` / `30,438` frames timeline).
@@ -59,7 +74,8 @@ Local dependency-free checks run before push (sandbox has no `node_modules` / `t
 - `node --check` on `countdown_data_check.mjs`, `countdown_stills.mjs`, `countdown_glass_perf.mjs` — **PASS**; workflow YAML parses.
 - Raw hex / raw px scan of `src/redesign/countdown/**` + `CountdownWorldScene.tsx` — **0** raw hex colours; sizes via `w.px` / scale.
 - Python arithmetic mirror of `data.ts` + `edgePassesFor` across all 10 ranks — **0** ordering/handoff problems; 8 in-scene
-  handoffs land ≤ `duration − 0.15 s`, #8 Miami and #2 NY defer to the next scene; schedule quiet-gap **estimate** ~0.79–1.53 s.
+  handoffs land ≤ `duration − 0.15 s`, #8 Miami and #2 NY defer to the next scene; schedule quiet-gap **estimate** ~0.55–1.18 s
+  after tightening post-entrance edge passes to `>1.2 s` gaps (see run `47831360018` notes below).
 - Pre-CI read-through against real kit sources caught and fixed before any push: (a) duplicate block-scoped `const left`
   (`TS2451` + wrong `share.left`) → cue renamed `leftSpoken`; (b) rail panel double-offset by `(panel.x, panel.y)` inside the
   already-offset `data-safe="rail"` wrapper → panel-local `{x:0,y:0}` surface; (c) `countdown_glass_perf.mjs` imported
@@ -69,7 +85,8 @@ Local dependency-free checks run before push (sandbox has no `node_modules` / `t
 
 ### Not verified
 
-- `tsc --noEmit` and esbuild `countdown_data_check.mjs` in CI (no local `node_modules`; first workflow run gates on both).
+- `tsc --noEmit` on the latest fix SHA (green on `f26c624`; no local `node_modules`) and esbuild `countdown_data_check.mjs` +
+  downstream `camera_budget` / `audio:check` / `kit_project_check` / `config_check` past the fixed launch-boundary assertion.
 - All 28 4K look-dev stills (`liquid` vs `opaque`) and 1:1 4K crops — not yet rendered/viewed.
 - 4K `none / card / pill / liquid` cost and whether `liquid` beats the `1.5× card` gate; warm-fringe look at `strength = 0.55`.
 - Safe area, contrast (pixel-measured) and layout lint on the new scenes; dark-gradient banding on real encoded frames.

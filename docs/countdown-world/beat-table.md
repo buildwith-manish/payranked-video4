@@ -36,10 +36,11 @@ under `docs/countdown-world/` (≤960 px JPGs) and published as CI artifacts.
 - **One camera move per city**: one calm `sampleCamera` slow push (`scale ≤ 1.042`, small drift toward the uncovered
   remainder) + one `rackSharpness` focus pull onto the remainder just before `Left`. Each rank names its move below (all one
   move family; `camera_budget.mjs` flags zero multi-move scenes). Rolling figures use `MapNumber` (kit-gap M9 carry fix) with a
-  `≤ +3.5%` landing pulse and one light sweep, fully settled before any handoff/hold. Where VO pauses would leave `> 1.6 s`
-  without an object beat, `edgePassesFor` schedules a **bounded** specular pass across the exposed slab edge (no `%` loop,
-  exact rest after `0.65 s`). *Quiet-gap numbers below are static schedule estimates; Phase C's rendered grade-on + finish-off
-  audits are authoritative.*
+  `≤ +3.5%` landing pulse and one light sweep, fully settled before any handoff/hold. After the title/monolith entrance, where
+  VO pauses would leave `> 1.2 s` without an object beat, `edgePassesFor` schedules a **bounded** specular pass across the
+  exposed slab edge (starts `+0.55 s` after the prior beat, `0.65 s` long, no `%` loop, exact rest; never before the slab
+  appears). *Quiet-gap numbers below are static schedule estimates; Phase C's rendered grade-on + finish-off audits are
+  authoritative.*
 
 ## 10-rank table
 
@@ -64,20 +65,21 @@ Core height is at `520` design px monolith height (`4K px = 2 × design px`). Cu
 
 | Rank | City | Name | Rent peel | Daycare peel | Tax peel | `Left` | Roll (+dur) | Settled by | Handoff window | Edge passes | Sched. max gap (est.) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| #10 | Atlanta | 1.02 | 1.94 | 4.84 | 7.28 | 7.98 | 8.92 (+0.70) | 9.92 | 12.15 → 13.20 | 1 | ~1.21 s |
+| #10 | Atlanta | 1.02 | 1.94 | 4.84 | 7.28 | 7.98 | 8.92 (+0.70) | 9.92 | 12.15 → 13.20 | 2 | ~0.60 s |
 | #9 | Dallas | 1.03 | 2.03 | 4.98 | 7.39 | 8.09 | 8.38 (+0.60) | 9.28 | 9.85 → 10.50 | 1 | ~1.18 s |
-| #8 | Miami | 1.92 | 2.88 | 5.82 | 11.42 | 12.12 | 12.37 (+0.70) | 13.37 | → `countdown-halfway` | 3 | ~1.17 s |
-| #7 | Phoenix | 2.23 | 2.53 | 3.18 | 7.72 | 8.42 | 8.67 (+0.70) | 9.67 | 10.52 → 11.20 | 1 | ~1.48 s |
-| #6 | Los Angeles | 1.99 | 2.29 | 3.02 | 8.71 | 9.41 | 9.78 (+0.70) | 10.78 | 11.63 → 12.68 | 2 | ~1.24 s |
-| #5 | Houston | 1.11 | 1.41 | 2.03 | 7.53 | 8.23 | 8.65 (+0.70) | 9.65 | 13.42 → 14.47 | 4 | ~0.79 s |
-| #4 | Philadelphia | 1.07 | 1.31 | 1.56 | 2.00 | 2.32 | 2.71 (+0.70) | 3.71 | 5.30 → 6.35 | 2 | ~1.15 s |
-| #3 | Chicago | 1.03 | 1.33 | 1.86 | 4.79 | 5.49 | 5.90 (+0.70) | 6.90 | 11.12 → 12.17 | 2 | ~1.24 s |
-| #2 | New York | 0.96 | 1.26 | 1.71 | 4.47 | 5.17 | 5.70 (+0.45) | 6.45 | → `countdown-flag` | 0 | ~1.53 s |
+| #8 | Miami | 1.92 | 2.88 | 5.82 | 11.42 | 12.12 | 12.37 (+0.70) | 13.37 | → `countdown-halfway` | 3 | ~0.77 s |
+| #7 | Phoenix | 2.23 | 2.53 | 3.18 | 7.72 | 8.42 | 8.67 (+0.70) | 9.67 | 10.52 → 11.20 | 1 | ~1.08 s |
+| #6 | Los Angeles | 1.99 | 2.29 | 3.02 | 8.71 | 9.41 | 9.78 (+0.70) | 10.78 | 11.63 → 12.68 | 2 | ~0.94 s |
+| #5 | Houston | 1.11 | 1.41 | 2.03 | 7.53 | 8.23 | 8.65 (+0.70) | 9.65 | 13.42 → 14.47 | 4 | ~0.94 s |
+| #4 | Philadelphia | 1.07 | 1.31 | 1.56 | 2.00 | 2.32 | 2.71 (+0.70) | 3.71 | 5.30 → 6.35 | 3 | ~0.55 s |
+| #3 | Chicago | 1.03 | 1.33 | 1.86 | 4.79 | 5.49 | 5.90 (+0.70) | 6.90 | 11.12 → 12.17 | 3 | ~0.63 s |
+| #2 | New York | 0.96 | 1.26 | 1.71 | 4.47 | 5.17 | 5.70 (+0.45) | 6.45 | → `countdown-flag` | 1 | ~0.55 s |
 | #1 | Washington | 1.01 | 1.72 | 2.47 | 4.19 | 4.89 | 5.78 (+0.70) | 6.78 | 10.22 → 11.27 | 1 | ~0.99 s |
 
-Driver cues: Atlanta `Most breathing room` 11.30 s · Miami `The only city` 7.59 s · Phoenix `the 4th most` 6.29 s ·
+Exact unrounded handoff starts from `countdown_data_check.mjs`: Atlanta `12.152 → 13.202`, Philadelphia `5.304 → 6.354`.
+Driver cues: Atlanta `Most breathing room` 11.302 s · Miami `The only city` 7.59 s · Phoenix `the 4th most` 6.29 s ·
 LA `Incomes run higher` 7.67 s · Houston `Still 5th worst` 6.58 s / `39%` 12.57 s / `half your pay` 16.08 s ·
-Philadelphia `This one's on 2020` 4.45 s · Chicago `but 3rd worst` 3.74 s / `46%` 10.27 s ·
+Philadelphia `This one's on 2020` 4.454 s · Chicago `but 3rd worst` 3.74 s / `46%` 10.27 s ·
 DC `Daycare here runs double` 2.47 s / `71%` 9.37 s / `half your pay` 12.26 s.
 
 ## Deliberate variations

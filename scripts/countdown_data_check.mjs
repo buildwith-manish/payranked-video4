@@ -66,7 +66,7 @@ try {
         "export {makeWorld} from './src/redesign/tokens.ts';",
         "export {COUNTDOWN_CITIES} from './src/redesign/countdown/data.ts';",
         "export {stageLayout, sliceRects, railRowFor} from './src/redesign/countdown/layout.ts';",
-        "export {PEEL_SETTLE_S, peelPose, remainderHandoff, landingPulse, cameraPlanFor, cameraStateAt, cameraSpeedAt, forwardCameraRect, inverseCameraRect, edgePassesFor, edgePassAt} from './src/redesign/countdown/choreo.ts';",
+        "export {PEEL_SETTLE_S, peelPose, remainderHandoff, landingPulse, cameraPlanFor, cameraStateAt, cameraSpeedAt, forwardCameraRect, inverseCameraRect, objectBeatsFor, edgePassesFor, edgePassAt} from './src/redesign/countdown/choreo.ts';",
         "export {surfacePlan} from './src/redesign/countdown/materials.tsx';",
         "export {calloutsFor, deltaTagFor} from './src/redesign/countdown/copy.ts';",
       ].join('\n'),
@@ -136,12 +136,17 @@ try {
     let maxPulse = 1;
     let camRoundTripErr = 0;
     let landedScreenErr = 0;
+    let handoffPeakScreen4k = 0;
+    let prevScreen = null;
     const boxErr = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y), Math.abs(a.width - b.width), Math.abs(a.height - b.height));
+    const firstBeatAt = m.objectBeatsFor(c, calloutAts)[0]?.at ?? 0;
+    let earlyPass = 0;
     for (let f = 0; f <= Math.ceil(c.duration * w.fps); f++) {
       const local = f / w.fps;
       const abs = c.start + local;
       const lpNow = m.landingPulse(c, local);
       const ep = m.edgePassAt(passes, local);
+      if (ep && local < firstBeatAt + 0.2) earlyPass++;
       maxPulse = Math.max(maxPulse, lpNow.scale);
       const camNow = m.cameraStateAt(w, lay, c, local);
       const rt = m.inverseCameraRect(w, m.forwardCameraRect(w, rects.left, camNow), camNow);
@@ -153,52 +158,54 @@ try {
         if (local >= p.at + m.PEEL_SETTLE_S + 1 / w.fps && (p.vx !== 0 || p.vy !== 0 || p.progress !== 1)) lateBlur++;
       }
       const h = m.remainderHandoff(w, lay, c, abs);
+      const drawnScreen = m.forwardCameraRect(w, h.localRect, h.cam);
       vals.push(h.progress, h.rect.x, h.rect.y, h.rect.width, h.rect.height, h.localRect.x, h.localRect.y, h.localRect.width, h.localRect.height);
-      if (h.progress <= 0) landedScreenErr = Math.max(landedScreenErr, boxErr(h.localRect, rects.left));
-      if (h.complete) landedScreenErr = Math.max(landedScreenErr, boxErr(m.forwardCameraRect(w, h.localRect, h.cam), row.bar));
+      if (h.progress <= 0) {
+        landedScreenErr = Math.max(landedScreenErr, boxErr(h.localRect, rects.left));
+      } else {
+        // During flight AND after landing: what the camera wrapper actually puts on screen IS h.rect (rail bar at p=1).
+        landedScreenErr = Math.max(landedScreenErr, boxErr(drawnScreen, h.rect));
+        if (h.complete) landedScreenErr = Math.max(landedScreenErr, boxErr(drawnScreen, row.bar));
+        if (prevScreen) handoffPeakScreen4k = Math.max(handoffPeakScreen4k, Math.hypot(drawnScreen.x - prevScreen.x, drawnScreen.y - prevScreen.y));
+      }
+      prevScreen = drawnScreen;
       if (!vals.every(Number.isFinite)) nonFinite++;
       maxCam4k = Math.max(maxCam4k, vals[0]);
     }
     if (nonFinite) fail(`${c.scene}: ${nonFinite} frames produced non-finite motion values`);
     if (lateBlur) fail(`${c.scene}: ${lateBlur} frames kept peel velocity after PEEL_SETTLE_S`);
+    if (earlyPass) fail(`${c.scene}: ${earlyPass} edge-pass frames fired before slab entrance`);
     if (camRoundTripErr > 1e-6) fail(`${c.scene}: camera forward/inverse round-trip drifted ${camRoundTripErr} px`);
-    if (landedScreenErr > 1e-6) fail(`${c.scene}: core screen box pops at unseat or rail landing (${landedScreenErr} px)`);
+    if (landedScreenErr > 1e-6) fail(`${c.scene}: core screen box diverges from slab/flight/rail by ${landedScreenErr} px`);
     if (maxPulse > 1.0351) fail(`${c.scene}: landing pulse exceeded +3.5% (${maxPulse})`);
     if (m.edgePassAt(passes, c.duration) !== null) fail(`${c.scene}: edge pass still active at scene end`);
     if (inScene) {
       const endH = m.remainderHandoff(w, lay, c, c.start + q.handoffEnd + 1 / w.fps);
       if (!endH.complete || endH.progress !== 1) fail(`${c.scene}: handoff not at exact rest after handoffEnd`);
       if (Math.abs(endH.rect.width - row.bar.width) > 1e-6) fail(`${c.scene}: landed rect != rail bar`);
-      const launchH = m.remainderHandoff(w, lay, c, c.start + q.handoff + 1 / w.fps);
-      const launchFrom = m.forwardCameraRect(w, rects.left, m.cameraStateAt(w, lay, c, q.handoff));
-      if (boxErr(m.forwardCameraRect(w, launchH.localRect, launchH.cam), launchFrom) > w.px(6)) {
-        fail(`${c.scene}: core jumps more than 6 design px on the first handoff frame`);
-      }
+      // C0 at the launch boundary itself (t = start): still attached to the slab AND matching the launch-camera screen box.
+      const h0 = m.remainderHandoff(w, lay, c, c.start + q.handoff);
+      const launchErr = Math.max(boxErr(h0.localRect, rects.left), boxErr(m.forwardCameraRect(w, h0.localRect, h0.cam), h0.rect));
+      if (h0.progress !== 0 || launchErr > 1e-6) fail(`${c.scene}: core discontinuous at handoff start (${launchErr} px)`);
     }
     const lp = m.landingPulse(c, q.rollStart + q.rollDuration + 1.05);
     if (!lp.settled || lp.scale !== 1 || lp.sweep !== 1) fail(`${c.scene}: numeral not settled 1.05s after roll`);
 
+    // Exact same windows the scheduler bridges: objectBeatsFor + inserted edge passes.
     const beats = [
-      {t: q.name, label: 'title'},
-      {t: q.rent, label: 'rent peel', dur: m.PEEL_SETTLE_S},
-      {t: q.daycare, label: 'daycare peel', dur: m.PEEL_SETTLE_S},
-      {t: q.tax, label: 'tax peel', dur: m.PEEL_SETTLE_S},
-      {t: q.left, label: 'remainder reveal', dur: 0.8},
-      {t: q.rollStart, label: 'roll + landing', dur: q.rollDuration + 1.0},
-      ...calloutAts.map((at) => ({t: at - 0.08, label: 'callout', dur: 0.88})),
-      ...passes.map((p) => ({t: p.at, label: 'edge light pass', dur: p.duration})),
-      ...(inScene ? [{t: q.handoff, label: 'handoff', dur: q.handoffDuration}] : []),
-      ...(q.halfPay !== null ? [{t: q.halfPay, label: 'half-pay pulse', dur: 1.0}] : []),
+      ...m.objectBeatsFor(c, calloutAts).map((b) => ({t: b.at, end: b.end, label: b.label})),
+      ...passes.map((p) => ({t: p.at, end: p.at + p.duration, label: 'edge light pass'})),
     ].sort((a, b) => a.t - b.t);
-    let cursor = 0.4;
-    let maxGap = {seconds: 0.4, after: 'scene start'};
+    let cursor = Math.min(0.4, firstBeatAt);
+    let maxGap = {seconds: Number(cursor.toFixed(2)), after: 'scene start'};
     for (const b of beats) {
       const gap = b.t - cursor;
       if (gap > maxGap.seconds) maxGap = {seconds: Number(gap.toFixed(2)), after: `before ${b.label} @${b.t.toFixed(2)}s`};
-      cursor = Math.max(cursor, b.t + (b.dur ?? 0.7));
+      cursor = Math.max(cursor, b.end);
     }
     const tail = c.duration - cursor;
     if (tail > maxGap.seconds) maxGap = {seconds: Number(tail.toFixed(2)), after: `scene tail from ${cursor.toFixed(2)}s`};
+    if (maxGap.seconds > 1.25) fail(`${c.scene}: static beat schedule leaves ${maxGap.seconds}s quiet ${maxGap.after}`);
 
     return {
       rank: c.rank, scene: c.scene, city: c.city, duration: c.duration, move: m.cameraPlanFor(w, lay, c).name,
@@ -212,6 +219,7 @@ try {
       peakCameraPxPerFrame1080: +(maxCam4k * (1080 / CANVAS.height)).toFixed(3),
       cameraRectRoundTripMaxPx: +camRoundTripErr.toFixed(9),
       handoffScreenContinuityMaxPx: +landedScreenErr.toFixed(9),
+      handoffPeakScreenPxPerFrame4k: +handoffPeakScreen4k.toFixed(2),
       objectBeatQuietEstimate: maxGap,
     };
   });

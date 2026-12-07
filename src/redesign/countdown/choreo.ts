@@ -248,7 +248,7 @@ export const objectBeatsFor = (city: CountdownCity, calloutAts: readonly number[
   const q = city.cue;
   const inScene = q.handoff <= city.duration;
   const beats: BeatWindow[] = [
-    {at: Math.max(0, q.name - 0.35), end: q.name + 0.45, label: 'title + month'},
+    {at: Math.max(0, q.name - 0.75), end: q.name + 0.45, label: 'title + month'},
     {at: q.rent, end: q.rent + PEEL_SETTLE_S, label: 'rent peel'},
     {at: q.daycare, end: q.daycare + PEEL_SETTLE_S, label: 'daycare peel'},
     {at: q.tax, end: q.tax + PEEL_SETTLE_S, label: 'tax peel'},
@@ -267,24 +267,26 @@ export interface EdgePass {
 }
 
 /**
- * Bounded, deterministic specular passes along the exposed monolith edge, inserted ONLY where the gap between VO-driven
- * object beats would exceed 1.6 s (no `%` idle loop; each pass travels once across the slab width and returns to exact rest).
+ * Bounded, deterministic specular passes along the exposed monolith edge, inserted ONLY after the entrance beat where the
+ * gap between VO-driven object beats would exceed 1.2 s (no `%` idle loop; each pass travels once across the slab width and
+ * returns to exact rest; never drawn before the slab appears). Static schedule max gap <= 1.20 s; Phase C audits real pixels.
  * Pure function of the city's cue schedule — identical across parallel render workers and across overlapping scenes.
  */
 export const edgePassesFor = (city: CountdownCity, calloutAts: readonly number[]): EdgePass[] => {
   const beats = objectBeatsFor(city, calloutAts);
   const passes: EdgePass[] = [];
-  let cursor = 0.4; // title/slot entrance covers 0..0.4 s
+  // Cross-fade + title/monolith entrance already animate through beats[0]; never fire a pass on an un-appeared slab.
+  let cursor = beats.length > 0 ? beats[0].end : 0.4;
   const bridge = (until: number) => {
     let guard = 0;
-    while (until - cursor > 1.6 && guard < 6) {
-      const at = Number((cursor + 0.7).toFixed(3));
+    while (until - cursor > 1.2 && guard < 6) {
+      const at = Number((cursor + 0.55).toFixed(3));
       passes.push({at, duration: 0.65});
       cursor = at + 0.65;
       guard++;
     }
   };
-  for (const b of beats) {
+  for (const b of beats.slice(1)) {
     if (b.at > cursor) bridge(b.at);
     cursor = Math.max(cursor, b.end);
   }
