@@ -428,8 +428,15 @@ export const BridgeStage: React.FC<BridgeStageProps> = ({w, lay, id, bridge, t, 
           const bx = slab.x + px(18);
           const bw = slab.width - px(36);
           const baseY = slab.bottom - px(64);
-          const inK = smoothSpring(local, Math.max(FLAG.cue.five - 0.2, enterAt - bridge.start), 0.55);
-          const fica = opaqueLitSurface(w, p.tax, px(8), 0.2);
+          const ficaAt = Math.max(FLAG.cue.five - 0.2, enterAt - bridge.start);
+          const inK = smoothSpring(local, ficaAt, 0.55);
+          // Restrained key-light lift + deeper violet base: white FICA tag stays >=5.5:1 even at the top gradient stop
+          // (run 47872681700 card contrast: generic +36% white stop measured #6565cd = 3.62:1 at 10th percentile).
+          const ficaBase = mixHex(p.tax, p.deep, 0.36);
+          const fica: CSSProperties = {
+            background: `linear-gradient(${w.lit}deg, ${mixHex(ficaBase, p.ink, 0.12)} 0%, ${ficaBase} 46%, ${mixHex(ficaBase, p.deep, 0.38)} 100%)`,
+            boxShadow: `inset 0 ${px(1)}px 0 ${rgba(p.ink, 0.18)}, 0 ${px(10)}px ${px(18)}px ${rgba(p.deep, 0.5)}`,
+          };
           return (
             <>
               <div aria-hidden style={{position: 'absolute', left: bx, top: baseY - ficaH * inK, width: bw, height: ficaH * inK, borderRadius: `${px(8)}px ${px(8)}px ${px(3)}px ${px(3)}px`, background: fica.background, boxShadow: fica.boxShadow}} />
@@ -442,11 +449,11 @@ export const BridgeStage: React.FC<BridgeStageProps> = ({w, lay, id, bridge, t, 
                   boxShadow: `inset 0 0 0 ${px(1.5)} ${rgba(p.taxText, 0.7)}, 0 ${px(8)}px ${px(18)}px ${rgba(p.deep, 0.4)}`,
                 }}
               />
-              <div data-safe="tax-fica-tag" style={{position: 'absolute', left: bx + px(8), top: baseY - ficaH * 0.5, transform: 'translateY(-50%)', ...slotCap, fontSize: px(28), color: p.ink, lineHeight: 1.15, opacity: inK}}>
+              <div data-safe="tax-fica-tag" style={{position: 'absolute', left: bx + px(8), top: baseY - ficaH * inK * 0.5, transform: 'translateY(-50%)', ...slotCap, fontSize: px(28), color: p.ink, lineHeight: 1.15, opacity: smoothSpring(local, ficaAt + 0.22, 0.35), whiteSpace: 'nowrap'}}>
                 {`FICA ${usd(n.ficaAnnual)}/yr`}
               </div>
-              <div data-safe="tax-fed-tag" style={{position: 'absolute', left: slab.x, top: baseY - (ficaH + fedH) - px(24) - refundK * px(10), width: slab.width, textAlign: 'center', ...slotCap, fontSize: px(28), color: p.taxText, lineHeight: 1.15, opacity: inK}}>
-                {refundK > 0.4 ? 'credit back' : `fed −${usd(-n.fedAnnual)}/yr`}
+              <div data-safe="tax-fed-tag" style={{position: 'absolute', left: slab.x, top: baseY - (ficaH + fedH) - px(38) - refundK * px(10), width: slab.width, textAlign: 'center', ...slotCap, fontSize: px(28), color: p.taxText, lineHeight: 1.15, opacity: inK * Math.min(1, Math.abs(refundK - 0.5) * 4)}}>
+                {refundK > 0.5 ? 'credit back' : `fed −${usd(-n.fedAnnual)}/yr`}
               </div>
               <div data-safe="tax-net-tag" style={{position: 'absolute', left: slab.x - px(8), top: slab.bottom - px(34), width: slab.width + px(16), textAlign: 'center', ...slotCap, fontSize: px(28), color: p.ink2, lineHeight: 1.15, opacity: inK, whiteSpace: 'nowrap'}}>
                 {`#5 net tax ${usd(n.netTaxMonth)}/mo`}
