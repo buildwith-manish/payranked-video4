@@ -7,12 +7,11 @@ import type {CSSProperties} from 'react';
 import {cameraTransform, scaleStyle, type CameraState} from 'ios-motion-kit';
 import {mixHex, rgba, type World} from '../tokens';
 import {smoothSpring, type LandingPulse} from './choreo';
-import {usd, type CountdownCity} from './data';
+import {COUNTDOWN_CITIES as CITIES, usd, type CountdownCity} from './data';
 import {mixShares, sliceRectsFromShares, type SlabShares, type StageLayout} from './layout';
 import {LitRollNumber} from './LitRollNumber';
 import {DeltaTag, bandColor, bandTextColor, opaqueLitSurface} from './materials';
 import {
-  COUNTDOWN_CITIES as CITIES,
   FLAG,
   GUESS,
   HALFWAY,
