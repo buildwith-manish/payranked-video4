@@ -1,5 +1,7 @@
 // Redesigned scenes by scene id. A scene id that is not here keeps rendering as the kit placeholder.
+import {MAP_COUNTDOWN} from '../flags';
 import type {RedesignScene} from './scene';
+import {MapCountdownScene} from './scenes/MapCountdownScene';
 import {Budget} from './scenes/Budget';
 import {CitiesDots} from './scenes/CitiesDots';
 import {CountdownFlag, CountdownGuess, CountdownHalfway} from './scenes/CountdownBeats';
@@ -74,3 +76,23 @@ export const OWNED: Readonly<Record<string, RedesignScene>> = {
   sources: Sources,
   end: End,
 };
+
+/**
+ * Map countdown (ship dark). When `MAP_COUNTDOWN` is true, all 15 countdown scenes render the single absolute-time
+ * `MapWorld`. When false (the default), `OWNED` above is untouched and every old countdown scene renders as before.
+ * Built from an id list so `OWNED` stays the only scene-literal in this file (`scripts/redesign_check.mjs` parses it).
+ */
+export const MAP_SCENE_IDS: readonly string[] = [
+  'countdown-intro',
+  'countdown-10', 'countdown-9', 'countdown-8', 'countdown-7', 'countdown-6',
+  'countdown-tease',
+  'countdown-5', 'countdown-4',
+  'countdown-halfway',
+  'countdown-3', 'countdown-2',
+  'countdown-flag', 'countdown-guess', 'countdown-1',
+];
+
+const MAP_SCENE_SET: ReadonlySet<string> = new Set(MAP_SCENE_IDS);
+
+export const resolveScene = (id: string): RedesignScene | undefined =>
+  MAP_COUNTDOWN && MAP_SCENE_SET.has(id) ? MapCountdownScene : OWNED[id];

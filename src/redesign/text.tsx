@@ -32,6 +32,10 @@ export const KLine: React.FC<{
   /** Width box, default the title safe width. */
   maxWidth?: number;
   anchor?: 'center' | 'left';
+  /** Explicit left edge in canvas px (for map-zone / map-anchored labels). Default: canvas centre or safe left. */
+  left?: number;
+  /** Extra attributes for the positioning wrapper (e.g. data-qa-role="label", data-safe). */
+  boxProps?: React.HTMLAttributes<HTMLDivElement> & Record<`data-${string}`, string | undefined>;
   out?: number;
   mode?: 'words' | 'lines';
   role?: Role;
@@ -41,16 +45,16 @@ export const KLine: React.FC<{
    * the text sits on something of a known width (a plate, a slab top edge) and a wrap would break the composition.
    */
   lines?: string[];
-}> = ({w, top, at, text, size, color, maxWidth, anchor = 'center', out = 1, mode = 'words', role = 'title', gap, lines}) => {
+}> = ({w, top, at, text, size, color, maxWidth, anchor = 'center', left, boxProps, out = 1, mode = 'words', role = 'title', gap, lines}) => {
   const clock = useClock();
   const width = maxWidth ?? w.safe.width;
   const box: CSSProperties =
     anchor === 'center'
-      ? {position: 'absolute', left: w.W / 2, top, transform: 'translate(-50%, -50%)', width}
-      : {position: 'absolute', left: w.safe.left, top, transform: 'translateY(-50%)', width};
+      ? {position: 'absolute', left: left ?? w.W / 2, top, transform: 'translate(-50%, -50%)', width}
+      : {position: 'absolute', left: left ?? w.safe.left, top, transform: 'translateY(-50%)', width};
   const at0 = clock.t0 + at;
   return (
-    <div style={{...box, opacity: out}}>
+    <div {...boxProps} style={{...box, ...boxProps?.style, opacity: out}}>
       {lines ? (
         lines.map((line, i) => (
           <div key={i}>

@@ -27,11 +27,27 @@ Branch: `main` only. Old countdown code stays in place; new work renders only wh
 - Local non-Chromium checks: `node scripts/redesign_check.mjs` OK (41 scenes, 507.300 s / 30438 frames);
   `node scripts/camera_budget.mjs` OK (0 over budget). `tsc` runs in CI on push (no `npm install` in sandbox).
 
+- Step 1 CI (`Finish checks` run `47701615116`, `guards` job `146246711663`): **tsc, redesign_check, kit project-check,
+  kit config-check, camera_budget, audio:check all SUCCESS** on `fcde3ec`. Automatic `QA gate` run `47701615524` was
+  cancelled so the slow loudness gate did not rerun.
+
+## Step 2 — MapWorld skeleton, absolute-time path and ten pins (code pushed; stills pending)
+- `src/redesign/map/cities.ts`: joins `final_table.json` ↔ kit `cities.json` / `BAKED_CITIES`, monthly bands, deltas,
+  `said()` cues, script-vs-data assertions (39 % / 46 % / 71 %, 5 negative-fed-tax cities).
+- `src/redesign/map/projection.ts`: `makeGroundView` — CSS `perspective(D) rotateX(pitch) rotateZ(bearing)` ground SVG
+  matched analytically by `projectPlane(px, py, z)` / `toScreen3(lat, lng, z)`; one shared `unitsPerDollar(zoom)`.
+- `src/redesign/map/path.ts`: 28 camera segments from kit `smoothZoomPath` + `resolveEase('spring')` + `flightOrientationPlan`;
+  1-frame hard cuts at 141.80 s and 173.70 s; right-of-ladder screen anchor.
+- `MapStage.tsx` (graphite states, concentric coastline glow, counties at regional zoom, CBSA ring, zero streets),
+  `MapPins.tsx` (kit `pinDropAt`, non-glass head, single landing ripple), `MapWorld.tsx` (`ClockProvider t0=0`).
+- `MapCountdownScene.tsx` + `resolveScene` in `registry.ts` / `RedesignSequence.tsx` behind `MAP_COUNTDOWN` (default false).
+- CI: `.github/workflows/map-stills.yml` + `scripts/{map_stills,map_camera_report,map_motion_render,map_motion_peaks}.mjs`.
+  Artifacts only (no output branches). Local `redesign_check` and `camera_budget` pass.
+
 ## Exact next step
-Step 2: build `src/redesign/map/{cities.ts,path.ts,projection.ts,MapWorld.tsx}`, `src/redesign/scenes/MapCountdownScene.tsx`,
-wire `resolveScene` in `registry.ts` + `RedesignSequence.tsx` behind `MAP_COUNTDOWN`, add `.github/workflows/map-stills.yml`
-(fetches baked regions, typechecks, renders 10-pin stills with `MAP_COUNTDOWN=1`, publishes 960 px JPGs + 4K crop artifacts).
-View all ten pin stills, fix once if needed, commit as `map: step 2 ...`, update this file.
+Read the Step 2 `map-stills` CI run: confirm `tsc` passes, download the `map-stills` artifact (11 JPGs: intro national +
+all 10 city pins), view every one, fix once if needed, commit viewed 960 px JPGs to `docs/map-countdown/stills/step2/`,
+record squint / remove-logo results, then start Step 3 (columns, callouts, arcs with deltas, ranking ladder, squeeze).
 
 ## Squint test & remove-the-logo test log
-(pending first rendered stills in Step 2)
+(pending Step 2 CI stills)

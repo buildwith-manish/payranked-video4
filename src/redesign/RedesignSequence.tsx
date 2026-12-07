@@ -4,7 +4,7 @@ import React from 'react';
 import {Finish, SceneSequence, ThemeProvider, iosSpring, layoutSceneSequence, type SceneSequenceProps} from 'ios-motion-kit';
 import {ClockProvider} from './clock';
 import {makeWorld} from './tokens';
-import {OWNED} from './registry';
+import {resolveScene} from './registry';
 import type {Layout} from './scene';
 
 type Props = SceneSequenceProps & {layout?: Layout};
@@ -18,12 +18,12 @@ export const RedesignSequence: React.FC<Props> = ({layout = 'landscape', ...prop
   const active = placements.filter((p) => t >= p.start && t < p.end);
   const last = placements[placements.length - 1];
   const live = active.length ? active : [t < placements[0].start ? placements[0] : last];
-  const needKit = live.some((p) => !OWNED[p.scene.id]);
+  const needKit = live.some((p) => !resolveScene(p.scene.id));
   const bg = makeWorld(theme, layout).p.deep;
   // 'off' means off: no grade, no grain, no dither. Only an absent value falls back to 'light'.
   const grade = props.finish ?? 'light';
   const owned = live.map((pl) => {
-    const Scene = OWNED[pl.scene.id];
+    const Scene = resolveScene(pl.scene.id);
     if (!Scene) return null;
     const i = placements.indexOf(pl);
     const prev = placements[i - 1];
@@ -32,7 +32,7 @@ export const RedesignSequence: React.FC<Props> = ({layout = 'landscape', ...prop
     const outTr = pl.transition;
     // a dissolve in over the previous scene; a dissolve out only when the next scene is not ours (an owned neighbour covers us)
     const kin = inTr ? clamp01(iosSpring(t - pl.start, inTr.duration * 0.6)) : 1;
-    const kout = outTr && next && !OWNED[next.scene.id] ? 1 - clamp01(iosSpring(t - outTr.start, outTr.duration * 0.6)) : 1;
+    const kout = outTr && next && !resolveScene(next.scene.id) ? 1 - clamp01(iosSpring(t - outTr.start, outTr.duration * 0.6)) : 1;
     return (
       <div key={pl.scene.id} style={{position: 'absolute', left: 0, top: 0, width: theme.canvas.width, height: theme.canvas.height, overflow: 'hidden', opacity: kin * kout}}>
         <ClockProvider t={t} t0={pl.start} fps={theme.canvas.fps}>

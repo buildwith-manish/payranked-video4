@@ -1,0 +1,137 @@
+name: Map countdown stills and checks
+# Map countdown CI (never in a sandbox). Fetches the kit's baked Census regions, typechecks, renders review stills of the
+# real PayRanked-Video4 composition with MAP_COUNTDOWN on, and runs the non-loudness QA checks on those frames.
+# Publishes ONLY Actions artifacts (no output branches). Curated <=960 px JPGs are committed under docs/map-countdown/stills/;
+# 4K 1:1 crops stay as the `map-4k-crops` artifact. The slow loudness gate is intentionally NOT run here.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/map-stills.yml']
+  workflow_dispatch:
+    inputs:
+      plan:
+        description: 'Still plan file under scripts/'
+        default: 'scripts/map_stills.pins.json'
+      checks:
+        description: 'Run guardrails, audio:check, canvas check, contrast, safe area, layout lint'
+        type: boolean
+        default: false
+      motion:
+        description: 'Run rendered motion audits on the 15 countdown scenes'
+        type: boolean
+        default: false
+concurrency:
+  group: map-stills
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  map-stills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      MAP_COUNTDOWN: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - name: Kit dependencies (playwright-core for DOM QA scripts)
+        run: if [ -f kit/package-lock.json ]; then npm ci --prefix kit; fi
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/remotion
+          key: ${{ runner.os }}-remotion-chromium-${{ hashFiles('package-lock.json') }}
+      - name: Fetch baked map regions (states, outline, counties, cbsa)
+        env:
+          KIT_TOKEN: ${{ secrets.KIT_TOKEN }}
+        run: node kit/scripts/kit_fetch_data.mjs --dest-root . --only states,outline,counties,cbsa
+      - name: Typecheck
+        run: |
+          set -o pipefail
+          mkdir -p out/map
+          npx tsc --noEmit 2>&1 | tee out/map/tsc.log | tail -60; test ${PIPESTATUS[0]} -eq 0
+      - name: Guardrails, voice and camera budget
+        if: ${{ inputs.checks || github.event_name == 'push' }}
+        run: |
+          set -euo pipefail
+          mkdir -p out/map/checks
+          node scripts/redesign_check.mjs --json out/map/checks/redesign_check.json | tee out/map/checks/redesign_check.log | tail -10
+          node scripts/camera_budget.mjs | tee out/map/checks/camera_budget.log | tail -6
+          node scripts/audio_manifest.mjs --check | tee out/map/checks/audio_check.log | tail -10
+          node kit/scripts/kit_project_check.mjs | tee out/map/checks/project_check.log | tail -10
+          node kit/scripts/pipeline/config_check.mjs | tee out/map/checks/config_check.log | tail -10
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install pillow numpy
+      - name: Camera path report (move durations + peak frame-to-frame camera delta)
+        run: node scripts/map_camera_report.mjs --json out/map/camera-report.json | tee out/map/camera-report.txt
+      - name: Render map stills (MAP_COUNTDOWN on) + canvas check
+        id: stills
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          PLAN="${{ inputs.plan || 'scripts/map_stills.pins.json' }}"
+          node scripts/map_stills.mjs --plan="$PLAN" --out=out/map-stills 2>&1 | tee out/map/render.log | tail -30
+          test ${PIPESTATUS[0]} -eq 0
+          python3 scripts/redesign_jpg.py out/map-stills/png out/map/jpg
+          python3 scripts/redesign_crop.py out/map-stills/png out/map/crop4k
+      - name: Safe area, contrast and layout lint on the rendered still frames
+        if: ${{ always() && inputs.checks }}
+        continue-on-error: true
+        id: domqa
+        run: |
+          set -o pipefail
+          T=$(node -p "require('./out/map-stills/times.json').join(',')")
+          mkdir -p out/map/qa
+          node kit/scripts/kit_safe_area_check.mjs --comp PayRanked-Video4 --entry src/index.ts --times "$T" --props '{"mapCountdown":true}' --no-images --out out/map/qa/safe-area 2>&1 | tee out/map/qa/safe-area.log | tail -25
+          echo "SAFE_AREA_EXIT=${PIPESTATUS[0]}" | tee -a out/map/qa/status.env
+          node kit/scripts/kit_contrast_check.mjs --comp PayRanked-Video4 --entry src/index.ts --times "$T" --props '{"mapCountdown":true}' --no-images --out out/map/qa/contrast 2>&1 | tee out/map/qa/contrast.log | tail -25
+          echo "CONTRAST_EXIT=${PIPESTATUS[0]}" | tee -a out/map/qa/status.env
+          node kit/scripts/kit_layout_lint.mjs --comp PayRanked-Video4 --entry src/index.ts --times "$T" --props '{"mapCountdown":true}' --out out/map/qa/layout 2>&1 | tee out/map/qa/layout.log | tail -30
+          echo "LAYOUT_EXIT=${PIPESTATUS[0]}" | tee -a out/map/qa/status.env
+          cat out/map/qa/status.env
+      - name: Motion audit (15 countdown scenes, 3 s quiet window + kit static stretch)
+        if: ${{ always() && inputs.motion }}
+        continue-on-error: true
+        id: motion
+        run: |
+          set -o pipefail
+          SC="countdown-intro,countdown-10,countdown-9,countdown-8,countdown-7,countdown-6,countdown-tease,countdown-5,countdown-4,countdown-halfway,countdown-3,countdown-2,countdown-flag,countdown-guess,countdown-1"
+          mkdir -p out/map-motion
+          node scripts/map_motion_render.mjs --scenes="$SC" --out=out/map-motion 2>&1 | tee out/map-motion/render.log | tail -30
+          python3 scripts/redesign_motion_diff.py --dir out/map-motion --md out/map-motion/motion-audit.md --json out/map-motion/audit.json | tee out/map-motion/diff.log
+          node scripts/map_motion_peaks.mjs --out=out/map-motion 2>&1 | tee out/map-motion/peaks.log | tail -30
+          node kit/scripts/kit_motion_audit.mjs --comp PayRanked-Video4 --entry src/index.ts --fps 5 --scale 0.15 --min-static 2 --start 67.7 --end 228.1 --props '{"mapCountdown":true,"finish":"off"}' --out out/map-motion/kit 2>&1 | tee out/map-motion/kit.log | tail -30
+      - name: Upload small stills + all reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: map-stills
+          path: |
+            out/map/jpg
+            out/map/*.json
+            out/map/*.txt
+            out/map/*.log
+            out/map/checks
+            out/map/qa
+            out/map-stills/report.json
+            out/map-stills/times.json
+            out/map-motion/*.md
+            out/map-motion/*.json
+            out/map-motion/*.log
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Upload 4K 1:1 crops (artifact only, never committed)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: map-4k-crops
+          path: out/map/crop4k
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Fail if stills failed
+        if: ${{ steps.stills.outcome == 'failure' }}
+        run: exit 1

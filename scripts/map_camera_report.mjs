@@ -1,0 +1,82 @@
+#!/usr/bin/env node
+// Pure camera motion report (no Chromium): compiles src/redesign/map/path.ts with esbuild against the fetched baked
+// outline.json, then samples the path at the composition's 60 fps clock over the countdown and reports:
+//   - every move's kind, start, end and duration (seconds)
+//   - peak frame-to-frame apparent camera delta (canvas px/frame at 4K and equivalent px/frame at 1080p), both
+//     excluding and including the two intentional 1-frame hard cuts (141.80 s, 173.70 s).
+//   node scripts/map_camera_report.mjs [--json out/map/camera-report.json]
+import {build} from 'esbuild';
+import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
+
+if (!existsSync('public/kit/map/regions/outline.json')) {
+  console.error('map_camera_report: public/kit/map/regions/outline.json missing (run kit_fetch_data first)');
+  process.exit(2);
+}
+const dir = mkdtempSync(path.join(tmpdir(), 'map-cam-'));
+const outfile = path.join(dir, 'path.mjs');
+try {
+  await build({
+    stdin: {
+      contents: `export {fitUsOutline, cameraMotionDelta} from './kit/src/kit/index.ts';\nexport {getMapPath} from './src/redesign/map/path.ts';`,
+      resolveDir: process.cwd(),
+      loader: 'ts',
+    },
+    bundle: true, platform: 'node', format: 'esm', outfile, logLevel: 'error',
+    external: ['react', 'react-dom', 'remotion'],
+  });
+  const mod = await import(pathToFileURL(outfile).href);
+  const canvasSrc = readFileSync('src/canvas.ts', 'utf8');
+  const canvas = {
+    fps: Number(/fps:\s*(\d+)/.exec(canvasSrc)[1]),
+    width: Number(/width:\s*(\d+)/.exec(canvasSrc)[1]),
+    height: Number(/height:\s*(\d+)/.exec(canvasSrc)[1]),
+  };
+  const outline = JSON.parse(readFileSync('public/kit/map/regions/outline.json', 'utf8'));
+  const projection = mod.fitUsOutline(outline);
+  const pathPlan = mod.getMapPath(projection, canvas);
+  const t0 = 67.7, t1 = 228.1;
+  let peakSmooth = {speed: 0, t: 0};
+  let peakAny = {speed: 0, t: 0};
+  const cutTimes = new Set(pathPlan.moves.filter((m) => m.kind === 'cut').map((m) => Math.round(m.to * canvas.fps)));
+  const samples = [];
+  for (let f = Math.ceil(t0 * canvas.fps) + 1; f <= Math.floor(t1 * canvas.fps); f++) {
+    const prev = pathPlan.at((f - 1) / canvas.fps).pose;
+    const cur = pathPlan.at(f / canvas.fps).pose;
+    const d = mod.cameraMotionDelta(prev, cur, canvas);
+    const speed = Math.hypot(d.dx, d.dy);
+    const isCut = cutTimes.has(f);
+    if (!isCut && speed > peakSmooth.speed) peakSmooth = {speed, t: f / canvas.fps};
+    if (speed > peakAny.speed) peakAny = {speed, t: f / canvas.fps, cut: isCut};
+    if (speed > 1) samples.push({f, t: Number((f / canvas.fps).toFixed(4)), px4k: Number(speed.toFixed(2)), cut: isCut});
+  }
+  const scale1080 = 1080 / canvas.height;
+  const moves = pathPlan.moves.map((m) => {
+    const inside = samples.filter((s) => s.t > m.from && s.t <= m.to + 1e-6);
+    const peak = inside.reduce((a, s) => Math.max(a, s.px4k), 0);
+    return {...m, from: Number(m.from.toFixed(3)), to: Number(m.to.toFixed(3)), duration: Number(m.duration.toFixed(3)), peakPx4k: peak, peakPx1080: Number((peak * scale1080).toFixed(2))};
+  });
+  const report = {
+    canvas,
+    moveCount: moves.length,
+    totalMoveSeconds: Number(moves.filter((m) => m.kind !== 'cut').reduce((a, m) => a + m.duration, 0).toFixed(2)),
+    peakExcludingHardCuts: {t: peakSmooth.t, px4kPerFrame: Number(peakSmooth.speed.toFixed(2)), px1080PerFrame: Number((peakSmooth.speed * scale1080).toFixed(2))},
+    peakIncludingHardCuts: {t: peakAny.t, px4kPerFrame: Number(peakAny.speed.toFixed(2)), px1080PerFrame: Number((peakAny.speed * scale1080).toFixed(2)), hardCut: Boolean(peakAny.cut)},
+    moves,
+  };
+  console.log(`moves: ${moves.length} (${moves.filter((m) => m.kind === 'fly').length} fly, ${moves.filter((m) => m.kind === 'spring').length} spring, ${moves.filter((m) => m.kind === 'cut').length} hard cut)`);
+  console.log(`peak camera delta (no hard cuts): ${report.peakExcludingHardCuts.px4kPerFrame} px/frame @4K = ${report.peakExcludingHardCuts.px1080PerFrame} px/frame @1080p (t=${peakSmooth.t.toFixed(3)}s)`);
+  console.log(`peak camera delta (incl. 1-frame hard cuts): ${report.peakIncludingHardCuts.px4kPerFrame} px/frame @4K = ${report.peakIncludingHardCuts.px1080PerFrame} px/frame @1080p (t=${peakAny.t.toFixed(3)}s)`);
+  for (const m of moves) {
+    console.log(`  ${m.kind.padEnd(6)} ${m.from.toFixed(2).padStart(6)} -> ${m.to.toFixed(2).padStart(6)} (${m.duration.toFixed(2)}s) peak ${String(m.peakPx1080).padStart(7)} px/f@1080p  ${m.label}`);
+  }
+  const ji = process.argv.indexOf('--json');
+  if (ji > 0) {
+    mkdirSync(path.dirname(process.argv[ji + 1]), {recursive: true});
+    writeFileSync(process.argv[ji + 1], JSON.stringify(report, null, 1));
+  }
+} finally {
+  rmSync(dir, {recursive: true, force: true});
+}
