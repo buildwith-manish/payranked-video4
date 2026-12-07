@@ -183,10 +183,20 @@ try {
       const endH = m.remainderHandoff(w, lay, c, c.start + q.handoffEnd + 1 / w.fps);
       if (!endH.complete || endH.progress !== 1) fail(`${c.scene}: handoff not at exact rest after handoffEnd`);
       if (Math.abs(endH.rect.width - row.bar.width) > 1e-6) fail(`${c.scene}: landed rect != rail bar`);
-      // C0 at the launch boundary itself (t = start): still attached to the slab AND matching the launch-camera screen box.
-      const h0 = m.remainderHandoff(w, lay, c, c.start + q.handoff);
-      const launchErr = Math.max(boxErr(h0.localRect, rects.left), boxErr(m.forwardCameraRect(w, h0.localRect, h0.cam), h0.rect));
-      if (h0.progress !== 0 || launchErr > 1e-6) fail(`${c.scene}: core discontinuous at handoff start (${launchErr} px)`);
+      // C0 across launch on the ACTUAL 60 fps render grid: last pre-launch frame is exact slab; first active frame matches
+      // its own screen rect and moves only one spring step (<= peak per-frame travel), never a discontinuous jump.
+      const launchAbs = c.start + q.handoff;
+      const fFirst = Math.ceil(launchAbs * w.fps - 1e-9);
+      const hPrev = m.remainderHandoff(w, lay, c, (fFirst - 1) / w.fps);
+      const hFirst = m.remainderHandoff(w, lay, c, fFirst / w.fps);
+      const prevErr = boxErr(hPrev.localRect, rects.left);
+      const drawnFirst = m.forwardCameraRect(w, hFirst.localRect, hFirst.cam);
+      const firstErr = boxErr(drawnFirst, hFirst.rect);
+      const launchFrom = m.forwardCameraRect(w, rects.left, m.cameraStateAt(w, lay, c, q.handoff));
+      const firstStep = boxErr(hFirst.rect, launchFrom);
+      if (hPrev.progress !== 0 || prevErr > 1e-6 || firstErr > 1e-6 || firstStep > Math.max(1, handoffPeakScreen4k + 1e-6) || hFirst.progress > 0.08) {
+        fail(`${c.scene}: launch-grid discontinuity (prev ${prevErr}px, drawn ${firstErr}px, first step ${firstStep.toFixed(3)}px vs peak ${handoffPeakScreen4k.toFixed(3)}px, p=${hFirst.progress})`);
+      }
     }
     const lp = m.landingPulse(c, q.rollStart + q.rollDuration + 1.05);
     if (!lp.settled || lp.scale !== 1 || lp.sweep !== 1) fail(`${c.scene}: numeral not settled 1.05s after roll`);

@@ -63,6 +63,12 @@ _CI run log so far (auto `QA gate` / `Redesign` / `Finish checks` runs cancelled
   flight (`<1e-6 px`), bridge post-entrance gaps `>1.2 s` (never pre-entrance; `appear` gates the hairline), and start
   monolith/title entrance at `name − 0.8 / − 0.6` s so all 10 static schedule estimates are `0.55–1.18 s` (data-check fix
   round 1/3). Auto runs `47831340701`, `47831339923`, `47831339857` cancelled.
+- Run [`47832603476`](https://github.com/buildwith-manish/payranked-video4/actions/runs/47832603476) (`879989a`): `tsc` PASS,
+  `redesign_check` PASS, all 10 static gaps now **`0.55–1.18 s`**, zero pre-entrance passes, `landedScreenErr = 0` on every
+  rendered frame. Single failure: LA off-grid test point `140.43 s × 60 = 8425.8` rounded `+0.0033 s` into the spring
+  (`p ≈ 0.0005` = `1.22 px`); real frames `8425` (pre-launch, exact slab) → `8426` (`1.22 px`) are continuous. Launch test now
+  checks integer frames `ceil(start·fps) − 1` and `ceil(start·fps)` (same launch-test problem, round 2/3). Auto runs
+  `47832586265`, `47832585875`, `47832585798` cancelled.
 
 _Final Phase A measured section (green run id, SHA, audio/camera/project/config exits, 4K perf table + decision, all 28 viewed
 stills + 4K crops, squint / remove-logo check, material recommendation and why, committed JPG paths) is filled only once the
