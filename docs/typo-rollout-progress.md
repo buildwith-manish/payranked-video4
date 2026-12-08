@@ -15,9 +15,29 @@ are NOT edited without the owner's go-ahead.
 | copay-cap | Done, on main |
 | fsa-intro | Done, on main |
 | fsa-vs-credit | Done, on main |
-| do-this | Done; committed locally, on main only once the owner says push (check git log for fix(do-this)) |
-| not-advice, verdict, income-needed, calculator, next, sources, end | Close, normal scene files (next: not-advice) |
+| do-this | Done, on main (f1536ac) |
+| not-advice | Done; committed locally, on main only once the owner says push (check git log for fix(not-advice)) |
+| verdict, income-needed, calculator, next, sources, end | Close, normal scene files (next: verdict) |
 | 15 countdown scenes (intro, 10..1, tease, halfway, flag, guess) | One continuous map world; text lives in src/redesign/map/ (MapCallouts, MapNumber, header). Needs owner go-ahead for shared files. CountdownIntro/City/Tease are NOT on screen. |
+
+## Rules for a scene (learned on home-care-dc, fsa-vs-credit, do-this, not-advice; follow these)
+- One static title per scene (Chrome title, or the PayRanked brand label for the short disclaimer scene). It never animates after it lands.
+- One Hero + one Detail per spoken beat, in a bottom band tied to the bottom safe edge: `detailY = min(H*0.948, safe bottom - detail*0.6)`, `heroY = detailY - H*0.086`. Hero is the short spoken takeaway (2-4 words or one number), Detail is a few small words under it.
+- Each spoken text is on screen ONCE. While spoken it is the Hero; when the next beat starts it leaves the band (`out` = smoothSpring(local, end - 0.05, 0.18)) and moves into its plate/row as a Label. The last beat stays in the band until the scene exit.
+- Plates only exist when they have something to hold: no empty plate or lit green rule before its text arrives (plate arrives 0.3 s before its text lands, not at the start of the scene).
+- Rows/plates that are not being talked about recede with `stepBack(1 - gone)` (about 58 % opacity, never blurred, still readable). One accent only: the green rule (`LitBar`) on the beat being said; Hero text uses `p.leftText`.
+- Times come from `said(sceneId, lineIdx, LINE, 'phrase')` only, never hand-typed seconds. Detail follows its Hero by `at + 0.25`; a Detail that belongs to a later phrase waits for that phrase.
+- Scene end: `sceneExit(local, duration)` on the scene root (gone 0.5 s before the scene ends, before the next one dissolves in).
+- No new numbers, ids, durations or voice changes. Detail wording must not add facts; keep it to what the script already says or a plain pointer to it. List new Detail wording in the commit message so the owner can change it.
+- Every phrase wider than the safe panel gets `lines=[...]` (forced breaks), checked at the vertical layout too.
+- Do not edit shared files (rows.tsx, pieces, tokens, compareChrome, RankTable, src/redesign/map/*) without the owner's go-ahead; only the scene file and this progress file.
+- Never write the access token into files, git remotes or notes. Push with a one-off `-c http.extraheader=...` header, then check `git config --get-regexp url` shows no token.
+
+## Per-scene checklist (repeat for every remaining scene)
+1. `git pull`, read this file, read ONLY the scene file, `voice.ts`, and the scene's entry in `video.project.json` (use `| cut -c1-200`; docs/redesign/motion-audit-before.json is huge, never cat it).
+2. Frame = round(scene start x 60). `npx remotion still ... --scale=0.3` before (git stash) and after, at least 3 frames: the first beat, a middle beat, just before the exit.
+3. ONE before/after sheet (before left, after right, time labels) + a .patch of the commits (`git format-patch -N`). `npx tsc --noEmit` must show 0 errors.
+4. Commit `fix(<scene-id>): ...`, then a separate `docs:` commit that updates the Status table above. Push only on the owner's "push".
 
 ## Open decisions
 - reality-waterfall: big number monthly (current) or yearly (the voice says yearly).
