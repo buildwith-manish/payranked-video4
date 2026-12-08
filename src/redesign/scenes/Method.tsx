@@ -11,7 +11,7 @@ import {Chrome, LitBar, usd, type RankItem} from '../rows';
 import {makeWorld, mixHex, spring} from '../tokens';
 import {said} from '../voice';
 import {KLine} from '../text';
-import {Label, sceneExit} from '../typo';
+import {Detail, Label, sceneExit} from '../typo';
 import type {RedesignScene} from '../scene';
 
 const L7 = "Income: renter households with a kid under 6, Census data, scaled to this year. Rent: this year's metro median. Daycare: infant plus a four-year-old, center care, Labor Department prices, adjusted for inflation.";
@@ -139,6 +139,12 @@ export const Method: RedesignScene = ({t, start, theme, layout}) => {
       <Chrome w={w} local={local} />
       <Label w={w} local={local} at={0.3} left={W / 2} top={H * 0.125} color={p.ink2} out={capOut} safe="cap-a">One month, Washington, DC</Label>
       <Label w={w} local={local} at={tOrder - 0.1} left={W / 2} top={H * 0.125} safe="cap-b">Money left after tax, least first</Label>
+      {/* source lines, one at a time under the stage; the last leaves before the closing line */}
+      {[
+        {at: tCensus, end: tRent, text: 'Income: Census data'},
+        {at: tRent, end: tLabor, text: 'Rent: metro median'},
+        {at: tLabor, end: tOrder - 0.5, text: 'Daycare: Labor Department prices'},
+      ].map((s, i) => <Detail key={s.text} w={w} local={local} at={s.at} left={W / 2} top={H * 0.925} out={spring(local, s.end - 0.2, 0.18)} safe={`source-${i}`}>{s.text}</Detail>)}
       <div style={stageStyle}>
         {/* floor shadow */}
         <div style={{position: 'absolute', left: W * 0.16, width: W * 0.5, top: yb, height: H * 0.02, background: `radial-gradient(ellipse at 50% 0%, ${w.p.deep}, transparent 70%)`, opacity: 0.6}} />
