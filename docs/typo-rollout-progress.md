@@ -29,11 +29,11 @@ are NOT edited without the owner's go-ahead.
 The 15 map countdown scenes stay as they are (no text over the map). Do these in order, one commit per item, scene file only.
 | # | Scene | What to do | Status |
 |---|---|---|---|
-| 1 | reality-waterfall | Tax Heroes are shown monthly but the voice says yearly. Make the Heroes yearly ($2,402 and $7,116 from the data) and move the monthly figure into the Detail ("$200 a month", "$593 a month"). Take-home stays monthly (the voice says "a month"). Owner may instead choose to keep monthly: ask before changing. | Done locally, not pushed |
-| 2 | method | Optional: add source lines as Detail text only. Wording comes from what the script already says or an existing source name in data/. No new facts or numbers. List the new wording in the commit message. | Done locally, not pushed |
-| 3 | hook | "Something new every 3 s": quiet stretch 0-3.7 s. Add ONE real change tied to a spoken word via said(). | Open |
-| 4 | toddler | Same rule, quiet stretch 4-8 s. | Open |
-| 5 | cities-dots | Same rule, quiet stretch 9-12 s (e.g. the Miami pair lights, or its two heights count up as the Miami beat starts). Also keep the Rent/Daycare key visible for the whole scene at full opacity, colours = p.rent / p.daycare, inside the safe area and not covered by city names or bars. Do NOT add a "Left" key (this scene has no left bars). | Open |
+| 1 | reality-waterfall | Tax Heroes are shown monthly but the voice says yearly. Make the Heroes yearly ($2,402 and $7,116 from the data) and move the monthly figure into the Detail ("$200 a month", "$593 a month"). Take-home stays monthly (the voice says "a month"). Owner may instead choose to keep monthly: ask before changing. | Done, pushed (owner chose yearly) |
+| 2 | method | Optional: add source lines as Detail text only. Wording comes from what the script already says or an existing source name in data/. No new facts or numbers. List the new wording in the commit message. | Done, pushed |
+| 3 | hook | "Something new every 3 s": quiet stretch 0-3.7 s. Add ONE real change tied to a spoken word via said(). | Done: 'a year' beside $93,000 rises and unblurs on the spoken 'a year' (~2.55 s) |
+| 4 | toddler | Same rule, quiet stretch 4-8 s. | Done: on 'Washington jumps' (~5.3 s) Washington's $316 settles with a light sweep and its green sliver glows |
+| 5 | cities-dots | Same rule, quiet stretch 9-12 s (e.g. the Miami pair lights, or its two heights count up as the Miami beat starts). Also keep the Rent/Daycare key visible for the whole scene at full opacity, colours = p.rent / p.daycare, inside the safe area and not covered by city names or bars. Do NOT add a "Left" key (this scene has no left bars). | Done: sub 'once you look at what's left' waits for its phrase (~10.8 s); key static, full opacity, swatches p.rent / p.daycare |
 
 "Something new every 3 s" means: a change the viewer notices at least every 3 seconds (a new word or number, a bar growing, a row lighting, a count-up, an item moving into its plate). Opacity-only changes and constant camera drift do not count. Add no new text, numbers or facts.
 
@@ -70,7 +70,7 @@ After the 5 items, still open (owner decisions or checks): keep or remove the fa
 
 ## Open decisions
 - reality-waterfall: decided, yearly.
-- Weak "something new every 3 s": hook 0-3.7 s, toddler 4-8 s, cities-dots 9-12 s.
+- Weak "something new every 3 s" (hook, toddler, cities-dots): done; confirm by eye in the CI stills/preview.
 - Optional: Sizes in hook/takehome are exceptions to "same sizes".
 - Hero has an optional `scale` prop for payoff numbers (used in reality-check at 1.25).
 - Kit iOS check lists "no glow"; Hero numbers have a faint glow (requested). Remove if the owner says so.
