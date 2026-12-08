@@ -96,7 +96,7 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
   return (
     <Backdrop w={w}>
       <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, opacity: exit}}>
-      <SourceCard w={w} local={local} place="right" sources={[{at: 0.9, text: 'Census data, Labor Department prices', color: p.ink}]} />
+      <SourceCard w={w} local={local} sources={[{at: 0.9, text: 'Census data, Labor Department prices'}]} />
       <SlabStage w={w} cam={cam} fit={fit} boxes={boxes} floor={floor} floorOpacity={Math.min(1, kCam * 2.2)} pool={[ROW * 0.45, DEPTH * 0.5, 0]} unitPx={k * 2} />
 
       {/* hero <-> sliver: the same green, joined by a light leader */}
