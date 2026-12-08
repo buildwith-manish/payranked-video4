@@ -9,6 +9,7 @@ import {Backdrop} from '../pieces';
 import {Chrome, highlights, usd, type RankItem} from '../rows';
 import {makeWorld, spring} from '../tokens';
 import {said} from '../voice';
+import {Detail, Hero, Label, count, roleSizes, sceneExit, stepBack} from '../typo';
 import type {RedesignScene} from '../scene';
 
 const L = "But here's the part that surprised me: Houston actually gets RELATIVELY WORSE. It only saves $65 a month moving from infant to toddler — the smallest saving of the 10 — while Chicago saves $296 and Phoenix saves $304. Houston drops from 5th-worst to 3rd-worst, even though its own number went up.";
@@ -19,52 +20,75 @@ if (last.label !== 'Houston' || last.valB !== 65 || !hr || hr.ranks[0] !== 5 || 
 
 export const ToddlerSavings: RedesignScene = ({t, start, theme, layout}) => {
   const w = makeWorld(theme, layout);
-  const {p, H} = w;
+  const {p, H, W} = w;
   const local = t - start;
   const tIntro = said('toddler-savings', 0, L, "But here's the part");
   const tHou = said('toddler-savings', 0, L, 'Houston actually');
+  const tRel = said('toddler-savings', 0, L, 'RELATIVELY WORSE');
+  const t65 = said('toddler-savings', 0, L, 'It only saves $65');
+  const tSmall = said('toddler-savings', 0, L, 'the smallest saving');
   const tChi = said('toddler-savings', 0, L, 'while Chicago');
+  const tPho = said('toddler-savings', 0, L, 'Phoenix saves $304');
   const tDrop = said('toddler-savings', 0, L, 'Houston drops');
+  const tFive = said('toddler-savings', 0, L, 'from 5th-worst');
   const tUp = said('toddler-savings', 0, L, 'its own number went up');
   const {hi, focus} = highlights(local, [
     {id: 'houston', a: tHou, b: tChi - 0.2}, {id: 'chicago', a: tChi, b: tDrop - 0.3}, {id: 'phoenix', a: tChi + 0.3, b: tDrop - 0.3}, {id: 'houston', a: tDrop},
   ]);
-  const {W} = w;
   const pt = H * 0.062;
   const y0 = H * 0.18;
   const barX = W * 0.3;
-  const barMax = W * 0.43;
-  const fsL = (w.ts.label as {fontSize: number}).fontSize;
+  const barMax = W * 0.29;
+  const rs = roleSizes(w);
   const hl = leftT.rows.find((r) => r.id === 'houston');
   if (!hl) throw new Error('toddler-savings: no Houston money-left row');
-  const end = spring(local, tDrop, 0.5);
-  // leave before the next scene dissolves in (21.0 s scene, 0.5 s transition)
-  const exit = Math.min(1, Math.max(0, (20.5 - local) / 0.15));
-  const line = (top: number, text: string, color: string, size: number, op: number) => (
-    <div style={{position: 'absolute', left: 0, width: W, top, textAlign: 'center', ...w.ts.label, fontSize: size, lineHeight: 1.1, color, opacity: op}}>{text}</div>
-  );
+  // the right-hand panel: ONE hero per spoken beat. Each beat leaves a little before the next arrives.
+  const px0 = W * 0.7;
+  const pw = W * 0.26;
+  const gone = (at: number): number => spring(local, at - 0.2, 0.35);
+  const outSurprise = gone(tRel);
+  const outRel = gone(t65);
+  const outHou = gone(tChi);
+  const outChi = gone(tDrop);
+  const exit = sceneExit(local, 21.0);
+  const pos = (top: number) => ({left: px0, top, anchor: 'left' as const});
   return (
     <Backdrop w={w}>
       <div style={{position: 'absolute', inset: 0, opacity: exit}}>
         <Chrome w={w} local={local} title="Saved a month, infant to toddler" />
         {items.map((it, i) => {
-          const a = spring(local, tIntro + 0.2 + i * 0.1, 0.5);
+          const at = tIntro + 0.2 + i * 0.1;
+          const a = spring(local, at, 0.5);
           const h = Math.min(1, hi(it.id));
-          const op = a * (1 - 0.65 * focus * (1 - h)); // others step back, but stay sharp
+          const dim = stepBack(1 - focus * (1 - h)); // others step back to 58 %, text stays sharp
           const cy = y0 + i * pt + pt / 2;
           const bw = (it.valB / 304) * barMax * Math.min(1, a);
-          const txt: React.CSSProperties = {position: 'absolute', top: cy, transform: 'translateY(-50%)', whiteSpace: 'nowrap', ...w.ts.label, fontSize: fsL * 1.25, lineHeight: 1, opacity: op};
           return (
             <React.Fragment key={it.id}>
-              <div style={{...txt, left: w.safe.left, color: p.ink}}>{it.label}</div>
-              <div style={{position: 'absolute', left: barX, top: cy - pt * 0.25, width: bw, height: pt * 0.5, borderRadius: w.px(12), background: p.left, opacity: op}} />
-              <div style={{...txt, left: barX + bw + W * 0.012, color: p.leftText}}>{`+${usd(it.valB)}`}</div>
+              <Label w={w} local={local} at={at} left={w.safe.left} top={cy} anchor="left" dim={dim} safe={`city-${it.id}`}>{it.label}</Label>
+              <div style={{position: 'absolute', left: barX, top: cy - pt * 0.25, width: bw, height: pt * 0.5, borderRadius: w.px(12), background: p.left, opacity: a * dim}} />
+              <Label w={w} local={local} at={at} left={barX + bw + W * 0.012} top={cy} anchor="left" dim={dim} color={p.leftText} safe={`val-${it.id}`}>{`+$${count(local, it.valB, at, 0.5, 1)}`}</Label>
             </React.Fragment>
           );
         })}
-        {line(H * 0.835, 'Houston: the smallest saving of the 10', p.ink, fsL * 2, spring(local, tHou + 0.8, 0.5) * (1 - spring(local, tChi - 0.1, 0.4)))}
-        {line(H * 0.825, 'Houston: 5th-worst → 3rd-worst', p.daycareText, fsL * 2.1, end)}
-        {line(H * 0.905, `even though money left rose ${usd(hl.infant)} → ${usd(hl.value)}`, p.ink, fsL * 1.4, spring(local, tUp - 0.2, 0.5))}
+        {/* beat 1: the surprise, then Houston gets relatively worse */}
+        <Hero w={w} local={local} at={tIntro} out={outSurprise} {...pos(H * 0.46)} text="The surprise" lines={["The", "surprise"]} maxWidth={pw} safe="hero-surprise" />
+        <Label w={w} local={local} at={tHou} out={outHou} {...pos(H * 0.3)} color={p.ink} safe="lab-houston">Houston</Label>
+        <Hero w={w} local={local} at={tRel} out={outRel} {...pos(H * 0.46)} text="Relatively worse" lines={["Relatively", "worse"]} maxWidth={pw} color={p.daycareText} safe="hero-rel" />
+        {/* beat 2: $65, the smallest of 10 */}
+        <Hero w={w} local={local} at={t65} out={outHou} {...pos(H * 0.46)} value={65} prefix="+$" step={1} color={p.leftText} safe="hero-65" />
+        <Detail w={w} local={local} at={t65} out={outHou} {...pos(H * 0.57)} safe="det-65">a month, infant to toddler</Detail>
+        <Label w={w} local={local} at={tSmall} out={outHou} {...pos(H * 0.64)} safe="lab-smallest">the smallest saving of the 10</Label>
+        {/* beat 3: Chicago and Phoenix */}
+        <Label w={w} local={local} at={tChi} out={outChi} {...pos(H * 0.29)} safe="lab-chi">Chicago</Label>
+        <Hero w={w} local={local} at={tChi} out={outChi} {...pos(H * 0.37)} value={296} prefix="+$" step={1} color={p.leftText} safe="hero-chi" />
+        <Label w={w} local={local} at={tPho} out={outChi} {...pos(H * 0.55)} safe="lab-pho">Phoenix</Label>
+        <Hero w={w} local={local} at={tPho} out={outChi} {...pos(H * 0.63)} value={304} prefix="+$" step={1} color={p.leftText} safe="hero-pho" />
+        {/* beat 4: Houston drops, and its own number went up */}
+        <Label w={w} local={local} at={tDrop} {...pos(H * 0.3)} safe="lab-drop">Houston drops</Label>
+        <Hero w={w} local={local} at={tFive} {...pos(H * 0.44)} text="5th to 3rd worst" lines={["5th to", "3rd worst"]} maxWidth={pw} color={p.daycareText} safe="hero-drop" />
+        <Label w={w} local={local} at={tUp - 0.2} {...pos(H * 0.62)} safe="lab-up">money left rose</Label>
+        <Label w={w} local={local} at={tUp} {...pos(H * 0.69)} color={p.leftText} safe="lab-left">{`${usd(hl.infant)} to ${usd(hl.value)}`}</Label>
       </div>
     </Backdrop>
   );

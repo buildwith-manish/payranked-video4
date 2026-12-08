@@ -106,8 +106,8 @@ export const Detail: React.FC<RoleProps & {children: React.ReactNode}> = ({w, lo
 export const Hero: React.FC<
   RoleProps &
     (
-      | {text: string; value?: undefined; maxWidth?: number}
-      | {value: number; prefix?: string; suffix?: string; step?: number; dur?: number; text?: undefined; maxWidth?: undefined}
+      | {text: string; /** forced line breaks, one entry per line (never re-flowed): use for any phrase wider than the panel */ lines?: string[]; value?: undefined; maxWidth?: number}
+      | {value: number; prefix?: string; suffix?: string; step?: number; dur?: number; text?: undefined; lines?: undefined; maxWidth?: undefined}
     )
 > = (props) => {
   const {w, local, at, out = 0, dim = 1, color, safe} = props;
@@ -130,6 +130,7 @@ export const Hero: React.FC<
           color={accent}
           anchor={anchor}
           maxWidth={props.maxWidth}
+          lines={props.lines}
           role="display"
           gap={size * 0.28}
         />
