@@ -10,6 +10,8 @@ import {Backdrop, FamilyMark, HeroNumber, fitFontSize, rollingText} from '../pie
 import {Chrome, LitBar, usd, type RankItem} from '../rows';
 import {makeWorld, mixHex, spring} from '../tokens';
 import {said} from '../voice';
+import {KLine} from '../text';
+import {Label, sceneExit} from '../typo';
 import type {RedesignScene} from '../scene';
 
 const L7 = "Income: renter households with a kid under 6, Census data, scaled to this year. Rent: this year's metro median. Daycare: infant plus a four-year-old, center care, Labor Department prices, adjusted for inflation.";
@@ -112,9 +114,7 @@ export const Method: RedesignScene = ({t, start, theme, layout}) => {
   const stageStyle: React.CSSProperties = {position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: `${W * 0.45}px ${H * 0.55}px`, transform: `translateX(${-exit * W * 1.05}px) scale(${1 + 0.07 * push})`};
   const rankA = (it: RankItem): number => spring(local, tOrder + 0.2 + (it.rankA - 1) * 0.05, 0.6);
   const incomeRoll = roll(local, GROSS, tInc + 0.3, 1.3);
-  const capIn = spring(local, 0.3, 0.6);
   const capOut = spring(local, tOrder - 0.75, 0.45);
-  const ord = spring(local, tBudget - 0.4, 0.4);
   // family mark: four dots that land on the slab's top edge, then a roll call on "married couple"
   const markK = spring(local, tKid, 0.5);
   const call = (i: number): number => { const k = spring(local, tMarried + i * 0.09, 0.4); return k * (1 - spring(local, tMarried + 0.5 + i * 0.09, 0.4)); };
@@ -132,13 +132,13 @@ export const Method: RedesignScene = ({t, start, theme, layout}) => {
     );
   };
   // leave before the next scene dissolves in (21.5 s scene, 0.5 s transition)
-  const leave = clamp01((21.0 - local) / 0.15);
+  const leave = sceneExit(local, 21.5);
   return (
     <Backdrop w={w}>
       <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, opacity: leave}}>
       <Chrome w={w} local={local} />
-      <div data-safe="cap-a" style={{position: 'absolute', left: W / 2, top: H * 0.125, transform: `translate(-50%, -50%) translateY(${-capOut * H * 0.03}px)`, whiteSpace: 'nowrap', ...w.ts.headline, lineHeight: 1.1, opacity: capIn * (1 - capOut)}}>One month, Washington, DC</div>
-      <div style={{position: 'absolute', left: W / 2, top: H * 0.125, transform: `translate(-50%, -50%) translateY(${(1 - exit) * H * 0.03}px)`, whiteSpace: 'nowrap', ...w.ts.headline, lineHeight: 1.1, opacity: spring(local, tOrder - 0.1, 0.5)}}>Money left after tax, least first</div>
+      <Label w={w} local={local} at={0.3} left={W / 2} top={H * 0.125} color={p.ink2} out={capOut} safe="cap-a">One month, Washington, DC</Label>
+      <Label w={w} local={local} at={tOrder - 0.1} left={W / 2} top={H * 0.125} safe="cap-b">Money left after tax, least first</Label>
       <div style={stageStyle}>
         {/* floor shadow */}
         <div style={{position: 'absolute', left: W * 0.16, width: W * 0.5, top: yb, height: H * 0.02, background: `radial-gradient(ellipse at 50% 0%, ${w.p.deep}, transparent 70%)`, opacity: 0.6}} />
@@ -180,8 +180,8 @@ export const Method: RedesignScene = ({t, start, theme, layout}) => {
         })}
         {/* labels */}
         {label(peeled > 0.5 ? 'Take-home' : 'Income', usd(peeled > 0.5 ? TAKE : incomeRoll), x1, yb + H * 0.052, p.ink, bump(tCensus), 'left', Math.min(1, rise * 3) * (1 - exit))}
-        {label('Rent', usd(roll(local, dc.rent_monthly, tRent + 0.15)), x2 + cw + W * 0.02, yb - rentH / 2, p.rentText, 0, 'left', sRent)}
-        {label('Daycare', usd(roll(local, dc.daycare_monthly_2025, tDay + 0.15)), x2 + cw + W * 0.02, stackTop + dayH / 2, p.daycareText, bump(tLabor), 'left', sDay)}
+        {label('Rent', usd(roll(local, dc.rent_monthly, tRent + 0.15)), x2 + cw + W * 0.02, yb - rentH / 2, p.rentText, 0, 'left', clamp01((sRent - 0.975) / 0.02))}
+        {label('Daycare', usd(roll(local, dc.daycare_monthly_2025, tDay + 0.15)), x2 + cw + W * 0.02, stackTop + dayH / 2, p.daycareText, bump(tLabor), 'left', clamp01((sDay - 0.975) / 0.02))}
         {label('Left', peeled > 0.5 ? '' : leftShow, x2 + cw + W * 0.02, stackTop - Math.max(gapH, 1) / 2, p.leftText, 0, 'left', gapIn * (1 - peeled * 0.25))}
         <div data-safe="tax-tag" style={{position: 'absolute', left: shelfX, top: tagY, opacity: Math.min(1, taxLanded * 3), ...w.ts.label, lineHeight: 1.1, color: p.taxText, whiteSpace: 'nowrap', transform: 'translateY(-50%)'}}>Tax <span style={{...w.ts.figure, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.1}}>{usd(FED + PAY)}</span></div>
         {ghost(tNoTax, slotY[0], 'State tax: none')}
@@ -199,7 +199,9 @@ export const Method: RedesignScene = ({t, start, theme, layout}) => {
           <div style={{width: W * 0.02}}>?</div>
         </div>
       ))}
-      <div data-safe="order" style={{position: 'absolute', left: W / 2, top: H * 0.925, transform: `translate(-50%, -50%) translateY(${(1 - ord) * w.px(30)}px)`, whiteSpace: 'nowrap', ...w.ts.headline, lineHeight: 1.1, opacity: ord}}>An order, not a budget.</div>
+      <div data-safe="order" style={{position: 'absolute', inset: 0}}>
+        <KLine w={w} left={W / 2} top={H * 0.925} at={tBudget - 0.4} text="An order, not a budget." size={w.ts.headline} color={p.ink} anchor="center" lines={['An order, not a budget.']} role="display" />
+      </div>
       </div>
     </Backdrop>
   );
