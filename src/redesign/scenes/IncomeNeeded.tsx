@@ -2,13 +2,17 @@
 // The first 14 s build the idea on Washington's column (rent slab and daycare slab slide on and stack to HALF of the column; the other half fills in),
 // then every city is named in turn: a pointer slides to it, its column rises and its number rolls, a step line draws from the last column's top.
 // Numbers: data/income_needed.json, checked against data/final_table.json (income_needed_50pct, rent, daycare). Beat list: docs/redesign/beats.md.
-// Phrase times are ESTIMATED (src/redesign/voice.ts).
+// Phrase times are measured (src/redesign/voice.ts).
+// Text: shared system (src/redesign/typo.tsx): one Hero + Detail per spoken beat in a bottom band. A city's income is the Hero while spoken,
+// then moves above its column. The last one (Houston) stays in the band until the shared scene exit.
 import React from 'react';
 import need from '../../../data/income_needed.json';
 import table from '../../../data/final_table.json';
 import {Backdrop} from '../pieces';
 import {LitBar, usd, pushStyle} from '../rows';
-import {makeWorld, mixHex, settle, spring} from '../tokens';
+import {makeWorld, mixHex, spring} from '../tokens';
+import {smoothSpring} from '../countdown/choreo';
+import {Detail, Hero, roleSizes, sceneExit} from '../typo';
 import {said} from '../voice';
 import type {RedesignScene} from '../scene';
 
@@ -35,8 +39,8 @@ export const IncomeNeeded: RedesignScene = ({t, start, theme, layout}) => {
   const pitch = W * 0.09;
   const bw = W * 0.055;
   const x0 = W / 2 - (pitch * 9 + bw) / 2;
-  const base = H * 0.72;
-  const u = (H * 0.4) / MAX;
+  const base = H * 0.64;
+  const u = (H * 0.34) / MAX;
   const ghostH = H * 0.03;
   const tTitle = spring(local, 0.2, 0.6);
   const tEarn = said('income-needed', 0, L, "you'd need to earn");
@@ -59,13 +63,15 @@ export const IncomeNeeded: RedesignScene = ({t, start, theme, layout}) => {
   const sOther = spring(local, tHalf, 1.0);
   const merge = spring(local, cue[0], 0.8); // the demo slabs become the neutral column
   const demoOut = spring(local, tOrder, 0.45);
-  // plain counting number: counts up fast in steps of 100, so no half-cut rolling digits and no odd in-between values
-  const roll = (to: number, at: number, dur = 0.5): number => {
-    const c = Math.min(1, Math.max(0, (local - at) / dur));
-    return Math.round((to * (1 - (1 - c) * (1 - c) * (1 - c))) / 100) * 100;
-  };
-  // leave before the next scene dissolves in (40.1 s scene, 0.5 s transition)
-  const exit = Math.min(1, Math.max(0, (40.1 - 0.5 - local) / 0.15));
+  const exit = sceneExit(local, 40.1);
+  // the band sits on the bottom safe edge
+  const detailY = Math.min(H * 0.948, w.safe.top + w.safe.height - roleSizes(w).detail * 0.6);
+  const heroY = detailY - H * 0.086;
+  const intro = [
+    {id: 'sum', at: tRentDay, end: tHalf, text: 'Rent + daycare', detail: 'Washington, monthly'},
+    {id: 'half', at: tHalf, end: tEvery, text: 'Half your pay', detail: 'before tax'},
+    {id: 'every', at: tEvery, end: cue[0], text: 'Every city', detail: 'worst to best'},
+  ];
   const labelPx = (w.ts.label as {fontSize: number}).fontSize;
 
   // pointer: arrives at 'worst to best', then follows the active city
@@ -95,18 +101,16 @@ export const IncomeNeeded: RedesignScene = ({t, start, theme, layout}) => {
           const isH = i === 9;
           const past = i === 9 ? 0 : spring(local, cue[i + 1] - 0.1, 0.5);
           const dim = 1 - (0.3 * past + 0.15 * hou * (isH ? 0 : 1)); // bars step back, text stays fully sharp
-          const txDim = 1;
-          const v = roll(r.value, at);
-          const land = settle(local, at + 0.65);
           const h = i === 0 ? Math.max(ghostH * ghost, H0 * merge + ghostH * ghost * (1 - merge)) : Math.max(ghostH * ghost, r.value * u * grow);
           const yTop = base - h - wave * H * 0.02;
           const col = mixHex(p.neutral, p.ink, 0.55 * act);
           const nameX = Math.min(w.safe.left + w.safe.width - w.px(130), Math.max(w.safe.left + w.px(130), xs[i] + bw / 2));
-          const showVal = i === 0 ? spring(local, cue[0], 0.5) : Math.min(1, grow * 3);
+          // the value arrives above its column only after it has left the band
+          const showVal = i === 9 ? 0 : spring(local, cue[i + 1], 0.5);
           return (
             <React.Fragment key={r.id}>
               {i === 0 ? null : <LitBar w={w} x={xs[i]} y={yTop} width={bw} height={h} color={col} opacity={dim * (0.3 * ghost + 0.7 * Math.min(1, grow * 4))} glow={isH ? hou : act * 0.8} />}
-              <div data-safe={`val-${r.id}`} style={{position: 'absolute', left: xs[i] + bw / 2, top: yTop - w.px(44) * (1 + 0.04 * Math.max(0, land.k - 1)) - (i % 2) * H * 0.065, transform: 'translate(-50%, -50%)', whiteSpace: 'nowrap', ...w.ts.label, fontSize: labelPx * 1.15, lineHeight: 1.1, color: p.ink, opacity: showVal * txDim}}>{usd(v)}</div>
+              <div data-safe={`val-${r.id}`} style={{position: 'absolute', left: xs[i] + bw / 2, top: yTop - w.px(44) - (i % 2) * H * 0.065, transform: 'translate(-50%, -50%)', whiteSpace: 'nowrap', ...w.ts.label, fontSize: labelPx * 1.15, lineHeight: 1.1, color: p.ink, opacity: showVal}}>{usd(r.value)}</div>
               <div data-safe={`city-${r.id}`} style={{position: 'absolute', left: nameX, top: base + (28 + (i % 2) * 64) * k * 2, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, fontSize: labelPx * 1.15, lineHeight: 1.1, color: mixHex(p.ink2, p.ink, Math.max(act, isH ? hou : 0)), opacity: ghost}}>{r.label}</div>
               {i > 0 ? (() => {
                 const prevTop = base - rows[i - 1].value * u;
@@ -149,14 +153,34 @@ export const IncomeNeeded: RedesignScene = ({t, start, theme, layout}) => {
               <div style={{position: 'absolute', left: x - bw * 0.3, width: bw * 1.6, top: base - rentH - dayH - w.px(1.5), height: w.px(3), background: p.ink, opacity: half * demoA}} />
               {tag('rent', 'Rent', usd(dc.rent_monthly), x + bw + W * 0.015, base - rentH / 2, p.rentText, sRent * (1 - demoOut))}
               {tag('day', 'Daycare', usd(dc.daycare_monthly_2025), x + bw + W * 0.015, base - rentH - dayH / 2, p.daycareText, sDay * (1 - demoOut))}
-              {tag('half', 'Rent plus daycare', 'is half', x + bw * 1.7 + W * 0.015, base - rentH - dayH - w.px(2), p.ink, half * (1 - demoOut))}
             </>
           );
         })()}
         {/* pointer under the active city */}
         <div style={{position: 'absolute', left: ptrX - w.px(14), top: base + w.px(6), width: w.px(28), height: w.px(18), background: p.ink, clipPath: 'polygon(50% 0, 0 100%, 100% 100%)', opacity: ptrA}} />
       </div>
-      <div data-safe="assumption" style={{position: 'absolute', left: W / 2, top: H * 0.91, transform: `translate(-50%, -50%) translateX(${(1 - half) * -W * 0.12}px)`, whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink2, opacity: half}}>Half is our assumption, not a rule.</div>
+      {/* the disclaimer stays up for the rest of the scene */}
+      <Detail w={w} local={local} at={tHalf} left={W / 2} top={H * 0.268} safe="assumption">Half is our assumption, not a rule.</Detail>
+      {intro.map((b) => {
+        const out = smoothSpring(local, b.end - 0.05, 0.18);
+        if (local < b.at - 0.1 || out >= 0.999) return null;
+        return (
+          <React.Fragment key={b.id}>
+            <Hero w={w} local={local} at={b.at} out={out} text={b.text} lines={[b.text]} maxWidth={w.safe.width} left={W / 2} top={heroY} safe={`hero-${b.id}`} />
+            <Detail w={w} local={local} at={b.id === 'every' ? tOrder : b.at + 0.25} out={out} left={W / 2} top={detailY} safe={`detail-${b.id}`}>{b.detail}</Detail>
+          </React.Fragment>
+        );
+      })}
+      {rows.map((r, i) => {
+        const out = i === 9 ? 0 : smoothSpring(local, cue[i + 1] - 0.05, 0.18);
+        if (local < cue[i] - 0.1 || out >= 0.999) return null;
+        return (
+          <React.Fragment key={r.id}>
+            <Hero w={w} local={local} at={cue[i]} out={out} value={r.value} prefix="$" step={100} dur={0.35} left={W / 2} top={heroY} safe={`hero-${r.id}`} />
+            <Detail w={w} local={local} at={cue[i] + 0.25} out={out} left={W / 2} top={detailY} safe={`detail-${r.id}`}>a year, before tax</Detail>
+          </React.Fragment>
+        );
+      })}
       </div>
     </Backdrop>
   );
