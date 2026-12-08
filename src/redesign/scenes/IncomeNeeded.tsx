@@ -8,7 +8,6 @@ import need from '../../../data/income_needed.json';
 import table from '../../../data/final_table.json';
 import {Backdrop} from '../pieces';
 import {LitBar, usd, pushStyle} from '../rows';
-import {buildRollSegments, rollValueAt} from 'ios-motion-kit';
 import {makeWorld, mixHex, settle, spring} from '../tokens';
 import {said} from '../voice';
 import type {RedesignScene} from '../scene';
@@ -59,8 +58,15 @@ export const IncomeNeeded: RedesignScene = ({t, start, theme, layout}) => {
   const sDay = spring(local, tRentDay + 0.9, 0.9);
   const sOther = spring(local, tHalf, 1.0);
   const merge = spring(local, cue[0], 0.8); // the demo slabs become the neutral column
-  const demoOut = spring(local, tOrder, 0.9);
-  const roll = (to: number, at: number, dur = 0.65): number => rollValueAt(local, buildRollSegments({from: 0, to, start: at, duration: dur}));
+  const demoOut = spring(local, tOrder, 0.45);
+  // plain counting number: counts up fast in steps of 100, so no half-cut rolling digits and no odd in-between values
+  const roll = (to: number, at: number, dur = 0.5): number => {
+    const c = Math.min(1, Math.max(0, (local - at) / dur));
+    return Math.round((to * (1 - (1 - c) * (1 - c) * (1 - c))) / 100) * 100;
+  };
+  // leave before the next scene dissolves in (40.1 s scene, 0.5 s transition)
+  const exit = Math.min(1, Math.max(0, (40.1 - 0.5 - local) / 0.15));
+  const labelPx = (w.ts.label as {fontSize: number}).fontSize;
 
   // pointer: arrives at 'worst to best', then follows the active city
   let ptrX = xs[0] + bw / 2 - (1 - spring(local, tOrder, 0.9)) * W * 0.07;
@@ -68,27 +74,28 @@ export const IncomeNeeded: RedesignScene = ({t, start, theme, layout}) => {
   const ptrA = spring(local, tOrder, 0.6);
 
   const tag = (key: string, name: string, value: string, x: number, y: number, col: string, a: number, side = 0) => (
-    <div key={key} data-safe={`demo-${key}`} style={{position: 'absolute', left: x, top: y, transform: `translate(0, -50%) translateX(${(1 - a) * -W * 0.03 + side}px)`, opacity: a, whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: col}}>
-      {name} <span style={{...w.ts.figure, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.1}}>{value}</span>
+    <div key={key} data-safe={`demo-${key}`} style={{position: 'absolute', left: x, top: y, transform: `translate(0, -50%) translateX(${(1 - a) * -W * 0.03 + side}px)`, opacity: a, whiteSpace: 'nowrap', ...w.ts.label, fontSize: labelPx * 1.3, lineHeight: 1.1, color: col}}>
+      {name} <span style={{...w.ts.figure, fontSize: labelPx * 1.45}}>{value}</span>
     </div>
   );
 
   return (
     <Backdrop w={w}>
-      <div style={pushStyle(w, local, [{at: tHalf, amount: 0.016}, {at: tOrder, amount: 0.016}])}>
+      <div style={{...pushStyle(w, local, [{at: tHalf, amount: 0.016}, {at: tOrder, amount: 0.016}]), opacity: exit}}>
       <div data-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
       <div data-safe="title" style={{position: 'absolute', left: W / 2, top: H * 0.15, textAlign: 'center', whiteSpace: 'nowrap', transform: `translate(-50%, -50%) translateY(${(1 - tTitle) * 40 * k}px)`, ...w.ts.headline, lineHeight: 1.12, opacity: tTitle}}>Income where rent plus daycare<br />is half your gross pay</div>
       <div style={{position: 'absolute', inset: 0}}>
         <div style={{position: 'absolute', left: x0 - bw, width: pitch * 9 + bw * 3, top: base, height: w.px(3), background: mixHex(p.ink2, p.deep, 0.5)}} />
         {rows.map((r, i) => {
           const at = cue[i];
-          const ghost = spring(local, tEarn + i * 0.45, 0.6);
+          const ghost = spring(local, 0.1 + i * 0.06, 0.5); // names and flat bars stand from the first second
           const wave = i === 0 ? 0 : (() => { const a = tEvery + i * 0.18; return spring(local, a, 0.4) * (1 - spring(local, a + 0.35, 0.5)); })();
           const grow = i === 0 ? 1 : spring(local, at, 1.0);
           const act = spring(local, at, 0.5) * (i === 9 ? 1 : 1 - spring(local, cue[i + 1] - 0.1, 0.5));
           const isH = i === 9;
-          const dim = 1 - 0.55 * hou * (isH ? 0 : 1);
-          const txDim = 1 - 0.2 * hou * (isH ? 0 : 1);
+          const past = i === 9 ? 0 : spring(local, cue[i + 1] - 0.1, 0.5);
+          const dim = 1 - (0.3 * past + 0.15 * hou * (isH ? 0 : 1)); // bars step back, text stays fully sharp
+          const txDim = 1;
           const v = roll(r.value, at);
           const land = settle(local, at + 0.65);
           const h = i === 0 ? Math.max(ghostH * ghost, H0 * merge + ghostH * ghost * (1 - merge)) : Math.max(ghostH * ghost, r.value * u * grow);
@@ -99,21 +106,22 @@ export const IncomeNeeded: RedesignScene = ({t, start, theme, layout}) => {
           return (
             <React.Fragment key={r.id}>
               {i === 0 ? null : <LitBar w={w} x={xs[i]} y={yTop} width={bw} height={h} color={col} opacity={dim * (0.3 * ghost + 0.7 * Math.min(1, grow * 4))} glow={isH ? hou : act * 0.8} />}
-              <div data-safe={`val-${r.id}`} style={{position: 'absolute', left: xs[i] + bw / 2, top: yTop - w.px(44) * (1 + 0.04 * Math.max(0, land.k - 1)) - (i % 2) * H * 0.045, transform: 'translate(-50%, -50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink, opacity: showVal * txDim}}>{usd(v)}</div>
-              <div data-safe={`city-${r.id}`} style={{position: 'absolute', left: nameX, top: base + (28 + (i % 2) * 64) * k * 2, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: mixHex(p.ink2, p.ink, Math.max(act, isH ? hou : 0)), opacity: ghost}}>{r.label}</div>
+              <div data-safe={`val-${r.id}`} style={{position: 'absolute', left: xs[i] + bw / 2, top: yTop - w.px(44) * (1 + 0.04 * Math.max(0, land.k - 1)) - (i % 2) * H * 0.065, transform: 'translate(-50%, -50%)', whiteSpace: 'nowrap', ...w.ts.label, fontSize: labelPx * 1.15, lineHeight: 1.1, color: p.ink, opacity: showVal * txDim}}>{usd(v)}</div>
+              <div data-safe={`city-${r.id}`} style={{position: 'absolute', left: nameX, top: base + (28 + (i % 2) * 64) * k * 2, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, fontSize: labelPx * 1.15, lineHeight: 1.1, color: mixHex(p.ink2, p.ink, Math.max(act, isH ? hou : 0)), opacity: ghost}}>{r.label}</div>
               {i > 0 ? (() => {
                 const prevTop = base - rows[i - 1].value * u;
                 const curTop = base - r.value * u;
                 const hz = spring(local, at + 0.9, 0.6);
                 const vt = spring(local, at + 1.3, 0.6);
                 const x1 = xs[i - 1] + bw;
-                const x2 = xs[i] + bw / 2;
+                const x2 = xs[i] - (pitch - bw) / 2; // drops in the gap left of the bar, clear of the value label centred above it
                 return (
                   <>
                     {/* clearance of 8 px (drawing units) at both ends: the elbow used to start on the previous bar's edge
                         and finish on the current bar's centre line, so it read as a strike through both bars */}
                     <div style={{position: 'absolute', left: x1 + w.px(8), top: prevTop - w.px(1.5), width: Math.max(0, (x2 - x1) * hz - w.px(8)), height: w.px(3), background: mixHex(p.ink2, p.deep, 0.3)}} />
                     <div style={{position: 'absolute', left: x2 - w.px(1.5), top: prevTop, width: w.px(3), height: Math.max(0, (curTop - prevTop) * vt - w.px(8)), background: mixHex(p.ink2, p.deep, 0.3)}} />
+                    <div style={{position: 'absolute', left: x2 - w.px(1.5), top: curTop - w.px(1.5), width: Math.max(0, (xs[i] - x2) * spring(local, at + 1.7, 0.4) - w.px(4)), height: w.px(3), background: mixHex(p.ink2, p.deep, 0.3)}} />
                   </>
                 );
               })() : null}
@@ -131,7 +139,7 @@ export const IncomeNeeded: RedesignScene = ({t, start, theme, layout}) => {
           const col0 = mixHex(p.neutral, p.ink, 0.55 * spring(local, cue[0], 0.5) * (1 - spring(local, cue[1] - 0.1, 0.5)));
           return (
             <>
-              <LitBar w={w} x={x} y={base - ghostH * spring(local, tEarn, 0.6) * (1 - sRent)} width={bw} height={ghostH * spring(local, tEarn, 0.6) * (1 - sRent)} color={p.neutral} opacity={0.3} />
+              <LitBar w={w} x={x} y={base - ghostH * spring(local, 0.1, 0.5) * (1 - sRent)} width={bw} height={ghostH * spring(local, 0.1, 0.5) * (1 - sRent)} color={p.neutral} opacity={0.3} />
               <LitBar w={w} x={x - (1 - sRent) * W * 0.12} y={rentY} width={bw} height={rentH * sRent} color={rentCol} opacity={1 - merge} />
               <LitBar w={w} x={x - (1 - sDay) * W * 0.12} y={dayTop} width={bw} height={dayH * sDay} color={dayCol} opacity={1 - merge} />
               <LitBar w={w} x={x} y={base - rentH - dayH - otherH * sOther} width={bw} height={otherH * sOther} color={mixHex(p.neutral, col0, merge)} opacity={1 - merge} glow={0.8 * spring(local, cue[0], 0.5) * (1 - spring(local, cue[1] - 0.1, 0.5))} />
