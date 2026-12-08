@@ -9,7 +9,6 @@ import ranks from '../../../data/toddler_ranks.json';
 import leftT from '../../../data/toddler_money_left.json';
 import {smoothSpring} from '../countdown/choreo';
 import {COUNTDOWN_CITIES, usd} from '../countdown/data';
-import {LitRollNumber} from '../countdown/LitRollNumber';
 import {compareChrome, compareTableLayout, RankTable, type CompareRow} from '../countdown/RankTable';
 import {Backdrop} from '../pieces';
 import type {RedesignScene} from '../scene';
@@ -58,7 +57,25 @@ export const HoustonRank: RedesignScene = ({t, start, theme, layout}) => {
   const passX = Math.min(1, Math.max(0, (local - (tStory + 0.05)) / 0.7));
   const pass = passK > 0.01 ? {x: passX, opacity: passK} : null;
 
+  // headline slot follows the voice: the title, then Houston's slide, then the gap (quick fade out, then in, so the two never overlap)
+  const t1in = smoothSpring(local, tMove - 0.05, 0.35);
+  const t1out = smoothSpring(local, tGap - 0.2, 0.15);
+  const t0 = enter * (1 - smoothSpring(local, tMove - 0.25, 0.15));
+  const t1 = t1in * (1 - t1out);
+  const t2 = smoothSpring(local, tGap - 0.05, 0.35);
+  // rows not being talked about step back (still sharp): Houston + Chicago while they swap, Atlanta + Washington for the gap
+  const k1 = smoothSpring(local, tMove - 0.1, 0.4) * (1 - smoothSpring(local, tGap - 0.1, 0.4));
+  const k2 = smoothSpring(local, tGap - 0.1, 0.4);
+  // leave before the next scene dissolves in (6.9 s scene, 0.5 s transition)
+  const exit = Math.min(1, Math.max(0, (6.4 - local) / 0.15));
+
   const cam: CameraState = {x: 0, y: 0, scale: 1 + 0.01 * smoothSpring(local, tMove, 1.8) + 0.008 * smoothSpring(local, tGap, 1.8), rotate: 0};
+
+  // Houston and Chicago swap through Philadelphia's slot: for that instant Philadelphia (and a little of Chicago) fades so no two labels overprint
+  const houMv = smoothSpring(local, tMove + (10 - hou.rankA) * 0.04, 0.85);
+  const cross = 4 * houMv * (1 - houMv);
+  const phoMv = smoothSpring(local, tMove + (10 - 7) * 0.04, 0.85);
+  const cross2 = 4 * phoMv * (1 - phoMv);
 
   const rows: CompareRow[] = items.map((it) => {
     const stag = (10 - it.rankA) * 0.04;
@@ -68,7 +85,9 @@ export const HoustonRank: RedesignScene = ({t, start, theme, layout}) => {
     const v = rollValueAt(local, buildRollSegments({from: it.infant, to: it.toddler, start: rollAt, duration: 0.7}));
     const isHou = it.id === 'houston';
     const isEnd = it.id === 'atlanta' || it.id === 'washington';
-    const hi = Math.max(isHou ? houK : 0, isEnd ? gapK * 0.9 : 0);
+    const isChi = it.id === 'chicago';
+    const hi = Math.max(isHou || isChi ? houK : 0, isEnd ? gapK * 0.9 : 0);
+    const dim = Math.max(isHou || isChi ? 0 : k1, isEnd ? 0 : k2);
     const slotA = 10 - it.rankA;
     const slotB = 10 - it.rankB;
     const slot = slotA + (slotB - slotA) * mv;
@@ -79,18 +98,18 @@ export const HoustonRank: RedesignScene = ({t, start, theme, layout}) => {
       badge: `#${moved ? it.rankB : it.rankA}`,
       city: it.city,
       slot,
-      appear: Math.max(0.85, smoothSpring(local, -0.15 + slotA * 0.02, 0.4)),
+      appear: Math.max(0.85, smoothSpring(local, -0.15 + slotA * 0.02, 0.4)) * (1 - 0.55 * dim) * (1 - (it.id === 'philadelphia' ? 0.9 : isChi ? 0.55 : 0) * cross) * (1 - (it.id === 'phoenix' || it.id === 'miami' ? 0.5 : 0) * cross2),
       hi,
       careRank: it.careRank,
       careW: (byId.get(it.id)?.daycare ?? 0) / 4474,
       leftW: v / INFANT_MAX,
       careModeK: 0,
-      careText: isHou && local >= tMove - 0.1 && local < tGap ? `#5 → #3 · +${usd(delta)}` : null,
-      careHot: isHou ? 0 : hi,
+      careText: (isHou || isChi) && local >= tMove - 0.1 && local < tGap ? `#${it.rankA} → #${it.rankB} · +${usd(delta)}` : null,
+      careHot: isHou || isChi ? 0 : hi,
       value: usd(v),
       valueNode: (
         <span style={{display: 'inline-flex', justifyContent: 'flex-end', width: '100%'}}>
-          <LitRollNumber w={w} value={it.toddler} from={it.infant} at={rollAt} duration={0.7} prefix="$" fontSize={tl.font} color={hi > 0.25 ? p.leftText : p.ink} flat />
+          {usd(v)}
         </span>
       ),
       valueColor: hi > 0.25 ? p.leftText : p.ink,
@@ -100,18 +119,23 @@ export const HoustonRank: RedesignScene = ({t, start, theme, layout}) => {
 
   const calls = [
     {at: 0.25, text: 'Infant → toddler · dashed line = infant max $1,965'},
-    {at: tMove + 0.1, text: `Houston: #5 → #3 worst · ${usd(hou.infant)} → ${usd(hou.toddler)} (+${usd(hou.toddler - hou.infant)})`},
-    {at: tGap, text: `${usd(dc.toddler)} in Washington vs ${usd(atl.toddler)} in Atlanta · ${gapToddler.toFixed(2)}× gap (${gapInfant.toFixed(2)}× infants)`},
+    {at: tMove + 0.1, text: `Money left rose ${usd(hou.infant)} → ${usd(hou.toddler)} (+${usd(hou.toddler - hou.infant)}), yet Houston slid 2 places`},
+    {at: tGap, text: `${usd(dc.toddler)} in Washington vs ${usd(atl.toddler)} in Atlanta · still a ${gapToddler.toFixed(2)}× gap (${gapInfant.toFixed(2)}× for infants)`},
   ];
   const active = [...calls].reverse().find((c) => local >= c.at - 0.08) ?? calls[0];
   const calloutIn = smoothSpring(local, Math.max(0, active.at - 0.05), 0.5);
 
   return (
     <Backdrop w={w}>
+      <div style={{position: 'absolute', inset: 0, opacity: exit}}>
       <div data-safe="brand" style={{...ch.brand, opacity: enter}}>PayRanked</div>
-      <div data-safe="title" style={{...ch.title, opacity: enter}}>Infant → toddler: money left, least first</div>
+      <div data-safe="title" style={{...ch.title, opacity: t0}}>Infant → toddler: money left, least first</div>
+      <div data-safe="title-houston" style={{...ch.title, opacity: t1, transform: `translateY(calc(-50% + ${(1 - t1in) * px(10)}px))`}}>
+        <span style={{color: p.leftText}}>Houston:</span> 5th-worst → 3rd-worst
+      </div>
+      <div data-safe="title-gap" style={{...ch.title, opacity: t2, transform: `translateY(calc(-50% + ${(1 - t2) * px(10)}px))`}}>The gap between cities is still huge</div>
       <div data-safe="location" style={{...ch.location, opacity: enter}}>
-        Green $ = money left after tax · $1,965 infant reference + 6% headroom · care # = infant price rank
+        Green $ = money left after tax · care # = infant daycare price rank
       </div>
       <div data-camera-move="houston-rank-push" style={{position: 'absolute', inset: 0, transformOrigin: '50% 50%', transform: cameraTransform(cam)}}>
         <RankTable w={w} lay={tl} rows={rows} headroom={HEADROOM} refW={1} refK={enter} />
@@ -120,9 +144,10 @@ export const HoustonRank: RedesignScene = ({t, start, theme, layout}) => {
         key={active.at}
         data-safe="callout"
         data-qa-role="support"
-        style={{...ch.callout, opacity: calloutIn, transform: `translateY(calc(-50% + ${(1 - calloutIn) * px(10)}px))`}}
+        style={{...ch.callout, fontSize: px(40), opacity: calloutIn, transform: `translateY(calc(-50% + ${(1 - calloutIn) * px(10)}px))`}}
       >
         {active.text}
+      </div>
       </div>
     </Backdrop>
   );
