@@ -1,9 +1,13 @@
-// next (13.1 s): the series. This video's two slabs (rent, daycare) are joined by state tax and "everything this video left out", and fold into ONE combined ranking bar.
-// Slab widths are illustrative (no figure is claimed). Phrase times are ESTIMATED.
+// next (13.1 s, typographic): the series. This video's two slabs (rent, daycare) are joined by state tax and "everything this video left out", and fold into ONE combined ranking bar.
+// Slab widths are illustrative (no figure is claimed). Phrase times are measured (src/redesign/voice.ts). One accent: the lit slab being said.
+// Text: shared system (src/redesign/typo.tsx): the PayRanked brand label as the static title, one Hero + Detail per spoken beat in a bottom band, shared scene exit.
+// Each beat is on screen once: the combined ranking is the Hero while spoken, then moves under the merged bar as a Label. The last beat stays in the band.
 import React from 'react';
-import {Backdrop, FamilyMark} from '../pieces';
-import {Chrome, LitBar, Say, driftStyle} from '../rows';
-import {makeWorld, mixHex, rgba as rgba_, spring} from '../tokens';
+import {Backdrop} from '../pieces';
+import {Chrome, LitBar, driftStyle} from '../rows';
+import {smoothSpring} from '../countdown/choreo';
+import {makeWorld, spring} from '../tokens';
+import {Detail, Hero, Label, roleSizes, sceneExit, stepBack} from '../typo';
 import {said} from '../voice';
 import type {RedesignScene} from '../scene';
 
@@ -14,6 +18,7 @@ export const Next: RedesignScene = ({t, start, theme, layout}) => {
   const {p, W, H} = w;
   const local = t - start;
   const tSeries = said('next', 0, L, 'This is part');
+  const tNext = said('next', 0, L, 'Next: what');
   const tRent = said('next', 0, L, 'rent,');
   const tDay = said('next', 0, L, 'daycare,');
   const tTax = said('next', 0, L, 'state tax');
@@ -21,53 +26,75 @@ export const Next: RedesignScene = ({t, start, theme, layout}) => {
   const tOne = said('next', 0, L, 'one combined');
   const tSub = said('next', 0, L, 'Subscribe');
   const items = [
-    {id: 'rent', name: 'Rent', col: p.rent, tx: p.rentText, at: tRent, w: 0.22},
-    {id: 'daycare', name: 'Daycare', col: p.daycare, tx: p.daycareText, at: tDay, w: 0.3},
-    {id: 'tax', name: 'State tax', col: p.tax, tx: p.taxText, at: tTax, w: 0.16},
-    {id: 'rest', name: 'Everything else', col: p.neutral, tx: p.ink, at: tOut, w: 0.2},
+    {id: 'rent', name: 'Rent', col: p.rent, tx: p.rentText, at: tRent, end: tDay, w: 0.22},
+    {id: 'daycare', name: 'Daycare', col: p.daycare, tx: p.daycareText, at: tDay, end: tTax, w: 0.3},
+    {id: 'tax', name: 'State tax', col: p.tax, tx: p.taxText, at: tTax, end: tOut, w: 0.16},
+    {id: 'rest', name: 'Everything else', col: p.neutral, tx: p.ink, at: tOut, end: tOne, w: 0.2},
   ];
+  const sizes = roleSizes(w);
   const merge = spring(local, tOne, 0.9);
   const total = items.reduce((s, i) => s + i.w, 0);
-  const rowW = W * 0.72;
+  const rowW = w.safe.width * 0.86;
   const gap = W * 0.02 * (1 - merge);
-  const barH = H * 0.16;
-  const y = H * 0.46;
+  const barH = H * 0.15;
+  const y = H * 0.36;
+  const detailY = Math.min(H * 0.948, w.safe.top + w.safe.height - sizes.detail * 0.6);
+  const heroY = detailY - H * 0.086;
+  const exit = sceneExit(local, 13.1);
+  const mergeOut = smoothSpring(local, tOne - 0.05, 0.18);
+  const subOut = smoothSpring(local, tSub - 0.05, 0.18);
   let x = W / 2 - (rowW + gap * (items.length - 1)) / 2;
-  // while the voice says what comes next, the frame the four slabs will fill draws itself: a rule and four slot ticks
-  const frame = spring(local, tSeries + 1.7, 0.9);
-  const slots = items.map((it, i) => spring(local, tOut + i * 0.0, 0.5));
-  void slots;
   return (
     <Backdrop w={w}>
-      <Chrome w={w} local={local} title="Next in the PayRanked series" mark brand at={tSeries} />
+      <div style={{position: 'absolute', inset: 0, opacity: exit}}>
+      <Chrome w={w} local={local} mark brand at={tSeries} />
       <div style={driftStyle(w, local)}>
-        {/* the four parts of the combined bar are outlined before they arrive, one at a time, so the plate is never still */}
-        {items.map((it, j) => {
-          const a2 = spring(local, tSeries + 2.0 + j * 0.7, 0.6);
-          
-          const wj = (it.w / total) * rowW;
-          const xj = W / 2 - rowW / 2 + items.slice(0, j).reduce((acc, o) => acc + (o.w / total) * rowW, 0);
-          return <div key={`slot-${it.id}`} data-safe={`slot-${it.id}`} style={{position: 'absolute', left: xj - (1 - spring(local, tSeries + 2.0 + j * 0.7, 0.55)) * W * 0.09, top: y - (1 - spring(local, tSeries + 2.0 + j * 0.7, 0.55)) * H * 0.028, width: wj, height: barH,
-            boxSizing: 'border-box', border: `${w.px(3)}px dashed ${mixHex(p.ink2, p.deep, 0.3)}`, borderRadius: w.px(10),
-            background: `linear-gradient(${w.lit}deg, ${rgba_(it.col, 0.22)}, ${rgba_(it.col, 0.12)})`, opacity: a2}} />;
-        })}
         {items.map((it, i) => {
-          const cue = spring(local, it.at - 0.1, 0.7);
-          const a = Math.max(0.28 * spring(local, tSeries + 0.4 + i * 0.12, 0.6), cue);
+          // a slab only exists once its word is said, 0.3 s early like a plate
+          const arrive = spring(local, it.at - 0.3, 0.7);
+          const talked = spring(local, it.at - 0.1, 0.5) * (1 - spring(local, it.end - 0.05, 0.5));
+          const dim = stepBack(talked);
           const width = (it.w / total) * rowW;
           const x1 = x;
           x += width + gap;
-          const yy = y - (1 - a) * H * 0.06;
+          const yy = y - (1 - arrive) * H * 0.04;
           return (
             <React.Fragment key={it.id}>
-              <LitBar w={w} x={x1} y={yy} width={width * a + (1 - a) * 0} height={barH} color={it.col} opacity={a} />
-              <div data-safe={`name-${it.id}`} style={{position: 'absolute', left: x1 + width / 2, top: y + barH + H * 0.045 + (i % 2) * H * 0.07, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: it.tx, opacity: a * (1 - merge)}}>{it.name}</div>
+              <LitBar w={w} x={x1} y={yy} width={width} height={barH} color={it.col} glow={talked * 0.8} opacity={arrive * dim} />
+              <Label w={w} local={local} at={it.at} out={mergeOut} dim={dim} color={it.tx} left={x1 + width / 2} top={y + barH + H * 0.05 + (i % 2) * H * 0.065} safe={`name-${it.id}`}>{it.name}</Label>
             </React.Fragment>
           );
         })}
-        <div data-safe="combined" style={{position: 'absolute', left: W / 2, top: y + barH + H * 0.125, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.headline, lineHeight: 1.1, color: p.ink, opacity: merge}}>One combined ranking</div>
+        {local >= tSub - 0.1 ? <Label w={w} local={local} at={tSub} left={W / 2} top={y + barH + H * 0.075} safe="combined">One combined ranking</Label> : null}
       </div>
-      <Say w={w} top={H * 0.9} at={tSub} color={p.ink}>Subscribe so you catch it.</Say>
+      {/* beat 1: the series */}
+      <Hero w={w} local={local} at={tSeries} out={smoothSpring(local, tNext - 0.05, 0.18)} text="PayRanked series" left={W / 2} top={heroY} maxWidth={w.safe.width} lines={['PayRanked series']} safe="hero-series" />
+      <Detail w={w} local={local} at={tSeries + 0.25} out={smoothSpring(local, tNext - 0.05, 0.18)} left={W / 2} top={detailY} safe="detail-series">this video is part of it</Detail>
+      {/* beat 2: what comes next (stays while the slabs are named) */}
+      {local >= tNext - 0.1 && local < tOut ? (
+        <>
+          <Hero w={w} local={local} at={tNext} out={smoothSpring(local, tOut - 0.05, 0.18)} text="Next: your salary" left={W / 2} top={heroY} maxWidth={w.safe.width} lines={['Next: your salary']} safe="hero-next" />
+          <Detail w={w} local={local} at={tNext + 0.25} out={smoothSpring(local, tOut - 0.05, 0.18)} left={W / 2} top={detailY} safe="detail-next">what it buys in every metro</Detail>
+        </>
+      ) : null}
+      {/* beat 3: what this video left out */}
+      {local >= tOut - 0.1 && local < tOne ? (
+        <>
+          <Hero w={w} local={local} at={tOut} out={mergeOut} text="What was left out" left={W / 2} top={heroY} maxWidth={w.safe.width} lines={['What was left out']} safe="hero-out" />
+          <Detail w={w} local={local} at={tOut + 0.25} out={mergeOut} left={W / 2} top={detailY} safe="detail-out">state tax and the rest</Detail>
+        </>
+      ) : null}
+      {/* beat 4: one ranking; moves under the bar when the subscribe beat starts */}
+      {local >= tOne - 0.1 && subOut < 0.999 ? (
+        <>
+          <Hero w={w} local={local} at={tOne} out={subOut} text="One ranking" left={W / 2} top={heroY} maxWidth={w.safe.width} lines={['One ranking']} safe="hero-one" />
+          <Detail w={w} local={local} at={tOne + 0.25} out={subOut} left={W / 2} top={detailY} safe="detail-one">every metro, combined</Detail>
+        </>
+      ) : null}
+      {/* beat 5: subscribe; stays until the scene exit */}
+      <Hero w={w} local={local} at={tSub} text="Subscribe" left={W / 2} top={heroY} maxWidth={w.safe.width} lines={['Subscribe']} safe="hero-sub" />
+      <Detail w={w} local={local} at={tSub + 0.3} left={W / 2} top={detailY} safe="detail-sub">so you catch it</Detail>
+      </div>
     </Backdrop>
   );
 };
