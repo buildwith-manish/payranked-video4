@@ -101,7 +101,7 @@ export const CitiesDots: RedesignScene = ({t, start, theme, layout}) => {
         );
       })}
       {/* Rent / Daycare key: on screen for the whole scene at full opacity (static, no entrance), swatches in the bar colours */}
-      <div data-safe="legend" style={{position: 'absolute', left: w.safe.left, top: H * 0.91, transform: 'translateY(-50%)', display: 'flex', gap: w.px(36), ...w.ts.label, fontSize: roleSizes(w).label, lineHeight: 1.1, whiteSpace: 'nowrap'}}>
+      <div data-safe="legend" style={{position: 'absolute', left: w.safe.left, top: H * 0.88, transform: 'translateY(-50%)', display: 'flex', gap: w.px(36), ...w.ts.label, fontSize: roleSizes(w).label, lineHeight: 1.1, whiteSpace: 'nowrap'}}>
         {([['Rent', p.rent, p.rentText], ['Daycare', p.daycare, p.daycareText]] as const).map(([name, swatch, text]) => (
           <span key={name} data-safe={`legend-${name === 'Rent' ? 'rent' : 'day'}`} style={{display: 'flex', alignItems: 'center', gap: '0.35em', color: text}}>
             <span style={{width: '0.6em', height: '0.6em', borderRadius: '0.12em', background: swatch, flex: 'none'}} />

@@ -1,6 +1,5 @@
 // Source line: where a scene's numbers come from. New shared piece, additive only (no edits to rows.tsx, tokens, pieces).
-// ONE position in every scene: the top row, right-aligned, just left of where the family mark sits (free in every scene; the bottom is the
-// Hero/Detail band and the legend). Deliberately quiet: small dimmed text, no pill, no glow, no colour, no motion after it lands.
+// ONE position in every scene: the bottom-left corner, on the bottom safe edge. Deliberately quiet: small dimmed text, no pill, no glow, no colour, no motion after it lands.
 // With several sources the line swaps on each `at` (tie `at` to said()). Wording must come from names the script or data/ already use
 // (Census data, metro median rent, Labor Department child care prices).
 import React from 'react';
@@ -25,22 +24,22 @@ export const SourceCard: React.FC<{w: World; local: number; sources: SourceItem[
   const cur = sources[idx];
   const prev = idx > 0 ? sources[idx - 1] : undefined;
   const swap = idx === 0 ? 1 : spring(local, cur.at, 0.5);
-  const line: React.CSSProperties = {position: 'absolute', right: 0, top: 0, whiteSpace: 'nowrap'};
+  const line: React.CSSProperties = {position: 'absolute', left: 0, top: 0, whiteSpace: 'nowrap'};
   return (
     <div
       data-safe="source"
       style={{
         position: 'absolute',
-        right: w.safe.right + w.W * 0.075,
-        top: w.safe.top,
+        left: w.safe.left,
+        bottom: w.safe.bottom,
         ...w.ts.label,
         fontSize: size,
         lineHeight: 1.1,
         color: rgba(w.p.ink, SOURCE_ALPHA),
         opacity: arrive,
-        transform: `translateY(${(1 - arrive) * -10 * k}px)`,
+        transform: `translateY(${(1 - arrive) * 10 * k}px)`,
         whiteSpace: 'nowrap',
-        textAlign: 'right',
+        textAlign: 'left',
       }}
     >
       {/* the invisible copy keeps the box the right width; the visible lines cross-fade on top of it */}
