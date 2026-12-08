@@ -148,7 +148,7 @@ export const CountdownStage: React.FC<{w: World; t: number; lift?: {row: number;
     vis *= 1 - 0.72 * dim;
     if (vis < 0.02) return;
     const cityStart = S[r.scene];
-    const rise = spr(t, S['countdown-intro'] + 1.2 + r.i * 0.18, 0.8);
+    const rise = spr(t, S['countdown-intro'] + 0.1 + r.i * 0.1, 0.6);
     const cols = [p.rent, p.daycare, p.tax, p.left];
     const keys = [cityStart + r.cue.rent, cityStart + r.cue.day, cityStart + r.cue.left, cityStart + r.cue.left];
     r.x.forEach((x, j) => {

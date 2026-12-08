@@ -73,7 +73,7 @@ export const buildColumn = (
   const halfW = slabHalfWidth(gv.zoom);
   const [px, py] = planePoint(gv.projection, c.lat, c.lng);
   // Rings are damped on the national pull-back so all ten can sit on the map without touching.
-  const R = RING_SCALE * (gv.zoom < 0.8 ? 0.45 : 1) * halfW * (c.gross / MAX_GROSS);
+  const R = RING_SCALE * (c.id === 'washington' ? 0.6 : 1) * (gv.zoom < 0.8 ? 0.45 : 1) * halfW * (c.gross / MAX_GROSS);
   const r0 = R * RING_INNER;
   const rMid = (R + r0) / 2;
 

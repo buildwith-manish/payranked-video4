@@ -7,7 +7,7 @@ import React from 'react';
 import {buildRollSegments, rollValueAt} from 'ios-motion-kit';
 import table from '../../../data/final_table.json';
 import {Backdrop, FamilyMark, HeroNumber, fitFontSize, rollingText} from '../pieces';
-import {Chrome, LitBar, RankRows, usd, type RankItem} from '../rows';
+import {Chrome, LitBar, usd, type RankItem} from '../rows';
 import {makeWorld, mixHex, spring} from '../tokens';
 import {said} from '../voice';
 import type {RedesignScene} from '../scene';
@@ -192,8 +192,13 @@ export const Method: RedesignScene = ({t, start, theme, layout}) => {
         <HeroNumber w={w} text={leftV.text} reserve="$316" fontSize={fs} tint="left" sweep={leftV.sweep} />
       </div>
       {/* the closing order */}
-      <RankRows w={w} items={items} colA={p.left} colB={p.left} maxA={Math.max(...items.map((i) => i.valA))} maxB={Math.max(...items.map((i) => i.valB))}
-        appear={(it) => rankA(it) * exit} morph={() => 1} hi={(it) => (it.label === 'Washington' ? 1 : 0)} focus={0.0} top={H * 0.19} pitch={H * 0.061} />
+      {items.map((it, i) => (
+        <div key={i} style={{position: 'absolute', left: W * 0.3, top: H * (0.19 + i * 0.061), width: W * 0.4, display: 'flex', alignItems: 'center', gap: W * 0.02, opacity: rankA(items[i]) * exit, ...w.ts.label, lineHeight: 1}}>
+          <div style={{width: W * 0.04}}>{`#${i + 1}`}</div>
+          <div style={{flex: 1, height: H * 0.032, borderRadius: w.px(10), background: mixHex(p.neutral, p.deep, 0.75)}} />
+          <div style={{width: W * 0.02}}>?</div>
+        </div>
+      ))}
       <div data-safe="order" style={{position: 'absolute', left: W / 2, top: H * 0.925, transform: `translate(-50%, -50%) translateY(${(1 - ord) * w.px(30)}px)`, whiteSpace: 'nowrap', ...w.ts.headline, lineHeight: 1.1, opacity: ord}}>An order, not a budget.</div>
       </div>
     </Backdrop>

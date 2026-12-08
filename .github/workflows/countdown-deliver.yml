@@ -213,6 +213,10 @@ jobs:
             ~/.cache/ms-playwright
             /tmp/chromium
           key: ${{ runner.os }}-kit-chromium-123.0.1-${{ hashFiles('package-lock.json') }}
+      - name: Fetch baked map regions (states, outline, counties, cbsa)
+        env:
+          KIT_TOKEN: ${{ secrets.KIT_TOKEN }}
+        run: node kit/scripts/kit_fetch_data.mjs --dest-root . --only states,outline,counties,cbsa
       - name: Render chunk (h264 bt709 video-only, exact input props) + decoded-frame probe
         if: ${{ inputs.resume_from_run == '' || steps.adopt.outputs.have != 'true' }}
         env:

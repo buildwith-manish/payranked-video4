@@ -15,7 +15,7 @@ import {buildColumns} from './columnGeometry';
 import {buildDeltaArcs, DeltaArcs} from './DeltaArcs';
 import {activeCityIndexAt, escalationAt, spokenCityIndexAt} from './escalation';
 import {MAP_ZONE_LEFT} from './layout';
-import {MapCallouts} from './MapCallouts';
+import {CityCards} from './CityCards';
 import {MapColumns} from './MapColumns';
 import {MapPins} from './MapPins';
 import {MapStage} from './MapStage';
@@ -111,13 +111,13 @@ const MapWorldInner: React.FC<MapWorldProps & {projection: GeoProjection}> = ({w
             <RankingLadder w={w} t={t} activeIndex={latestIndex} escalation={escalation} />
           </div>
         ) : null}
-        <MapCallouts w={w} t={t} gv={gv} columns={columns} arcs={arcs} activeIndex={activeIndex} />
+        <CityCards w={w} t={t} gv={gv} activeIndex={activeIndex} />
         <div data-qa-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
         {intro ? (
           <KLine
             w={w}
             left={MAP_ZONE_LEFT + w.px(16)}
-            top={w.safe.top + w.px(96)}
+            top={w.safe.top + w.px(160)}
             at={SCENE_START['countdown-intro'] + 0.35}
             text="Which city leaves the least — and the most?"
             lines={['Which city leaves the least', '— and the most?']}
@@ -132,7 +132,7 @@ const MapWorldInner: React.FC<MapWorldProps & {projection: GeoProjection}> = ({w
             key={active.id}
             w={w}
             left={MAP_ZONE_LEFT + w.px(16)}
-            top={w.safe.top + w.px(50)}
+            top={w.safe.top + w.px(90)}
             at={active.cue.rankHit}
             text={`#${active.rank}  ${active.name}`}
             size={w.ts.headline}

@@ -10,7 +10,7 @@ import {getInputProps} from 'remotion';
 // No @types/node in this repo: declare only the shape we read so `tsc --noEmit` stays clean.
 declare const process: {env: Record<string, string | undefined>} | undefined;
 
-const DEFAULT_MAP_COUNTDOWN = false;
+const DEFAULT_MAP_COUNTDOWN = true;
 const DEFAULT_COUNTDOWN_WORLD = false;
 /**
  * Remainder-core material when COUNTDOWN_WORLD is on: 'card' (key-lit mintWash over kit glassStyle('card') — keeps core

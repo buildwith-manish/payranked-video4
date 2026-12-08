@@ -43,6 +43,10 @@ jobs:
           path: ~/.cache/remotion
           key: ${{ runner.os }}-remotion-chromium-${{ hashFiles('package-lock.json') }}
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Fetch baked map regions (states, outline, counties, cbsa)
+        env:
+          KIT_TOKEN: ${{ secrets.KIT_TOKEN }}
+        run: node kit/scripts/kit_fetch_data.mjs --dest-root . --only states,outline,counties,cbsa
       - name: Render the range
         run: |
           set -o pipefail

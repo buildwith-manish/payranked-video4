@@ -2,9 +2,10 @@
 // Phrase times are ESTIMATED (src/redesign/voice.ts).
 import React from 'react';
 import table from '../../../data/final_table.json';
-import {Backdrop, FamilyMark, rollingText} from '../pieces';
-import {CountdownStage, ROWS} from '../act3';
-import {makeWorld, mixHex, spring} from '../tokens';
+import {Backdrop, FamilyMark} from '../pieces';
+import {CountdownStage, ROWS, actView} from '../act3';
+import {makeProject} from '../pieces3d';
+import {makeWorld, spring} from '../tokens';
 import {said} from '../voice';
 import type {RedesignScene} from '../scene';
 
@@ -26,31 +27,38 @@ export const CountdownIntro: RedesignScene = ({t, start, theme, layout}) => {
   const idx = beats.reduce((a, b, j) => (local >= b.at - 0.1 ? j : a), -1);
   const cur = idx >= 0 ? beats[idx] : null;
   const kk = cur ? spring(local, cur.at, 0.6) : 0;
-  // the Miami sentence is four seconds long, so the row it names lifts twice inside it: an object moving, not a held frame
-  const mi = Math.max(0, ROWS.findIndex((r) => r.city === 'Miami'));
-  // the Miami sentence names a number the video already has, so it rolls in under the caption, with a rule under it
-  const mt = [...table].find((r) => r.city === 'Miami');
-  const pct = mt ? Math.round(mt.daycare_pct_of_rent_2025) : 0;
-  const pctRoll = rollingText(local, {from: 0, to: pct, start: 5.9, duration: 0.75});
-  const pctIn = spring(local, 5.85, 0.6) * (1 - spring(local, 8.4, 0.5));
-  const rule = spring(local, 7.2, 0.9) * (1 - spring(local, 8.4, 0.5));
-  const liftK = Math.max(0, ...[5.9, 7.3].map((bt) => {
-    const dt = local - bt;
-    return 0.5 * spring(dt, 0.3) * (1 - spring(dt - 0.8, 0.55));
-  }));
+  // Miami: the stage dims and its rent and daycare are compared directly (no row is picked out, so its rank is not spoiled)
+  const mt = table.find((r) => r.city === 'Miami');
+  if (!mt) throw new Error('countdown-intro: no Miami row');
+  const miamiK = spring(local, beats[2].at, 0.6) * (1 - spring(local, beats[3].at - 0.1, 0.4));
+  const {cam, fit} = actView(w, t);
+  const P = makeProject(cam, W, H, fit);
+  const bars = [
+    {name: 'Rent', value: mt.rent_monthly, color: p.rent},
+    {name: 'Daycare', value: mt.daycare_monthly_2025, color: p.daycare},
+  ];
+  const maxBar = Math.max(...bars.map((x) => x.value));
+  // leave before the next scene dissolves in (13.3 s scene, 0.5 s transition)
+  const exit = Math.min(1, Math.max(0, (12.8 - local) / 0.15));
   return (
     <Backdrop w={w}>
-      <CountdownStage w={w} t={t} lift={{row: mi, k: liftK}} />
+      <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, opacity: exit}}>
+      <CountdownStage w={w} t={t} dim={miamiK} />
+      {/* rank numbers say what each row is */}
+      {ROWS.map((r) => {
+        const at = P([r.x[0].x0 - 6, r.y + 6, 6]);
+        return <div key={r.city} style={{position: 'absolute', left: at.x, top: at.y, transform: 'translate(-100%, -50%)', ...w.ts.label, lineHeight: 1, color: p.ink2, opacity: spring(local, 0.3 + r.i * 0.1, 0.5) * (1 - miamiK)}}>{`#${10 - r.i}`}</div>;
+      })}
       <div data-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
       <div style={{position: 'absolute', right: w.safe.right, top: w.safe.top}}><FamilyMark w={w} t={local} at={0.2} size={w.px(26)} /></div>
-      {pctIn > 0.01 ? (
-        <div data-safe="miami-pct" style={{position: 'absolute', left: W / 2, top: H * 0.3, transform: 'translate(-50%, 0)', textAlign: 'center', opacity: pctIn}}>
-          <div style={{...w.ts.hero(0.55), lineHeight: 1.05, color: p.ink}}>{`${pctRoll.text}%`}</div>
-          <div style={{...w.ts.label, lineHeight: 1.2, color: p.ink2, marginTop: H * 0.012}}>of Miami rent, on daycare</div>
-          <div style={{margin: `${H * 0.03}px auto 0`, width: W * 0.22 * rule, height: w.px(3), borderRadius: w.px(2), background: mixHex(p.rentText, p.ink, 0.2)}} />
+      {bars.map((x, i) => (
+        <div key={x.name} data-safe={`miami-${x.name}`} style={{position: 'absolute', left: W * 0.2, top: H * (0.4 + i * 0.2), opacity: miamiK}}>
+          <div style={{...w.ts.headline, lineHeight: 1.1, whiteSpace: 'nowrap'}}>{`${x.name} $${x.value.toLocaleString('en-US')}`}</div>
+          <div style={{marginTop: H * 0.015, width: W * 0.6 * (x.value / maxBar) * miamiK, height: H * 0.07, borderRadius: w.px(10), background: x.color}} />
         </div>
-      ) : null}
+      ))}
       {cur ? <div key={idx} data-safe="beat" style={{position: 'absolute', left: W / 2, top: H * 0.17, whiteSpace: 'nowrap', textAlign: 'center', transform: `translate(-50%, -50%) translateY(${(1 - kk) * 40 * k}px)`, ...w.ts.hero(0.5), lineHeight: 1.1, opacity: kk}}>{cur.node}</div> : null}
+      </div>
     </Backdrop>
   );
 };
