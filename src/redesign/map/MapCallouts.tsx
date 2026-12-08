@@ -12,7 +12,6 @@ import {CITIES, type Band, type MapCity} from './cities';
 import type {ColumnGeom} from './columnGeometry';
 import type {DeltaArcGeom} from './DeltaArcs';
 import {CALLOUT_ZONE_LEFT} from './layout';
-import {MapNumber} from './MapNumber';
 import type {GroundView} from './projection';
 
 interface BoxSpec {
@@ -144,12 +143,12 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
   const fromLeft = c.i > 0 ? CITIES[c.i - 1].left : 0;
 
   const specs: BoxSpec[] = [];
-  const moneyIn = spring(t, c.cue.left - 0.05, 0.45);
+  const moneyIn = spring(t, c.cue.amount - 0.1, 0.35);
   if (moneyIn > 0.01 && activeCol.bands[3].k > 0.02) {
     specs.push({
       id: 'money', kind: 'money', city: c,
       anchor: [activeCol.bandAnchor.left[0], activeCol.bandAnchor.left[1]],
-      w: w.px(304), h: w.px(124), at: c.cue.left, opacity: moneyIn * liveOp, pref,
+      w: w.px(360), h: w.px(140), at: c.cue.amount - 0.1, opacity: moneyIn * liveOp, pref,
       accent: p.left, to: c.left, from: fromLeft, prefix: '$', rollAt: c.cue.amount - 0.2, rollDuration: 0.85,
       label: 'left after tax', labelColor: p.leftText,
     });
@@ -159,7 +158,7 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
   const holdBand = (b: Band): boolean =>
     (c.id === 'miami' && (b === 'rent' || b === 'daycare')) ||
     (c.driverBand === b && (c.id === 'phoenix' || c.id === 'philadelphia' || c.id === 'new-york'));
-  const bandOutAt = (b: Band): number => (holdBand(b) ? Infinity : c.cue.left + 0.45);
+  const bandOutAt = (b: Band): number => (holdBand(b) || c.id === 'washington' ? Infinity : c.cue.left + 0.45);
   const neededAt = c.id === 'houston' || c.id === 'chicago' || c.id === 'washington' ? c.cue.needed : Infinity;
   const bandRows = c.id === 'philadelphia'
     ? ([['daycare', 'Daycare', p.daycare, p.daycareText, c.cue.driver]] as const)
@@ -169,14 +168,14 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
     ] as const);
   for (const [b, word, color, textColor, at] of bandRows) {
     const inK = spring(t, at - 0.05, 0.4);
-    const outAt = Math.min(bandOutAt(b), Number.isFinite(neededAt) ? neededAt - 0.25 : Infinity);
+    const outAt = Math.min(bandOutAt(b), Number.isFinite(neededAt) && c.id !== 'washington' ? neededAt - 0.25 : Infinity);
     const outK = Number.isFinite(outAt) ? spring(t, outAt, 0.4) : 0;
     const op = inK * (1 - outK) * liveOp;
     if (op > 0.01) {
       specs.push({
         id: `band-${b}`, kind: 'band', city: c, band: b,
         anchor: [activeCol.bandAnchor[b][0], activeCol.bandAnchor[b][1]],
-        w: w.px(240), h: w.px(116), at, opacity: op, pref,
+        w: w.px(290), h: w.px(128), at, opacity: op, pref,
         accent: color, to: c[b], from: 0, prefix: '$', rollAt: at, rollDuration: 0.7,
         label: word, labelColor: textColor,
       });
@@ -252,8 +251,8 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
   obstacles.push({x: CALLOUT_ZONE_LEFT - w.px(20), y: 0, w: w.W - CALLOUT_ZONE_LEFT + w.px(20), h: w.px(195)});
 
   const placed = placeBoxes(specs, bounds, obstacles, w.px(16), w.px(44));
-  const figMoney = {fontSize: w.px(58)};
-  const figBand = {fontSize: w.px(46)};
+  const figMoney = {fontSize: w.px(70)};
+  const figBand = {fontSize: w.px(56)};
   const labelStyle = {fontSize: w.px(36), fontWeight: 700};
 
   return (
@@ -265,8 +264,8 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
           const end = leaderEnd(s.anchor, {x: q.x, y: q.y, w: s.w, h: s.h});
           return (
             <g key={`lead-${s.id}`} opacity={s.opacity * 0.85}>
-              <line x1={s.anchor[0]} y1={s.anchor[1]} x2={end[0]} y2={end[1]} stroke={rgba(mixHex(s.accent, p.ink, 0.35), 0.75)} strokeWidth={w.px(1.5)} />
-              <circle cx={s.anchor[0]} cy={s.anchor[1]} r={w.px(3.5)} fill={mixHex(s.accent, p.ink, 0.45)} />
+              <line x1={s.anchor[0]} y1={s.anchor[1]} x2={end[0]} y2={end[1]} stroke={rgba(mixHex(s.accent, p.ink, 0.35), 0.75)} strokeWidth={w.px(3)} />
+              <circle cx={s.anchor[0]} cy={s.anchor[1]} r={w.px(6)} fill={mixHex(s.accent, p.ink, 0.45)} />
             </g>
           );
         })}
@@ -283,8 +282,10 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
             data-kit-role="label"
             style={{
               position: 'absolute', left: q.x, top: q.y, width: s.w, height: s.h, boxSizing: 'border-box',
-              background: rgba(p.deep, 0.86),
-              borderRadius: w.px(10),
+              background: `linear-gradient(135deg, ${rgba(p.ink, 0.15)}, ${rgba(p.ink, 0.05)})`,
+              backdropFilter: `blur(${w.px(14)}px)`,
+              border: `${w.px(1.5)}px solid ${rgba(p.ink, 0.22)}`,
+              borderRadius: w.px(18),
               borderLeft: `${w.px(3)}px solid ${rgba(s.accent, 0.9)}`,
               opacity: s.opacity,
               pointerEvents: 'none',
@@ -292,16 +293,7 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
             }}
           >
             <div style={{position: 'absolute', left: pad, top: w.px(10), height: numH, display: 'flex', alignItems: 'center'}}>
-              <MapNumber
-                from={s.from}
-                to={s.to}
-                at={s.rollAt}
-                duration={s.rollDuration}
-                prefix={s.prefix}
-                suffix={s.suffix}
-                size={{...numSize, fontWeight: 700}}
-                color={s.kind === 'money' ? p.leftText : s.kind === 'band' ? s.labelColor : p.ink}
-              />
+              <div style={{fontSize: numSize.fontSize, fontFamily: (w.ts.headline as {fontFamily?: string}).fontFamily, fontWeight: 800, lineHeight: 1, fontVariantNumeric: 'tabular-nums', color: s.kind === 'money' ? p.leftText : p.ink}}>{`${s.prefix ?? ''}${Math.round(s.to).toLocaleString('en-US')}${s.suffix ?? ''}`}</div>
             </div>
             <KLine
               w={w}

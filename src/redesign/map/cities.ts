@@ -125,7 +125,7 @@ const raw: MapCity[] = CITY_SCENES.map((c, i) => {
     cue: {
       rankHit: at('Number', 0.13),
       name: at(c.city === 'Washington' ? 'Washington' : c.city === 'New York' ? 'New York' : c.city === 'Los Angeles' ? 'Los' : c.city, 1.0),
-      rent: at(c.rent ?? 'Rent', 2.0),
+      rent: at(c.city === 'Washington' ? 'the rent' : c.rent ?? 'Rent', 2.0),
       daycare: at(c.day ?? 'Daycare', 3.2),
       driver: at(
         c.city === 'Atlanta' ? 'Most breathing room'

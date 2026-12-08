@@ -114,7 +114,7 @@ const RingGlyph: React.FC<{w: World; gv: GroundView; col: ColumnGeom; escalation
           opacity={haloAlpha}
         />
       ) : null}
-      {col.bands.map((band) => {
+      {col.bands.filter((band) => band.band !== 'tax').map((band) => {
         const pts = bandSector(gv, col, band);
         if (!pts) return null;
         const isLeft = band.band === 'left';

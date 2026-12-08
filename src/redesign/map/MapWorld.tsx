@@ -15,7 +15,7 @@ import {buildColumns} from './columnGeometry';
 import {buildDeltaArcs, DeltaArcs} from './DeltaArcs';
 import {activeCityIndexAt, escalationAt, spokenCityIndexAt} from './escalation';
 import {MAP_ZONE_LEFT} from './layout';
-import {CityCards} from './CityCards';
+import {MapCallouts} from './MapCallouts';
 import {MapColumns} from './MapColumns';
 import {MapPins} from './MapPins';
 import {MapStage} from './MapStage';
@@ -111,7 +111,9 @@ const MapWorldInner: React.FC<MapWorldProps & {projection: GeoProjection}> = ({w
             <RankingLadder w={w} t={t} activeIndex={latestIndex} escalation={escalation} />
           </div>
         ) : null}
-        <CityCards w={w} t={t} gv={gv} activeIndex={activeIndex} />
+        <div style={{position: 'absolute', inset: 0, opacity: 1 - Math.min(1, ladderK * 3)}}>
+          <MapCallouts w={w} t={t} gv={gv} columns={columns} arcs={arcs} activeIndex={activeIndex} />
+        </div>
         <div data-qa-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
         {intro ? (
           <KLine
