@@ -1,12 +1,14 @@
 // home-care (18.6 s): ten cities as pairs of bars: a center (coral) and home care (lighter coral). Cheaper everywhere but Los Angeles, which is lit
 // last and shows "+" and an up arrow. Act 5 opens with the family mark. Numbers: data/care_costs.json, data/home_saving_monthly.json.
-// Phrase times are ESTIMATED (src/redesign/voice.ts).
+// Text: shared system (src/redesign/typo.tsx): one Hero per spoken beat in the bottom band, rows recede (stepBack) while one city is spoken about.
 import React from 'react';
 import care from '../../../data/care_costs.json';
 import saving from '../../../data/home_saving_monthly.json';
 import {Backdrop} from '../pieces';
-import {Chrome, LitBar, Say, driftStyle, highlights, usd} from '../rows';
+import {smoothSpring} from '../countdown/choreo';
+import {Chrome, LitBar, driftStyle, highlights, usd} from '../rows';
 import {makeWorld, mixHex, spring} from '../tokens';
+import {Detail, Hero, roleSizes, sceneExit, stepBack} from '../typo';
 import {said} from '../voice';
 import type {RedesignScene} from '../scene';
 
@@ -34,17 +36,35 @@ export const HomeCare: RedesignScene = ({t, start, theme, layout}) => {
   const {hi, focus} = highlights(local, [
     {id: 'phoenix', a: tPhx, b: tWash - 0.2}, {id: 'washington', a: tWash, b: tNy - 0.2}, {id: 'new-york', a: tNy, b: tLa - 0.3}, {id: 'los-angeles', a: tLa},
   ]);
-  const pt = H * 0.062;
-  const y0 = H * 0.23;
+  // rows are a little tighter so the bottom band can carry one Hero per beat
+  const pt = H * 0.054;
+  const y0 = H * 0.234;
   const barX = W * 0.27;
   const barMax = W * 0.42;
   const bh = pt * 0.3;
   const home = mixHex(p.daycare, p.ink, 0.45);
   const la = rows.find((r) => r.label === 'Los Angeles');
-  const callK = spring(local, tLa + 0.2, 0.6);
-  const up0 = (v: number): boolean => v < 0;
-  // leave before the next scene dissolves in (18.6 s scene, 0.5 s transition)
-  const exit = Math.min(1, Math.max(0, (18.1 - local) / 0.15));
+  const phx = rows.find((r) => r.id === 'phoenix');
+  const wash = rows.find((r) => r.id === 'washington');
+  const ny = rows.find((r) => r.id === 'new-york');
+  if (!la || !phx || !wash || !ny) throw new Error('home-care: missing a spoken city');
+  const cheaper = rows.filter((r) => r.saving > 0).length;
+  const sizes = roleSizes(w);
+  // the band sits on the bottom safe edge: Detail's last line stays inside it
+  const detailY = Math.min(H * 0.948, w.safe.top + w.safe.height - sizes.detail * 0.6);
+  const heroY = detailY - H * 0.086;
+  const px = w.px;
+  // one Hero + one Detail per spoken beat; the previous beat leaves before the next lands
+  type Beat = {at: number; hero: {text: string} | {value: number; prefix: string; color: string}; detail: string};
+  const beats: Beat[] = [
+    {at: tAll, hero: {text: 'Cheaper at home'}, detail: `almost everywhere · ${cheaper} of ${rows.length} cities`},
+    {at: tPhx, hero: {value: phx.saving, prefix: '$', color: p.leftText}, detail: 'Phoenix · saved a month with home care'},
+    {at: tWash, hero: {value: wash.saving, prefix: '$', color: p.leftText}, detail: 'Washington · saved a month with home care'},
+    {at: tNy, hero: {value: ny.saving, prefix: '$', color: p.leftText}, detail: 'New York · saved a month with home care'},
+    {at: tLa, hero: {value: -la.saving, prefix: '+$', color: p.daycareText}, detail: 'Los Angeles · home care costs more than a center'},
+  ];
+  const exit = sceneExit(local, 18.6);
+  const labelFs = (w.ts.label as {fontSize: number}).fontSize;
   return (
     <Backdrop w={w}>
       <div style={{position: 'absolute', inset: 0, opacity: exit}}>
@@ -53,26 +73,39 @@ export const HomeCare: RedesignScene = ({t, start, theme, layout}) => {
           const a = spring(local, tAll - 0.3 + i * 0.16, 0.6);
           const h = hi(r.id);
           const op = a * (1 - 0.6 * focus * (1 - h));
-          const opT = a * (1 - 0.22 * focus * (1 - h));
+          // rows not being talked about recede to ~58 % but stay readable
+          const opT = a * stepBack(1 - focus * (1 - h));
           const cy = y0 + i * pt + pt / 2;
-          const reveal = up0(r.saving) ? spring(local, tLa, 0.4) : 1; // the Los Angeles twist is not given away early
+          const reveal = r.saving < 0 ? spring(local, tLa, 0.4) : 1; // the Los Angeles twist is not given away early
           const up = r.saving < 0;
           const txt: React.CSSProperties = {position: 'absolute', top: cy, transform: 'translateY(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, opacity: opT};
           return (
             <React.Fragment key={r.id}>
-              <div data-safe={`city-${r.id}`} style={{...txt, left: w.safe.left, color: mixHex(p.ink2, p.ink, h), fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.2}}>{r.label}</div>
-              <LitBar w={w} x={barX} y={cy - bh - w.px(3)} width={Math.max(w.px(10), (r.center / MAX) * barMax * Math.min(1, a))} height={bh} color={p.daycare} opacity={op} glow={h} />
-              <LitBar w={w} x={barX} y={cy + w.px(3)} width={Math.max(w.px(10), (r.home / MAX) * barMax * Math.min(1, a))} height={bh} color={home} opacity={op} glow={h} />
-              <div data-safe={`save-${r.id}`} style={{...txt, left: W * 0.73, color: up ? p.daycareText : p.leftText, opacity: opT * reveal, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.3}}>{up ? `${usd(-r.saving)} more` : `Saves ${usd(r.saving)}`}</div>
+              <div data-safe={`city-${r.id}`} style={{...txt, left: w.safe.left, color: mixHex(p.ink2, p.ink, h), fontSize: labelFs * 1.2}}>{r.label}</div>
+              <LitBar w={w} x={barX} y={cy - bh - px(3)} width={Math.max(px(10), (r.center / MAX) * barMax * Math.min(1, a))} height={bh} color={p.daycare} opacity={op} glow={h} />
+              <LitBar w={w} x={barX} y={cy + px(3)} width={Math.max(px(10), (r.home / MAX) * barMax * Math.min(1, a))} height={bh} color={home} opacity={op} glow={h} />
+              <div data-safe={`save-${r.id}`} style={{...txt, left: W * 0.73, color: up ? p.daycareText : p.leftText, opacity: opT * reveal, fontSize: labelFs * 1.3}}>{up ? `${usd(-r.saving)} more` : `Saves ${usd(r.saving)}`}</div>
             </React.Fragment>
           );
         })}
       </div>
       <Chrome w={w} local={local} title="Home care vs a center, a month" mark brand />
-      <div data-safe="legend" style={{position: 'absolute', right: w.safe.right, top: H * 0.185, display: 'flex', gap: W * 0.018, ...w.ts.label, lineHeight: 1}}>
+      <div data-safe="legend" style={{position: 'absolute', right: w.safe.right, top: H * 0.185, display: 'flex', gap: W * 0.018, ...w.ts.label, fontSize: sizes.label, lineHeight: 1}}>
         <span style={{color: p.daycareText}}>■ Center</span><span style={{color: mixHex(home, p.ink, 0.3)}}>■ Home care</span>
       </div>
-      {la ? <Say w={w} top={H * 0.915} at={tLa + 0.2} color={p.ink}>{`Los Angeles: home care costs ${usd(-la.saving)} more`}</Say> : null}
+      {beats.map((b, i) => {
+        const next = beats[i + 1];
+        const out = next ? smoothSpring(local, next.at - 0.05, 0.18) : 0;
+        if (local < b.at - 0.1 || out >= 0.999) return null;
+        return (
+          <React.Fragment key={b.at}>
+            {'text' in b.hero
+              ? <Hero w={w} local={local} at={b.at} out={out} text={b.hero.text} left={W / 2} top={heroY} color={p.ink} maxWidth={w.safe.width} lines={[b.hero.text]} safe={`hero-${i}`} />
+              : <Hero w={w} local={local} at={b.at} out={out} value={b.hero.value} prefix={b.hero.prefix} step={10} left={W / 2} top={heroY} color={b.hero.color} safe={`hero-${i}`} />}
+            <Detail w={w} local={local} at={b.at + 0.25} out={out} left={W / 2} top={detailY} safe={`detail-${i}`}>{b.detail}</Detail>
+          </React.Fragment>
+        );
+      })}
       </div>
     </Backdrop>
   );
