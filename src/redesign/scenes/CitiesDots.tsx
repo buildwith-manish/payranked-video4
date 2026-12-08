@@ -7,6 +7,7 @@ import {Backdrop, FamilyMark} from '../pieces';
 import {SlabStage, dofBlur, fitToRegion, lerpCam, makeProject, type BoxSpec, type Cam, type V3} from '../pieces3d';
 import {makeWorld, mixHex, spring} from '../tokens';
 import {said} from '../voice';
+import {Hero, Label, sceneExit} from '../typo';
 import type {RedesignScene} from '../scene';
 
 const L = "I ran this same family through 10 US cities. In 9 of them, daycare costs more than rent. Only one city breaks that rule. Two more flip the story completely once you look at what's left. Stick around — I'll show you what actually helps, and I built a free calculator so you can run your own city.";
@@ -60,34 +61,28 @@ export const CitiesDots: RedesignScene = ({t, start, theme, layout}) => {
     boxes.push(mk('rent', i * PITCH, r.rent_monthly, p.rent), mk('day', i * PITCH + BAR + 0.2, r.daycare_monthly_2025, p.daycare));
   });
 
-  const title = spring(local, 0.2, 0.6);
-  const nine = spring(local, tNine, 0.6) * (1 - spring(local, tOne - 0.1, 0.5));
-  const one = spring(local, tOne + 0.2, 0.6) * (1 - spring(local, tTwo - 0.15, 0.5));
-  const two = spring(local, tTwo, 0.6) * (1 - spring(local, tStick - 0.1, 0.5));
-  const calc = spring(local, tCalc - 0.3, 0.6);
+  // one hero phrase per spoken beat, with a label under it; each beat leaves as the next arrives
+  const beats = [
+    {at: 0.2, hero: '10 US cities', sub: 'The same family', color: p.ink},
+    {at: tNine, hero: '9 of 10', sub: 'daycare costs more than rent', color: p.daycareText},
+    {at: tOne + 0.2, hero: miami.city, sub: `daycare is ${Math.round(miami.daycare_pct_of_rent_2025)}% of rent`, color: p.rentText},
+    {at: tTwo, hero: 'Two more flip', sub: 'once you look at what’s left', color: p.ink},
+    {at: tStick, hero: 'What helps', sub: 'stick around', color: p.ink},
+    {at: tCalc - 0.3, hero: 'Free calculator', sub: 'run your own city', color: p.ink},
+  ];
+  const n = beats.reduce((acc, b, i) => (local >= b.at ? i : acc), 0);
+  const beat = beats[n];
+  const out = n + 1 < beats.length ? Math.min(1, Math.max(0, (local - (beats[n + 1].at - 0.2)) / 0.2)) : 0;
   // leave before the next scene dissolves in (18.8 s scene, 0.5 s transition)
-  const exit = Math.min(1, Math.max(0, (18.3 - local) / 0.15));
-  const centred: React.CSSProperties = {position: 'absolute', left: W / 2, whiteSpace: 'nowrap', textAlign: 'center'};
-  const rise = (kk: number, d = 40) => `translateY(${(1 - kk) * d * k}px)`;
-
+  const exit = sceneExit(local, 18.8);
   return (
     <Backdrop w={w}>
       <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, opacity: exit}}>
       <SlabStage w={w} cam={cam} fit={fit} boxes={boxes} floor={{x0: -3000, x1: 3000, y0: -30, y1: 4000}} pool={[48, 2, 0]} unitPx={k * 2} />
       <div data-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
       <div style={{position: 'absolute', right: w.safe.right, top: w.safe.top}}><FamilyMark w={w} t={local} at={0.2} size={w.px(26)} /></div>
-      <div data-safe="title" style={{...centred, top: H * 0.125, transform: `translate(-50%, -50%) ${rise(title)}`, ...w.ts.headline, lineHeight: 1.1, opacity: title * Math.min(1, 1 - spring(local, tNine - 0.25, 0.3) + spring(local, tStick, 0.5))}}>The same family, 10 US cities</div>
-
-      <div data-safe="nine" style={{...centred, top: H * 0.15, transform: `translate(-50%, -50%) ${rise(nine)}`, opacity: nine}}>
-        <span style={{...w.ts.hero(0.9), color: p.daycareText}}>9 of 10</span>
-        <span style={{...w.ts.headline, color: p.ink2, marginLeft: 36 * k}}>daycare costs more than rent</span>
-      </div>
-      <div data-safe="one" style={{...centred, top: H * 0.15, transform: `translate(-50%, -50%) ${rise(one)}`, opacity: one}}>
-        <span style={{...w.ts.hero(0.9), color: p.rentText}}>{miami.city}</span>
-        <span style={{...w.ts.headline, color: p.ink2, marginLeft: 36 * k}}>{`daycare is ${Math.round(miami.daycare_pct_of_rent_2025)}% of rent`}</span>
-      </div>
-      <div data-safe="two" style={{...centred, top: H * 0.15, transform: `translate(-50%, -50%) ${rise(two)}`, ...w.ts.headline, color: p.ink, opacity: two}}>Two more flip once you look at what’s left</div>
-      <div data-safe="calc" style={{...centred, top: H * 0.82, transform: `translate(-50%, -50%) ${rise(calc)}`, ...w.ts.headline, color: p.ink2, opacity: calc}}>A free calculator to run your own city</div>
+      <Hero key={beat.hero} w={w} local={local} at={beat.at} left={W / 2} top={H * 0.135} text={beat.hero} lines={[beat.hero]} color={beat.color} out={out} safe="hero" />
+      <Label key={beat.sub} w={w} local={local} at={beat.at + 0.2} left={W / 2} top={H * 0.225} color={p.ink2} out={out} safe="sub">{beat.sub}</Label>
 
       {/* city names at 36 px (1080p) or more, staggered on two rows so none collide */}
       {rows.map((r, i) => {
@@ -101,9 +96,8 @@ export const CitiesDots: RedesignScene = ({t, start, theme, layout}) => {
           <div key={r.city} data-safe={`city-${i}`} style={{position: 'absolute', left: Math.min(w.safe.left + w.safe.width - w.px(120), Math.max(w.safe.left + w.px(120), front.x)), top: front.y + (26 + (i % 3) * 56) * k, transform: 'translateX(-50%)', ...w.ts.label, fontSize: (w.ts.label as {fontSize: number}).fontSize * 0.92, lineHeight: 1.1, whiteSpace: 'nowrap', color: isM ? p.ink : p.ink2, opacity: nameVis * (isM ? 1 : 1 - 0.28 * dim)}}>{r.city}</div>
         );
       })}
-      <div data-safe="legend" style={{position: 'absolute', left: w.safe.left, bottom: H * 0.075, display: 'flex', gap: 48 * k, ...w.ts.label, lineHeight: 1}}>
-        <span style={{color: p.rentText}}>■ Rent</span><span style={{color: p.daycareText}}>■ Daycare</span>
-      </div>
+      <Label w={w} local={local} at={0.3} left={w.safe.left} top={H * 0.91} anchor="left" color={p.rentText} safe="legend-rent">■ Rent</Label>
+      <Label w={w} local={local} at={0.3} left={w.safe.left + W * 0.1} top={H * 0.91} anchor="left" color={p.daycareText} safe="legend-day">■ Daycare</Label>
       </div>
     </Backdrop>
   );
