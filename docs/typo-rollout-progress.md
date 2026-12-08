@@ -8,8 +8,9 @@ are NOT edited without the owner's go-ahead.
 | Scene | Status |
 |---|---|
 | toddler-savings, reality-waterfall, toddler, cities-dots, hook, takehome, budget, method, twist, reality-check | Done, on main |
-| income-measure | Done; on main only if git log shows fix(income-measure), else apply income-measure.patch |
-| home-care, home-care-dc, houston-rank | Next, normal scene files |
+| income-measure | Done, on main (3396816) |
+| home-care | Done; committed locally, on main only once the owner says push (check git log for fix(home-care)) |
+| home-care-dc, houston-rank | Next, normal scene files |
 | subsidy, copay-cap, fsa-intro, fsa-vs-credit, do-this | Help section, normal scene files |
 | not-advice, verdict, income-needed, calculator, next, sources, end | Close, normal scene files |
 | 15 countdown scenes (intro, 10..1, tease, halfway, flag, guess) | One continuous map world; text lives in src/redesign/map/ (MapCallouts, MapNumber, header). Needs owner go-ahead for shared files. CountdownIntro/City/Tease are NOT on screen. |
@@ -29,3 +30,6 @@ are NOT edited without the owner's go-ahead.
 4. Fix only that scene file. `npx tsc --noEmit` = 0 errors. Commit `fix(<scene-id>): ...`. Push only on "push".
 5. Not checked so far for any scene: motion feel, sound sync (voice timings ESTIMATED), last 0.5 s exit. kit:release-check still to run in CI.
 Never write the access token into files, git remotes or notes.
+
+Note: voice.ts times come from src/redesign/voice.words.json (measured word anchors from the clips), not pure estimates; still confirm sync by ear.
+Home-care pattern: rows tighten, a bottom band (tied to the safe edge) carries one Hero + Detail per spoken beat, rows recede with stepBack.
