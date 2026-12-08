@@ -1,7 +1,8 @@
 // houston-rank (6.9 s, restyled per docs/countdown-world/downstream-restyle-notes.md §3):
 // starts on the countdown's exact infant rail (infant === left, #10 Atlanta $1,965 -> #1 Washington $316) with $1,965 kept as
 // a dashed reference and +6% lane headroom so Atlanta's toddler $2,053 extends +4.48% past it instead of silently shrinking
-// every infant bar. On "doesn't fix the ranking" only the true movers re-sort: Houston #5 -> #3, Chicago #3 -> #5,
+// every infant bar. Text: shared system (src/redesign/typo.tsx): one static title, one Hero + Detail per spoken beat in a bottom band, shared scene exit.
+// On "doesn't fix the ranking" only the true movers re-sort: Houston #5 -> #3, Chicago #3 -> #5,
 // Phoenix #7 <-> Miami #8. Values and bar widths share kit rollValueAt; endpoints close on $516 vs $2,053 (3.98x; was 6.22x).
 import React from 'react';
 import {buildRollSegments, cameraTransform, rollValueAt, type CameraState} from 'ios-motion-kit';
@@ -13,6 +14,7 @@ import {compareChrome, compareTableLayout, RankTable, type CompareRow} from '../
 import {Backdrop} from '../pieces';
 import type {RedesignScene} from '../scene';
 import {makeWorld} from '../tokens';
+import {Detail, Hero, roleSizes, sceneExit} from '../typo';
 import {said} from '../voice';
 
 const L = "Getting older doesn't fix the ranking the same way in every city. The gap between cities is still the real story.";
@@ -57,17 +59,11 @@ export const HoustonRank: RedesignScene = ({t, start, theme, layout}) => {
   const passX = Math.min(1, Math.max(0, (local - (tStory + 0.05)) / 0.7));
   const pass = passK > 0.01 ? {x: passX, opacity: passK} : null;
 
-  // headline slot follows the voice: the title, then Houston's slide, then the gap (quick fade out, then in, so the two never overlap)
-  const t1in = smoothSpring(local, tMove - 0.05, 0.35);
-  const t1out = smoothSpring(local, tGap - 0.2, 0.15);
-  const t0 = enter * (1 - smoothSpring(local, tMove - 0.25, 0.15));
-  const t1 = t1in * (1 - t1out);
-  const t2 = smoothSpring(local, tGap - 0.05, 0.35);
   // rows not being talked about step back (still sharp): Houston + Chicago while they swap, Atlanta + Washington for the gap
   const k1 = smoothSpring(local, tMove - 0.1, 0.4) * (1 - smoothSpring(local, tGap - 0.1, 0.4));
   const k2 = smoothSpring(local, tGap - 0.1, 0.4);
   // leave before the next scene dissolves in (6.9 s scene, 0.5 s transition)
-  const exit = Math.min(1, Math.max(0, (6.4 - local) / 0.15));
+  const exit = sceneExit(local, 6.9);
 
   const cam: CameraState = {x: 0, y: 0, scale: 1 + 0.01 * smoothSpring(local, tMove, 1.8) + 0.008 * smoothSpring(local, tGap, 1.8), rotate: 0};
 
@@ -117,37 +113,36 @@ export const HoustonRank: RedesignScene = ({t, start, theme, layout}) => {
     };
   });
 
-  const calls = [
-    {at: 0.25, text: 'Infant → toddler · dashed line = infant max $1,965'},
-    {at: tMove + 0.1, text: `Money left rose ${usd(hou.infant)} → ${usd(hou.toddler)} (+${usd(hou.toddler - hou.infant)}), yet Houston slid 2 places`},
-    {at: tGap, text: `${usd(dc.toddler)} in Washington vs ${usd(atl.toddler)} in Atlanta · still a ${gapToddler.toFixed(2)}× gap (${gapInfant.toFixed(2)}× for infants)`},
+  const sizes = roleSizes(w);
+  // the band sits on the bottom safe edge: Detail's last line stays inside it
+  const detailY = Math.min(w.H * 0.948, w.safe.top + w.safe.height - sizes.detail * 0.6);
+  const heroY = detailY - w.H * 0.068;
+  const beats = [
+    {at: 0.25, hero: 'Money left, least first', detail: `dashed line = infant max ${usd(INFANT_MAX)}`},
+    {at: tMove + 0.1, hero: 'Houston slid 2 places', detail: `money left rose ${usd(hou.infant)} → ${usd(hou.toddler)} (+${usd(hou.toddler - hou.infant)}) · #${hou.rankA} → #${hou.rankB}`},
+    {at: tGap, hero: `Still a ${gapToddler.toFixed(2)}× gap`, detail: `${usd(dc.toddler)} in Washington vs ${usd(atl.toddler)} in Atlanta · was ${gapInfant.toFixed(2)}× for infants`},
   ];
-  const active = [...calls].reverse().find((c) => local >= c.at - 0.08) ?? calls[0];
-  const calloutIn = smoothSpring(local, Math.max(0, active.at - 0.05), 0.5);
 
   return (
     <Backdrop w={w}>
       <div style={{position: 'absolute', inset: 0, opacity: exit}}>
       <div data-safe="brand" style={{...ch.brand, opacity: enter}}>PayRanked</div>
-      <div data-safe="title" style={{...ch.title, opacity: t0}}>Infant → toddler: money left, least first</div>
-      <div data-safe="title-houston" style={{...ch.title, opacity: t1, transform: `translateY(calc(-50% + ${(1 - t1in) * px(10)}px))`}}>
-        <span style={{color: p.leftText}}>Houston:</span> 5th-worst → 3rd-worst
-      </div>
-      <div data-safe="title-gap" style={{...ch.title, opacity: t2, transform: `translateY(calc(-50% + ${(1 - t2) * px(10)}px))`}}>The gap between cities is still huge</div>
-      <div data-safe="location" style={{...ch.location, opacity: enter}}>
-        Green $ = money left after tax · care # = infant daycare price rank
-      </div>
+      <div data-safe="title" style={{...ch.title, opacity: enter}}>Infant → toddler</div>
+      <Detail w={w} local={local} at={0} left={w.safe.left} top={w.safe.top + px(124)} anchor="left" safe="location">Green $ = money left after tax · care # = infant daycare price rank</Detail>
       <div data-camera-move="houston-rank-push" style={{position: 'absolute', inset: 0, transformOrigin: '50% 50%', transform: cameraTransform(cam)}}>
         <RankTable w={w} lay={tl} rows={rows} headroom={HEADROOM} refW={1} refK={enter} />
       </div>
-      <div
-        key={active.at}
-        data-safe="callout"
-        data-qa-role="support"
-        style={{...ch.callout, fontSize: px(40), opacity: calloutIn, transform: `translateY(calc(-50% + ${(1 - calloutIn) * px(10)}px))`}}
-      >
-        {active.text}
-      </div>
+      {beats.map((b, i) => {
+        const next = beats[i + 1];
+        const out = next ? smoothSpring(local, next.at - 0.05, 0.18) : 0;
+        if (local < b.at - 0.1 || out >= 0.999) return null;
+        return (
+          <React.Fragment key={b.at}>
+            <Hero w={w} local={local} at={b.at} out={out} text={b.hero} left={w.W / 2} top={heroY} color={p.ink} maxWidth={w.safe.width} lines={[b.hero]} safe={`hero-${i}`} />
+            <Detail w={w} local={local} at={b.at + 0.25} out={out} left={w.W / 2} top={detailY} safe={`detail-${i}`}>{b.detail}</Detail>
+          </React.Fragment>
+        );
+      })}
       </div>
     </Backdrop>
   );
