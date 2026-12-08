@@ -7,7 +7,6 @@ import type {GeoProjection} from 'd3-geo';
 import {MapViewProvider, fitUsOutline, useBakedTopo} from 'ios-motion-kit';
 import {ClockProvider} from '../clock';
 import {Backdrop} from '../pieces';
-import {KLine} from '../text';
 import {mixHex, rgba, spring, type World} from '../tokens';
 import {SCENE_DURATION, SCENE_START} from '../timeline';
 import {CITIES} from './cities';
@@ -15,6 +14,7 @@ import {buildColumns} from './columnGeometry';
 import {buildDeltaArcs, DeltaArcs} from './DeltaArcs';
 import {activeCityIndexAt, escalationAt, spokenCityIndexAt} from './escalation';
 import {MAP_ZONE_LEFT} from './layout';
+import {IntroBand} from './IntroBand';
 import {MapCallouts} from './MapCallouts';
 import {MapColumns} from './MapColumns';
 import {MapPins} from './MapPins';
@@ -137,19 +137,7 @@ const MapWorldInner: React.FC<MapWorldProps & {projection: GeoProjection}> = ({w
         </div>
         <div data-qa-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
         {intro ? (
-          <KLine
-            w={w}
-            left={MAP_ZONE_LEFT + w.px(16)}
-            top={w.safe.top + w.px(160)}
-            at={SCENE_START['countdown-intro'] + 0.35}
-            text="Which city leaves the least — and the most?"
-            lines={['Which city leaves the least', '— and the most?']}
-            size={w.ts.headline}
-            color={w.p.ink}
-            anchor="left"
-            maxWidth={w.W - w.safe.right - (MAP_ZONE_LEFT + w.px(16))}
-            boxProps={{'data-qa-safe': 'map-title'}}
-          />
+          <IntroBand w={w} t={t} />
         ) : active ? (
           <RankBadge w={w} t={t} at={active.cue.rankHit} rank={active.rank} name={active.name} opacity={titleOut * (1 - ladderK)} />
         ) : null}

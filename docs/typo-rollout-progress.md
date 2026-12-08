@@ -23,7 +23,8 @@ are NOT edited without the owner's go-ahead.
 | next | Done (fix(next)), pushed |
 | sources | Done (fix(sources)), pushed; no narration, so Label + Detail on plates, no Hero |
 | end | Done (fix(end)), pushed; no narration, final line is the Hero |
-| 15 countdown scenes (intro, 10..1, tease, halfway, flag, guess) | One continuous map world; text lives in src/redesign/map/ (MapCallouts, MapNumber, header). Needs owner go-ahead for shared files. CountdownIntro/City/Tease are NOT on screen. |
+| countdown-intro | Done locally, NOT pushed (fix(countdown-intro): new src/redesign/map/IntroBand.tsx, one edit in map/MapWorld.tsx; push only on the owner's "push") |
+| 14 countdown scenes (10..1, tease, halfway, flag, guess) | One continuous map world; text lives in src/redesign/map/ (MapCallouts, MapNumber, header). Needs owner go-ahead for shared files. CountdownIntro/City/Tease are NOT on screen. |
 
 ## Rules for a scene (learned on home-care-dc, fsa-vs-credit, do-this, not-advice; follow these)
 - One static title per scene (Chrome title, or the PayRanked brand label for the short disclaimer scene). It never animates after it lands.
