@@ -8,6 +8,8 @@ import {DATA, MINUS, usd} from '../../lookdev/data';
 import {T, TILT} from '../../lookdev/timing';
 import {Backdrop, FamilyMark, fitFontSize} from '../pieces';
 import {HeroNumeral} from '../HeroNumeral';
+import {KLine} from '../text';
+import {sceneExit} from '../typo';
 import {SlabStage, dofBlur, fitToRegion, layoutRow, makeProject, mix, pitched, type BoxSpec, type Cam, type V3} from '../pieces3d';
 import {SPRINGS, makeWorld, mixHex, rgba, settle, spring} from '../tokens';
 import type {RedesignScene} from '../scene';
@@ -35,8 +37,7 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
   const outK = spring(local, 3.7, 0.5);
   const in93 = 1; // on screen from frame 0, so the film never opens on an empty frame
   // everything leaves before the next scene starts (end - 0.5 s transition), so the two never overlap
-  const exit = Math.min(1, Math.max(0, (9.2 - local) / 0.15));
-  const tail = spring(local, T.hit316 + 0.05 - 0.3, 0.6);
+  const exit = sceneExit(local, 9.7);
   const land = settle(local, T.hit316);
 
   // ---- the row of slabs (world) ----
@@ -101,7 +102,10 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
 
       <div data-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
       <div style={{position: 'absolute', right: w.safe.right, top: w.safe.top}}><FamilyMark w={w} t={local} at={0.5} size={w.px(26)} /></div>
-      <div data-safe="title-line1" style={{...centred, top: headY, transform: 'translate(-50%, -50%)', ...w.ts.headline, lineHeight: 1.1, color: p.ink2}}>{local < 4.15 ? 'This family earns about' : 'They have'}</div>
+      {/* headline words rise and unblur like every converted scene; sizes stay as they were (larger than the label role) */}
+      <div data-safe="title-line1" style={{position: 'absolute', inset: 0}}>
+        <KLine key={local < 4.15 ? 'earns' : 'have'} w={w} left={W / 2} top={headY} at={local < 4.15 ? 0 : 4.15} text={local < 4.15 ? 'This family earns about' : 'They have'} size={w.ts.headline} color={p.ink2} anchor="center" lines={[local < 4.15 ? 'This family earns about' : 'They have']} role="display" />
+      </div>
 
       {/* $93,000, flat, then it steps aside */}
       <div data-safe="num-93000" style={{...centred, top: H * 0.43, transform: `translate(-50%, calc(-50% + ${(1 - in93) * 50 * k - outK * 60 * k}px)) scale(${0.96 + 0.04 * in93 - 0.04 * outK})`, opacity: in93 * (1 - outK)}}>
@@ -115,7 +119,9 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
       <div data-safe="hero-316" style={{...centred, top: heroY, transform: `translate(-50%, -50%) translateY(${(1 - Math.min(1, heroHit)) * 90 * k}px) scale(${(0.9 + 0.1 * Math.min(1.05, heroHit)) * heroScale})`, opacity: heroOp}}>
         <HeroNumeral w={w} value={DATA.left} at={T.hit316} duration={0} fontSize={heroFs0} tint="left" prefix="$" sweep={land.sweep} />
       </div>
-      <div data-safe="title-line2" style={{...centred, top: tailY, transform: `translate(-50%, calc(-50% + ${(1 - tail) * 40 * k}px))`, ...w.ts.headline, lineHeight: 1.1, color: p.ink2, opacity: tail}}>left a month.</div>
+      <div data-safe="title-line2" style={{position: 'absolute', inset: 0}}>
+        <KLine w={w} left={W / 2} top={tailY} at={T.hit316 - 0.25} text="left a month." size={w.ts.headline} color={p.ink} anchor="center" lines={['left a month.']} role="display" />
+      </div>
 
       {/* the three "After ..." lines: centred under the hero, each on its spoken word */}
       <div style={{position: 'absolute', left: w.safe.left, width: w.safe.width, top: afterY, transform: 'translateY(-50%)', display: 'flex', justifyContent: 'center', gap: 120 * k}}>
