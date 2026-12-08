@@ -13,6 +13,7 @@ import {compareChrome, compareTableLayout, RankTable, type CompareRow} from '../
 import {Backdrop} from '../pieces';
 import type {RedesignScene} from '../scene';
 import {makeWorld} from '../tokens';
+import {Detail, Hero, sceneExit} from '../typo';
 import {said} from '../voice';
 
 const L1 = "Washington is worst on both lists — no surprise there. But Houston: cheapest daycare of all 10, yet 5th worst on money left. Why? Incomes for young families are also the lowest here. And Los Angeles: 3rd most expensive daycare, but only 6th worst — because incomes run higher.";
@@ -139,26 +140,25 @@ export const Twist: RedesignScene = ({t, start, theme, layout}) => {
     };
   });
 
-  const calls = [
-    {at: tWash, text: `Washington: priciest care (${usd(wash.valA)}) · least left (${usd(wash.valB)})`},
-    {at: tHou, text: `Houston: cheapest daycare of all 10 (${usd(hou.valA)})`},
-    {at: tSort, text: `Yet #5 on money left: ${usd(hou.valB)}`},
-    {at: tLow, text: `Lowest take-home ${usd(hou.take)} · cheap care still leaves ${usd(hou.valB)}`},
-    {at: tLA, text: `And Los Angeles`},
-    {at: t3, text: `Los Angeles: 3rd-priciest daycare at ${usd(la.valA)}`},
-    {at: tHigh, text: `Higher take-home (${usd(la.take)}, 2nd) keeps LA #6 on money left`},
-    {at: tPri, text: 'Priciest care isn’t always where it hurts most'},
-    {at: tChe, text: 'Cheapest care isn’t automatically the easiest'},
-    {at: tCheck, text: 'Check what’s left — not the price tag'},
+  // one hero phrase + one detail line per spoken beat (shared text system); the previous beat leaves before the next lands
+  const calls: {at: number; hero: string; detail: string}[] = [
+    {at: tWash, hero: 'Washington: worst on both', detail: `priciest care ${usd(wash.valA)} · least left ${usd(wash.valB)}`},
+    {at: tHou, hero: 'Houston: cheapest daycare', detail: `${usd(hou.valA)} a month, lowest of all 10`},
+    {at: tSort, hero: 'Yet 5th worst on money left', detail: `${usd(hou.valB)} left a month`},
+    {at: tLow, hero: 'The lowest take-home', detail: `${usd(hou.take)} a month · cheap care still leaves ${usd(hou.valB)}`},
+    {at: tLA, hero: 'And Los Angeles', detail: ''},
+    {at: t3, hero: '3rd priciest daycare', detail: `${usd(la.valA)} a month`},
+    {at: tHigh, hero: 'Higher incomes keep LA 6th', detail: `take-home ${usd(la.take)}, 2nd highest`},
+    {at: tPri, hero: 'Priciest isn’t always worst', detail: ''},
+    {at: tChe, hero: 'Cheapest isn’t always easiest', detail: ''},
+    {at: tCheck, hero: 'Check what’s left', detail: 'not the price tag'},
   ];
-  const active = [...calls].reverse().find((c) => local >= c.at - 0.08) ?? calls[0];
-  const calloutIn = smoothSpring(local, Math.max(0, active.at - 0.05), 0.5);
   const priceMode = local >= tHou + 0.5 && local < tSort + 0.5;
   const takeMode = local >= tInc && local < tPri + 0.2;
   const titleIn = smoothSpring(local, 0, 0.5);
 
   // leave before the next scene dissolves in (27.9 s scene, 0.5 s transition)
-  const exit = Math.min(1, Math.max(0, (27.4 - local) / 0.15));
+  const exit = sceneExit(local, 27.9);
 
   return (
     <Backdrop w={w}>
@@ -175,14 +175,17 @@ export const Twist: RedesignScene = ({t, start, theme, layout}) => {
       <div data-camera-move="twist-slow-push" style={{position: 'absolute', inset: 0, transformOrigin: '50% 50%', transform: cameraTransform(cam)}}>
         <RankTable w={w} lay={tl} rows={rows} />
       </div>
-      <div
-        key={active.at}
-        data-safe="callout"
-        data-qa-role="support"
-        style={{...ch.callout, opacity: calloutIn, transform: `translateY(calc(-50% + ${(1 - calloutIn) * px(10)}px)) scale(1.4)`, transformOrigin: '0 50%'}}
-      >
-        {active.text}
-      </div>
+      {calls.map((c, i) => {
+        const next = calls[i + 1];
+        const out = next ? smoothSpring(local, next.at - 0.05, 0.18) : 0;
+        if (local < c.at - 0.1 || out >= 0.999) return null;
+        return (
+          <React.Fragment key={c.at}>
+            <Hero w={w} local={local} at={c.at} out={out} text={c.hero} left={w.safe.left} top={ch.calloutY - px(50)} anchor="left" color={p.ink} maxWidth={w.safe.width} lines={[c.hero]} />
+            {c.detail ? <Detail w={w} local={local} at={c.at + 0.25} out={out} left={w.safe.left} top={ch.calloutY + px(52)} anchor="left">{c.detail}</Detail> : null}
+          </React.Fragment>
+        );
+      })}
       </div>
     </Backdrop>
   );
