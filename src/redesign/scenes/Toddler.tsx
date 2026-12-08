@@ -36,24 +36,26 @@ export const Toddler: RedesignScene = ({t, start, theme, layout}) => {
   const tInfant = said('toddler', 0, L0, 'assumes an infant');
   const tFour = said('toddler', 0, L0, 'four-year-old');
   const tTod = said('toddler', 0, L0, 'What if it');
-  const tSwapA = said('toddler', 0, L0, 'instead of an infant');
   const tDc = said('toddler', 1, L1, 'Washington jumps');
   const tNy = said('toddler', 1, L1, 'New York:');
   const tAll = said('toddler', 1, L1, 'Every single city');
-  const u = (H * 0.5) / TOP;
-  const yb = H * 0.8;
+  const u = (H * 0.38) / TOP;
+  const yb = H * 0.755;
   const cw = W * 0.15;
   const xs = [W * 0.34, W * 0.66];
   const grow = spring(local, 0.3, 0.9);
   // Washington's swap starts on "instead of an infant" and lands on "Washington jumps"; New York's starts on its own name
-  const at = [tSwapA, tNy];
-  const tBrA = 7.0;
+  const at = [said('toddler', 1, L1, '$516') - 0.2, said('toddler', 1, L1, '$990') - 0.2]; // each number changes as it is spoken
+  const tBrA = at[0] + 0.7;
   const tPulse = 8.7;
-  const tBrB = 12.4;
+  const tBrB = at[1] + 0.7;
   const push = spring(local, 6.6, 1.5) * (1 - spring(local, 8.5, 1.5));
   const fs = fitFontSize(w, '$1,000', 0.12);
+  // leave before the next scene dissolves in (17.3 s scene, 0.5 s transition)
+  const exit = Math.min(1, Math.max(0, (16.8 - local) / 0.15));
   return (
     <Backdrop w={w}>
+      <div style={{position: 'absolute', inset: 0, opacity: exit}}>
       <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: '50% 60%', transform: `scale(${1 + 0.045 * push})`}}>
       <div style={driftStyle(w, local)}>
         {cols.map((c, i) => {
@@ -83,22 +85,8 @@ export const Toddler: RedesignScene = ({t, start, theme, layout}) => {
             <div data-safe={`hero-${i}`} style={{position: 'absolute', left: xs[i], top: topY - H * 0.075, transform: `translate(-50%, -50%) scale(${0.94 + 0.06 * Math.min(1.04, land.k)})`, opacity: grow}}>
               <HeroNumber w={w} text={usd(v)} reserve="$1,000" fontSize={fs} tint="left" sweep={land.sweep} />
             </div>
-            <div data-safe={`name-${i}`} style={{position: 'absolute', left: xs[i], top: yb + H * 0.03, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink, opacity: grow}}>{c.city}</div>
-            {/* which child the daycare is priced for: the line hands over on "What if it's a toddler", then the second child arrives */}
-            {(() => {
-              const a1 = spring(local, tInfant, 0.5);
-              const out = spring(local, tTod, 0.45);
-              const inB = spring(local, tTod + 0.12, 0.5);
-              const a2 = spring(local, tFour, 0.5);
-              const base = yb + H * 0.072;
-              return (
-                <>
-                  <div data-safe={`tag1a-${i}`} style={{position: 'absolute', left: xs[i], top: base - out * H * 0.016, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink2, opacity: a1 * (1 - out) * grow}}>daycare: infant</div>
-                  <div data-safe={`tag1b-${i}`} style={{position: 'absolute', left: xs[i], top: base + (1 - inB) * H * 0.016, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink, opacity: inB * grow}}>daycare: toddler</div>
-                  <div data-safe={`tag2-${i}`} style={{position: 'absolute', left: xs[i], top: yb + H * 0.114 + (1 - a2) * H * 0.012, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink2, opacity: a2 * grow}}>and a four-year-old</div>
-                </>
-              );
-            })()}
+            <div data-safe={`name-${i}`} style={{position: 'absolute', left: xs[i], top: yb + H * 0.03, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.6, lineHeight: 1.1, color: p.ink, opacity: grow}}>{c.city}</div>
+            <div data-safe={`tag-${i}`} style={{position: 'absolute', left: xs[i], top: yb + H * 0.085, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.25, lineHeight: 1.1, color: p.ink2, opacity: grow}}>{local < tTod ? 'Infant + 4-year-old' : 'Toddler + 4-year-old'}</div>
           </React.Fragment>
         );
       })}
@@ -112,14 +100,18 @@ export const Toddler: RedesignScene = ({t, start, theme, layout}) => {
         const yR = yb - c.leftA * u - (gain * u) / 2;
         return (
           <React.Fragment key={`br-${c.city}`}>
-            <div style={{position: 'absolute', left: side < 0 ? x0 - cw * 0.5 * a : x0, top: yR, width: cw * 0.5 * a, height: w.px(4), borderRadius: w.px(2), background: mixHex(p.leftText, p.ink, 0.25), opacity: a}} />
-            <div data-safe={`br-lab-${i}`} style={{position: 'absolute', left: side < 0 ? x0 - cw * 0.5 * a - w.px(14) : x0 + cw * 0.5 * a + w.px(14), top: yR, transform: `translate(${side < 0 ? '-100%' : '0'}, -50%)`, whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.leftText, opacity: a}}>{`+${usd(gain)} a month`}</div>
+            <div style={{position: 'absolute', left: side < 0 ? x0 - cw * 0.22 * a : x0, top: yR, width: cw * 0.22 * a, height: w.px(4), borderRadius: w.px(2), background: mixHex(p.leftText, p.ink, 0.25), opacity: a}} />
+            <div data-safe={`br-lab-${i}`} style={{position: 'absolute', left: side < 0 ? x0 - cw * 0.22 * a - w.px(14) : x0 + cw * 0.22 * a + w.px(14), top: yR, transform: `translate(${side < 0 ? '-100%' : '0'}, -50%)`, whiteSpace: 'nowrap', ...w.ts.label, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.4, lineHeight: 1.1, color: p.leftText, opacity: a}}>{`+${usd(gain)} a month`}</div>
           </React.Fragment>
         );
       })}
       </div>
       <Chrome w={w} local={local} title="Infant or toddler: money left a month" />
-      <Say w={w} top={H * 0.895} at={tAll} color={p.ink}>All 10 cities: more money left ▲</Say>
+      <div style={{position: 'absolute', left: 0, width: W, top: H * 0.185, display: 'flex', justifyContent: 'center', gap: W * 0.03, ...w.ts.label, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.2, lineHeight: 1}}>
+        <span style={{color: p.rentText}}>■ Rent</span><span style={{color: p.daycareText}}>■ Daycare</span><span style={{color: p.leftText}}>■ Money left</span>
+      </div>
+      <Say w={w} top={H * 0.925} at={tAll} color={p.ink}>All 10 cities: more money left ▲</Say>
+      </div>
     </Backdrop>
   );
 };
