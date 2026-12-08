@@ -2,17 +2,18 @@
 // ten key-lit green columns in home-care order on ONE after-tax scale (max Atlanta $2,305). Washington grows $316 -> $895
 // (hero, column height and column-top tag share kit rollValueAt) and stays shortest; on "better than $316" dashed infant-
 // centre ticks appear on the SAME scale for all ten — including Los Angeles, which honestly DROPS $1,393 -> $1,271 (-$122).
+// Text: shared system (src/redesign/typo.tsx): one Hero + Detail per spoken beat in a bottom band, plain-count number, labels on Label, shared scene exit.
 import React from 'react';
-import {buildRollSegments, cameraTransform, rollValueAt, type CameraState} from 'ios-motion-kit';
+import {cameraTransform, type CameraState} from 'ios-motion-kit';
 import table from '../../../data/final_table.json';
 import {smoothSpring} from '../countdown/choreo';
 import {usd} from '../countdown/data';
-import {LitRollNumber} from '../countdown/LitRollNumber';
 import {opaqueLitSurface} from '../countdown/materials';
 import {compareChrome} from '../countdown/RankTable';
 import {Backdrop} from '../pieces';
 import type {RedesignScene} from '../scene';
 import {mixHex, rgba, makeWorld, settle} from '../tokens';
+import {Detail, Hero, Label, count, roleSizes, sceneExit, stepBack} from '../typo';
 import {said} from '../voice';
 
 const L = "And it doesn't fix Washington. Still only $895 left a month — better than $316, but still dead last.";
@@ -37,12 +38,13 @@ export const HomeCareDc: RedesignScene = ({t, start, theme, layout}) => {
   const {p} = w;
   const px = w.px;
   const local = t - start;
+  const tFix = said('home-care-dc', 0, L, "doesn't fix Washington");
   const tStill = said('home-care-dc', 0, L, 'Still only');
   const tBetter = said('home-care-dc', 0, L, 'better than $316');
   const tLast = said('home-care-dc', 0, L, 'still dead last');
   const rollDur = 0.9;
-  const segs = buildRollSegments({from: dc.infant, to: dc.home, start: tStill, duration: rollDur});
-  const dcVal = rollValueAt(local, segs);
+  // plain count-up (whole $5 steps), shared by the hero, the column and its tag
+  const dcVal = count(local, dc.home, tStill, rollDur, 5, dc.infant);
   const landAt = tStill + rollDur;
   const land = local >= landAt ? settle(local, landAt) : {k: 0, sweep: 1};
   const landClamped = Math.max(0, Math.min(1.035, land.k));
@@ -62,42 +64,31 @@ export const HomeCareDc: RedesignScene = ({t, start, theme, layout}) => {
   const span = xR - xL;
   const pitch = span / rows.length;
   const bw = Math.min(px(80), pitch * 0.5);
-  const yb = px(812);
-  const maxColH = px(348);
+  // chart sits higher so the bottom band can carry one Hero + Detail per beat
+  const yb = px(724);
+  const maxColH = px(400);
   const u = maxColH / MAX;
   const colBox = {x: xL, y: yb - maxColH - px(42), width: span, height: maxColH + px(42) + px(96)};
 
-  const calls = [
-    {at: 0.25, text: 'Does home care fix Washington?'},
-    {at: tBetter, text: `Better than ${usd(dc.infant)}`},
-    {at: tLast, text: 'But still dead last'},
+  const sizes = roleSizes(w);
+  const labelFs = (w.ts.label as {fontSize: number}).fontSize;
+  // the band sits on the bottom safe edge: Detail's last line stays inside it
+  const detailY = Math.min(w.H * 0.948, w.safe.top + w.safe.height - sizes.detail * 0.6);
+  const heroY = detailY - w.H * 0.086;
+  type Beat = {at: number; hero: {text: string} | {value: number; from: number; prefix: string; color: string}; detail: string};
+  const beats: Beat[] = [
+    {at: tFix, hero: {text: "Doesn't fix Washington"}, detail: 'even with home care'},
+    {at: tStill, hero: {value: Math.round(dc.home), from: Math.round(dc.infant), prefix: '$', color: p.leftText}, detail: 'Washington · left a month with home care'},
+    {at: tBetter, hero: {text: `Better than ${usd(dc.infant)}`}, detail: `Washington was ${usd(dc.infant)} a month without home care`},
+    {at: tLast, hero: {text: 'Still dead last'}, detail: `lowest of all ${rows.length} cities`},
   ];
-  const active = [...calls].reverse().find((c) => local >= c.at - 0.08) ?? calls[0];
-  const calloutIn = smoothSpring(local, Math.max(0, active.at - 0.05), 0.5);
-  const heroSize = px(140);
-
-  // leave before the next scene dissolves in (9.5 s scene, 0.5 s transition)
-  const exit = Math.min(1, Math.max(0, (9.0 - local) / 0.15));
+  const exit = sceneExit(local, 9.5);
 
   return (
     <Backdrop w={w}>
       <div style={{position: 'absolute', inset: 0, opacity: exit}}>
       <div data-safe="brand" style={{...ch.brand, opacity: enter}}>PayRanked</div>
       <div data-safe="title" style={{...ch.title, opacity: enter}}>Money left with home care</div>
-      {/* Hero + captions sit over the short left columns; tallest columns (top 464 dpx) stay on the right below y=412. */}
-      <div
-        data-safe="hero-left"
-        data-qa-role="hero"
-        style={{position: 'absolute', left: w.safe.left + px(4), top: px(224), fontSize: heroSize, lineHeight: `${heroSize * 1.12}px`, opacity: heroIn}}
-      >
-        <div style={{transform: `scale(${r3(0.94 + 0.06 * landClamped)})`, transformOrigin: '0% 50%'}}>
-          <LitRollNumber w={w} value={dc.home} from={dc.infant} at={tStill} duration={rollDur} prefix="$" fontSize={heroSize} color={p.left} sweep={land.sweep} />
-        </div>
-      </div>
-      <div data-safe="hero-caption" style={{position: 'absolute', left: w.safe.left + px(6), top: px(406), ...w.ts.label, fontSize: px(40), lineHeight: 1.15, color: p.ink2, whiteSpace: 'nowrap', opacity: heroIn}}>
-        left a month in Washington with home care (was {usd(dc.infant)})
-      </div>
-
       <div data-camera-move="home-care-push" style={{position: 'absolute', inset: 0, transformOrigin: '50% 50%', transform: cameraTransform(cam)}}>
         <div data-safe="home-columns" style={{position: 'absolute', left: colBox.x, top: colBox.y, width: colBox.width, height: colBox.height}}>
           {/* Floor line (panel-local). */}
@@ -133,8 +124,8 @@ export const HomeCareDc: RedesignScene = ({t, start, theme, layout}) => {
                 <div
                   style={{
                     position: 'absolute', left: cx - pitch / 2, top: colTop - px(8), width: pitch, textAlign: 'center', transform: 'translateY(-100%)',
-                    ...w.ts.label, fontSize: px(28), lineHeight: 1.1, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap',
-                    color: isDc ? p.leftText : p.ink2, opacity: a * (isDc ? heroIn : 1),
+                    ...w.ts.label, fontSize: labelFs, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap',
+                    color: isDc ? p.leftText : p.ink2, opacity: a * (isDc ? 1 : stepBack(1 - lastK)),
                   }}
                 >
                   {usd(val)}
@@ -142,8 +133,8 @@ export const HomeCareDc: RedesignScene = ({t, start, theme, layout}) => {
                 <div
                   style={{
                     position: 'absolute', left: cx - pitch / 2, top: yb - colBox.y + px(22) + (i % 2) * px(36), width: pitch, textAlign: 'center',
-                    ...w.ts.label, fontSize: px(28), lineHeight: 1.1, whiteSpace: 'nowrap',
-                    color: isDc ? p.ink : isLa ? mixHex(p.ink2, p.ink, wasK * 0.7) : p.ink2, opacity: a,
+                    ...w.ts.label, fontSize: labelFs, lineHeight: 1.1, whiteSpace: 'nowrap',
+                    color: isDc ? p.ink : isLa ? mixHex(p.ink2, p.ink, wasK * 0.7) : p.ink2, opacity: a * (isDc ? 1 : stepBack(1 - lastK)),
                   }}
                 >
                   {r.city}
@@ -154,14 +145,19 @@ export const HomeCareDc: RedesignScene = ({t, start, theme, layout}) => {
         </div>
       </div>
 
-      <div
-        key={active.at}
-        data-safe="callout"
-        data-qa-role="support"
-        style={{...ch.callout, opacity: calloutIn, transform: `translateY(calc(-50% + ${(1 - calloutIn) * px(10)}px)) scale(1.4)`, transformOrigin: '0 50%'}}
-      >
-        {active.text}
-      </div>
+      {beats.map((b, i) => {
+        const next = beats[i + 1];
+        const out = next ? smoothSpring(local, next.at - 0.05, 0.18) : 0;
+        if (local < b.at - 0.1 || out >= 0.999) return null;
+        return (
+          <React.Fragment key={b.at}>
+            {'text' in b.hero
+              ? <Hero w={w} local={local} at={b.at} out={out} text={b.hero.text} left={w.W / 2} top={heroY} color={p.ink} maxWidth={w.safe.width} lines={[b.hero.text]} safe={`hero-${i}`} />
+              : <Hero w={w} local={local} at={b.at} out={out} value={b.hero.value} from={b.hero.from} prefix={b.hero.prefix} step={5} dur={rollDur} left={w.W / 2} top={heroY} color={b.hero.color} safe={`hero-${i}`} />}
+            <Detail w={w} local={local} at={b.at + 0.25} out={out} left={w.W / 2} top={detailY} safe={`detail-${i}`}>{b.detail}</Detail>
+          </React.Fragment>
+        );
+      })}
       </div>
     </Backdrop>
   );

@@ -107,7 +107,7 @@ export const Hero: React.FC<
   RoleProps & {/** Payoff-number exception: multiplies the hero size (1 = the shared size). */ scale?: number} &
     (
       | {text: string; /** forced line breaks, one entry per line (never re-flowed): use for any phrase wider than the panel */ lines?: string[]; value?: undefined; maxWidth?: number}
-      | {value: number; prefix?: string; suffix?: string; step?: number; dur?: number; text?: undefined; lines?: undefined; maxWidth?: undefined}
+      | {value: number; /** count up from this value instead of 0 */ from?: number; prefix?: string; suffix?: string; step?: number; dur?: number; text?: undefined; lines?: undefined; maxWidth?: undefined}
     )
 > = (props) => {
   const {w, local, at, out = 0, dim = 1, color, safe} = props;
@@ -138,7 +138,7 @@ export const Hero: React.FC<
     );
   }
   const a = spring(local, at, 0.5);
-  const v = count(local, props.value, at, props.dur ?? 0.5, props.step ?? 100);
+  const v = count(local, props.value, at, props.dur ?? 0.5, props.step ?? 100, props.from ?? 0);
   const text = `${props.prefix ?? ''}${v.toLocaleString('en-US')}${props.suffix ?? ''}`;
   return (
     <div
