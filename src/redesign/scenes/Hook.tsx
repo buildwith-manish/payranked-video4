@@ -36,8 +36,8 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
   const kCam = Math.min(1, iosSpring(local - TILT.start, SPRINGS.camera.response * (TILT.response / 1.5)));
   const kHero = Math.min(1, iosSpring(local - TILT.start - 0.04, TILT.response + 0.1));
   const heroHit = iosSpring(local - (T.hit316 - 0.8), SPRINGS.hero.response, {bounce: SPRINGS.hero.bounce});
-  const heroOp = Math.min(1, Math.max(0, heroHit * 3));
-  const outK = spring(local, 3.7, 0.5);
+  const heroOp = Math.min(1, Math.max(0, (heroHit - 0.12) * 3)); // $316 appears only after $93,000 has fully left (no cross-fade of two big numbers)
+  const outK = spring(local, 3.5, 0.35); // $93,000 is gone (~4.0 s) before $316 starts to arrive (~4.15 s)
   const in93 = 1; // on screen from frame 0, so the film never opens on an empty frame
   // "a year" rises and unblurs on the spoken words, so the 0-3.7 s stretch has a change the viewer notices
   const kYear = spring(local, said('hook', 0, L1, 'a year') - 0.1, 0.5);
