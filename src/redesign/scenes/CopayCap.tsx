@@ -1,10 +1,13 @@
 // copay-cap (8.0 s): a slab under a ceiling line at 7% of income; the line goes dashed and fades as the rule is dropped.
 // The slab height is abstract (no amount is claimed). Numbers: data/childcare_help.json copayCapPercent. Phrase times are ESTIMATED.
+// Text: shared system (src/redesign/typo.tsx): one static title, one Hero + Detail per spoken beat in a bottom band, shared scene exit.
 import React from 'react';
 import help from '../../../data/childcare_help.json';
-import {Backdrop, HeroNumber, fitFontSize} from '../pieces';
-import {Chrome, LitBar, Say, driftStyle} from '../rows';
+import {Backdrop} from '../pieces';
+import {Chrome, LitBar, driftStyle} from '../rows';
+import {smoothSpring} from '../countdown/choreo';
 import {makeWorld, rgba, settle, spring} from '../tokens';
+import {Detail, Hero, roleSizes, sceneExit} from '../typo';
 import {said} from '../voice';
 import type {RedesignScene} from '../scene';
 
@@ -23,17 +26,24 @@ export const CopayCap: RedesignScene = ({t, start, theme, layout}) => {
   const gone = spring(local, tDrop, 0.7);
   // the voice says "dropped" BEFORE "capping copays at 7%", so the ceiling must already stand (solid) from the start for the drop to show
   const line = spring(local, 0.2, 0.6);
-  const heroK = spring(local, tCap - 0.3, 0.6);
-  // slab starts centred, then slides right to make room for the 7%
-  const slide = spring(local, tCap - 0.4, 0.8);
-  // leave before the next scene dissolves in (8.0 s scene, 0.5 s transition)
-  const exit = Math.min(1, Math.max(0, (7.5 - local) / 0.15));
+  const exit = sceneExit(local, 8.0);
   const slabW = W * 0.26;
-  const slabX = W * 0.5 - slabW / 2 + W * 0.14 * slide;
-  const base = H * 0.8;
-  const ceil = H * 0.3;
+  const slabX = W * 0.5 - slabW / 2;
+  // slab sits above the bottom band that carries one Hero + Detail per beat
+  const base = H * 0.68;
+  const ceil = H * 0.26;
   const slabH = (base - ceil) * rise;
-  const fs = fitFontSize(w, '7%', 0.2);
+  const sizes = roleSizes(w);
+  // the band sits on the bottom safe edge: Detail's last line stays inside it
+  const detailY = Math.min(H * 0.948, w.safe.top + w.safe.height - sizes.detail * 0.6);
+  const heroY = detailY - H * 0.086;
+  type Beat = {at: number; hero: {text: string} | {value: number; suffix: string}; detail: string};
+  // in spoken order: the voice says "dropped" before "capping copays at 7%"
+  const beats: Beat[] = ([
+    {at: tDrop, hero: {text: 'Federal rule dropped'}, detail: 'in 2026, the copay cap is gone'},
+    {at: tCap, hero: {value: help.copayCapPercent, suffix: '%'}, detail: 'of income, the old federal cap'},
+    {at: tStates, hero: {text: 'States decide now'}, detail: 'each on their own'},
+  ] as Beat[]).sort((a, b) => a.at - b.at);
   const lineLeft = slabX - W * 0.06;
   return (
     <Backdrop w={w}>
@@ -43,11 +53,19 @@ export const CopayCap: RedesignScene = ({t, start, theme, layout}) => {
         <div style={{position: 'absolute', left: lineLeft, width: slabW + W * 0.12, top: ceil - w.px(2), height: 0, borderTop: `${w.px(5)}px ${gone > 0.35 ? 'dashed' : 'solid'} ${rgba(p.ink, 0.9)}`, opacity: line * (1 - 0.65 * gone)}} />
       </div>
       <Chrome w={w} local={local} title="The federal copay cap" />
-      <div data-safe="cap" style={{position: 'absolute', left: W * 0.24, top: H * 0.42, transform: `translate(-50%, -50%) scale(${0.92 + 0.08 * Math.min(1.04, land.k)})`, opacity: heroK * (1 - 0.2 * gone)}}>
-        <HeroNumber w={w} text="7%" fontSize={fs} sweep={land.sweep} />
-      </div>
-      <div data-safe="cap-label" style={{position: 'absolute', left: W * 0.24, top: H * 0.61, transform: 'translate(-50%, -50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink2, opacity: heroK}}>of income, the old federal cap</div>
-      <Say w={w} top={H * 0.9} at={tStates} color={p.ink}>States decide on their own now.</Say>
+      {beats.map((b, i) => {
+        const next = beats[i + 1];
+        const out = next ? smoothSpring(local, next.at - 0.05, 0.18) : 0;
+        if (local < b.at - 0.1 || out >= 0.999) return null;
+        return (
+          <React.Fragment key={b.at}>
+            {'text' in b.hero
+              ? <Hero w={w} local={local} at={b.at} out={out} text={b.hero.text} left={W / 2} top={heroY} color={p.ink} maxWidth={w.safe.width} lines={[b.hero.text]} safe={`hero-${i}`} />
+              : <Hero w={w} local={local} at={b.at} out={out} value={b.hero.value} suffix={b.hero.suffix} step={1} dur={0.6} left={W / 2} top={heroY} color={p.ink} safe={`hero-${i}`} />}
+            <Detail w={w} local={local} at={b.at + 0.25} out={out} left={W / 2} top={detailY} safe={`detail-${i}`}>{b.detail}</Detail>
+          </React.Fragment>
+        );
+      })}
       </div>
     </Backdrop>
   );

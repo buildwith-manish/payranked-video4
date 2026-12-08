@@ -12,7 +12,8 @@ are NOT edited without the owner's go-ahead.
 | home-care, home-care-dc | Done, on main |
 | houston-rank | Done; committed locally, on main only once the owner says push (check git log for fix(houston-rank)) |
 | subsidy | Done; committed locally, on main only once the owner says push (check git log for fix(subsidy)) |
-| copay-cap, fsa-intro, fsa-vs-credit, do-this | Help section, normal scene files (next: copay-cap) |
+| copay-cap | Done; committed locally, on main only once the owner says push (check git log for fix(copay-cap)) |
+| fsa-intro, fsa-vs-credit, do-this | Help section, normal scene files (next: fsa-intro) |
 | not-advice, verdict, income-needed, calculator, next, sources, end | Close, normal scene files |
 | 15 countdown scenes (intro, 10..1, tease, halfway, flag, guess) | One continuous map world; text lives in src/redesign/map/ (MapCallouts, MapNumber, header). Needs owner go-ahead for shared files. CountdownIntro/City/Tease are NOT on screen. |
 
