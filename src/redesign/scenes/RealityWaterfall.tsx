@@ -24,6 +24,14 @@ export const RealityWaterfall: RedesignScene = ({t, start, theme, layout}) => {
   const {p, W, H} = w;
   const k = H / 2160;
   const local = t - start;
+  const lp = (w.ts.label as {fontSize: number}).fontSize;
+  // a big figure with a small unit after it: the number is the thing to read, "a month" steps back
+  const money = (amount: string, big = 2.0) => {
+    const [num, unit] = amount.split(' a month');
+    return (
+      <div style={{...w.ts.figure, fontSize: lp * big}}>{num}{unit === undefined ? null : <span style={{...w.ts.label, fontSize: lp * 0.95, color: p.ink2}}> a month</span>}</div>
+    );
+  };
   const tSame = said('reality-waterfall', 0, L0, 'Same family');
   const tDC = said('reality-waterfall', 0, L0, 'DC.');
   const tMarr = said('reality-waterfall', 0, L0, 'Married');
@@ -68,7 +76,7 @@ export const RealityWaterfall: RedesignScene = ({t, start, theme, layout}) => {
     const a = spring(local, at, 0.6) * vis;
     return (
       <div key={key} data-safe={`lab-${key}`} style={{position: 'absolute', left: x, top: y, transform: `translate(0, -50%) translateX(${(1 - a) * 30 * k}px)`, opacity: a, whiteSpace: 'nowrap', lineHeight: 1.05}}>
-        <div style={{...w.ts.label, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.25, color}}>{name}</div><div style={{...w.ts.figure, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.6}}>{amount}</div>
+        <div style={{...w.ts.label, fontSize: lp * 1.35, color}}>{name}</div>{money(amount)}
         <div style={{...w.ts.label, color: p.ink2}}>{yearly}</div>
       </div>
     );
@@ -77,7 +85,7 @@ export const RealityWaterfall: RedesignScene = ({t, start, theme, layout}) => {
     const a = spring(local, at, 0.6) * vis;
     return (
       <div key={key} data-safe={`lab-${key}`} style={{position: 'absolute', left: xc, top: yb + H * 0.03, transform: `translate(-50%, 0) translateY(${(1 - a) * 24 * k}px)`, opacity: a, textAlign: 'center', whiteSpace: 'nowrap', lineHeight: 1.05}}>
-        <div style={{...w.ts.label, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.25, color}}>{name}</div><div style={{...w.ts.figure, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.6}}>{amount}</div>
+        <div style={{...w.ts.label, fontSize: lp * 1.35, color}}>{name}</div>{money(amount)}
       </div>
     );
   };
@@ -112,17 +120,17 @@ export const RealityWaterfall: RedesignScene = ({t, start, theme, layout}) => {
       {facts.map((f, i) => {
         const a = spring(local, f.at, 0.5);
         return (
-          <div key={f.text} data-safe={`fact-${i}`} style={{position: 'absolute', left: w.safe.left - (1 - a) * W * 0.04, top: H * (0.36 + i * 0.095), whiteSpace: 'nowrap',
+          <div key={f.text} data-safe={`fact-${i}`} style={{position: 'absolute', left: w.safe.left - (1 - a) * W * 0.04, top: H * (0.34 + i * 0.105), whiteSpace: 'nowrap',
             borderRadius: w.px(999), border: `${w.px(1.5)}px solid ${rgba(p.ink, 0.16)}`, background: `linear-gradient(${w.lit}deg, ${rgba(p.lift, 0.5)}, ${rgba(p.base, 0.32)})`,
-            boxShadow: `0 ${w.px(12)}px ${w.px(30)}px ${rgba(p.deep, 0.35)}`, padding: `${w.px(10)}px ${w.px(28)}px`,
-            opacity: a * (1 - factOut), transform: `translateY(${(1 - a) * H * 0.012}px)`, ...w.ts.label, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.35, lineHeight: 1.1, color: p.ink}}>{f.text}</div>
+            boxShadow: `0 ${w.px(12)}px ${w.px(30)}px ${rgba(p.deep, 0.35)}`, padding: `${w.px(14)}px ${w.px(34)}px`,
+            opacity: a * (1 - factOut), transform: `translateY(${(1 - a) * H * 0.012}px)`, ...w.ts.label, fontSize: lp * 1.6, lineHeight: 1.1, color: p.ink}}>{f.text}</div>
         );
       })}
       {below('gross', 'Before tax', `${usd(GROSS)} a month`, tSame + 0.3, cx, p.ink2, 1 - fade)}
       {side('fed', 'Federal tax', `${usd(FED)} a month`, tFed, cx + cw / 2 + pf * sx + W * 0.02, midY(fedY, u * FED), p.taxText, 1 - fade, `${usd(dc.fed_tax_annual)} a year`)}
-      {side('pay', 'Payroll tax', `${usd(PAY)} a month`, tPay, cx + cw / 2 + pp * sx + W * 0.02, midY(payY, u * PAY), p.taxText, 1 - fade, `${usd(dc.fica_annual)} a year`)}
+      {side('pay', 'Payroll tax', `${usd(PAY)} a month`, tPay + 0.85, cx + cw / 2 + pp * sx + W * 0.02, midY(payY, u * PAY), p.taxText, 1 - fade, `${usd(dc.fica_annual)} a year`)}
       <div data-safe="take" style={{position: 'absolute', left: cx - cw / 2 - W * 0.02, top: (colTop + u * (FED + PAY) + yb) / 2 + H * 0.02, transform: 'translate(-100%, -50%)', textAlign: 'right', whiteSpace: 'nowrap', opacity: bracket, ...w.ts.label, lineHeight: 1.1, color: p.ink2}}>
-        Take-home<br /><span style={{...w.ts.figure, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.6, color: p.ink}}>{`${take.text} a month`}</span>
+        <span style={{fontSize: lp * 1.35}}>Take-home</span>{money(`${take.text} a month`)}
       </div>
       {below('rent', 'Rent', usd(dc.rent_monthly), tAfter + 0.4, cx - sx, p.rentText)}
       {below('day', 'Daycare', usd(dc.daycare_monthly_2025), tAfter + 0.5, cx + sx, p.daycareText)}
