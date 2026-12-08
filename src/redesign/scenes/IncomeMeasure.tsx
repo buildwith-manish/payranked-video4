@@ -1,11 +1,12 @@
 // income-measure (15.1 s): the same family, measured against a different income. One green slab above a baseline ($316). On "swap the income measure"
-// it re-measures: the slab drops below the baseline to -$129 and the number rolls through zero (a sign and an arrow carry the loss).
+// it re-measures: a second slab drops below the baseline and -$129 lands on it. Text uses the shared system (typo.tsx).
 // Phrase times are ESTIMATED (src/redesign/voice.ts). Numbers: data/dc_income_measure.json.
 import React from 'react';
 import measure from '../../../data/dc_income_measure.json';
 import {Backdrop} from '../pieces';
 import {Chrome, LitBar, usd} from '../rows';
 import {makeWorld, spring} from '../tokens';
+import {Hero, Label, sceneExit, stepBack} from '../typo';
 import {said} from '../voice';
 import type {RedesignScene} from '../scene';
 
@@ -31,29 +32,23 @@ export const IncomeMeasure: RedesignScene = ({t, start, theme, layout}) => {
   const fall = spring(local, tDrop, 1.2);
   const xa = W * (0.5 - 0.17 * split);
   const xb = W * 0.67;
-  const family = (w.ts.headline as {fontFamily?: string}).fontFamily;
-  const num = (x: number, text: string, color: string, op: number) => (
-    <div style={{position: 'absolute', left: x, top: H * 0.25, transform: 'translate(-50%, -50%)', fontFamily: family, fontSize: w.px(150), fontWeight: 800, lineHeight: 1, color, opacity: op, whiteSpace: 'nowrap'}}>{text}</div>
-  );
-  const name = (x: number, top: string, color: string, op: number) => (
-    <div style={{position: 'absolute', left: x, top: H * 0.76, transform: 'translateX(-50%)', fontFamily: family, fontSize: w.px(52), fontWeight: 700, color, opacity: op, whiteSpace: 'nowrap'}}>{top}</div>
-  );
-  const rank = spring(local, tRank, 0.5);
-  // leave before the next scene dissolves in (15.1 s scene, 0.5 s transition)
-  const exit = Math.min(1, Math.max(0, (14.6 - local) / 0.15));
+  // the measure being talked about is full strength; the other recedes
+  const toB = spring(local, tSwap, 0.5);
+  const back = spring(local, tRank, 0.5); // on the closing line both come back evenly
+  const dimA = stepBack(1 - toB * (1 - back));
   return (
     <Backdrop w={w}>
-      <div style={{position: 'absolute', inset: 0, opacity: exit}}>
+      <div style={{position: 'absolute', inset: 0, opacity: sceneExit(local, 15.1)}}>
         <Chrome w={w} local={local} title="Same family, a different income measure" />
         <div style={{position: 'absolute', left: W * 0.18, width: W * 0.64, top: yb - w.px(2), height: w.px(4), background: p.ink2, opacity: 0.7}} />
         <LitBar w={w} x={xa - cw / 2} y={yb - Math.max(A * u * grow, w.px(10))} width={cw} height={Math.max(A * u * grow, w.px(10))} color={p.left} glow={0.4} />
         <LitBar w={w} x={xb - cw / 2} y={yb} width={cw} height={Math.max(-B * u * fall, w.px(10))} color={p.daycare} opacity={Math.min(1, fall * 4)} />
-        {num(xa, usd(A), p.leftText, grow)}
-        {num(xb, `−$${Math.abs(Math.round(B)).toLocaleString('en-US')}`, p.daycareText, spring(local, tNeg - 0.1, 0.4))}
-        {name(xa, 'Families with young kids', p.ink, spring(local, 0.4, 0.6))}
-        {name(xb, 'All renters in the area', p.ink, spring(local, tSwap + 0.25, 0.6))}
-        <div style={{position: 'absolute', left: 0, width: W, top: H * 0.855, textAlign: 'center', fontFamily: family, fontSize: w.px(40), color: p.ink2, opacity: grow}}>Money left a month, after tax</div>
-        <div style={{position: 'absolute', left: 0, width: W, top: H * 0.91, textAlign: 'center', fontFamily: family, fontSize: w.px(66), fontWeight: 800, color: p.ink, opacity: rank}}>A ranking, not a budget</div>
+        <Hero w={w} local={local} at={0.3} dur={0.01} step={1} value={A} prefix="$" scale={1.4} left={xa} top={H * 0.25} color={p.leftText} dim={dimA} safe="num-a" />
+        <Hero w={w} local={local} at={tNeg - 0.1} dur={0.01} step={1} value={Math.abs(Math.round(B))} prefix="−$" scale={1.4} left={xb} top={H * 0.25} color={p.daycareText} safe="num-b" />
+        <Label w={w} local={local} at={0.4} left={xa} top={H * 0.765} dim={dimA} safe="name-a">Families with young kids</Label>
+        <Label w={w} local={local} at={tSwap + 0.25} left={xb} top={H * 0.765} safe="name-b">All renters in the area</Label>
+        <Label w={w} local={local} at={0.3} out={back} left={W * 0.5} top={H * 0.85} color={p.ink2} safe="unit">Money left a month, after tax</Label>
+        <Hero w={w} local={local} at={tRank} text="A ranking, not a budget" lines={['A ranking, not a budget']} left={W * 0.5} top={H * 0.875} scale={0.8} safe="close" />
       </div>
     </Backdrop>
   );
