@@ -10,6 +10,7 @@ import {Backdrop, FamilyMark, fitFontSize} from '../pieces';
 import {HeroNumeral} from '../HeroNumeral';
 import {KLine} from '../text';
 import {sceneExit} from '../typo';
+import {said} from '../voice';
 import {SlabStage, dofBlur, fitToRegion, layoutRow, makeProject, mix, pitched, type BoxSpec, type Cam, type V3} from '../pieces3d';
 import {SPRINGS, makeWorld, mixHex, rgba, settle, spring} from '../tokens';
 import type {RedesignScene} from '../scene';
@@ -21,6 +22,7 @@ const THICK = 6;
 const POS: V3 = [44, -62, 36];
 const AIM: V3 = [52, 12, 0];
 const FOV = 36;
+const L1 = 'This family earns about $93,000 a year. They have $316 left a month.';
 const TILT_DEG = 44; // how far the camera starts pitched up (slabs are below the frame)
 
 export const Hook: RedesignScene = ({t, start, theme, layout}) => {
@@ -36,6 +38,8 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
   const heroOp = Math.min(1, Math.max(0, heroHit * 3));
   const outK = spring(local, 3.7, 0.5);
   const in93 = 1; // on screen from frame 0, so the film never opens on an empty frame
+  // "a year" rises and unblurs on the spoken words, so the 0-3.7 s stretch has a change the viewer notices
+  const kYear = spring(local, said('hook', 0, L1, 'a year') - 0.1, 0.5);
   // everything leaves before the next scene starts (end - 0.5 s transition), so the two never overlap
   const exit = sceneExit(local, 9.7);
   const land = settle(local, T.hit316);
@@ -112,7 +116,7 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
         {/* lit, not invisible: the flat ink fill sat at about 7 % contrast on the navy ground. The lit body (sweep 0, no roll)
             puts the numeral at ~6:1 against the backdrop while staying quiet next to the $316 hero that follows. */}
         <HeroNumeral w={w} value={DATA.annualStated} at={0} duration={0} fontSize={Number(w.ts.hero(1.7).fontSize)} prefix="$" sweep={0} />
-        <span style={{...w.ts.label, fontSize: slabName, marginLeft: 36 * k}}>a year</span>
+        <span style={{...w.ts.label, fontSize: slabName, marginLeft: 36 * k, display: 'inline-block', opacity: kYear, transform: `translateY(${(1 - kYear) * 40 * k}px)`, filter: `blur(${(1 - kYear) * 10 * k}px)`}}>a year</span>
       </div>
 
       {/* the hero */}
