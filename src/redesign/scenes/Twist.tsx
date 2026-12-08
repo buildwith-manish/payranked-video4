@@ -103,11 +103,11 @@ export const Twist: RedesignScene = ({t, start, theme, layout}) => {
     if (isDc && local < tHou) {
       careText = `#1 care · ${usd(it.valA)}`;
     } else if (isHou) {
-      if (local >= tLow - 0.1 && local < tLA) careText = `TH ${usd(it.take)} · lowest`;
+      if (local >= tLow - 0.1 && local < tLA) careText = `Take-home ${usd(it.take)}`;
       else if (local >= tSort - 0.1 && local < tLow - 0.1) careText = '#10 care → #5 left';
       else if (local < tLA) careText = `#10 care · ${usd(it.valA)}`;
     } else if (isLa && local >= tLA - 0.1 && local < tPri) {
-      if (local >= tHigh - 0.1) careText = `TH ${usd(it.take)} · 2nd`;
+      if (local >= tHigh - 0.1) careText = `Take-home ${usd(it.take)}`;
       else if (local >= t6 - 0.1) careText = '#3 care → #6 left';
       else careText = `#3 care · ${usd(it.valA)}`;
     }
@@ -118,7 +118,8 @@ export const Twist: RedesignScene = ({t, start, theme, layout}) => {
       badge: `#${inPrice ? it.rankA : it.rankB}`,
       city: it.city,
       slot,
-      appear,
+      // while one city is being discussed, every other row steps back
+      appear: appear * (1 - 0.72 * Math.max(washK, houK, laK) * (1 - Math.min(1, hi))),
       hi,
       careRank: it.rankA,
       careW: it.valA / MAX_CARE,
@@ -139,6 +140,7 @@ export const Twist: RedesignScene = ({t, start, theme, layout}) => {
     {at: tHou, text: `Houston: cheapest daycare of all 10 (${usd(hou.valA)})`},
     {at: tSort, text: `Yet #5 on money left: ${usd(hou.valB)}`},
     {at: tLow, text: `Lowest take-home ${usd(hou.take)} · cheap care still leaves ${usd(hou.valB)}`},
+    {at: tLA, text: `And Los Angeles`},
     {at: t3, text: `Los Angeles: 3rd-priciest daycare at ${usd(la.valA)}`},
     {at: tHigh, text: `Higher take-home (${usd(la.take)}, 2nd) keeps LA #6 on money left`},
     {at: tPri, text: 'Priciest care isn’t always where it hurts most'},
@@ -151,8 +153,12 @@ export const Twist: RedesignScene = ({t, start, theme, layout}) => {
   const takeMode = local >= tInc && local < tPri + 0.2;
   const titleIn = smoothSpring(local, 0, 0.5);
 
+  // leave before the next scene dissolves in (27.9 s scene, 0.5 s transition)
+  const exit = Math.min(1, Math.max(0, (27.4 - local) / 0.15));
+
   return (
     <Backdrop w={w}>
+      <div style={{position: 'absolute', inset: 0, opacity: exit}}>
       <div data-safe="brand" style={{...ch.brand, opacity: titleIn}}>PayRanked</div>
       <div data-safe="title" style={{...ch.title, opacity: titleIn}}>Two lists, ten cities: price vs money left</div>
       <div data-safe="location" style={{...ch.location, opacity: titleIn}}>
@@ -169,9 +175,10 @@ export const Twist: RedesignScene = ({t, start, theme, layout}) => {
         key={active.at}
         data-safe="callout"
         data-qa-role="support"
-        style={{...ch.callout, opacity: calloutIn, transform: `translateY(calc(-50% + ${(1 - calloutIn) * px(10)}px))`}}
+        style={{...ch.callout, opacity: calloutIn, transform: `translateY(calc(-50% + ${(1 - calloutIn) * px(10)}px)) scale(1.4)`, transformOrigin: '0 50%'}}
       >
         {active.text}
+      </div>
       </div>
     </Backdrop>
   );

@@ -45,6 +45,27 @@ const ladderAt = (t: number): number => {
   return Math.max(halfway, closing);
 };
 
+/** City reveal: the rank pops in a glass tile, then the name slides out beside it and an accent line draws under it. */
+const RankBadge: React.FC<{w: World; t: number; at: number; rank: number; name: string; opacity: number}> = ({w, t, at, rank, name, opacity}) => {
+  const pop = spring(t, at - 0.05, 0.45);
+  const slide = spring(t, at + 0.15, 0.55);
+  const line = spring(t, at + 0.35, 0.7);
+  const accent = rank === 1 ? w.p.daycareText : w.p.leftText;
+  const meaning = rank === 1 ? 'Least money left' : rank === 10 ? 'Most money left' : 'Money left ranking';
+  return (
+    <div data-qa-safe="map-title" style={{position: 'absolute', left: w.safe.left, top: w.safe.top + w.px(62), display: 'flex', alignItems: 'center', gap: w.px(28), opacity, fontFamily: (w.ts.headline as {fontFamily?: string}).fontFamily}}>
+      <div style={{width: w.px(168), height: w.px(132), borderRadius: w.px(24), display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${0.6 + 0.4 * pop})`, opacity: Math.min(1, pop * 2), background: `linear-gradient(135deg, ${rgba(accent, 0.28)}, ${rgba(w.p.ink, 0.05)})`, border: `${w.px(2.5)}px solid ${rgba(accent, 0.7)}`, boxShadow: `0 0 ${w.px(40)}px ${rgba(accent, 0.35)}`, fontSize: w.px(80), fontWeight: 800, color: w.p.ink}}>
+        #{rank}
+      </div>
+      <div style={{opacity: slide, transform: `translateX(${(1 - slide) * -w.px(40)}px)`}}>
+        <div style={{fontSize: w.px(34), fontWeight: 700, lineHeight: 1.1, color: accent}}>{meaning}</div>
+        <div style={{fontSize: w.px(84), fontWeight: 800, lineHeight: 1.1, color: w.p.ink, whiteSpace: 'nowrap'}}>{name}</div>
+        <div style={{height: w.px(6), width: `${line * 100}%`, borderRadius: w.px(3), background: `linear-gradient(90deg, ${accent}, ${rgba(accent, 0)})`}} />
+      </div>
+    </div>
+  );
+};
+
 const MapWorldInner: React.FC<MapWorldProps & {projection: GeoProjection}> = ({w, t, projection}) => {
   const outlineTopo = useBakedTopo('outline.json');
   const statesTopo = useBakedTopo('states.json');
@@ -130,20 +151,7 @@ const MapWorldInner: React.FC<MapWorldProps & {projection: GeoProjection}> = ({w
             boxProps={{'data-qa-safe': 'map-title'}}
           />
         ) : active ? (
-          <KLine
-            key={active.id}
-            w={w}
-            left={MAP_ZONE_LEFT + w.px(16)}
-            top={w.safe.top + w.px(90)}
-            at={active.cue.rankHit}
-            text={`#${active.rank}  ${active.name}`}
-            size={w.ts.headline}
-            color={w.p.ink}
-            anchor="left"
-            maxWidth={w.W - w.safe.right - (MAP_ZONE_LEFT + w.px(16))}
-            out={titleOut * (1 - ladderK)}
-            boxProps={{'data-qa-safe': 'map-title', 'data-kit-role': 'title'}}
-          />
+          <RankBadge w={w} t={t} at={active.cue.rankHit} rank={active.rank} name={active.name} opacity={titleOut * (1 - ladderK)} />
         ) : null}
       </MapViewProvider>
     </Backdrop>
