@@ -11,6 +11,7 @@ import {Chrome, LitBar, driftStyle, lerp, usd} from '../rows';
 import {makeWorld, mixHex, settle, spring} from '../tokens';
 import {said} from '../voice';
 import {Label, roleSizes, sceneExit, stepBack} from '../typo';
+import {SourceCard} from '../SourceCard';
 import type {RedesignScene} from '../scene';
 
 const L0 = "Everything so far assumes an infant and a four-year-old. What if it's a toddler instead of an infant?";
@@ -65,6 +66,7 @@ export const Toddler: RedesignScene = ({t, start, theme, layout}) => {
   return (
     <Backdrop w={w}>
       <div style={{position: 'absolute', inset: 0, opacity: exit}}>
+      <SourceCard w={w} local={local} color={p.daycareText}>Labor Department child care prices</SourceCard>
       <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: '50% 60%', transform: `scale(${1 + 0.045 * push})`}}>
       <div style={driftStyle(w, local)}>
         {cols.map((c, i) => {

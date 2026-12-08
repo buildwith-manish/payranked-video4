@@ -8,6 +8,7 @@ import {SlabStage, dofBlur, fitToRegion, lerpCam, makeProject, type BoxSpec, typ
 import {makeWorld, mixHex, spring} from '../tokens';
 import {said} from '../voice';
 import {Hero, Label, roleSizes, sceneExit} from '../typo';
+import {SourceCard} from '../SourceCard';
 import type {RedesignScene} from '../scene';
 
 const L = "I ran this same family through 10 US cities. In 9 of them, daycare costs more than rent. Only one city breaks that rule. Two more flip the story completely once you look at what's left. Stick around — I'll show you what actually helps, and I built a free calculator so you can run your own city.";
@@ -80,6 +81,7 @@ export const CitiesDots: RedesignScene = ({t, start, theme, layout}) => {
   return (
     <Backdrop w={w}>
       <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, opacity: exit}}>
+      <SourceCard w={w} local={local} color={p.rentText}>Metro median rent, Labor Department prices</SourceCard>
       <SlabStage w={w} cam={cam} fit={fit} boxes={boxes} floor={{x0: -3000, x1: 3000, y0: -30, y1: 4000}} pool={[48, 2, 0]} unitPx={k * 2} />
       <div data-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
       <div style={{position: 'absolute', right: w.safe.right, top: w.safe.top}}><FamilyMark w={w} t={local} at={0.2} size={w.px(26)} /></div>

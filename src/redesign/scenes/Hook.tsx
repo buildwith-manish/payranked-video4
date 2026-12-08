@@ -10,6 +10,7 @@ import {Backdrop, FamilyMark, fitFontSize} from '../pieces';
 import {HeroNumeral} from '../HeroNumeral';
 import {KLine} from '../text';
 import {sceneExit} from '../typo';
+import {SourceCard} from '../SourceCard';
 import {said} from '../voice';
 import {SlabStage, dofBlur, fitToRegion, layoutRow, makeProject, mix, pitched, type BoxSpec, type Cam, type V3} from '../pieces3d';
 import {SPRINGS, makeWorld, mixHex, rgba, settle, spring} from '../tokens';
@@ -95,6 +96,7 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
   return (
     <Backdrop w={w}>
       <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, opacity: exit}}>
+      <SourceCard w={w} local={local} color={p.ink}>Census data, Labor Department prices</SourceCard>
       <SlabStage w={w} cam={cam} fit={fit} boxes={boxes} floor={floor} floorOpacity={Math.min(1, kCam * 2.2)} pool={[ROW * 0.45, DEPTH * 0.5, 0]} unitPx={k * 2} />
 
       {/* hero <-> sliver: the same green, joined by a light leader */}
