@@ -104,7 +104,7 @@ export const Detail: React.FC<RoleProps & {children: React.ReactNode}> = ({w, lo
 
 /** Hero: a phrase (words rise and unblur, kit RevealText) or a plain counting number with a soft glow. */
 export const Hero: React.FC<
-  RoleProps &
+  RoleProps & {/** Payoff-number exception: multiplies the hero size (1 = the shared size). */ scale?: number} &
     (
       | {text: string; /** forced line breaks, one entry per line (never re-flowed): use for any phrase wider than the panel */ lines?: string[]; value?: undefined; maxWidth?: number}
       | {value: number; prefix?: string; suffix?: string; step?: number; dur?: number; text?: undefined; lines?: undefined; maxWidth?: undefined}
@@ -113,7 +113,7 @@ export const Hero: React.FC<
   const {w, local, at, out = 0, dim = 1, color, safe} = props;
   const k = w.H / 2160;
   const drop = out * TYPO.exitDrop * k;
-  const size = roleSizes(w).hero;
+  const size = roleSizes(w).hero * (props.scale ?? 1);
   const accent = color ?? w.p.ink;
   if (props.text !== undefined) {
     // KLine centres on `left`/`top` (or left-anchors); a right-anchored phrase is not supported, use Label for those.
