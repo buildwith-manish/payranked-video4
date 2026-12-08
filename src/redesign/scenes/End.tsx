@@ -1,4 +1,4 @@
-// end (5 s, no narration): pull back from the month's slabs to the family mark and the green sliver. Final line: "Check what's left, not just the price."
+// end (5 s, no narration, shared text system: the final line is the Hero, shared scene exit): pull back from the month's slabs to the family mark and the green sliver. Final line: "Check what's left, not just the price."
 // Numbers: data/final_table.json, Washington (rent, daycare, money left after tax); the slabs are in the proportion of the month.
 import React from 'react';
 import table from '../../../data/final_table.json';
@@ -6,6 +6,7 @@ import {Backdrop, FamilyMark} from '../pieces';
 import {LitBar, breathe} from '../rows';
 import {lerp} from '../rows';
 import {makeWorld, rgba, settle, spring} from '../tokens';
+import {Detail, Hero, sceneExit} from '../typo';
 import type {RedesignScene} from '../scene';
 
 const dc = table.find((r) => r.city === 'Washington');
@@ -27,16 +28,19 @@ export const End: RedesignScene = ({t, start, theme, layout}) => {
   const ws = Math.max(w.px(14), (dc.money_left_after_tax / total) * rowW);
   const x0 = cx - (wr + wd + ws + w.px(20) * 2) / 2;
   const land = settle(local, 1.4);
-  const line = spring(local, 1.6, 0.7);
+  const exit = sceneExit(local, 5);
   return (
     <Backdrop w={w}>
+      <div style={{position: 'absolute', inset: 0, opacity: exit}}>
       <div style={{position: 'absolute', left: cx, top: H * 0.2, transform: 'translateX(-50%)'}}><FamilyMark w={w} t={local} at={0.2} size={w.px(90)} /></div>
       <div style={breathe(w, local, 1.55, 0.022, 3.2)}>
         <LitBar w={w} x={x0} y={y} width={wr} height={barH} color={p.rent} opacity={spring(local, 0.3, 0.7)} />
         <LitBar w={w} x={x0 + wr + w.px(20)} y={y} width={wd} height={barH} color={p.daycare} opacity={spring(local, 0.45, 0.7)} />
         <LitBar w={w} x={x0 + wr + wd + w.px(40)} y={y} width={ws} height={barH} color={p.left} glow={Math.max(0, Math.min(1, land.k))} opacity={spring(local, 0.9, 0.7)} />
       </div>
-      <div data-safe="end-line" style={{position: 'absolute', left: cx, top: H * 0.74, transform: `translate(-50%, -50%) translateY(${(1 - line) * w.px(30)}px)`, whiteSpace: 'nowrap', ...w.ts.headline, lineHeight: 1.1, color: p.ink, opacity: line}}>Check what’s left, not just the price.</div>
+      <Hero w={w} local={local} at={1.6} text="Check what’s left" left={cx} top={H * 0.74} maxWidth={w.safe.width} lines={['Check what’s left']} color={p.leftText} safe="end-line" />
+      <Detail w={w} local={local} at={1.9} left={cx} top={H * 0.74 + H * 0.075} safe="end-detail">not just the price</Detail>
+      </div>
     </Backdrop>
   );
 };
