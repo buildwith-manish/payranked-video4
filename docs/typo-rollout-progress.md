@@ -10,11 +10,12 @@ are NOT edited without the owner's go-ahead.
 | toddler-savings, reality-waterfall, toddler, cities-dots, hook, takehome, budget, method, twist, reality-check | Done, on main |
 | income-measure | Done, on main (3396816) |
 | home-care, home-care-dc | Done, on main |
-| houston-rank | Done; committed locally, on main only once the owner says push (check git log for fix(houston-rank)) |
-| subsidy | Done; committed locally, on main only once the owner says push (check git log for fix(subsidy)) |
-| copay-cap | Done; committed locally, on main only once the owner says push (check git log for fix(copay-cap)) |
-| fsa-intro | Done; committed locally, on main only once the owner says push after the preview (check git log for fix(fsa-intro)) |
-| fsa-vs-credit, do-this | Help section, normal scene files (next: fsa-vs-credit) |
+| houston-rank | Done, on main |
+| subsidy | Done, on main |
+| copay-cap | Done, on main |
+| fsa-intro | Done, on main |
+| fsa-vs-credit | Done; committed locally, on main only once the owner says push (check git log for fix(fsa-vs-credit)) |
+| do-this | Help section, normal scene file (next: do-this) |
 | not-advice, verdict, income-needed, calculator, next, sources, end | Close, normal scene files |
 | 15 countdown scenes (intro, 10..1, tease, halfway, flag, guess) | One continuous map world; text lives in src/redesign/map/ (MapCallouts, MapNumber, header). Needs owner go-ahead for shared files. CountdownIntro/City/Tease are NOT on screen. |
 
