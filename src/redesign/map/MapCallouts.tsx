@@ -255,6 +255,13 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
   const figBand = {fontSize: w.px(56)};
   const labelStyle = {fontSize: w.px(36), fontWeight: 700};
 
+  // build order for every callout: dot pulses on the slice, the line draws out, then the card opens from the line
+  const ease = (x: number): number => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+  const build = (at: number) => {
+    const age = t - (at - 0.05);
+    return {dot: ease(age / 0.15), pulse: Math.min(1, Math.max(0, age / 0.6)), line: ease((age - 0.05) / 0.28), card: ease((age - 0.22) / 0.4)};
+  };
+
   return (
     <>
       {/* leader lines under the matte callout plates */}
@@ -262,10 +269,13 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
         {specs.map((s) => {
           const q = placed[s.id];
           const end = leaderEnd(s.anchor, {x: q.x, y: q.y, w: s.w, h: s.h});
+          const b = build(s.at);
+          const tint = mixHex(s.accent, p.ink, 0.45);
           return (
-            <g key={`lead-${s.id}`} opacity={s.opacity * 0.85}>
-              <line x1={s.anchor[0]} y1={s.anchor[1]} x2={end[0]} y2={end[1]} stroke={rgba(mixHex(s.accent, p.ink, 0.35), 0.75)} strokeWidth={w.px(3)} />
-              <circle cx={s.anchor[0]} cy={s.anchor[1]} r={w.px(6)} fill={mixHex(s.accent, p.ink, 0.45)} />
+            <g key={`lead-${s.id}`} opacity={Math.min(1, s.opacity * 1.5)}>
+              <line x1={s.anchor[0]} y1={s.anchor[1]} x2={s.anchor[0] + (end[0] - s.anchor[0]) * b.line} y2={s.anchor[1] + (end[1] - s.anchor[1]) * b.line} stroke={rgba(mixHex(s.accent, p.ink, 0.35), 0.75)} strokeWidth={w.px(3)} />
+              <circle cx={s.anchor[0]} cy={s.anchor[1]} r={w.px(7) * b.dot} fill={tint} />
+              <circle cx={s.anchor[0]} cy={s.anchor[1]} r={w.px(7 + 26 * b.pulse)} fill="none" stroke={tint} strokeWidth={w.px(2.5)} opacity={1 - b.pulse} />
             </g>
           );
         })}
@@ -273,6 +283,9 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
       {specs.map((s) => {
         const q = placed[s.id];
         const pad = w.px(14);
+        const k = build(s.at).card;
+        const end = leaderEnd(s.anchor, {x: q.x, y: q.y, w: s.w, h: s.h});
+        const origin = `${((end[0] - q.x) / s.w) * 100}% ${((end[1] - q.y) / s.h) * 100}%`;
         const numSize = s.kind === 'money' ? figMoney : figBand;
         const numH = s.kind === 'money' ? w.px(62) : w.px(50);
         return (
@@ -287,7 +300,9 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
               border: `${w.px(1.5)}px solid ${rgba(p.ink, 0.22)}`,
               borderRadius: w.px(18),
               borderLeft: `${w.px(3)}px solid ${rgba(s.accent, 0.9)}`,
-              opacity: s.opacity,
+              opacity: s.opacity * Math.min(1, k * 2),
+              transform: `scale(${0.55 + 0.45 * k})`, transformOrigin: origin,
+              boxShadow: `0 0 ${w.px(36) * (1 - k)}px ${rgba(s.accent, 0.8 * (1 - k))}, 0 ${w.px(12)}px ${w.px(32)}px ${rgba(p.deep, 0.5)}`,
               pointerEvents: 'none',
               fontSize: w.px(36),
             }}
