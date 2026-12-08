@@ -7,9 +7,9 @@ are NOT edited without the owner's go-ahead.
 ## Status (41 scenes)
 | Scene | Status |
 |---|---|
-| toddler-savings, reality-waterfall, toddler, cities-dots, hook, takehome, budget, method, twist | Done, on main |
-| reality-check | Done, see git log (pushed only after owner says "push") |
-| income-measure, home-care, home-care-dc, houston-rank | Next, normal scene files |
+| toddler-savings, reality-waterfall, toddler, cities-dots, hook, takehome, budget, method, twist, reality-check | Done, on main |
+| income-measure | Done; on main only if git log shows fix(income-measure), else apply income-measure.patch |
+| home-care, home-care-dc, houston-rank | Next, normal scene files |
 | subsidy, copay-cap, fsa-intro, fsa-vs-credit, do-this | Help section, normal scene files |
 | not-advice, verdict, income-needed, calculator, next, sources, end | Close, normal scene files |
 | 15 countdown scenes (intro, 10..1, tease, halfway, flag, guess) | One continuous map world; text lives in src/redesign/map/ (MapCallouts, MapNumber, header). Needs owner go-ahead for shared files. CountdownIntro/City/Tease are NOT on screen. |
