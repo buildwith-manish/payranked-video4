@@ -1,10 +1,14 @@
 // verdict (6.9 s, typographic): the least and the most money left after tax. Numbers: data/final_table.json (min and max of money_left_after_tax).
-// Phrase times are ESTIMATED (src/redesign/voice.ts).
+// Phrase times are measured (src/redesign/voice.ts). One accent: the green rule on the city being said.
+// Text: shared system (src/redesign/typo.tsx): one static title, one Hero + Detail per spoken beat in a bottom band, shared scene exit.
+// Each beat is on screen once: a city's amount is the Hero while spoken, then moves into that city's plate. The last beat stays in the band.
 import React from 'react';
 import table from '../../../data/final_table.json';
-import {Backdrop, HeroNumber, fitFontSize, rollingText} from '../pieces';
-import {Chrome, LitBar, Say, driftStyle} from '../rows';
-import {makeWorld, mixHex, spring} from '../tokens';
+import {Backdrop} from '../pieces';
+import {Chrome, LitBar, driftStyle} from '../rows';
+import {smoothSpring} from '../countdown/choreo';
+import {makeWorld, rgba, spring} from '../tokens';
+import {Detail, Hero, Label, roleSizes, sceneExit, stepBack} from '../typo';
 import {said} from '../voice';
 import type {RedesignScene} from '../scene';
 
@@ -23,36 +27,67 @@ export const Verdict: RedesignScene = ({t, start, theme, layout}) => {
   const tLo = said('verdict', 0, L, 'Washington leaves');
   const tHi = said('verdict', 0, L, 'Atlanta leaves');
   const tCheck = said('verdict', 0, L, 'Check what');
-  const a = rollingText(local, {from: 0, to: LO, start: tLo, duration: 0.8, prefix: '$'});
-  const b = rollingText(local, {from: 0, to: HI, start: tHi, duration: 0.8, prefix: '$'});
-  const fs = fitFontSize(w, '$1,965', 0.27);
-  // leave before the next scene dissolves in (6.9 s scene, 0.5 s transition)
-  const exit = Math.min(1, Math.max(0, (6.4 - local) / 0.15));
-  const barMax = W * 0.36;
-  const col = (cx: number, name: string, at: number, r: ReturnType<typeof rollingText>, val: number, reserve: string) => {
-    const k = spring(local, at - 0.1, 0.6);
-    // both city names stand from the start (no empty half-screen); the name brightens when it is spoken
-    const nk = spring(local, 0.2, 0.6);
-    return (
-      <>
-        <div data-safe={`name-${name}`} style={{position: 'absolute', left: cx, top: H * 0.27, transform: `translate(-50%, -50%) translateY(${(1 - nk) * w.px(30)}px)`, whiteSpace: 'nowrap', ...w.ts.headline, lineHeight: 1.1, color: mixHex(p.ink2, p.ink, k), opacity: nk}}>{name}</div>
-        <div data-safe={`hero-${name}`} style={{position: 'absolute', left: cx, top: H * 0.45, transform: `translate(-50%, -50%) scale(${0.92 + 0.08 * Math.min(1.04, r.k)})`, opacity: k}}>
-          <HeroNumber w={w} text={r.text} reserve={reserve} fontSize={fs} tint="left" sweep={r.sweep} />
-        </div>
-        <LitBar w={w} x={cx - barMax / 2} y={H * 0.6} width={Math.max(w.px(12), (val / HI) * barMax * spring(local, at, 0.9))} height={w.px(26)} color={p.left} opacity={k} />
-        <div data-safe={`cap-${name}`} style={{position: 'absolute', left: cx, top: H * 0.67, transform: 'translate(-50%, -50%)', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.1, color: p.ink2, opacity: k}}>left a month, after tax</div>
-      </>
-    );
-  };
+  const cities = [
+    {id: 'wa', name: 'Washington', value: LO, at: tLo, hero: said('verdict', 0, L, 'the least'), end: tHi},
+    {id: 'atl', name: 'Atlanta', value: HI, at: tHi, hero: said('verdict', 0, L, 'the most'), end: tCheck},
+  ];
+  const fmt = (v: number) => `$${v.toLocaleString('en-US')}`;
+  const sizes = roleSizes(w);
+  const rowH = H * 0.185;
+  const plateH = H * 0.155;
+  const top = H * 0.19;
+  const x = w.safe.left;
+  const pw = w.safe.width;
+  const textX = x + w.px(72);
+  // the band sits on the bottom safe edge: Detail's last line stays inside it
+  const detailY = Math.min(H * 0.948, w.safe.top + w.safe.height - sizes.detail * 0.6);
+  const heroY = detailY - H * 0.086;
+  const exit = sceneExit(local, 6.9);
   return (
     <Backdrop w={w}>
       <div style={{position: 'absolute', inset: 0, opacity: exit}}>
       <div style={driftStyle(w, local)}>
-        {col(W * 0.27, 'Washington', tLo, a, LO, '$316')}
-        {col(W * 0.73, 'Atlanta', tHi, b, HI, '$1,965')}
+        {cities.map((c, i) => {
+          const arrive = spring(local, c.at - 0.3, 0.7); // the plate itself slides in before its words
+          const gone = spring(local, c.end - 0.05, 0.5);
+          const on = spring(local, c.at - 0.1, 0.5) * (1 - gone);
+          const dim = stepBack(1 - gone);
+          const y = top + i * rowH;
+          const slide = (1 - arrive) * -W * 0.07;
+          const shown = local >= c.end - 0.1;
+          return (
+            <React.Fragment key={c.id}>
+              <div
+                data-safe={`plate-${c.id}`}
+                style={{
+                  position: 'absolute', left: x + slide, top: y, width: pw, height: plateH,
+                  borderRadius: w.px(18), boxSizing: 'border-box',
+                  background: `linear-gradient(${w.lit}deg, ${rgba(p.lift, 0.5)}, ${rgba(p.base, 0.32)})`,
+                  border: `${w.px(1.5)}px solid ${rgba(p.ink, 0.14)}`,
+                  boxShadow: `0 ${w.px(18)}px ${w.px(40)}px ${rgba(p.deep, 0.45)}`,
+                  opacity: arrive * dim,
+                }}
+              />
+              <LitBar w={w} x={x + w.px(30) + slide} y={y + plateH * 0.2} width={w.px(12)} height={plateH * 0.6} color={p.left} glow={on * 0.8} opacity={arrive * dim} />
+              <Label w={w} local={local} at={c.at} dim={dim} left={textX} top={y + plateH * 0.5} anchor="left" safe={`name-${c.id}`}>{c.name}</Label>
+              {shown ? <Label w={w} local={local} at={c.end} dim={dim} color={p.leftText} left={x + pw - w.px(72)} top={y + plateH * 0.5} anchor="right" safe={`amount-${c.id}`}>{fmt(c.value)}</Label> : null}
+            </React.Fragment>
+          );
+        })}
       </div>
       <Chrome w={w} local={local} title="Money left after tax: least and most" />
-      <Say w={w} top={H * 0.87} at={tCheck} color={p.ink}>Check what’s left, not just the daycare bill.</Say>
+      {cities.map((c) => {
+        const out = smoothSpring(local, c.end - 0.05, 0.18);
+        if (local < c.hero - 0.1 || out >= 0.999) return null;
+        return (
+          <React.Fragment key={c.id}>
+            <Hero w={w} local={local} at={c.hero} out={out} value={c.value} prefix="$" step={1} dur={0.35} left={W / 2} top={heroY} color={p.leftText} safe={`hero-${c.id}`} />
+            <Detail w={w} local={local} at={c.hero + 0.25} out={out} left={W / 2} top={detailY} safe={`detail-${c.id}`}>left a month, after tax</Detail>
+          </React.Fragment>
+        );
+      })}
+      <Hero w={w} local={local} at={tCheck} text="Check what’s left" left={W / 2} top={heroY} color={p.leftText} maxWidth={w.safe.width} lines={['Check what’s left']} safe="hero-check" />
+      <Detail w={w} local={local} at={tCheck + 0.3} left={W / 2} top={detailY} safe="detail-check">not just the daycare bill</Detail>
       </div>
     </Backdrop>
   );
