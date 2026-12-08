@@ -6,10 +6,11 @@ import table from '../../../data/final_table.json';
 import dayT from '../../../data/toddler_daycare.json';
 import leftT from '../../../data/toddler_money_left.json';
 import change from '../../../data/toddler_change.json';
-import {Backdrop, HeroNumber, fitFontSize} from '../pieces';
-import {Chrome, LitBar, Say, driftStyle, lerp, usd} from '../rows';
+import {Backdrop, HeroNumber} from '../pieces';
+import {Chrome, LitBar, driftStyle, lerp, usd} from '../rows';
 import {makeWorld, mixHex, settle, spring} from '../tokens';
 import {said} from '../voice';
+import {Label, roleSizes, sceneExit, stepBack} from '../typo';
 import type {RedesignScene} from '../scene';
 
 const L0 = "Everything so far assumes an infant and a four-year-old. What if it's a toddler instead of an infant?";
@@ -40,7 +41,7 @@ export const Toddler: RedesignScene = ({t, start, theme, layout}) => {
   const tNy = said('toddler', 1, L1, 'New York:');
   const tAll = said('toddler', 1, L1, 'Every single city');
   const u = (H * 0.38) / TOP;
-  const yb = H * 0.755;
+  const yb = H * 0.735;
   const cw = W * 0.15;
   const xs = [W * 0.34, W * 0.66];
   const grow = spring(local, 0.3, 0.9);
@@ -50,9 +51,14 @@ export const Toddler: RedesignScene = ({t, start, theme, layout}) => {
   const tPulse = 8.7;
   const tBrB = at[1] + 0.7;
   const push = spring(local, 6.6, 1.5) * (1 - spring(local, 8.5, 1.5));
-  const fs = fitFontSize(w, '$1,000', 0.12);
+  const fs = roleSizes(w).hero;
+  // the column not being talked about recedes: New York during Washington's line, Washington during New York's
+  const focus = [
+    stepBack(1 - spring(local, tNy, 0.5) + spring(local, tAll, 0.5)),
+    stepBack(1 - spring(local, tDc, 0.5) + spring(local, tNy, 0.5)),
+  ];
   // leave before the next scene dissolves in (17.3 s scene, 0.5 s transition)
-  const exit = Math.min(1, Math.max(0, (16.8 - local) / 0.15));
+  const exit = sceneExit(local, 17.3);
   return (
     <Backdrop w={w}>
       <div style={{position: 'absolute', inset: 0, opacity: exit}}>
@@ -82,11 +88,11 @@ export const Toddler: RedesignScene = ({t, start, theme, layout}) => {
         const topY = yb - c.total * u;
         return (
           <React.Fragment key={c.city}>
-            <div data-safe={`hero-${i}`} style={{position: 'absolute', left: xs[i], top: topY - H * 0.075, transform: `translate(-50%, -50%) scale(${0.94 + 0.06 * Math.min(1.04, land.k)})`, opacity: grow}}>
+            <div data-safe={`hero-${i}`} style={{position: 'absolute', left: xs[i], top: topY - H * 0.075, transform: `translate(-50%, -50%) scale(${0.94 + 0.06 * Math.min(1.04, land.k)})`, opacity: grow * focus[i]}}>
               <HeroNumber w={w} text={usd(v)} reserve="$1,000" fontSize={fs} tint="left" sweep={land.sweep} />
             </div>
-            <div data-safe={`name-${i}`} style={{position: 'absolute', left: xs[i], top: yb + H * 0.03, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.6, lineHeight: 1.1, color: p.ink, opacity: grow}}>{c.city}</div>
-            <div data-safe={`tag-${i}`} style={{position: 'absolute', left: xs[i], top: yb + H * 0.085, transform: 'translateX(-50%)', whiteSpace: 'nowrap', ...w.ts.label, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.25, lineHeight: 1.1, color: p.ink2, opacity: grow}}>{local < tTod ? 'Infant + 4-year-old' : 'Toddler + 4-year-old'}</div>
+            <Label w={w} local={local} at={0.3} left={xs[i]} top={yb + H * 0.055} dim={focus[i]} safe={`name-${i}`}>{c.city}</Label>
+            <Label key={local < tTod ? 'infant' : 'toddler'} w={w} local={local} at={local < tTod ? 0.3 : tTod} left={xs[i]} top={yb + H * 0.11} color={p.ink2} dim={focus[i]} safe={`tag-${i}`}>{local < tTod ? 'Infant + 4-year-old' : 'Toddler + 4-year-old'}</Label>
           </React.Fragment>
         );
       })}
@@ -101,16 +107,16 @@ export const Toddler: RedesignScene = ({t, start, theme, layout}) => {
         return (
           <React.Fragment key={`br-${c.city}`}>
             <div style={{position: 'absolute', left: side < 0 ? x0 - cw * 0.22 * a : x0, top: yR, width: cw * 0.22 * a, height: w.px(4), borderRadius: w.px(2), background: mixHex(p.leftText, p.ink, 0.25), opacity: a}} />
-            <div data-safe={`br-lab-${i}`} style={{position: 'absolute', left: side < 0 ? x0 - cw * 0.22 * a - w.px(14) : x0 + cw * 0.22 * a + w.px(14), top: yR, transform: `translate(${side < 0 ? '-100%' : '0'}, -50%)`, whiteSpace: 'nowrap', ...w.ts.label, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.4, lineHeight: 1.1, color: p.leftText, opacity: a}}>{`+${usd(gain)} a month`}</div>
+            <Label w={w} local={local} at={atB} left={side < 0 ? x0 - cw * 0.22 * a - w.px(14) : x0 + cw * 0.22 * a + w.px(14)} top={yR} anchor={side < 0 ? 'right' : 'left'} color={p.leftText} dim={focus[i]} safe={`br-lab-${i}`}>{`+${usd(gain)} a month`}</Label>
           </React.Fragment>
         );
       })}
       </div>
       <Chrome w={w} local={local} title="Infant or toddler: money left a month" />
-      <div style={{position: 'absolute', left: 0, width: W, top: H * 0.185, display: 'flex', justifyContent: 'center', gap: W * 0.03, ...w.ts.label, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.2, lineHeight: 1}}>
-        <span style={{color: p.rentText}}>■ Rent</span><span style={{color: p.daycareText}}>■ Daycare</span><span style={{color: p.leftText}}>■ Money left</span>
-      </div>
-      <Say w={w} top={H * 0.925} at={tAll} color={p.ink}>All 10 cities: more money left ▲</Say>
+      {([['Rent', p.rentText], ['Daycare', p.daycareText], ['Money left', p.leftText]] as const).map(([name, color], i) => (
+        <Label key={name} w={w} local={local} at={0.3} left={W * (0.34 + i * 0.16)} top={H * 0.195} color={color}>{`■ ${name}`}</Label>
+      ))}
+      <Label w={w} local={local} at={tAll} left={W * 0.5} top={H * 0.935} safe="all">All 10 cities: more money left ▲</Label>
       </div>
     </Backdrop>
   );
