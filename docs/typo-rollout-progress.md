@@ -16,8 +16,9 @@ are NOT edited without the owner's go-ahead.
 | fsa-intro | Done, on main |
 | fsa-vs-credit | Done, on main |
 | do-this | Done, on main (f1536ac) |
-| not-advice | Done; committed locally, on main only once the owner says push (check git log for fix(not-advice)) |
-| verdict, income-needed, calculator, next, sources, end | Close, normal scene files (next: verdict) |
+| not-advice | Done, on main (bf8dc67) |
+| verdict | Done; committed locally, on main only once the owner says push (check git log for fix(verdict)) |
+| income-needed, calculator, next, sources, end | Close, normal scene files (next: income-needed) |
 | 15 countdown scenes (intro, 10..1, tease, halfway, flag, guess) | One continuous map world; text lives in src/redesign/map/ (MapCallouts, MapNumber, header). Needs owner go-ahead for shared files. CountdownIntro/City/Tease are NOT on screen. |
 
 ## Rules for a scene (learned on home-care-dc, fsa-vs-credit, do-this, not-advice; follow these)
