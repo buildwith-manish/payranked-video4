@@ -23,7 +23,12 @@ export const Subsidy: RedesignScene = ({t, start, theme, layout}) => {
   const tMil = said('subsidy', 0, L, 'about 1.8 million');
   const pitch = H * 0.058;
   const d = pitch * 0.62;
-  const gx = W * 0.62 - pitch * 4.5;
+  // the grid starts centred (no empty half-screen), then slides right as "Only 16%" is spoken to make room for the number
+  const slide = spring(local, tOnly - 0.35, 0.9);
+  const gx = W * 0.5 - pitch * 4.5 + W * 0.12 * slide;
+  // leave before the next scene dissolves in (11.6 s scene, 0.5 s transition)
+  const exit = Math.min(1, Math.max(0, (11.1 - local) / 0.15));
+  const fsL = (w.ts.label as {fontSize: number}).fontSize;
   const gy = H * 0.24;
   const rollV = rollValueAt(local, buildRollSegments({from: 0, to: help.subsidyPercent, start: tOnly, duration: 0.9}));
   const land = settle(local, tOnly + 0.9);
@@ -31,6 +36,7 @@ export const Subsidy: RedesignScene = ({t, start, theme, layout}) => {
   const mil = spring(local, tMil, 0.6);
   return (
     <Backdrop w={w}>
+      <div style={{position: 'absolute', inset: 0, opacity: exit}}>
       <div style={driftStyle(w, local)}>
         {Array.from({length: 100}, (_, i) => {
           const r = Math.floor(i / 10);
@@ -47,8 +53,9 @@ export const Subsidy: RedesignScene = ({t, start, theme, layout}) => {
       <div data-safe="hero-pct" style={{position: 'absolute', left: W * 0.27, top: H * 0.42, transform: `translate(-50%, -50%) scale(${0.92 + 0.08 * Math.min(1.04, land.k)})`, opacity: spring(local, tOnly - 0.1, 0.5)}}>
         <HeroNumber w={w} text={`${Math.round(rollV)}%`} reserve="16%" fontSize={fs} sweep={land.sweep} />
       </div>
-      <div data-safe="mil" style={{position: 'absolute', left: W * 0.27, top: H * 0.62, transform: `translate(-50%, -50%) translateY(${(1 - mil) * w.px(30)}px)`, textAlign: 'center', whiteSpace: 'nowrap', ...w.ts.label, lineHeight: 1.3, color: p.ink, opacity: mil}}>about 1.8 million<br />of 11.8 million kids</div>
+      <div data-safe="mil" style={{position: 'absolute', left: W * 0.27, top: H * 0.62, transform: `translate(-50%, -50%) translateY(${(1 - mil) * w.px(30)}px)`, textAlign: 'center', whiteSpace: 'nowrap', ...w.ts.label, fontSize: fsL * 1.5, lineHeight: 1.25, color: p.ink, opacity: mil}}>about 1.8 million<br />of 11.8 million kids</div>
       <Say w={w} top={H * 0.9} at={tBarely} color={p.ink}>Help exists. It barely reaches anyone.</Say>
+      </div>
     </Backdrop>
   );
 };
