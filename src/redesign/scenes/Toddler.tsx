@@ -66,7 +66,7 @@ export const Toddler: RedesignScene = ({t, start, theme, layout}) => {
   return (
     <Backdrop w={w}>
       <div style={{position: 'absolute', inset: 0, opacity: exit}}>
-      <SourceCard w={w} local={local} color={p.daycareText}>Labor Department child care prices</SourceCard>
+      <SourceCard w={w} local={local} place="left" sources={[{at: 0.9, text: 'Labor Department child care prices', color: p.daycareText}]} />
       <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: '50% 60%', transform: `scale(${1 + 0.045 * push})`}}>
       <div style={driftStyle(w, local)}>
         {cols.map((c, i) => {

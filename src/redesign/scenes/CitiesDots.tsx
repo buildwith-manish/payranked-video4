@@ -81,7 +81,7 @@ export const CitiesDots: RedesignScene = ({t, start, theme, layout}) => {
   return (
     <Backdrop w={w}>
       <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, opacity: exit}}>
-      <SourceCard w={w} local={local} color={p.rentText}>Metro median rent, Labor Department prices</SourceCard>
+      <SourceCard w={w} local={local} place="right" sources={[{at: 0.9, text: 'Metro median rent, Labor Department prices', color: p.rentText}]} />
       <SlabStage w={w} cam={cam} fit={fit} boxes={boxes} floor={{x0: -3000, x1: 3000, y0: -30, y1: 4000}} pool={[48, 2, 0]} unitPx={k * 2} />
       <div data-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
       <div style={{position: 'absolute', right: w.safe.right, top: w.safe.top}}><FamilyMark w={w} t={local} at={0.2} size={w.px(26)} /></div>
