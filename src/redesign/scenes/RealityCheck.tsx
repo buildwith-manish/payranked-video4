@@ -28,33 +28,38 @@ export const RealityCheck: RedesignScene = ({t, start, theme, layout}) => {
   const cw = W * 0.17;
   const grow = spring(local, tBefore, 0.9);
   const lift = spring(local, tTax + 0.1, 0.9);
-  const cx = W * 0.4;
+  const cx = W * (0.5 - 0.14 * lift); // centred until the tax moves out
+  const taxDx = W * 0.28;
   const hero = rollingText(local, {from: 0, to: BEFORE, start: tBefore + 0.3, duration: 0.8, prefix: '$'});
   const down = rollingText(local, {from: BEFORE, to: AFTER, start: tTax + 0.3, duration: 0.9, prefix: '$'});
   const shown = local >= tTax + 0.3 ? down : hero;
-  const fs = fitFontSize(w, usd(BEFORE), 0.17);
+  const fs = fitFontSize(w, usd(BEFORE), 0.24);
   const lab = (a: number, x: number, y: number, top: string, bottom: string, col: string, key: string) => (
     <div key={key} data-safe={`lab-${key}`} style={{position: 'absolute', left: x, top: y, transform: `translate(-50%, 0) translateY(${(1 - a) * 24 * k}px)`, opacity: a, textAlign: 'center', whiteSpace: 'nowrap', lineHeight: 1.1}}>
-      <div style={{...w.ts.label, color: col}}>{top}</div>
-      <div style={{...w.ts.figure, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.15, color: p.ink}}>{bottom}</div>
+      <div style={{...w.ts.label, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.4, color: col}}>{top}</div>
+      <div style={{...w.ts.figure, fontSize: (w.ts.label as {fontSize: number}).fontSize * 1.8, color: p.ink}}>{bottom}</div>
     </div>
   );
   const keep = u * AFTER * grow;
   const upper = u * TAX * grow;
   const taxColor = mixHex(p.left, p.tax, spring(local, tTax, 0.6));
+  // leave before the next scene dissolves in (8.5 s scene, 0.5 s transition)
+  const exit = Math.min(1, Math.max(0, (8.0 - local) / 0.15));
   return (
     <Backdrop w={w}>
+      <div style={{position: 'absolute', inset: 0, opacity: exit}}>
       <div style={driftStyle(w, local)}>
         <LitBar w={w} x={cx - cw / 2} y={yb - keep} width={cw} height={Math.max(keep, w.px(10))} color={p.left} glow={shown.k} />
-        <LitBar w={w} x={cx - cw / 2 + lift * W * 0.22} y={yb - keep - upper - lift * H * 0.03} width={cw} height={Math.max(upper, w.px(10))} color={taxColor} />
+        <LitBar w={w} x={cx - cw / 2 + lift * taxDx} y={yb - keep - upper + lift * keep} width={cw} height={Math.max(upper, w.px(10))} color={taxColor} />
       </div>
       <Chrome w={w} local={local} title="Washington, DC: before and after tax" />
       <div data-safe="hero-left" style={{position: 'absolute', left: cx, top: H * 0.255, transform: `translate(-50%, -50%) scale(${0.92 + 0.08 * Math.min(1.04, shown.k)})`, opacity: spring(local, tBefore, 0.6)}}>
-        <HeroNumber w={w} text={shown.text} reserve={usd(BEFORE)} fontSize={fs} tint="left" sweep={shown.sweep} />
+        <HeroNumber w={w} text={usd(Math.round(BEFORE - TAX * Math.min(1, Math.max(0, down.k))))} reserve={usd(BEFORE)} fontSize={fs} tint="left" />
       </div>
       {lab(spring(local, tBefore + 0.2, 0.6) * (1 - lift), cx, yb + H * 0.03, 'Before tax', usd(BEFORE), p.ink2, 'before')}
-      {lab(lift, cx + W * 0.22, yb + H * 0.03, 'Taxes alone take', `−${usd(TAX)} ▼`, p.taxText, 'tax')}
+      {lab(lift, cx + taxDx, yb + H * 0.03, 'Taxes alone take', `−${usd(TAX)}`, p.taxText, 'tax')}
       {lab(lift, cx, yb + H * 0.03, 'After tax', usd(AFTER), p.leftText, 'after')}
+      </div>
     </Backdrop>
   );
 };
