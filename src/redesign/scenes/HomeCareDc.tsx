@@ -68,25 +68,22 @@ export const HomeCareDc: RedesignScene = ({t, start, theme, layout}) => {
   const colBox = {x: xL, y: yb - maxColH - px(42), width: span, height: maxColH + px(42) + px(96)};
 
   const calls = [
-    {at: 0.25, text: `Home care after tax · shortest to tallest on one scale (max ${usd(MAX)})`},
-    {at: tStill, text: `Washington grows ${usd(dc.infant)} → ${usd(dc.home)} on the same dollar scale`},
-    {at: tBetter, text: `Better than $316 (+$579) · dashed = infant centre (LA slips −$122)`},
-    {at: tLast, text: `Still dead last: ${usd(dc.home)} in Washington vs ${usd(la.home)} in Los Angeles`},
+    {at: 0.25, text: 'Does home care fix Washington?'},
+    {at: tBetter, text: `Better than ${usd(dc.infant)}`},
+    {at: tLast, text: 'But still dead last'},
   ];
   const active = [...calls].reverse().find((c) => local >= c.at - 0.08) ?? calls[0];
   const calloutIn = smoothSpring(local, Math.max(0, active.at - 0.05), 0.5);
   const heroSize = px(140);
 
+  // leave before the next scene dissolves in (9.5 s scene, 0.5 s transition)
+  const exit = Math.min(1, Math.max(0, (9.0 - local) / 0.15));
+
   return (
     <Backdrop w={w}>
+      <div style={{position: 'absolute', inset: 0, opacity: exit}}>
       <div data-safe="brand" style={{...ch.brand, opacity: enter}}>PayRanked</div>
       <div data-safe="title" style={{...ch.title, opacity: enter}}>Money left with home care</div>
-      <div data-safe="location" style={{...ch.location, opacity: enter}}>
-        {local >= tBetter - 0.1
-          ? 'After tax · one scale (max $2,305) · dashed tick = infant-centre left'
-          : 'After tax · ten cities, shortest first · Washington starts from its infant $316'}
-      </div>
-
       {/* Hero + captions sit over the short left columns; tallest columns (top 464 dpx) stay on the right below y=412. */}
       <div
         data-safe="hero-left"
@@ -97,8 +94,8 @@ export const HomeCareDc: RedesignScene = ({t, start, theme, layout}) => {
           <LitRollNumber w={w} value={dc.home} from={dc.infant} at={tStill} duration={rollDur} prefix="$" fontSize={heroSize} color={p.left} sweep={land.sweep} />
         </div>
       </div>
-      <div data-safe="hero-caption" style={{position: 'absolute', left: w.safe.left + px(6), top: px(406), ...w.ts.label, fontSize: px(28), lineHeight: 1.15, color: p.ink2, whiteSpace: 'nowrap', opacity: heroIn}}>
-        left a month in Washington · home care, after tax
+      <div data-safe="hero-caption" style={{position: 'absolute', left: w.safe.left + px(6), top: px(406), ...w.ts.label, fontSize: px(40), lineHeight: 1.15, color: p.ink2, whiteSpace: 'nowrap', opacity: heroIn}}>
+        left a month in Washington with home care (was {usd(dc.infant)})
       </div>
 
       <div data-camera-move="home-care-push" style={{position: 'absolute', inset: 0, transformOrigin: '50% 50%', transform: cameraTransform(cam)}}>
@@ -127,11 +124,11 @@ export const HomeCareDc: RedesignScene = ({t, start, theme, layout}) => {
                     borderRadius: `${rad}px ${rad}px ${px(3)}px ${px(3)}px`,
                     background: lit.background,
                     boxShadow: isDc && landClamped > 0.2 ? `${lit.boxShadow}, 0 0 ${r3(px(26 * landClamped))}px ${rgba(p.left, 0.28 * landClamped)}` : lit.boxShadow,
-                    opacity: isDc ? 1 : 0.86,
+                    opacity: isDc ? 1 : 0.86 - 0.56 * lastK,
                   }}
                 />
-                {wasK > 0.01 ? (
-                  <div aria-hidden style={{position: 'absolute', left: cx - bw / 2 - px(5), top: wasY, width: bw + px(10), height: 0, borderTop: `${px(2)}px dashed ${rgba(p.ink, (isLa ? 0.9 : 0.62) * wasK)}`}} />
+                {wasK > 0.01 && isDc ? (
+                  <div aria-hidden style={{position: 'absolute', left: cx - bw / 2 - px(5), top: wasY, width: bw + px(10), height: 0, borderTop: `${px(5)}px dashed ${rgba(p.ink, 0.95 * wasK)}`}} />
                 ) : null}
                 <div
                   style={{
@@ -161,9 +158,10 @@ export const HomeCareDc: RedesignScene = ({t, start, theme, layout}) => {
         key={active.at}
         data-safe="callout"
         data-qa-role="support"
-        style={{...ch.callout, opacity: calloutIn, transform: `translateY(calc(-50% + ${(1 - calloutIn) * px(10)}px))`}}
+        style={{...ch.callout, opacity: calloutIn, transform: `translateY(calc(-50% + ${(1 - calloutIn) * px(10)}px)) scale(1.4)`, transformOrigin: '0 50%'}}
       >
         {active.text}
+      </div>
       </div>
     </Backdrop>
   );
