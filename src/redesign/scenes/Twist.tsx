@@ -80,6 +80,8 @@ export const Twist: RedesignScene = ({t, start, theme, layout}) => {
   const houCloseK = windowK(local, tChe - 0.05, undefined, 0.5) * 0.65;
   const laK = windowK(local, tLA - 0.05, tPri - 0.15, 0.45);
   const takeOut = smoothSpring(local, tPri + 0.2, 0.6);
+  // closing line: Washington lit on "priciest" (houCloseK lights Houston on "cheapest"), then a sweep down the money-left list on "check what's left"
+  const priK = windowK(local, tPri - 0.05, tChe - 0.15, 0.45);
 
   const rows: CompareRow[] = items.map((it) => {
     const stag = (it.rankA - 1) * 0.035;
@@ -93,7 +95,9 @@ export const Twist: RedesignScene = ({t, start, theme, layout}) => {
     const isHou = it.id === 'houston';
     const isLa = it.id === 'los-angeles';
     const isDc = it.id === 'washington';
-    const hi = Math.max(isDc ? washK : 0, isHou ? Math.max(houK, houCloseK) : 0, isLa ? laK : 0);
+    const sweepAt = tCheck + (10 - it.rankB) * 0.22;
+    const sweepK = 0.6 * windowK(local, sweepAt, sweepAt + 0.45, 0.4);
+    const hi = Math.max(isDc ? Math.max(washK, priK) : 0, isHou ? Math.max(houK, houCloseK) : 0, isLa ? laK : 0, sweepK);
     // Rows are already on stage from countdown-1: no second full fade-in under RedesignSequence's 0.5 s dissolve.
     const appear = Math.max(0.82, smoothSpring(local, -0.2 + leftSlot * 0.02, 0.45));
     const takeK = smoothSpring(local, tInc + it.idx * 0.1, 0.7) * (1 - takeOut);
@@ -118,8 +122,8 @@ export const Twist: RedesignScene = ({t, start, theme, layout}) => {
       badge: `#${inPrice ? it.rankA : it.rankB}`,
       city: it.city,
       slot,
-      // while one city is being discussed, every other row steps back
-      appear: appear * (1 - 0.72 * Math.max(washK, houK, laK) * (1 - Math.min(1, hi))),
+      // while one city is being discussed, every other row steps back but stays readable
+      appear: appear * (1 - 0.42 * Math.max(washK, houK, laK) * (1 - Math.min(1, hi))),
       hi,
       careRank: it.rankA,
       careW: it.valA / MAX_CARE,
