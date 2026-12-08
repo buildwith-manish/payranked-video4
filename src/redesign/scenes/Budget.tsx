@@ -7,6 +7,7 @@ import {Backdrop, HeroNumber, fitFontSize} from '../pieces';
 import {SlabStage, dofBlur, fitToRegion, layoutRow, makeProject, type BoxSpec, type Cam, type V3} from '../pieces3d';
 import {makeWorld, mixHex, rgba, spring} from '../tokens';
 import {said} from '../voice';
+import {Label, sceneExit} from '../typo';
 import type {RedesignScene} from '../scene';
 
 const L4 = 'Rent: $2,168. Daycare for two kids: $4,474. Daycare costs twice the rent.';
@@ -62,7 +63,6 @@ export const Budget: RedesignScene = ({t, start, theme, layout}) => {
   });
 
   // typography
-  const title = spring(local, 0.25, 0.6);
   const twice = spring(local, tTwice, 0.6) * (1 - spring(local, tNum - 0.5, 0.5));
   const heroFs = fitFontSize(w, usd(left), 0.3);
   const heroIn = spring(local, tNum - 0.1, 0.6);
@@ -75,7 +75,7 @@ export const Budget: RedesignScene = ({t, start, theme, layout}) => {
   const slabName = 96 * k;
   const slabAmount = (w.ts.figure as {fontSize: number}).fontSize * 1.08;
   // leave before the next scene dissolves in (17.1 s scene, 0.5 s transition)
-  const exit = Math.min(1, Math.max(0, (16.6 - local) / 0.15));
+  const exit = sceneExit(local, 17.1);
 
   return (
     <Backdrop w={w}>
@@ -86,7 +86,7 @@ export const Budget: RedesignScene = ({t, start, theme, layout}) => {
         <circle cx={sliverTop.x} cy={sliverTop.y} r={22 * k} fill={p.leftText} opacity={lead} />
       </svg>
       <div data-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
-      <div data-safe="title" style={{...centred, top: H * 0.13, transform: `translate(-50%, calc(-50% + ${(1 - title) * 40 * k}px))`, ...w.ts.headline, lineHeight: 1.1, opacity: title}}>Washington, DC: where the month goes</div>
+      <Label w={w} local={local} at={0.25} left={W / 2} top={H * 0.13} color={p.ink2} safe="title">Washington, DC: where the month goes</Label>
 
       {/* "twice the rent" beat, then the hero $316 takes the same place */}
       <div data-safe="twice" style={{...centred, top: H * 0.27, transform: `translate(-50%, -50%) scale(${0.94 + 0.06 * twice})`, opacity: twice}}>
@@ -96,6 +96,10 @@ export const Budget: RedesignScene = ({t, start, theme, layout}) => {
       <div data-safe="hero-316" style={{...centred, top: H * 0.29, transform: `translate(-50%, -50%) scale(${0.92 + 0.08 * heroIn})`, opacity: heroIn}}>
         <HeroNumber w={w} text={usd(left)} reserve={usd(left)} fontSize={heroFs} tint="left" />
       </div>
+
+      {/* says what the big number is, beside it so the leader stays clear */}
+      <Label w={w} local={local} at={tNum + 0.1} left={W * 0.67} top={H * 0.27} anchor="left" color={p.leftText} safe="left-name">left a month</Label>
+      <Label w={w} local={local} at={tNum + 0.3} left={W * 0.67} top={H * 0.32} anchor="left" color={p.ink2} safe="left-tax">after tax</Label>
 
       {specs.slice(0, 2).map((s) => {
         const front = P([(xs[s.i].x0 + xs[s.i].x1) / 2, 0, 0]);
