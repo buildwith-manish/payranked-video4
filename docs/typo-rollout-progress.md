@@ -25,6 +25,20 @@ are NOT edited without the owner's go-ahead.
 | end | Done (fix(end)), pushed; no narration, final line is the Hero |
 | 15 countdown scenes (intro, 10..1, tease, halfway, flag, guess) | One continuous map world; text lives in src/redesign/map/ (MapCallouts, MapNumber, header). Needs owner go-ahead for shared files. CountdownIntro/City/Tease are NOT on screen. |
 
+## Remaining work (5 items, map countdown scenes excluded by the owner)
+The 15 map countdown scenes stay as they are (no text over the map). Do these in order, one commit per item, scene file only.
+| # | Scene | What to do | Status |
+|---|---|---|---|
+| 1 | reality-waterfall | Tax Heroes are shown monthly but the voice says yearly. Make the Heroes yearly ($2,402 and $7,116 from the data) and move the monthly figure into the Detail ("$200 a month", "$593 a month"). Take-home stays monthly (the voice says "a month"). Owner may instead choose to keep monthly: ask before changing. | Done locally, not pushed |
+| 2 | method | Optional: add source lines as Detail text only. Wording comes from what the script already says or an existing source name in data/. No new facts or numbers. List the new wording in the commit message. | Done locally, not pushed |
+| 3 | hook | "Something new every 3 s": quiet stretch 0-3.7 s. Add ONE real change tied to a spoken word via said(). | Open |
+| 4 | toddler | Same rule, quiet stretch 4-8 s. | Open |
+| 5 | cities-dots | Same rule, quiet stretch 9-12 s (e.g. the Miami pair lights, or its two heights count up as the Miami beat starts). Also keep the Rent/Daycare key visible for the whole scene at full opacity, colours = p.rent / p.daycare, inside the safe area and not covered by city names or bars. Do NOT add a "Left" key (this scene has no left bars). | Open |
+
+"Something new every 3 s" means: a change the viewer notices at least every 3 seconds (a new word or number, a bar growing, a row lighting, a count-up, an item moving into its plate). Opacity-only changes and constant camera drift do not count. Add no new text, numbers or facts.
+
+After the 5 items, still open (owner decisions or checks): keep or remove the faint glow on Hero numbers; whether hook/takehome sizes stay as exceptions; run kit:release-check in CI; check sound sync by ear, motion feel and the last 0.5 s exit.
+
 ## Rules for a scene (learned on home-care-dc, fsa-vs-credit, do-this, not-advice; follow these)
 - One static title per scene (Chrome title, or the PayRanked brand label for the short disclaimer scene). It never animates after it lands.
 - One Hero + one Detail per spoken beat, in a bottom band tied to the bottom safe edge: `detailY = min(H*0.948, safe bottom - detail*0.6)`, `heroY = detailY - H*0.086`. Hero is the short spoken takeaway (2-4 words or one number), Detail is a few small words under it.
@@ -55,9 +69,9 @@ are NOT edited without the owner's go-ahead.
 4. Commit `fix(<scene-id>): ...`, then a separate `docs:` commit that updates the Status table above. Push only on the owner's "push".
 
 ## Open decisions
-- reality-waterfall: big number monthly (current) or yearly (the voice says yearly).
+- reality-waterfall: decided, yearly.
 - Weak "something new every 3 s": hook 0-3.7 s, toddler 4-8 s, cities-dots 9-12 s.
-- Optional: source lines in method; sizes in hook/takehome are exceptions to "same sizes".
+- Optional: Sizes in hook/takehome are exceptions to "same sizes".
 - Hero has an optional `scale` prop for payoff numbers (used in reality-check at 1.25).
 - Kit iOS check lists "no glow"; Hero numbers have a faint glow (requested). Remove if the owner says so.
 - "Audit-flagged" scene list was never sent.
