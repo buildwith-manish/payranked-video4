@@ -15,8 +15,8 @@ are NOT edited without the owner's go-ahead.
 | copay-cap | Done, on main |
 | fsa-intro | Done, on main |
 | fsa-vs-credit | Done, on main |
-| do-this | Help section, normal scene file (next: do-this) |
-| not-advice, verdict, income-needed, calculator, next, sources, end | Close, normal scene files |
+| do-this | Done; committed locally, on main only once the owner says push (check git log for fix(do-this)) |
+| not-advice, verdict, income-needed, calculator, next, sources, end | Close, normal scene files (next: not-advice) |
 | 15 countdown scenes (intro, 10..1, tease, halfway, flag, guess) | One continuous map world; text lives in src/redesign/map/ (MapCallouts, MapNumber, header). Needs owner go-ahead for shared files. CountdownIntro/City/Tease are NOT on screen. |
 
 ## Open decisions
