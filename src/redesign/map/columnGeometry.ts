@@ -77,15 +77,17 @@ export const buildColumn = (
   const r0 = R * RING_INNER;
   const rMid = (R + r0) / 2;
 
+  // the ring is take-home pay: rent + daycare + left close it fully (tax gets no slice)
+  const total = c.rent + c.daycare + c.left;
   let a = -Math.PI / 2;
   const mk = (band: Band, value: number): BandGeom => {
     const a0 = a;
-    a += (value / c.gross) * Math.PI * 2;
+    a += (value / total) * Math.PI * 2;
     return {band, value, z0: 0, z1: 0, k: Math.min(1, Math.max(0, ks[band])), a0, a1: a};
   };
   const rent = mk('rent', c.rent);
   const daycare = mk('daycare', c.daycare);
-  const tax = mk('tax', c.tax);
+  const tax = mk('tax', 0);
   const left = mk('left', c.left);
   const bands = [rent, daycare, tax, left];
 
@@ -117,7 +119,7 @@ export const buildColumn = (
     city: c, active, opacity, px, py, halfW, uD: unitsPerDollar(gv.zoom), bands, R, r0, topZ: 0, takeHomeZ: 0,
     baseScreen: [bx, by],
     topScreen,
-    bandAnchor: {rent: midOf(rent), daycare: midOf(daycare), tax: midOf(tax), left: midOf(left)},
+    bandAnchor: {rent: midOf(rent), daycare: midOf(daycare), tax: [bx, by] as P2, left: midOf(left)},
     rect: {x: x0, y: y0, w: Math.max(1, x1 - x0), h: Math.max(1, y1 - y0)},
   };
 };
