@@ -1,12 +1,14 @@
 // subsidy (11.6 s): a hundred dots, one per eligible child in the sample; the 16 who got a subsidy light up (data/dot_counts.json, data/childcare_help.json).
 // "1.8 million of 11.8 million" is read from the locked script, not from data/. Phrase times are ESTIMATED (src/redesign/voice.ts).
+// Text: shared system (src/redesign/typo.tsx): one static title, one Hero + Detail per spoken beat in a bottom band, shared scene exit.
 import React from 'react';
 import dots from '../../../data/dot_counts.json';
 import help from '../../../data/childcare_help.json';
-import {Backdrop, HeroNumber, fitFontSize} from '../pieces';
-import {Chrome, driftStyle, Say} from '../rows';
-import {buildRollSegments, rollValueAt} from 'ios-motion-kit';
-import {makeWorld, mixHex, rgba, settle, spring} from '../tokens';
+import {Backdrop} from '../pieces';
+import {Chrome, driftStyle} from '../rows';
+import {smoothSpring} from '../countdown/choreo';
+import {makeWorld, mixHex, rgba, spring} from '../tokens';
+import {Detail, Hero, roleSizes, sceneExit} from '../typo';
 import {said} from '../voice';
 import type {RedesignScene} from '../scene';
 
@@ -21,19 +23,23 @@ export const Subsidy: RedesignScene = ({t, start, theme, layout}) => {
   const tBarely = said('subsidy', 0, L, 'It barely');
   const tOnly = said('subsidy', 0, L, 'Only 16%');
   const tMil = said('subsidy', 0, L, 'about 1.8 million');
-  const pitch = H * 0.058;
+  // 10 x 10 grid, centred; sits above the bottom band that carries one Hero + Detail per beat
+  const pitch = H * 0.052;
   const d = pitch * 0.62;
-  // the grid starts centred (no empty half-screen), then slides right as "Only 16%" is spoken to make room for the number
-  const slide = spring(local, tOnly - 0.35, 0.9);
-  const gx = W * 0.5 - pitch * 4.5 + W * 0.12 * slide;
-  // leave before the next scene dissolves in (11.6 s scene, 0.5 s transition)
-  const exit = Math.min(1, Math.max(0, (11.1 - local) / 0.15));
-  const fsL = (w.ts.label as {fontSize: number}).fontSize;
-  const gy = H * 0.24;
-  const rollV = rollValueAt(local, buildRollSegments({from: 0, to: help.subsidyPercent, start: tOnly, duration: 0.9}));
-  const land = settle(local, tOnly + 0.9);
-  const fs = fitFontSize(w, '16%', 0.2);
-  const mil = spring(local, tMil, 0.6);
+  const gx = W * 0.5 - pitch * 4.5;
+  const gy = H * 0.215;
+  const sizes = roleSizes(w);
+  // the band sits on the bottom safe edge: Detail's last line stays inside it
+  const detailY = Math.min(H * 0.948, w.safe.top + w.safe.height - sizes.detail * 0.6);
+  const heroY = detailY - H * 0.086;
+  type Beat = {at: number; hero: {text: string} | {value: number; suffix: string}; detail: string};
+  const beats: Beat[] = [
+    {at: tHelp, hero: {text: 'Help exists'}, detail: 'each dot is one eligible child'},
+    {at: tBarely, hero: {text: 'It barely reaches anyone'}, detail: 'most dots stay dark'},
+    {at: tOnly, hero: {value: help.subsidyPercent, suffix: '%'}, detail: 'of eligible kids get a subsidy'},
+    {at: tMil, hero: {text: 'About 1.8 million'}, detail: 'out of 11.8 million eligible kids'},
+  ];
+  const exit = sceneExit(local, 11.6);
   return (
     <Backdrop w={w}>
       <div style={{position: 'absolute', inset: 0, opacity: exit}}>
@@ -50,11 +56,19 @@ export const Subsidy: RedesignScene = ({t, start, theme, layout}) => {
         })}
       </div>
       <Chrome w={w} local={local} title="Eligible kids who get a subsidy" />
-      <div data-safe="hero-pct" style={{position: 'absolute', left: W * 0.27, top: H * 0.42, transform: `translate(-50%, -50%) scale(${0.92 + 0.08 * Math.min(1.04, land.k)})`, opacity: spring(local, tOnly - 0.1, 0.5)}}>
-        <HeroNumber w={w} text={`${Math.round(rollV)}%`} reserve="16%" fontSize={fs} sweep={land.sweep} />
-      </div>
-      <div data-safe="mil" style={{position: 'absolute', left: W * 0.27, top: H * 0.62, transform: `translate(-50%, -50%) translateY(${(1 - mil) * w.px(30)}px)`, textAlign: 'center', whiteSpace: 'nowrap', ...w.ts.label, fontSize: fsL * 1.5, lineHeight: 1.25, color: p.ink, opacity: mil}}>about 1.8 million<br />of 11.8 million kids</div>
-      <Say w={w} top={H * 0.9} at={tBarely} color={p.ink}>Help exists. It barely reaches anyone.</Say>
+      {beats.map((b, i) => {
+        const next = beats[i + 1];
+        const out = next ? smoothSpring(local, next.at - 0.05, 0.18) : 0;
+        if (local < b.at - 0.1 || out >= 0.999) return null;
+        return (
+          <React.Fragment key={b.at}>
+            {'text' in b.hero
+              ? <Hero w={w} local={local} at={b.at} out={out} text={b.hero.text} left={W / 2} top={heroY} color={p.ink} maxWidth={w.safe.width} lines={[b.hero.text]} safe={`hero-${i}`} />
+              : <Hero w={w} local={local} at={b.at} out={out} value={b.hero.value} suffix={b.hero.suffix} step={1} dur={0.9} left={W / 2} top={heroY} color={p.ink} safe={`hero-${i}`} />}
+            <Detail w={w} local={local} at={b.at + 0.25} out={out} left={W / 2} top={detailY} safe={`detail-${i}`}>{b.detail}</Detail>
+          </React.Fragment>
+        );
+      })}
       </div>
     </Backdrop>
   );
