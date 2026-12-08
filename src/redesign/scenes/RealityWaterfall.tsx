@@ -66,12 +66,12 @@ export const RealityWaterfall: RedesignScene = ({t, start, theme, layout}) => {
     {key: 'pay', x: cx - cw / 2 + pp * sx, bottom: payY, h: u * PAY * grow, color: p.tax, op: 1 - fade},
     {key: 'fed', x: cx - cw / 2 + pf * sx, bottom: fedY, h: u * FED * grow, color: p.tax, op: 1 - fade},
   ];
-  // a side stack: name, hero amount, then the yearly figure at label size so it can be read
-  const side = (key: string, name: string, amount: number, at: number, x: number, y: number, vis: number, yearly: string, dim: number) => (
+  // a side stack: name, hero amount a year (as spoken), then the monthly figure at label size so it can be read
+  const side = (key: string, name: string, amount: number, at: number, x: number, y: number, vis: number, monthly: string, dim: number) => (
     <React.Fragment key={key}>
-      <Label w={w} local={local} at={at} left={x} top={y - H * 0.075} anchor="left" color={p.taxText} out={1 - vis} dim={dim} safe={`lab-${key}`}>{`${name}, a month`}</Label>
+      <Label w={w} local={local} at={at} left={x} top={y - H * 0.075} anchor="left" color={p.taxText} out={1 - vis} dim={dim} safe={`lab-${key}`}>{`${name}, a year`}</Label>
       <Hero w={w} local={local} at={at} left={x} top={y} anchor="left" value={Math.round(amount)} prefix="$" step={10} out={1 - vis} dim={dim} safe={`num-${key}`} />
-      <Label w={w} local={local} at={at + 0.2} left={x} top={y + H * 0.075} anchor="left" color={p.ink2} out={1 - vis} dim={dim} safe={`year-${key}`}>{`${yearly} a year`}</Label>
+      <Label w={w} local={local} at={at + 0.2} left={x} top={y + H * 0.075} anchor="left" color={p.ink2} out={1 - vis} dim={dim} safe={`month-${key}`}>{`${monthly} a month`}</Label>
     </React.Fragment>
   );
   const below = (key: string, name: string, amount: string, at: number, xc: number, color: string, vis = 1) => (
@@ -108,8 +108,8 @@ export const RealityWaterfall: RedesignScene = ({t, start, theme, layout}) => {
       <Chrome w={w} local={local} title="Same family. Washington, DC" />
       {fact ? <Hero key={fact.text} w={w} local={local} at={fact.at} left={W * 0.57} top={H * 0.5} anchor="left" text={fact.text} lines={[fact.text]} out={factOut} safe="fact" /> : null}
       {below('gross', 'Before tax', `${usd(GROSS)} a month`, tSame + 0.3, cx, p.ink2, 1 - fade)}
-      {side('fed', 'Federal tax', FED, tFed, cx + cw / 2 + pf * sx + W * 0.02, midY(fedY, u * FED), 1 - fade, usd(dc.fed_tax_annual), stepBack(1 - spring(local, tPay, 0.5)))}
-      {side('pay', 'Payroll tax', PAY, tPay + 0.85, cx + cw / 2 + pp * sx + W * 0.02, midY(payY, u * PAY), 1 - fade, usd(dc.fica_annual), stepBack(1 - spring(local, tTake, 0.5)))}
+      {side('fed', 'Federal tax', dc.fed_tax_annual, tFed, cx + cw / 2 + pf * sx + W * 0.02, midY(fedY, u * FED), 1 - fade, usd(FED), stepBack(1 - spring(local, tPay, 0.5)))}
+      {side('pay', 'Payroll tax', dc.fica_annual, tPay + 0.85, cx + cw / 2 + pp * sx + W * 0.02, midY(payY, u * PAY), 1 - fade, usd(PAY), stepBack(1 - spring(local, tTake, 0.5)))}
       <Label w={w} local={local} at={tTake} left={cx - cw / 2 - W * 0.02} top={H * 0.52} anchor="right" out={takeOut} safe="take-name">Take-home</Label>
       {local >= tTake ? <Hero w={w} local={local} at={tTake} left={cx - cw / 2 - W * 0.02} top={H * 0.595} anchor="right" value={Math.round(dc.takehome_monthly)} prefix="$" out={takeOut} safe="take" /> : null}
       <Detail w={w} local={local} at={tTake} left={cx - cw / 2 - W * 0.02} top={H * 0.665} anchor="right" out={takeOut} safe="take-unit">a month</Detail>
