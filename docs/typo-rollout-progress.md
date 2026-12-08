@@ -18,8 +18,11 @@ are NOT edited without the owner's go-ahead.
 | do-this | Done, on main (f1536ac) |
 | not-advice | Done, on main (bf8dc67) |
 | verdict | Done, on main (e26c6fe) |
-| income-needed | Done; committed locally, on main only once the owner says push (check git log for fix(income-needed)) |
-| calculator, next, sources, end | Close, normal scene files (next: calculator) |
+| income-needed | Done, on main (fbb9fff) |
+| calculator | Done (fix(calculator)), pushed |
+| next | Done (fix(next)), pushed |
+| sources | Done (fix(sources)), pushed; no narration, so Label + Detail on plates, no Hero |
+| end | Done (fix(end)), pushed; no narration, final line is the Hero |
 | 15 countdown scenes (intro, 10..1, tease, halfway, flag, guess) | One continuous map world; text lives in src/redesign/map/ (MapCallouts, MapNumber, header). Needs owner go-ahead for shared files. CountdownIntro/City/Tease are NOT on screen. |
 
 ## Rules for a scene (learned on home-care-dc, fsa-vs-credit, do-this, not-advice; follow these)
@@ -34,6 +37,16 @@ are NOT edited without the owner's go-ahead.
 - Every phrase wider than the safe panel gets `lines=[...]` (forced breaks), checked at the vertical layout too.
 - Do not edit shared files (rows.tsx, pieces, tokens, compareChrome, RankTable, src/redesign/map/*) without the owner's go-ahead; only the scene file and this progress file.
 - Never write the access token into files, git remotes or notes. Push with a one-off `-c http.extraheader=...` header, then check `git config --get-regexp url` shows no token.
+
+## Repo rules for whoever does this work (from CLAUDE.md; follow them)
+- Start cheaply: read CLAUDE.md, this file, then only the files the task names. Use `grep -n` and `sed -n` ranges, cap output with `| tail -40`; never cat docs/redesign/motion-audit-before.json.
+- Do not edit `kit/` (a submodule); kit changes belong in the kit repo. Kit imports go through the package alias, never `npm install` inside `kit/`.
+- Time is in seconds. Components are pure functions of frame; theme tokens only, no hard-coded colours.
+- Edit only the scene file and this progress file. Shared files (rows.tsx, pieces, tokens, compareChrome, RankTable, src/redesign/map/*) need the owner's go-ahead.
+- CI-first: renders, stills and QA run in CI; `kit:scene-stills` and `kit:contact-sheet` render, so run them in CI. Local single stills (see Workflow below) are only for the before/after sheet. Push to main without force-push; watch with `gh run watch --exit-status`; on failure `gh run view --log-failed | tail -60`; at most 3 fix rounds, then report.
+- Review CI artifacts yourself; do not view images.
+- Never write the access token into files, git remotes or notes. Use a one-off `-c http.extraheader=...` for clone, submodule init and push, then check `git config --get-regexp url` shows no token.
+- One commit per scene (`fix(<scene-id>): ...`, new Detail/Hero wording listed in the message), then a `docs:` commit that updates the Status table. Do not commit before/after sheets into the repo (about 2-3 MB each); hand them over outside git.
 
 ## Per-scene checklist (repeat for every remaining scene)
 1. `git pull`, read this file, read ONLY the scene file, `voice.ts`, and the scene's entry in `video.project.json` (use `| cut -c1-200`; docs/redesign/motion-audit-before.json is huge, never cat it).
