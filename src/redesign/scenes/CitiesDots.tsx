@@ -7,7 +7,7 @@ import {Backdrop, FamilyMark} from '../pieces';
 import {SlabStage, dofBlur, fitToRegion, lerpCam, makeProject, type BoxSpec, type Cam, type V3} from '../pieces3d';
 import {makeWorld, mixHex, spring} from '../tokens';
 import {said} from '../voice';
-import {Hero, Label, sceneExit} from '../typo';
+import {Hero, Label, roleSizes, sceneExit} from '../typo';
 import type {RedesignScene} from '../scene';
 
 const L = "I ran this same family through 10 US cities. In 9 of them, daycare costs more than rent. Only one city breaks that rule. Two more flip the story completely once you look at what's left. Stick around — I'll show you what actually helps, and I built a free calculator so you can run your own city.";
@@ -31,6 +31,7 @@ export const CitiesDots: RedesignScene = ({t, start, theme, layout}) => {
   const tNine = said('cities-dots', 0, L, 'In 9 of them');
   const tOne = said('cities-dots', 0, L, 'Only one city');
   const tTwo = said('cities-dots', 0, L, 'Two more flip');
+  const tLook = said('cities-dots', 0, L, 'once you look');
   const tStick = said('cities-dots', 0, L, 'Stick around');
   const tCalc = said('cities-dots', 0, L, 'I built a free calculator');
 
@@ -62,11 +63,12 @@ export const CitiesDots: RedesignScene = ({t, start, theme, layout}) => {
   });
 
   // one hero phrase per spoken beat, with a label under it; each beat leaves as the next arrives
-  const beats = [
+  // a sub waits for its own phrase when it is spoken later ("once you look at what's left"), so 9-12 s has a new line on the spoken words
+  const beats: Array<{at: number; hero: string; sub: string; color: string; subAt?: number}> = [
     {at: 0.2, hero: '10 US cities', sub: 'The same family', color: p.ink},
     {at: tNine, hero: '9 of 10', sub: 'daycare costs more than rent', color: p.daycareText},
     {at: tOne + 0.2, hero: miami.city, sub: `daycare is ${Math.round(miami.daycare_pct_of_rent_2025)}% of rent`, color: p.rentText},
-    {at: tTwo, hero: 'Two more flip', sub: 'once you look at what’s left', color: p.ink},
+    {at: tTwo, hero: 'Two more flip', sub: 'once you look at what’s left', color: p.ink, subAt: tLook},
     {at: tStick, hero: 'What helps', sub: 'stick around', color: p.ink},
     {at: tCalc - 0.3, hero: 'Free calculator', sub: 'run your own city', color: p.ink},
   ];
@@ -82,7 +84,7 @@ export const CitiesDots: RedesignScene = ({t, start, theme, layout}) => {
       <div data-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
       <div style={{position: 'absolute', right: w.safe.right, top: w.safe.top}}><FamilyMark w={w} t={local} at={0.2} size={w.px(26)} /></div>
       <Hero key={beat.hero} w={w} local={local} at={beat.at} left={W / 2} top={H * 0.135} text={beat.hero} lines={[beat.hero]} color={beat.color} out={out} safe="hero" />
-      <Label key={beat.sub} w={w} local={local} at={beat.at + 0.2} left={W / 2} top={H * 0.225} color={p.ink2} out={out} safe="sub">{beat.sub}</Label>
+      <Label key={beat.sub} w={w} local={local} at={beat.subAt ?? beat.at + 0.2} left={W / 2} top={H * 0.225} color={p.ink2} out={out} safe="sub">{beat.sub}</Label>
 
       {/* city names at 36 px (1080p) or more, staggered on two rows so none collide */}
       {rows.map((r, i) => {
@@ -96,8 +98,15 @@ export const CitiesDots: RedesignScene = ({t, start, theme, layout}) => {
           <div key={r.city} data-safe={`city-${i}`} style={{position: 'absolute', left: Math.min(w.safe.left + w.safe.width - w.px(120), Math.max(w.safe.left + w.px(120), front.x)), top: front.y + (26 + (i % 3) * 56) * k, transform: 'translateX(-50%)', ...w.ts.label, fontSize: (w.ts.label as {fontSize: number}).fontSize * 0.92, lineHeight: 1.1, whiteSpace: 'nowrap', color: isM ? p.ink : p.ink2, opacity: nameVis * (isM ? 1 : 1 - 0.28 * dim)}}>{r.city}</div>
         );
       })}
-      <Label w={w} local={local} at={0.3} left={w.safe.left} top={H * 0.91} anchor="left" color={p.rentText} safe="legend-rent">■ Rent</Label>
-      <Label w={w} local={local} at={0.3} left={w.safe.left + W * 0.1} top={H * 0.91} anchor="left" color={p.daycareText} safe="legend-day">■ Daycare</Label>
+      {/* Rent / Daycare key: on screen for the whole scene at full opacity (static, no entrance), swatches in the bar colours */}
+      <div data-safe="legend" style={{position: 'absolute', left: w.safe.left, top: H * 0.91, transform: 'translateY(-50%)', display: 'flex', gap: w.px(36), ...w.ts.label, fontSize: roleSizes(w).label, lineHeight: 1.1, whiteSpace: 'nowrap'}}>
+        {([['Rent', p.rent, p.rentText], ['Daycare', p.daycare, p.daycareText]] as const).map(([name, swatch, text]) => (
+          <span key={name} data-safe={`legend-${name === 'Rent' ? 'rent' : 'day'}`} style={{display: 'flex', alignItems: 'center', gap: '0.35em', color: text}}>
+            <span style={{width: '0.6em', height: '0.6em', borderRadius: '0.12em', background: swatch, flex: 'none'}} />
+            {name}
+          </span>
+        ))}
+      </div>
       </div>
     </Backdrop>
   );
