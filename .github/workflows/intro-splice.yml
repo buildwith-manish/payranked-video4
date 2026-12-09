@@ -1,0 +1,61 @@
+name: Splice intro
+# Inserts intro/intro.mp4 into an ALREADY RENDERED film (the `final-video` artifact of a "Final render 4K60" run). Nothing is re-rendered:
+# only the seam is re-encoded, the rest of the film is stream-copied. Starts when intro/intro.mp4 is pushed to this branch, or by hand.
+on:
+  push:
+    branches: [intro-splice]
+    paths: ['intro/intro.mp4']
+  workflow_dispatch:
+    inputs:
+      run_id: { description: 'Final render 4K60 run to take the film from (empty = latest successful)', required: false, type: string, default: '' }
+      cut: { description: 'Film second where the intro goes (9.2 = right after the hook)', required: false, type: string, default: '9.2' }
+      fade: { description: 'Dip-to-black / audio crossfade seconds at each side', required: false, type: string, default: '0.4' }
+      crf: { description: 'x264 CRF for the re-encoded seam (match the film: 14)', required: false, type: string, default: '14' }
+concurrency:
+  group: intro-splice
+  cancel-in-progress: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  splice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Intro present?
+        run: test -f intro/intro.mp4 || { echo "::error::intro/intro.mp4 is missing on this branch"; exit 1; }
+      - name: Get the finished film
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RID="${{ inputs.run_id }}"
+          if [ -z "$RID" ]; then
+            RID=$(gh api "repos/${{ github.repository }}/actions/workflows/final-4k.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].id')
+          fi
+          echo "film from run $RID"
+          AID=$(gh api "repos/${{ github.repository }}/actions/runs/$RID/artifacts?per_page=100&name=final-video" --jq '.artifacts[] | select(.expired|not) | .id' | head -1)
+          [ -n "$AID" ] || { echo "::error::no unexpired final-video artifact in run $RID"; exit 1; }
+          mkdir -p film && gh api "repos/${{ github.repository }}/actions/artifacts/$AID/zip" > film.zip && unzip -oq film.zip -d film && rm film.zip
+          ls -l film
+      - name: Splice
+        run: |
+          mkdir -p out
+          MAIN=film/PayRanked-Video4-4K60.mp4 INTRO=intro/intro.mp4 OUT=out/PayRanked-Video4-4K60-with-intro.mp4 \
+            CUT="${{ inputs.cut || '9.2' }}" FADE="${{ inputs.fade || '0.4' }}" CRF="${{ inputs.crf || '14' }}" bash scripts/splice-intro.sh | tee splice.log
+          ls -l out
+          { echo '### Splice intro'; echo '```'; cat splice.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Preview frames around both seams
+        run: |
+          CUT="${{ inputs.cut || '9.2' }}"; DI=$(ffprobe -v error -show_entries format=duration -of csv=p=0 intro/intro.mp4)
+          mkdir -p out/frames
+          for t in $(python3 -c "
+c=float('$CUT'); d=float('$DI')
+print(*[round(x,2) for x in (c-0.6,c-0.2,c+0.2,c+0.6, c+d-1.0, c+d-0.6, c+d-0.2, c+d+0.2)])"); do
+            ffmpeg -v error -y -ss "$t" -i out/PayRanked-Video4-4K60-with-intro.mp4 -frames:v 1 -vf scale=480:-1 "out/frames/seam-$t.jpg"
+          done
+      - uses: actions/upload-artifact@v4
+        with: { name: final-video-with-intro, path: out/PayRanked-Video4-4K60-with-intro.mp4, retention-days: 14, compression-level: 0, overwrite: true }
+      - uses: actions/upload-artifact@v4
+        with: { name: seam-frames, path: out/frames, retention-days: 7, overwrite: true }
