@@ -65,7 +65,7 @@ jobs:
           todo=[c for c in json.loads(os.environ['CHUNKS']) if f"preview-chunk-{c['id']}" not in have]
           print('todo='+json.dumps(todo)); print('count='+str(len(todo)))
           PY
-          echo "missing pieces: $(grep -c . have.txt) found, see outputs" >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice::artifacts found in source run: $(grep -c . have.txt); ids planned: $(python3 -c "import json,os;c=json.loads(os.environ['CHUNKS']);print(len(c),c[0]['id'],c[-1]['id'])"); todo: $(grep -h '^count=' "$GITHUB_OUTPUT")"
 
   render:
     needs: [plan, missing]
@@ -143,11 +143,11 @@ jobs:
           cd out
           WANT=$(python3 -c "import json,os; print(len(json.loads(os.environ['CHUNKS'])))")
           HAVE=$(ls clips/chunk-*.mp4 | wc -l)
-          [ "$HAVE" = "$WANT" ] || { echo "ERROR: $HAVE of $WANT pieces"; exit 1; }
+          [ "$HAVE" = "$WANT" ] || { echo "::error::$HAVE of $WANT pieces"; exit 1; }
           for f in $(ls clips/chunk-*.mp4 | sort -V); do echo "file '$PWD/$f'"; done > concat.txt
           ffmpeg -y -v error -f concat -safe 0 -i concat.txt -c copy -an video_only.mp4
           V=$(ffprobe -v error -show_entries format=duration -of csv=p=0 video_only.mp4); A=$(ffprobe -v error -show_entries format=duration -of csv=p=0 audio/audio.wav)
-          echo "video ${V}s, audio ${A}s"; python3 -c "import sys; sys.exit(0 if abs(float('$V')-float('$A'))<0.5 else 1)" || { echo "ERROR: video and audio lengths differ"; exit 1; }
+          echo "video ${V}s, audio ${A}s"; python3 -c "import sys; sys.exit(0 if abs(float('$V')-float('$A'))<0.5 else 1)" || { echo "::error::video ${V}s and audio ${A}s differ"; exit 1; }
           ffmpeg -y -v error -i video_only.mp4 -i audio/audio.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -ar 48000 -shortest -movflags +faststart preview.mp4
           ls -l preview.mp4
           echo "preview with SFX: ${V}s from $HAVE pieces" >> "$GITHUB_STEP_SUMMARY"
