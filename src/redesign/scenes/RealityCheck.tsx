@@ -17,13 +17,22 @@ const AFTER = reality.right.value;
 const TAX = -water.steps[0].delta;
 if (water.start.value !== BEFORE || BEFORE - TAX !== AFTER) throw new Error('reality-check: the before, the tax and the after no longer add up');
 
+/** Every spoken-word beat this scene times its columns and Hero numbers to. Pure (no frame/local in) — the single
+ * source both the component below and the SFX pass (src/audio/sceneSfx.ts) read, so sound can never drift from what
+ * is on screen. tDown is the derived moment the left figure starts counting down (kept here too so the SFX pass never
+ * re-derives the +0.3 offset separately from the picture). */
+export const realityCheckBeats = () => {
+  const tBefore = said('reality-check', 0, L, 'Before tax');
+  const tTax = said('reality-check', 0, L, 'Taxes alone');
+  return {tBefore, tTax, tDown: tTax + 0.3};
+};
+
 export const RealityCheck: RedesignScene = ({t, start, theme, layout}) => {
   const w = makeWorld(theme, layout);
   const {p, W, H} = w;
   const k = H / 2160;
   const local = t - start;
-  const tBefore = said('reality-check', 0, L, 'Before tax');
-  const tTax = said('reality-check', 0, L, 'Taxes alone');
+  const {tBefore, tTax, tDown} = realityCheckBeats();
   const u = (H * 0.44) / BEFORE;
   const yb = H * 0.8;
   const cw = W * 0.17;
@@ -32,7 +41,6 @@ export const RealityCheck: RedesignScene = ({t, start, theme, layout}) => {
   const cx = W * (0.5 - 0.14 * lift); // centred until the tax moves out
   const taxDx = W * 0.28;
   // plain counting (no odometer): up to the before figure, then down to what is left; whole tens so nothing half-cut
-  const tDown = tTax + 0.3;
   const dk = Math.min(1, Math.max(0, (local - tDown) / 0.9));
   const downV = Math.round((BEFORE - (BEFORE - AFTER) * (1 - (1 - dk) * (1 - dk) * (1 - dk))) / 10) * 10;
   const leftV = local < tDown ? count(local, BEFORE, tBefore + 0.3, 0.8, 10) : dk >= 1 ? AFTER : downV;

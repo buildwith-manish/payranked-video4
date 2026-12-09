@@ -20,23 +20,30 @@ const FED = dc.fed_tax_annual / 12;
 const PAY = dc.fica_annual / 12;
 const GROSS = dc.takehome_monthly + FED + PAY;
 
+/** Every spoken-word beat this scene times its stacked slabs, side figures and Hero beats to. Pure (no frame/local
+ * in) — the single source both the component below and the SFX pass (src/audio/sceneSfx.ts) read, so sound can never
+ * drift from what is on screen. */
+export const realityWaterfallBeats = () => ({
+  tSame: said('reality-waterfall', 0, L0, 'Same family'),
+  tDC: said('reality-waterfall', 0, L0, 'DC.'),
+  tMarr: said('reality-waterfall', 0, L0, 'Married'),
+  tKids: said('reality-waterfall', 0, L0, 'two kids'),
+  tRules: said('reality-waterfall', 0, L0, 'standard 2026 rules'),
+  tFed: said('reality-waterfall', 1, L1, 'Federal tax'),
+  tPay: said('reality-waterfall', 1, L1, 'Payroll tax'),
+  tTake: said('reality-waterfall', 1, L1, 'Take-home'),
+  tAfter: said('reality-waterfall', 2, L2, 'After rent and daycare'),
+  tHealth: said('reality-waterfall', 2, L2, 'Before health insurance'),
+  tFood: said('reality-waterfall', 2, L2, 'Before food'),
+  tTrans: said('reality-waterfall', 2, L2, 'Before transport'),
+});
+
 export const RealityWaterfall: RedesignScene = ({t, start, theme, layout}) => {
   const w = makeWorld(theme, layout);
   const {p, W, H} = w;
   const k = H / 2160;
   const local = t - start;
-  const tSame = said('reality-waterfall', 0, L0, 'Same family');
-  const tDC = said('reality-waterfall', 0, L0, 'DC.');
-  const tMarr = said('reality-waterfall', 0, L0, 'Married');
-  const tKids = said('reality-waterfall', 0, L0, 'two kids');
-  const tRules = said('reality-waterfall', 0, L0, 'standard 2026 rules');
-  const tFed = said('reality-waterfall', 1, L1, 'Federal tax');
-  const tPay = said('reality-waterfall', 1, L1, 'Payroll tax');
-  const tTake = said('reality-waterfall', 1, L1, 'Take-home');
-  const tAfter = said('reality-waterfall', 2, L2, 'After rent and daycare');
-  const tHealth = said('reality-waterfall', 2, L2, 'Before health insurance');
-  const tFood = said('reality-waterfall', 2, L2, 'Before food');
-  const tTrans = said('reality-waterfall', 2, L2, 'Before transport');
+  const {tSame, tDC, tMarr, tKids, tRules, tFed, tPay, tTake, tAfter, tHealth, tFood, tTrans} = realityWaterfallBeats();
 
   const u = (H * 0.46) / GROSS; // px per dollar a month
   const yb = H * 0.74;

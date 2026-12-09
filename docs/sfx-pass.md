@@ -15,6 +15,12 @@ already in place and are untouched.
 ## Done
 - `toddler-savings` — 10 rank-row ticks, 3 Hero phrases, 2 Hero number rolls ($65, $296 is implicit alongside $304's beat — see note), each Label.
 - `fsa-intro` — slabs sliding in, 2 Hero phrases, 1 Hero number roll ($7,500), the FSA "bite" landing on "it eats into".
+- `hook` — "a year" landing, each "After rent / daycare / tax" line as it appears (the $93,000 / $316 hits themselves stay on `sfxPlan.ts` step 2, untouched).
+- `subsidy` — 2 Hero phrases, 1 Hero number roll (16%), the dot-cascade starting, the closing Hero phrase.
+- `copay-cap` — the slab rising at scene start, the ceiling-rule drop landing, 2 Hero phrases, 1 Hero number roll (7%).
+- `reality-check` — the left figure's two rolls (counts up, then counts down on "Taxes alone take"); "Before tax" / "Taxes alone take" / "After tax" share the same two beats, so each beat gets one tick rather than firing the identical tick twice.
+- `reality-waterfall` — the 4 family-fact phrases, the gross/fed/pay/take-home figures (fed, pay and take-home are genuine rolls), the rent/daycare slide-away as one move, the $316 hero roll landing on the floor, the 3 "before X" chips underneath. (`tMedian` is read but never rendered by the scene itself — left as-is, not wired to anything.)
+- `income-measure` — both Hero figures land as a tap (both are near-instant, no visible count), the two slab names + the unit caption, the second slab's baseline crossing (one bar land), the closing phrase.
 
 ## Queued (quick scan: Hero number count / Label text hits / bar-or-chart hits per scene file)
 Each needs the same treatment as above: export a `*Beats()` function next to the component (pure refactor, no value
@@ -22,16 +28,12 @@ changes), then a builder in `sceneSfx.ts`. Rough shape from a grep pass — exac
 
 | scene | Hero numbers | Labels | bars/charts |
 |---|---|---|---|
-| hook | 2 | 0 | 3 |
 | takehome | 0 | 2 | 1 |
 | budget | 0 | 3 | 2 |
 | cities-dots | 0 | 1 | 2 |
 | method | 0 | 2 | 14 |
 | countdown-intro / countdown-N (x10) / countdown-tease / -flag / -guess / -halfway | shared `CountdownBeats`/`BridgeStage`/`CountdownWorld` components — rank pop already covered; the bridges (tease/flag/guess/halfway) are plain text beats, not yet wired | | |
 | twist | 0 | 0 | 0 |
-| reality-waterfall | 2 | 7 | 1 |
-| reality-check | 2 | 3 | 0 |
-| income-measure | 2 | 3 | 1 |
 | home-care | 1 | 0 | 0 |
 | home-care-dc | 1 | 0 | 7 |
 | toddler | 0 | 5 | 2 |

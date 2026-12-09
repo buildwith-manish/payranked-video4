@@ -10,6 +10,9 @@ import {toddlerSavingsBeats} from '../redesign/scenes/ToddlerSavings';
 import {fsaIntroBeats} from '../redesign/scenes/FsaIntro';
 import {subsidyBeats} from '../redesign/scenes/Subsidy';
 import {copayCapBeats} from '../redesign/scenes/CopayCap';
+import {realityCheckBeats} from '../redesign/scenes/RealityCheck';
+import {realityWaterfallBeats} from '../redesign/scenes/RealityWaterfall';
+import {incomeMeasureBeats} from '../redesign/scenes/IncomeMeasure';
 import {heroTextCue, labelTextCue, landCue, moveCue, numberRollCues} from './textSfx';
 import {SCENE_START} from '../redesign/timeline';
 
@@ -91,6 +94,66 @@ const copayCapSfx = (): Cue[] => {
   ];
 };
 
+/** reality-check: the before figure counts up, then (on "Taxes alone take") counts down to what is left — the two rolls
+ * that matter; "Before tax" / "Taxes alone take" / "After tax" land on the same two beats, so one tick per beat covers
+ * all three rather than firing the identical tick twice at the same instant. */
+const realityCheckSfx = (): Cue[] => {
+  const b = realityCheckBeats();
+  return [
+    ...numberRollCues(b.tBefore + 0.3, {dur: 0.8}),
+    labelTextCue(b.tBefore + 0.2),
+    labelTextCue(b.tTax + 0.1),
+    ...numberRollCues(b.tDown, {dur: 0.9}),
+  ];
+};
+
+/** reality-waterfall: the four family-fact phrases, the gross/fed/pay/take-home figures as they roll in (fed and pay
+ * each a genuine count, take-home too), the rent/daycare slide-away as a single move, the $316 hero roll landing on
+ * the floor, and the three "before X" chips underneath. Detail lines ("a month") stay silent by design. */
+const realityWaterfallSfx = (): Cue[] => {
+  const b = realityWaterfallBeats();
+  return [
+    heroTextCue(b.tDC),
+    heroTextCue(b.tMarr),
+    heroTextCue(b.tKids),
+    heroTextCue(b.tRules),
+    labelTextCue(b.tSame + 0.3),
+    labelTextCue(b.tFed),
+    ...numberRollCues(b.tFed, {dur: 0.5}),
+    labelTextCue(b.tFed + 0.2),
+    labelTextCue(b.tPay + 0.85),
+    ...numberRollCues(b.tPay + 0.85, {dur: 0.5}),
+    labelTextCue(b.tPay + 0.85 + 0.2),
+    labelTextCue(b.tTake),
+    ...numberRollCues(b.tTake, {dur: 0.5}),
+    moveCue(b.tAfter),
+    labelTextCue(b.tAfter + 0.4),
+    labelTextCue(b.tAfter + 0.4),
+    labelTextCue(b.tAfter + 0.5),
+    labelTextCue(b.tAfter + 0.5),
+    ...numberRollCues(b.tAfter + 0.6, {dur: 0.7}),
+    labelTextCue(b.tHealth),
+    labelTextCue(b.tFood),
+    labelTextCue(b.tTrans),
+  ];
+};
+
+/** income-measure: the two Hero figures land without an audible count (dur is near-instant on both — a tap, not a
+ * roll), the two slab names and the unit caption tick, the second slab's baseline crossing gets the one "bar" land,
+ * and the closing phrase gets its own tap. */
+const incomeMeasureSfx = (): Cue[] => {
+  const b = incomeMeasureBeats();
+  return [
+    labelTextCue(0.3),
+    heroTextCue(0.3),
+    labelTextCue(0.4),
+    labelTextCue(b.tSwap + 0.25),
+    landCue(b.tDrop),
+    heroTextCue(b.tNeg - 0.1),
+    heroTextCue(b.tRank),
+  ];
+};
+
 /** Every scene wired up so far, keyed by scene id (src/redesign/timeline.ts), each scene-local. */
 const SCENE_SFX: Record<string, () => Cue[]> = {
   hook: hookSfx,
@@ -98,6 +161,9 @@ const SCENE_SFX: Record<string, () => Cue[]> = {
   'fsa-intro': fsaIntroSfx,
   subsidy: subsidySfx,
   'copay-cap': copayCapSfx,
+  'reality-check': realityCheckSfx,
+  'reality-waterfall': realityWaterfallSfx,
+  'income-measure': incomeMeasureSfx,
 };
 
 /** All in-scene SFX cues, shifted from scene-local to film-absolute seconds (SCENE_START, same clock sfxPlan.ts uses). */

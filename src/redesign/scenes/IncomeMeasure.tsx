@@ -14,15 +14,23 @@ const L = "One caution: swap the income measure — use the area's overall rente
 const A = measure.youngFamilyIncome;
 const B = measure.allRenterIncome;
 
+/** Every spoken-word beat this scene times its two slabs and Hero numbers to. Pure (no frame/local in) — the single
+ * source both the component below and the SFX pass (src/audio/sceneSfx.ts) read, so sound can never drift from what
+ * is on screen. tDrop is the derived moment the second slab crosses the baseline, kept here too so the SFX pass never
+ * re-derives the -1.9 offset separately from the picture. */
+export const incomeMeasureBeats = () => {
+  const tSwap = said('income-measure', 0, L, 'swap the income measure');
+  const tMedian = said('income-measure', 0, L, 'use the area');
+  const tNeg = said('income-measure', 0, L, 'goes negative');
+  const tRank = said('income-measure', 0, L, 'Treat every number');
+  return {tSwap, tMedian, tNeg, tDrop: tNeg - 1.9, tRank};
+};
+
 export const IncomeMeasure: RedesignScene = ({t, start, theme, layout}) => {
   const w = makeWorld(theme, layout);
   const {p, W, H} = w;
   const local = t - start;
-  const tSwap = said('income-measure', 0, L, 'swap the income measure');
-  const tMedian = said('income-measure', 0, L, 'use the area');
-  const tNeg = said('income-measure', 0, L, 'goes negative');
-  const tDrop = tNeg - 1.9; // the bar crosses the baseline just before the word "negative", so the crossing is the beat
-  const tRank = said('income-measure', 0, L, 'Treat every number');
+  const {tSwap, tNeg, tDrop, tRank} = incomeMeasureBeats();
   // two measures side by side: $316 stays on screen, the all-renter result drops below the same baseline
   const u = (H * 0.27) / A;
   const yb = H * 0.62;
