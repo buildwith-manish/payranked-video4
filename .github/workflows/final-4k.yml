@@ -1,0 +1,177 @@
+# Complete final film in one run: 3840x2160 @ 60 fps video rendered in pieces (video only), the full soundtrack rendered once
+# (voice + kit SFX + Sonniss layer + ducked music bed), then joined and muxed into one mp4.
+# Run it from Actions ("Final render 4K60"). Smoke test: set `frames` to e.g. 0-479 and `pieces` to 4.
+name: Final render 4K60
+on:
+  workflow_dispatch:
+    inputs:
+      pieces: { description: 'Number of pieces', required: false, type: string, default: '120' }
+      parallel: { description: 'Pieces rendered at the same time (max-parallel)', required: false, type: string, default: '40' }
+      concurrency: { description: 'Remotion browser tabs per piece job', required: false, type: string, default: '4' }
+      crf: { description: 'x264 CRF (lower = better quality, bigger file)', required: false, type: string, default: '14' }
+      scale: { description: 'Render scale (1 = full 3840x2160)', required: false, type: string, default: '1' }
+      frames: { description: 'Optional frame range a-b (smoke tests only)', required: false, type: string, default: '' }
+permissions:
+  contents: read
+  actions: read
+env:
+  KIT: kit
+  KIT_NO_DOWNLOAD: '1'
+  COMP: PayRanked-Video4
+  AUDIO_COMP: PayRanked-Video4-Audio
+  ENTRY: src/index.ts
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      total: ${{ steps.plan.outputs.total }}
+      fps: ${{ steps.plan.outputs.fps }}
+      chunks: ${{ steps.plan.outputs.chunks }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - name: Kit dependencies (kit used as a submodule)
+        run: if [ -f "$KIT/package-lock.json" ]; then npm ci --prefix "$KIT"; fi
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/remotion
+            ~/.cache/ms-playwright
+            /tmp/chromium
+          key: ${{ runner.os }}-kit-chromium-123.0.1-${{ hashFiles('package-lock.json') }}
+      - id: plan
+        run: |
+          FR=""; if [ -n "${{ inputs.frames }}" ]; then FR="--frames ${{ inputs.frames }}"; fi
+          node "$KIT/scripts/kit_ci_plan.mjs" --comp "$COMP" --entry "$ENTRY" --pieces "${{ inputs.pieces }}" $FR
+
+  # The whole soundtrack, rendered once from the current code (same steps as sfx-mix.yml, incl. the recorded Sonniss layer).
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - name: Recorded layer (Sonniss files live in the private kit repo; never committed here)
+        uses: actions/checkout@v4
+        with:
+          repository: buildwith-manish/ios-motion-kit
+          token: ${{ secrets.KIT_TOKEN }}
+          path: _kit_assets
+          sparse-checkout: assets/sfx-rec
+      - name: Turn the recorded layer on for this run only
+        run: |
+          mkdir -p public/sfx-rec && cp _kit_assets/assets/sfx-rec/*.wav public/sfx-rec/
+          sed -i 's/"enabled": false/"enabled": true/' src/audio/sfx-rec.manifest.json
+          grep -c '"enabled": true' src/audio/sfx-rec.manifest.json
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Render the audio-only composition (voice + SFX + music)
+        run: |
+          mkdir -p out/audio
+          npx remotion render "$ENTRY" "$AUDIO_COMP" out/audio/audio.wav --codec=wav --log=error > audio.log 2>&1 || { echo "::error::audio render failed: $(tail -c 600 audio.log | tr '\n' ' ')"; exit 1; }
+          ffprobe -v error -show_entries format=duration -of csv=p=0 out/audio/audio.wav
+          ffmpeg -hide_banner -nostats -i out/audio/audio.wav -af ebur128=peak=true -f null - 2>&1 | tail -12
+      - uses: actions/upload-artifact@v4
+        with: { name: final-audio, path: out/audio/audio.wav, retention-days: 3, overwrite: true }
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    name: piece ${{ matrix.id }} (frames ${{ matrix.start }}-${{ matrix.end }})
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.parallel) }}
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - name: Install
+        run: |
+          npm ci
+          if [ -f "$KIT/package-lock.json" ]; then npm ci --prefix "$KIT"; fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/remotion
+            ~/.cache/ms-playwright
+            /tmp/chromium
+          key: ${{ runner.os }}-kit-chromium-123.0.1-${{ hashFiles('package-lock.json') }}
+      - name: Fetch baked map regions (states, outline, counties, cbsa)
+        env:
+          KIT_TOKEN: ${{ secrets.KIT_TOKEN }}
+        run: node kit/scripts/kit_fetch_data.mjs --dest-root . --only states,outline,counties,cbsa
+      - name: Render piece (full resolution, video only)
+        run: |
+          mkdir -p out/clips
+          ID=${{ matrix.id }}; START=${{ matrix.start }}; END=${{ matrix.end }}
+          npx remotion render "$ENTRY" "$COMP" "out/clips/chunk-$ID.mp4" \
+            --frames=$START-$END --codec=h264 --crf=${{ inputs.crf }} --x264-preset=medium --pixel-format=yuv420p --color-space=bt709 --muted \
+            --concurrency=${{ inputs.concurrency }} --scale=${{ inputs.scale }} --log=error > render.log 2>&1 || { echo "::error::remotion render failed: $(tail -c 600 render.log | tr '\n' ' ')"; exit 1; }
+          FRAMES=$(( END - START + 1 ))
+          EXPECTED=$(python3 -c "print(round($FRAMES / ${{ needs.plan.outputs.fps }}.0, 3))")
+          ACTUAL=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "out/clips/chunk-$ID.mp4" 2>/dev/null || echo 0)
+          echo "Rendered ${ACTUAL}s (expected ${EXPECTED}s)"
+          python3 -c "import sys; sys.exit(0 if abs(float('$ACTUAL') - float('$EXPECTED')) < 0.3 else 1)" || { echo "ERROR: piece $ID has the wrong length"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final-chunk-${{ matrix.id }}
+          path: out/clips/chunk-${{ matrix.id }}.mp4
+          retention-days: 3
+          compression-level: 0
+          overwrite: true
+
+  merge:
+    needs: [plan, render, audio]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Download every piece of this run (the download action stops at 100 artifacts, so list them through the API)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out/clips dl
+          gh api --paginate "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?per_page=100" --jq '.artifacts[] | select(.expired|not) | select(.name|startswith("final-chunk-")) | "\(.id) \(.name)"' > list.txt
+          echo "found $(wc -l < list.txt) pieces"
+          dl_one() { id="$1"; name="$2"; gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > "dl/$name.zip" && unzip -oq "dl/$name.zip" -d out/clips && rm "dl/$name.zip"; }
+          export -f dl_one; export GH_TOKEN
+          xargs -a list.txt -P 8 -L 1 bash -c 'dl_one "$0" "$1"'
+          ls out/clips | wc -l
+      - name: Soundtrack
+        uses: actions/download-artifact@v4
+        with: { name: final-audio, path: out/audio }
+      - name: Join the pieces and add the soundtrack
+        env:
+          CHUNKS: ${{ needs.plan.outputs.chunks }}
+        run: |
+          trap 'echo "::error::merge failed at: $BASH_COMMAND"' ERR
+          cd out
+          WANT=$(python3 -c "import json,os; print(len(json.loads(os.environ['CHUNKS'])))")
+          HAVE=$(ls clips/chunk-*.mp4 | wc -l)
+          [ "$HAVE" = "$WANT" ] || { echo "::error::$HAVE of $WANT pieces"; exit 1; }
+          for f in $(ls clips/chunk-*.mp4 | sort -V); do echo "file '$PWD/$f'"; done > concat.txt
+          ffmpeg -y -v error -f concat -safe 0 -i concat.txt -c copy -an video_only.mp4
+          V=$(ffprobe -v error -show_entries format=duration -of csv=p=0 video_only.mp4); A=$(ffprobe -v error -show_entries format=duration -of csv=p=0 audio/audio.wav)
+          echo "video ${V}s, audio ${A}s"; python3 -c "import sys; sys.exit(0 if abs(float('$V')-float('$A'))<0.5 else 1)" || { echo "::error::video ${V}s and audio ${A}s differ"; exit 1; }
+          ffmpeg -y -v error -i video_only.mp4 -i audio/audio.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 320k -ar 48000 -shortest -movflags +faststart PayRanked-Video4-4K60.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,codec_name,profile,level -of default=nw=1 PayRanked-Video4-4K60.mp4
+          ls -l PayRanked-Video4-4K60.mp4
+          echo "final: ${V}s, $HAVE pieces, crf ${{ inputs.crf }}, scale ${{ inputs.scale }}" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: final-video, path: out/PayRanked-Video4-4K60.mp4, retention-days: 14, compression-level: 0, overwrite: true }
