@@ -1,9 +1,69 @@
-Two kids in daycare cost more than rent in 9 of 10 big US cities. I priced it for one illustrative family (an infant and a four-year-old in center care, a renter household with a child under 6) in Washington DC, New York, Chicago, Philadelphia, Houston, Los Angeles, Phoenix, Miami, Dallas and Atlanta, then ranked the cities by what is left each month after rent, daycare, and federal and payroll tax.
+Two kids in daycare cost more than rent in 9 of 10 big US cities. In Washington, DC, a family is left with about $316 a month. 🧮 Free calculator, enter YOUR city, income, rent and daycare: [PASTE GOOGLE SHEETS LINK HERE]
 
-The worst case: Washington, DC. Rent $2,168 a month, daycare $4,474 a month, about $316 left after tax, before food, gas or health insurance.
+I priced child care for one illustrative family (an infant and a 4-year-old in center care, a renter household with a child under 6) in 10 big US cities, then ranked each city by what is left every month after rent, daycare, and federal and payroll taxes.
 
-All numbers are estimates for an illustrative family built from each city's medians, not every family's reality. Excludes the EITC, state and local income tax, and health insurance.
+🏆 MONEY LEFT EACH MONTH (worst to best)
+1. Washington, DC: $316
+2. New York: $875
+3. Chicago: $1,148
+4. Philadelphia: $1,194
+5. Houston: $1,237
+6. Los Angeles: $1,393
+7. Phoenix: $1,474
+8. Miami: $1,522
+9. Dallas: $1,882
+10. Atlanta: $1,965
+Worst case, Washington, DC: rent $2,168 a month, daycare $4,474 a month, about $316 left before food, gas or health insurance.
 
-Sources: NDCP 2022 childcare prices adjusted to 2025 (BLS day-care CPI); ACS 2025 median rent; Census PUMS 2024 income of renter households with a child under 6, scaled to 2025 with each metro's own ACS income growth; federal and payroll tax estimated for a married couple filing jointly, 2026 rules. Philadelphia uses 2020 childcare prices adjusted to 2025.
+⏱️ CHAPTERS
+0:00 The hook
+0:12 The family and their budget
+0:31 Ten cities, one question
+0:49 How I calculated it
+1:10 The countdown begins
+1:23 #10 Atlanta
+1:36 #9 Dallas
+1:47 #8 Miami
+2:00 #7 Phoenix
+2:11 #6 Los Angeles
+2:29 #5 Houston
+2:46 #4 Philadelphia
+3:04 #3 Chicago
+3:17 #2 New York
+3:37 #1 Washington, DC
+3:50 The twist
+4:18 What the year adds up to
+5:03 What if a parent cares for the child at home?
+5:30 The toddler years
+6:07 Subsidies: who gets help
+6:32 The Dependent Care FSA
+6:45 FSA vs. the child care credit
+6:57 What to do
+7:16 How much income do you need?
+7:56 Free calculator
+8:20 Sources
 
-PayRanked: the same question, every city, real numbers.
+💡 WHAT YOU'LL LEARN
+- What child care really costs vs. rent in 10 US cities
+- The 16% subsidy reality, and the 2026 end of the federal 7% copay cap
+- Dependent Care FSA ($7,500 pre-tax limit) vs. the Child and Dependent Care Credit: $1,474 vs. $2,100 for this family
+- What to do: take the credit, use the FSA, or do the math
+
+📚 SOURCES AND METHOD
+- Child care prices: National Database of Childcare Prices (NDCP), U.S. Department of Labor, 2022 prices adjusted to 2025 with the BLS day-care CPI. Philadelphia uses 2020 prices adjusted to 2025.
+  https://www.dol.gov/agencies/wb/topics/featured-childcare
+  https://www.bls.gov/cpi/
+- Rent: U.S. Census Bureau, American Community Survey (ACS), 2025 median rent
+  https://www.census.gov/programs-surveys/acs
+- Income: Census PUMS 2024, renter households with a child under 6, scaled to 2025 with each metro's own ACS income growth
+  https://www.census.gov/programs-surveys/acs/microdata.html
+- Taxes: federal income and payroll tax estimated for a married couple filing jointly, 2026 rules. Excludes the EITC, state and local income tax, and health insurance.
+- Child and Dependent Care Credit: IRS Topic 602 https://www.irs.gov/taxtopics/tc602
+- Dependent care FSA and credit rules: IRS Publication 503 https://www.irs.gov/publications/p503
+
+⚠️ DISCLAIMER
+All numbers are estimates for an illustrative family built from each city's medians, not every family's reality. Your numbers will differ: use the calculator above with your own figures. This video is general information, not tax, legal or financial advice, and I am not a financial advisor or tax professional. Talk to a qualified professional about your situation.
+
+🔔 PayRanked ranks the same question in every city with real numbers. Subscribe for the next one.
+
+#childcarecosts #costofliving #personalfinance

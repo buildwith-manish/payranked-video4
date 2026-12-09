@@ -3,6 +3,9 @@ name: Upload film to YouTube
 # Secrets: YOUTUBE_CLIENT_SECRET (full client_secret JSON, or the plain secret plus YOUTUBE_CLIENT_ID) and YOUTUBE_REFRESH_TOKEN.
 # Start by hand (Actions > Upload film to YouTube; a workflow must be on the default branch to be started from the UI). Default privacy is private: check it in YouTube Studio, add the thumbnail, then publish.
 on:
+  push:
+    branches: [intro-splice]
+    paths: ['.github/workflows/upload-video.yml']
   workflow_dispatch:
     inputs:
       run_id: { description: 'Splice intro run to take the film from (empty = latest successful)', required: false, type: string, default: '' }
@@ -25,7 +28,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          RID="${{ inputs.run_id }}"
+          RID="${{ inputs.run_id || '48390994813' }}"
           if [ -z "$RID" ]; then
             RID=$(gh api "repos/${{ github.repository }}/actions/workflows/intro-splice.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].id')
           fi
@@ -43,6 +46,10 @@ jobs:
         run: |
           ls -l film
           test -s film/PayRanked-Video4-4K60-with-intro.mp4 || { echo "::error::film file missing or empty"; exit 1; }
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 film/PayRanked-Video4-4K60-with-intro.mp4)
+          echo "film length ${D}s (expected about 510 s)"
+          python3 -c "import sys; sys.exit(0 if 505 < float('$D') < 515 else 1)" || { echo "::error::film length ${D}s is not the expected ~510 s: not uploading"; exit 1; }
       - name: Upload to YouTube
         env:
           CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
@@ -73,7 +80,7 @@ jobs:
           path = 'film/PayRanked-Video4-4K60-with-intro.mp4'
           desc = open('docs/youtube-description.txt', encoding='utf-8').read().strip()
           meta = {"snippet": {"title": os.environ['TITLE'], "description": desc,
-                              "tags": ["daycare", "childcare costs", "cost of living", "rent", "money left", "US cities", "family budget", "data visualization", "payranked"],
+                              "tags": ["daycare costs", "child care costs", "cost of daycare by city", "daycare vs rent", "cost of living", "childcare cost 2026", "how much is daycare", "infant daycare cost", "Washington DC daycare cost", "New York daycare cost", "Chicago daycare cost", "Houston daycare cost", "Los Angeles daycare cost", "Dependent Care FSA", "FSA vs child care credit", "child and dependent care credit", "child care subsidy", "copay cap", "family budget", "money left after rent", "personal finance", "working parents", "PayRanked"],
                               "categoryId": "24", "defaultLanguage": "en"},
                   "status": {"privacyStatus": os.environ['PRIVACY'], "selfDeclaredMadeForKids": False}}
           r1 = subprocess.run(["curl", "-s", "-i", "-X", "POST",
