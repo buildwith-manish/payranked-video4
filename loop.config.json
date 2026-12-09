@@ -1,7 +1,7 @@
 {
   "enabled": true,
   "threshold": 0.5,
-  "compositions": [],
+  "compositions": ["PayRanked-Short-316", "PayRanked-Short-Map", "PayRanked-Short-9of10"],
   "skip": [],
   "frameTolerance": 0,
   "pixelThreshold": 8
