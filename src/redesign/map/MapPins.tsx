@@ -17,6 +17,13 @@ export interface MapPinsProps {
 
 export const FINALE_LIGHT_START = 225.90;
 
+/**
+ * Intro flyby of Miami (camera zooms in from 70.6 s, "Miami" spoken at 72.37 s per beat-map.md): the pin drops with the voice and lifts
+ * off before the camera leaves for Atlanta (77.8 s). Miami's real, ranked pin still lands later on its own #8 cue.
+ */
+const MIAMI_PREVIEW_AT = 72.32;
+const MIAMI_PREVIEW_OUT = 77.30;
+
 export const MapPins: React.FC<MapPinsProps> = ({w, t, gv, activeIndex}) => {
   const {p} = w;
   const national = gv.zoom < 0.6;
@@ -46,6 +53,23 @@ export const MapPins: React.FC<MapPinsProps> = ({w, t, gv, activeIndex}) => {
         const isActive = i === activeIndex;
         const finaleK = spring(t, FINALE_LIGHT_START + i * 0.14, 0.5);
         const ghostK = spring(t, introT + 0.45 + i * 0.09, 0.5);
+
+        if (!revealed && c.id === 'miami') {
+          const k = spring(t, MIAMI_PREVIEW_AT, 0.3) * (1 - spring(t, MIAMI_PREVIEW_OUT, 0.35));
+          if (k > 0.01) {
+            const pd = pinDropAt(t, MIAMI_PREVIEW_AT, 120 * u);
+            const pr = 14 * u * persp;
+            const pHeadY = y - 26 * u * persp + pd.offsetY;
+            return (
+              <g key={`${c.id}-preview`} opacity={k}>
+                <ellipse cx={x} cy={y} rx={16 * u * pd.shadowScale * persp} ry={6.5 * u * pd.shadowScale * persp} fill={rgba(p.deep, 0.25 + pd.shadowOpacity)} />
+                <ellipse cx={x} cy={y} rx={pr * 1.35} ry={pr * 0.55} fill="none" stroke={rgba(p.ink2, 0.75)} strokeWidth={1.6 * u} />
+                <line x1={x} y1={y} x2={x} y2={pHeadY} stroke={rgba(p.ink2, 0.85)} strokeWidth={3 * u} strokeLinecap="round" />
+                <circle cx={x} cy={pHeadY} r={pr} fill="url(#mw-pin-neutral)" stroke={rgba(p.ink, 0.85)} strokeWidth={1.5 * u} />
+              </g>
+            );
+          }
+        }
 
         if (!revealed) {
           // Unrevealed: quiet ground point on national/intro views, even quieter on regional views. Never labelled.
