@@ -1,5 +1,6 @@
-name: Splice intro
+name: Splice intro 
 # Inserts intro/intro.mp4 into an ALREADY RENDERED film (the `final-video` artifact of a "Final render 4K60" run). Nothing is re-rendered:
+# Time base of the copied tail is forced to the re-encoded head (scripts/splice-intro.sh), so the spliced file keeps its real length.
 # only the seam is re-encoded, the rest of the film is stream-copied. Starts when intro/intro.mp4 is pushed to this branch, or by hand.
 on:
   push:
