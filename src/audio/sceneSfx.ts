@@ -13,6 +13,9 @@ import {copayCapBeats} from '../redesign/scenes/CopayCap';
 import {realityCheckBeats} from '../redesign/scenes/RealityCheck';
 import {realityWaterfallBeats} from '../redesign/scenes/RealityWaterfall';
 import {incomeMeasureBeats} from '../redesign/scenes/IncomeMeasure';
+import {CITIES} from '../redesign/map/cities';
+import {cardBeats, pinLandAt} from '../redesign/map/beats';
+import {MIAMI_PREVIEW_AT} from '../redesign/map/MapPins';
 import {heroTextCue, labelTextCue, landCue, moveCue, numberRollCues} from './textSfx';
 import {SCENE_START} from '../redesign/timeline';
 
@@ -166,6 +169,22 @@ const SCENE_SFX: Record<string, () => Cue[]> = {
   'income-measure': incomeMeasureSfx,
 };
 
+/** Map countdown (absolute film seconds, not scene-local): each city's pin landing, and every callout card building as
+ * dot -> line -> card (a tick on the dot, a soft tap as the card opens) with its figure rolling. Kept quiet: the rank pop and the
+ * scene whoosh already carry the city change. The intro's Miami preview pin gets its landing too. */
+const mapCountdownSfx = (): Cue[] => {
+  const out: Cue[] = [landCue(MIAMI_PREVIEW_AT, 0.4)];
+  for (const c of CITIES) {
+    out.push(landCue(pinLandAt(c), 0.45));
+    for (const b of cardBeats(c)) {
+      out.push(labelTextCue(b.at - 0.05, 0.4));
+      out.push(heroTextCue(b.at + 0.22, 0.45));
+      out.push(...numberRollCues(b.rollAt, {dur: b.rollDuration, gain: 0.4, tickGain: 0.45}));
+    }
+  }
+  return out;
+};
+
 /** All in-scene SFX cues, shifted from scene-local to film-absolute seconds (SCENE_START, same clock sfxPlan.ts uses). */
 export const buildSceneSfxCues = (): Cue[] => {
   const out: Cue[] = [];
@@ -174,5 +193,6 @@ export const buildSceneSfxCues = (): Cue[] => {
     if (startAt === undefined) throw new Error(`sceneSfx: unknown scene id "${id}" (not in SCENE_START)`);
     out.push(...shift(build(), startAt));
   }
+  out.push(...mapCountdownSfx());
   return out.sort((a, b) => a.at - b.at);
 };

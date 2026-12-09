@@ -21,7 +21,7 @@ export const FINALE_LIGHT_START = 225.90;
  * Intro flyby of Miami (camera zooms in from 70.6 s, "Miami" spoken at 72.37 s per beat-map.md): the pin drops with the voice and lifts
  * off before the camera leaves for Atlanta (77.8 s). Miami's real, ranked pin still lands later on its own #8 cue.
  */
-const MIAMI_PREVIEW_AT = 72.32;
+export const MIAMI_PREVIEW_AT = 72.32;
 const MIAMI_PREVIEW_OUT = 77.30;
 
 export const MapPins: React.FC<MapPinsProps> = ({w, t, gv, activeIndex}) => {
