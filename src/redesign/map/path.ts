@@ -84,6 +84,25 @@ const near = (id: keyof typeof CITY_BY_ID, dLat: number, dLng: number, zoom: num
 
 /** Absolute start of the Phoenix -> Los Angeles flight; Phoenix's callouts must be gone before it so nothing rides the camera. */
 export const FLY_TO_LA_AT = 128.40;
+/**
+ * Every `fly()` move below as plain numbers, for the SFX pass (src/audio/sceneSfx.ts), which cannot build the path (no projection).
+ * `build()` throws if this table and the real moves ever disagree, so sound can't drift from the camera.
+ */
+export const FLIGHTS: readonly {label: string; start: number; duration: number}[] = [
+  {label: 'intro:to-atlanta', start: 77.80, duration: 3.50},
+  {label: 'c9:atlanta-to-dallas', start: 92.90, duration: 2.30},
+  {label: 'c8:dallas-to-miami', start: 103.40, duration: 2.50},
+  {label: 'c7:miami-to-phoenix', start: 116.90, duration: 2.90},
+  {label: 'c6:phoenix-to-la', start: FLY_TO_LA_AT, duration: 1.60},
+  {label: 'c4:houston-to-philly', start: 161.60, duration: 3.20},
+  {label: 'c3:philly-to-chicago', start: 180.20, duration: 2.00},
+  {label: 'c2:chicago-to-ny', start: 193.80, duration: 1.80},
+  {label: 'c1:hero-descent', start: 214.30, duration: 2.00},
+  {label: 'c1:finale-pull-back', start: 225.80, duration: 2.30},
+];
+/** The wide intro flyby (a glide, not a fly): the first camera zoom. */
+export const INTRO_FLYBY_AT = 70.60;
+
 export const HARD_CUT_TEASE = CITIES[4].sceneEnd; // 141.80 s (end of countdown-6)
 export const HARD_CUT_HALFWAY = CITIES[6].sceneEnd; // 173.70 s (end of countdown-4)
 
@@ -154,7 +173,7 @@ const build = (projection: GeoProjection, canvas: Canvas): MapPath => {
   // `kit_motion_audit.mjs --min-static 2` (flags > 2.0 s pixel-static).
 
   // --- countdown-intro: national establish -> Miami wide flyby -> tilted approach into Atlanta ---
-  glide('intro:miami-flyby', 70.60, 3.00, near('miami', 0.6, -0.4, 1.55, 24, 8));
+  glide('intro:miami-flyby', INTRO_FLYBY_AT, 3.00, near('miami', 0.6, -0.4, 1.55, 24, 8));
   glide('intro:miami-rent-rule', 75.20, 2.20, near('miami', 1.2, -1.0, 1.85, 32, 2));
   fly('intro:to-atlanta', 77.80, 3.50, near('atlanta', 0, 0, 2.55, 32, -14), 1.25);
 
@@ -224,6 +243,11 @@ const build = (projection: GeoProjection, canvas: Canvas): MapPath => {
   fly('c1:finale-pull-back', 225.80, 2.30, {...NATIONAL, pitch: 16}, 1.60);
 
   holdTo(CITIES[9].sceneEnd + 1);
+
+  const flies = moves.filter((m) => m.kind === 'fly');
+  if (flies.length !== FLIGHTS.length || flies.some((m, i) => m.label !== FLIGHTS[i].label || Math.abs(m.from - FLIGHTS[i].start) > 1e-6 || Math.abs(m.duration - FLIGHTS[i].duration) > 1e-6)) {
+    throw new Error('map/path: FLIGHTS (used for flight SFX) no longer matches the fly() moves; update the table in path.ts');
+  }
 
   const orientation = flightOrientationPlan(legs) ?? [];
   const at = (t: number): GroundPose => {

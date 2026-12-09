@@ -2,7 +2,7 @@
 // the countdown ranks and the sign-off separately — those are untouched). Each builder below reads the same beat seconds
 // the scene's own component renders from (exported next to the scene, e.g. toddlerSavingsBeats()), so sound can never
 // drift out of sync with the picture. Scenes not yet listed here have no in-scene SFX yet; see docs/progress/sfx-pass.md.
-import type {Cue} from 'ios-motion-kit';
+import {cue, type Cue} from 'ios-motion-kit';
 import savings from '../../data/toddler_savings.json';
 import {T as HOOK_T} from '../lookdev/timing';
 import {hookBeats} from '../redesign/scenes/Hook';
@@ -15,6 +15,7 @@ import {realityWaterfallBeats} from '../redesign/scenes/RealityWaterfall';
 import {incomeMeasureBeats} from '../redesign/scenes/IncomeMeasure';
 import {CITIES} from '../redesign/map/cities';
 import {cardBeats, pinLandAt} from '../redesign/map/beats';
+import {FLIGHTS, INTRO_FLYBY_AT} from '../redesign/map/path';
 import {MIAMI_PREVIEW_AT} from '../redesign/map/MapPins';
 import {heroTextCue, labelTextCue, landCue, moveCue, numberRollCues} from './textSfx';
 import {SCENE_START} from '../redesign/timeline';
@@ -181,6 +182,19 @@ const mapCountdownSfx = (): Cue[] => {
       out.push(heroTextCue(b.at + 0.22, 0.45));
       out.push(...numberRollCues(b.rollAt, {dur: b.rollDuration, gain: 0.4, tickGain: 0.45}));
     }
+  }
+  return [...out, ...mapFlightSfx()];
+};
+
+/** Camera flights: one quiet rising swell per flight, peaking early in the move (the camera's spring ease is fastest in its first
+ * third). The scene-change whoosh (sfxPlan.ts, 0.12 s before each scene) already lands inside most flights, so a whoosh is added
+ * only where no scene change falls in the move: the intro flyby and the finale pull-back. Gains stay under the rank pops (0.9). */
+const mapFlightSfx = (): Cue[] => {
+  const sceneChangeIn = (a: number, b: number): boolean => Object.values(SCENE_START).some((s) => s - 0.12 >= a && s - 0.12 <= b);
+  const out: Cue[] = [cue('rise', INTRO_FLYBY_AT + 0.4, {gain: 0.3}), cue('whoosh-soft', INTRO_FLYBY_AT + 0.5, {gain: 0.4})];
+  for (const f of FLIGHTS) {
+    out.push(cue('rise', f.start + f.duration * 0.15, {gain: 0.3}));
+    if (!sceneChangeIn(f.start, f.start + f.duration)) out.push(cue('whoosh-soft', f.start + f.duration * 0.2, {gain: 0.45}));
   }
   return out;
 };
