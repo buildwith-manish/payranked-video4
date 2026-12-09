@@ -1,0 +1,33 @@
+{
+ "enabled": false,
+ "files": {
+  "coins": {
+   "dur": 0.77,
+   "rmsDb": -20.8
+  },
+  "glass-snap": {
+   "dur": 0.28,
+   "rmsDb": -17.6
+  },
+  "pop-high": {
+   "dur": 0.12,
+   "rmsDb": -16.3
+  },
+  "sweep": {
+   "dur": 0.25,
+   "rmsDb": -17.3
+  },
+  "sub-drop": {
+   "dur": 1.99,
+   "rmsDb": -9.1
+  },
+  "twinkle": {
+   "dur": 1.37,
+   "rmsDb": -20.3
+  },
+  "plucks": {
+   "dur": 0.62,
+   "rmsDb": -17.3
+  }
+ }
+}

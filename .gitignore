@@ -3,3 +3,4 @@ out
 tmp
 .cache/
 *.log
+public/sfx-rec/

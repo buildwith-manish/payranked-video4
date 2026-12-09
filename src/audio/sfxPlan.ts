@@ -31,3 +31,24 @@ export const buildSfxCues = (): Cue[] => {
   out.push(cue('brand-chime', at('end') + 0.3, {gain: 0.8}));
   return out.sort((a, b) => a.at - b.at);
 };
+
+// Recorded layer (Sonniss GDC 2026, files in public/sfx-rec/, only present while the repo is private; see sfx-rec.manifest.json).
+// It sits on top of the kit's synthesized sounds at the big moments and stays well under them.
+export interface RecCue {file: string; at: number; gainDb: number}
+
+export const buildRecordedCues = (): RecCue[] => {
+  const out: RecCue[] = [];
+  SCENE_ORDER.forEach((id, i) => {
+    if (i === 0) return;
+    out.push({file: 'sweep', at: Math.max(0, at(id) - LEAD - 0.02), gainDb: -16});
+    const m = /^countdown-(\d+)$/.exec(id);
+    if (m) out.push({file: 'pop-high', at: at(id) + 0.35, gainDb: -17});
+  });
+  out.push({file: 'coins', at: T.hit93, gainDb: -15});
+  out.push({file: 'glass-snap', at: T.hit316 - 0.02, gainDb: -12});
+  out.push({file: 'sub-drop', at: T.hit316 - 0.04, gainDb: -17});
+  out.push({file: 'twinkle', at: at('countdown-1') + 0.9, gainDb: -15});
+  out.push({file: 'plucks', at: at('verdict') + 0.4, gainDb: -15});
+  out.push({file: 'twinkle', at: at('end') + 0.3, gainDb: -16});
+  return out.sort((a, b) => a.at - b.at);
+};
