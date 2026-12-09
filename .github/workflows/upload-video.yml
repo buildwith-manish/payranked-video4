@@ -3,6 +3,9 @@ name: Upload film to YouTube
 # Secrets: YOUTUBE_CLIENT_SECRET (full client_secret JSON, or the plain secret plus YOUTUBE_CLIENT_ID) and YOUTUBE_REFRESH_TOKEN.
 # Start by hand (Actions > Upload film to YouTube). Default privacy is private: check it in YouTube Studio, add the thumbnail, then publish.
 on:
+  push:
+    branches: [intro-splice]
+    paths: ['.github/workflows/upload-video.yml']
   workflow_dispatch:
     inputs:
       run_id: { description: 'Splice intro run to take the film from (empty = latest successful)', required: false, type: string, default: '' }
