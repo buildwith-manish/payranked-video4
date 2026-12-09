@@ -19,19 +19,34 @@ jobs:
         with:
           submodules: recursive
           token: ${{ secrets.KIT_TOKEN }}
+      - name: Recorded layer (Sonniss files live in the private kit repo; never committed here)
+        uses: actions/checkout@v4
+        with:
+          repository: buildwith-manish/ios-motion-kit
+          token: ${{ secrets.KIT_TOKEN }}
+          path: _kit_assets
+          sparse-checkout: assets/sfx-rec
+      - name: Turn the recorded layer on for this run only
+        run: |
+          mkdir -p public/sfx-rec && cp _kit_assets/assets/sfx-rec/*.wav public/sfx-rec/
+          sed -i 's/"enabled": false/"enabled": true/' src/audio/sfx-rec.manifest.json
+          grep -c '"enabled": true' src/audio/sfx-rec.manifest.json
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: npm }
       - run: npm ci
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Render the audio-only composition
         run: |
-          mkdir -p out/qa/sfx
-          npx remotion render src/index.ts PayRanked-Video4-Audio out/qa/sfx/mix.wav --codec=wav 2>&1 | tail -5
+          mkdir -p out/qa/sfx out/audio
+          npx remotion render src/index.ts PayRanked-Video4-Audio out/audio/audio.wav --codec=wav 2>&1 | tail -5
       - name: Numbers
         run: |
-          ffprobe -v error -show_entries format=duration -of csv=p=0 out/qa/sfx/mix.wav | tee out/qa/sfx/duration.txt
-          ffmpeg -hide_banner -nostats -i out/qa/sfx/mix.wav -af ebur128=peak=true -f null - 2>&1 | tail -12 | tee out/qa/sfx/loudness.txt
-          ffmpeg -y -loglevel error -i out/qa/sfx/mix.wav -b:a 192k out/qa/sfx/listen.mp3
+          ffprobe -v error -show_entries format=duration -of csv=p=0 out/audio/audio.wav | tee out/qa/sfx/duration.txt
+          ffmpeg -hide_banner -nostats -i out/audio/audio.wav -af ebur128=peak=true -f null - 2>&1 | tail -12 | tee out/qa/sfx/loudness.txt
+          ffmpeg -y -loglevel error -i out/audio/audio.wav -b:a 192k out/qa/sfx/listen.mp3
+      # Same name and path the kit's final render looks for (`resume_from_run`), so it reuses this soundtrack instead of re-rendering it.
+      - uses: actions/upload-artifact@v4
+        with: { name: audio-track, path: out/audio/audio.wav, retention-days: 7, overwrite: true }
       - uses: actions/upload-artifact@v4
         with:
           name: sfx-mix
