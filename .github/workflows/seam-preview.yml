@@ -1,0 +1,30 @@
+name: Seam preview
+on: workflow_dispatch
+permissions:
+  actions: read
+  contents: write
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: final-video-with-intro
+          run-id: 48373869592
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: in
+      - name: Cut low-quality test clip
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          f=$(find in -name '*.mp4' | head -n1)
+          echo "input: $f"
+          ffprobe -v error -show_entries format=duration -of csv=p=0 "$f"
+          ffmpeg -y -ss 6 -i "$f" -t 8 -vf scale=-2:720 -r 30 -c:v libx264 -crf 28 -preset veryfast -c:a aac -b:a 128k seam-test.mp4
+          ls -l seam-test.mp4
+      - name: Commit clip to seam-preview branch
+        run: |
+          mkdir out && cd out && git init -q && git checkout -q -b seam-preview
+          cp ../seam-test.mp4 .
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add seam-test.mp4 && git commit -qm "seam test clip"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" seam-preview
