@@ -1,0 +1,7 @@
+
+Loudness (target -14 LUFS +/- 1, true peak <= -1 dBTP)
+input               LUFS   true peak  LRA  gain needed  peak after gain  result
+------------------  -----  ---------  ---  -----------  ---------------  ------------------------------------------------
+out/mix/vo-mix.wav  -22.2  -0.7       4.2  8.2          7.6              8.2 LU too quiet; true peak -0.7 dBTP is over -1
+
+JSON: out/qa/loudness/loudness.json

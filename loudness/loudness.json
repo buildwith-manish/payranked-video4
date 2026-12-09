@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-12-09T11:34:56.365Z",
+  "target": {
+    "integrated": -14,
+    "tolerance": 1,
+    "truePeak": -1
+  },
+  "results": [
+    {
+      "name": "out/mix/vo-mix.wav",
+      "file": "out/mix/vo-mix.wav",
+      "measure": {
+        "integrated": -22.23,
+        "truePeak": -0.66,
+        "range": 4.2,
+        "threshold": -32.93
+      },
+      "ok": false,
+      "problems": [
+        "8.2 LU too quiet",
+        "true peak -0.7 dBTP is over -1"
+      ],
+      "gainDb": 8.23,
+      "truePeakAfterGain": 7.57
+    }
+  ]
+}
