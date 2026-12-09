@@ -39,8 +39,8 @@ ffmpeg -y -v error -i "$MAIN" -i "$INTRO" -filter_complex "
  [a][i]xfade=transition=fadeblack:duration=${FADE}:offset=${OFF1}[ai];
  [ai][b]xfade=transition=fadeblack:duration=${FADE}:offset=${OFF2}[v]" -map "[v]" "${ENC[@]}" -an "$T/head.mp4"
 
-# 2) tail: film K..end, copied
-ffmpeg -y -v error -ss "$K" -i "$MAIN" -map 0:v:0 -c:v copy -an -avoid_negative_ts make_zero "$T/tail.mp4"
+# 2) tail: film K..end, copied. Its time base must equal the head's (1/15360), or the concat copy below scales every timestamp wrongly (49-minute file)
+ffmpeg -y -v error -ss "$K" -i "$MAIN" -map 0:v:0 -c:v copy -an -avoid_negative_ts make_zero -video_track_timescale 15360 "$T/tail.mp4"
 printf "file '%s'\nfile '%s'\n" "$T/head.mp4" "$T/tail.mp4" > "$T/list.txt"
 ffmpeg -y -v error -f concat -safe 0 -i "$T/list.txt" -c copy "$T/video.mp4"
 diag "$T/head.mp4"; diag "$T/tail.mp4"; diag "$T/video.mp4"
