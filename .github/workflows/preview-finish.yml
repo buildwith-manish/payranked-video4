@@ -125,9 +125,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - name: Pieces from the earlier run
-        uses: actions/download-artifact@v4
-        with: { pattern: 'preview-chunk-*', path: out/clips, merge-multiple: true, run-id: '${{ inputs.source_run }}', github-token: '${{ github.token }}' }
+      - name: "Pieces from the earlier run (all of them; the download action stops at 100 artifacts)"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out/clips dl
+          gh api --paginate "repos/${{ github.repository }}/actions/runs/${{ inputs.source_run }}/artifacts?per_page=100" --jq '.artifacts[] | select(.expired|not) | select(.name|startswith("preview-chunk-")) | "\(.id) \(.name)"' > list.txt
+          echo "found $(wc -l < list.txt) pieces"
+          while read -r id name; do gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > dl/z.zip && unzip -oq dl/z.zip -d out/clips; done < list.txt
+          ls out/clips | wc -l
       - name: Pieces rendered in this run
         if: ${{ needs.missing.outputs.count != '0' }}
         uses: actions/download-artifact@v4
