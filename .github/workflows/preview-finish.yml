@@ -74,7 +74,7 @@ jobs:
     name: piece ${{ matrix.id }} (frames ${{ matrix.start }}-${{ matrix.end }})
     strategy:
       fail-fast: false
-      max-parallel: ${{ 5 }}
+      max-parallel: ${{ 40 }}
       matrix:
         include: ${{ fromJSON(needs.missing.outputs.todo) }}
     steps:
