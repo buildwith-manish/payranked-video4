@@ -9,7 +9,7 @@ on:
     inputs:
       run_id: { description: 'Final render 4K60 run to take the film from (empty = latest successful)', required: false, type: string, default: '' }
       cut: { description: 'Film second where the intro goes (9.2 = right after the hook)', required: false, type: string, default: '9.2' }
-      fade: { description: 'Dip-to-black / audio crossfade seconds at each side', required: false, type: string, default: '0.4' }
+      fade: { description: 'Dip-to-black / audio crossfade seconds at each side', required: false, type: string, default: '0.25' }
       crf: { description: 'x264 CRF for the re-encoded seam (match the film: 14)', required: false, type: string, default: '14' }
 concurrency:
   group: intro-splice
@@ -43,7 +43,7 @@ jobs:
         run: |
           mkdir -p out
           MAIN=film/PayRanked-Video4-4K60.mp4 INTRO=intro/intro.mp4 OUT=out/PayRanked-Video4-4K60-with-intro.mp4 \
-            CUT="${{ inputs.cut || '9.2' }}" FADE="${{ inputs.fade || '0.4' }}" CRF="${{ inputs.crf || '14' }}" bash scripts/splice-intro.sh | tee splice.log
+            CUT="${{ inputs.cut || '9.2' }}" FADE="${{ inputs.fade || '0.25' }}" CRF="${{ inputs.crf || '14' }}" bash scripts/splice-intro.sh | tee splice.log
           ls -l out
           { echo '### Splice intro'; echo '```'; cat splice.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Preview frames around both seams

@@ -6,7 +6,7 @@
 # CUT = film second where the intro goes. 9.2 = the hook has just ended (its last voice line ends at 9.2 s, the next line starts at 9.3 s).
 set -euo pipefail
 : "${MAIN:?}" "${INTRO:?}" "${OUT:?}"
-CUT=${CUT:-9.2}; FADE=${FADE:-0.4}; CRF=${CRF:-14}; PRESET=${PRESET:-medium}
+CUT=${CUT:-9.2}; FADE=${FADE:-0.25}; CRF=${CRF:-14}; PRESET=${PRESET:-medium}
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 pr() { ffprobe -v error "$@"; }
 
