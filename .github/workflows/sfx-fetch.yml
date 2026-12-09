@@ -1,0 +1,40 @@
+name: SFX fetch (pick candidates from a sound bundle)
+# Manual run. You accept the bundle's licence on the vendor's page, then paste the direct link(s) here. Nothing from the bundle is committed:
+# candidates are uploaded as a short-lived artifact to listen to. Licence: do not redistribute the raw files.
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: 'Direct download link(s), space separated (.zip or .torrent), copied after accepting the licence'
+        required: true
+      per_group:
+        description: 'Candidates per group (impact, riser, whoosh, sub)'
+        default: '8'
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space (a big zip needs room)
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost || true
+          df -h / | tail -1
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq aria2 ffmpeg
+          pip install -q numpy soundfile
+      - name: Download, measure, pick, convert
+        env:
+          URLS: ${{ inputs.urls }}
+          PER: ${{ inputs.per_group }}
+        run: python3 scripts/sfx_fetch.py --urls "$URLS" --per-group "$PER" --out dist/sfx-candidates
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sfx-candidates
+          path: dist/sfx-candidates
+          retention-days: 7
