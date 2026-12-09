@@ -1,0 +1,63 @@
+{
+  "generatedAt": "2026-12-09T12:23:52.256Z",
+  "settings": {
+    "targetFps": 5,
+    "scale": 0.15,
+    "minSeconds": 2,
+    "thresholds": {
+      "mean": 0.15,
+      "changed": 0.001
+    }
+  },
+  "compositions": [
+    {
+      "id": "PayRanked-Video4",
+      "fps": 60,
+      "width": 3840,
+      "height": 2160,
+      "sampleFps": 5,
+      "sampledFrom": 0,
+      "sampledTo": 507.2,
+      "samples": 2537,
+      "staticSeconds": 169.39999999999992,
+      "stretches": [
+        {
+          "start": 68.2,
+          "end": 227.6,
+          "duration": 159.39999999999998,
+          "peakMean": 0,
+          "peakChanged": 0
+        },
+        {
+          "start": 293.6,
+          "end": 296.8,
+          "duration": 3.1999999999999886,
+          "peakMean": 0.04979173811156836,
+          "peakChanged": 0.0003054269547325103
+        },
+        {
+          "start": 297.6,
+          "end": 299.8,
+          "duration": 2.1999999999999886,
+          "peakMean": 0.0254861825560128,
+          "peakChanged": 0.0008144718792866941
+        },
+        {
+          "start": 454.8,
+          "end": 457,
+          "duration": 2.1999999999999886,
+          "peakMean": 0.04221679240969364,
+          "peakChanged": 0.000664437585733882
+        },
+        {
+          "start": 470.6,
+          "end": 473,
+          "duration": 2.3999999999999773,
+          "peakMean": 0.08273141003657979,
+          "peakChanged": 0.0007501714677640603
+        }
+      ],
+      "wallSeconds": 344.434
+    }
+  ]
+}

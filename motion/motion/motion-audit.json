@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-12-09T12:18:03.558Z",
+  "settings": {
+    "targetFps": 5,
+    "scale": 0.15,
+    "minSeconds": 2,
+    "thresholds": {
+      "mean": 0.15,
+      "changed": 0.001
+    }
+  },
+  "compositions": [
+    {
+      "id": "PayRanked-Video4",
+      "fps": 60,
+      "width": 3840,
+      "height": 2160,
+      "sampleFps": 5,
+      "sampledFrom": 0,
+      "sampledTo": 507.2,
+      "samples": 2537,
+      "staticSeconds": 0,
+      "stretches": [],
+      "wallSeconds": 2508.473
+    }
+  ]
+}

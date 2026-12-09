@@ -1,0 +1,50 @@
+scene          drawn by     dur    
+hook           redesign     9.70     p1-01 p1-02
+takehome       redesign     3.10     p1-03
+budget         redesign     17.10    p1-04 p1-05
+cities-dots    redesign     18.80    p1-06
+method         redesign     21.50    p1-07 p1-08
+countdown-intro redesign     13.30    p1-09 p1-10
+countdown-10   redesign     13.80    p1-11
+countdown-9    redesign     10.70    p1-12
+countdown-8    redesign     14.40    p1-13
+countdown-7    redesign     11.40    p1-14
+countdown-6    redesign     13.00    p1-15
+countdown-tease redesign     5.60     p1-16
+countdown-5    redesign     17.60    p1-17
+countdown-4    redesign     10.20    p1-18
+countdown-halfway redesign     8.50     p1-19
+countdown-3    redesign     14.00    p2-01
+countdown-2    redesign     7.20     p2-02
+countdown-flag redesign     11.20    p2-03
+countdown-guess redesign     2.60     p2-04
+countdown-1    redesign     13.90    p2-05
+twist          redesign     27.90    p2-06 p2-07
+reality-waterfall redesign     23.00    p2-08 p2-09 p2-10
+reality-check  redesign     8.50     p2-11
+income-measure redesign     15.10    p2-12
+home-care      redesign     18.60    p2-13 p2-14
+home-care-dc   redesign     9.50     p2-15
+toddler        redesign     17.30    p2-16 p2-17
+toddler-savings redesign     21.00    p3-01
+houston-rank   redesign     6.90     p3-02
+subsidy        redesign     11.60    p3-03
+copay-cap      redesign     8.00     p3-04
+fsa-intro      redesign     13.70    p3-05 p3-06
+fsa-vs-credit  redesign     11.80    p3-07
+do-this        redesign     11.30    p3-08
+not-advice     redesign     3.00     p3-09
+verdict        redesign     6.90     p3-10
+income-needed  redesign     40.10    p3-11
+calculator     redesign     12.40    p3-12
+next           redesign     13.10    p3-14
+sources        redesign     5.00     
+end            redesign     5.00     
+
+canvas 3840x2160 @ 60 fps, timeline 30438 frames
+41 scenes, 41 in the redesign, 0 on PLACEHOLDER
+scene sum 527.300 s, merged timeline 507.300 s (expected 527.3 / 507.3 +/- 0.0167 s; the timeline is authoritative)
+NOTE voice: scene "sources" is silent (no line ids)
+NOTE voice: scene "end" is silent (no line ids)
+
+OK: registry, timeline and lines agree

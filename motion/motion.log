@@ -1,0 +1,72 @@
+bundling src/index.ts ...
+browser: remotion
+[40m http://localhost:3000/public/kit/map/regions/outline.json [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
+[40m Tab 0, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m http://localhost:3000/public/kit/map/regions/outline.json [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
+[40m Tab 1, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 1, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 0, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 0, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 1, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 0, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 1, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 0, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 1, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 0, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 1, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 0, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 1, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 0, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 1, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 1, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 0, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 0, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 1, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 1, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 0, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 1, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 0, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 1, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 0, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 1, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 0, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 1, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+[40m Tab 0, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10291:24[0m[39m
+PayRanked-Video4: 2537 samples, 0 static stretch(es)
+
+Static stretches longer than 2 s
+composition       from  to  length  peak mean  peak changed
+----------------  ----  --  ------  ---------  ------------
+PayRanked-Video4  -     -   none    -          -
+
+JSON: out/checks/motion/motion-audit.json
