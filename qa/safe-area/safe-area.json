@@ -1,0 +1,128 @@
+{
+  "generatedAt": "2026-12-09T11:40:38.323Z",
+  "settings": {
+    "kind": "title",
+    "tolerance": 2,
+    "minOpacity": 0.5
+  },
+  "compositions": [
+    {
+      "id": "PayRanked-Video4",
+      "width": 3840,
+      "height": 2160,
+      "safeArea": {
+        "kind": "title",
+        "rect": {
+          "top": 108,
+          "right": 192,
+          "bottom": 108,
+          "left": 192,
+          "width": 3456,
+          "height": 1944
+        },
+        "themeName": "midnight",
+        "fromProps": false
+      },
+      "sampledFrames": 14,
+      "findings": [
+        {
+          "key": "text|div:23/div:0/div:0/div:1/div:1/div:1/div:0/div:0/div:0/div:0",
+          "firstTime": 447.7,
+          "lastTime": 471.7,
+          "samples": 3,
+          "worstTime": 447.7,
+          "worst": {
+            "type": "text",
+            "label": "PayRanked",
+            "box": {
+              "left": 141,
+              "top": 87,
+              "right": 541,
+              "bottom": 157
+            },
+            "overshoot": {
+              "left": 51,
+              "top": 21,
+              "right": 0,
+              "bottom": 0
+            },
+            "worstPx": 51
+          }
+        },
+        {
+          "key": "text|div:23/div:0/div:0/div:1/div:1/div:1/div:0/div:0/div:0/div:2/div:1",
+          "firstTime": 447.7,
+          "lastTime": 471.7,
+          "samples": 3,
+          "worstTime": 447.7,
+          "worst": {
+            "type": "text",
+            "label": "$159,400",
+            "box": {
+              "left": 120,
+              "top": 503,
+              "right": 510,
+              "bottom": 590
+            },
+            "overshoot": {
+              "left": 72,
+              "top": 0,
+              "right": 0,
+              "bottom": 0
+            },
+            "worstPx": 72
+          }
+        },
+        {
+          "key": "text|div:23/div:0/div:0/div:1/div:1/div:1/div:0/div:0/div:0/div:2/div:2",
+          "firstTime": 447.7,
+          "lastTime": 471.7,
+          "samples": 3,
+          "worstTime": 447.7,
+          "worst": {
+            "type": "text",
+            "label": "Washington",
+            "box": {
+              "left": 159,
+              "top": 1461,
+              "right": 647,
+              "bottom": 1546
+            },
+            "overshoot": {
+              "left": 33,
+              "top": 0,
+              "right": 0,
+              "bottom": 0
+            },
+            "worstPx": 33
+          }
+        },
+        {
+          "key": "text|div:23/div:0/div:0/div:1/div:1/div:1/div:0/div:0/div:0/div:5",
+          "firstTime": 447.7,
+          "lastTime": 471.7,
+          "samples": 3,
+          "worstTime": 447.7,
+          "worst": {
+            "type": "text",
+            "label": "a year, before tax",
+            "box": {
+              "left": 1655,
+              "top": 2021,
+              "right": 2185,
+              "bottom": 2083
+            },
+            "overshoot": {
+              "left": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 31
+            },
+            "worstPx": 31
+          }
+        }
+      ],
+      "image": null
+    }
+  ]
+}

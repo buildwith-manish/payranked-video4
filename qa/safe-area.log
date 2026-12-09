@@ -1,0 +1,13 @@
+bundling src/index.ts ...
+browser: remotion
+PayRanked-Video4: 14 frames, 4 finding(s)
+
+Outside the title-safe area
+composition       type  what                overshoot            seen             samples
+----------------  ----  ------------------  -------------------  ---------------  -------
+PayRanked-Video4  text  PayRanked           left 51px, top 21px  7:27.70-7:51.70  3
+PayRanked-Video4  text  $159,400            left 72px            7:27.70-7:51.70  3
+PayRanked-Video4  text  Washington          left 33px            7:27.70-7:51.70  3
+PayRanked-Video4  text  a year, before tax  bottom 31px          7:27.70-7:51.70  3
+
+JSON: out/redesign/qa/safe-area/safe-area.json

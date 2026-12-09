@@ -1,0 +1,38 @@
+Downloading from: https://remotion.media/chromium-headless-shell-linux-x64-158.0.8127.2.zip?clear
+Downloading Chrome Headless Shell https://www.remotion.dev/chrome-headless-shell
+Customize this behavior by adding a onBrowserDownload function to selectComposition().
+Downloading Chrome Headless Shell - 9.5 Mb/102.5 Mb
+Downloading Chrome Headless Shell - 19.1 Mb/102.5 Mb
+Downloading Chrome Headless Shell - 28.6 Mb/102.5 Mb
+Downloading Chrome Headless Shell - 38.2 Mb/102.5 Mb
+Downloading Chrome Headless Shell - 47.7 Mb/102.5 Mb
+Downloading Chrome Headless Shell - 57.3 Mb/102.5 Mb
+Downloading Chrome Headless Shell - 66.8 Mb/102.5 Mb
+Downloading Chrome Headless Shell - 76.4 Mb/102.5 Mb
+Downloading Chrome Headless Shell - 85.9 Mb/102.5 Mb
+Downloading Chrome Headless Shell - 95.5 Mb/102.5 Mb
+Downloading Chrome Headless Shell - 102.5 Mb/102.5 Mb
+[40m http://localhost:3000/public/kit/map/regions/outline.json [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
+[40m Tab 0, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10409:24[0m[39m
+rendered countdown-6 local 5.2s (abs 134.00s, frame 8040)
+[40m http://localhost:3000/public/kit/map/regions/outline.json [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
+[40m Tab 0, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10409:24[0m[39m
+rendered countdown-6 local 6.3s (abs 135.10s, frame 8106)
+[40m http://localhost:3000/public/kit/map/regions/outline.json [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
+[40m Tab 0, kit/src/kit/map/RegionLayer.tsx:31 [49m [31m[0mError: RegionLayer: outline.json missing (run the "Bake map regions" workflow)[0m[39m
+[31m[0m    at http://localhost:3000/bundle.js:10409:24[0m[39m
+rendered countdown-6 local 7.3s (abs 136.10s, frame 8166)
+rendered end local 2.4s (abs 504.70s, frame 30282)
+rendered end local 3.6s (abs 505.90s, frame 30354)
+rendered end local 4.8s (abs 507.10s, frame 30426)
+rendered hook local 4.7s (abs 4.70s, frame 282)
+rendered hook local 5.1s (abs 5.10s, frame 306)
+rendered takehome local 0.95s (abs 10.15s, frame 609)
+rendered takehome local 1s (abs 10.20s, frame 612)
+rendered income-needed local 2s (abs 435.70s, frame 26142)
+rendered income-needed local 14s (abs 447.70s, frame 26862)
+rendered income-needed local 26s (abs 459.70s, frame 27582)
+rendered income-needed local 38s (abs 471.70s, frame 28302)
+done: 14 rendered, 0 failed

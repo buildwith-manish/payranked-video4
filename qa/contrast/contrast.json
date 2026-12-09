@@ -1,0 +1,70 @@
+{
+  "generatedAt": "2026-12-09T11:43:58.876Z",
+  "settings": {
+    "required": 4.5,
+    "minOpacity": 0.35,
+    "maxBlur": 0.5,
+    "minVisible": 0.6,
+    "minSamples": 2
+  },
+  "compositions": [
+    {
+      "id": "PayRanked-Video4",
+      "width": 3840,
+      "height": 2160,
+      "sampledFrames": 14,
+      "textRunsMeasured": 54,
+      "skippedObservations": {
+        "faint": 184,
+        "blurred": 0,
+        "clipped": 30,
+        "notPainted": 0
+      },
+      "findings": [
+        {
+          "key": "div:23/div:0/div:0/div:1/div:1/div:1/div:0/div:0/div:0/div:0/span:1",
+          "firstTime": 4.7,
+          "lastTime": 5.1,
+          "samples": 2,
+          "worstTime": 4.7,
+          "worst": {
+            "text": "Source: Census data, Labor Department prices",
+            "fontSize": 43,
+            "large": true,
+            "opacity": 1,
+            "ratio": 4.020257981295596,
+            "median": 4.036629511554295,
+            "background": "#030a19",
+            "foreground": "#6d717a",
+            "method": "declared",
+            "pixels": 12857
+          },
+          "stableSamples": 2,
+          "status": "fail"
+        },
+        {
+          "key": "div:23/div:0/div:0/div:1/div:1/div:1/div:0/div:0/div:0/div:2/div:63",
+          "firstTime": 435.7,
+          "lastTime": 435.7,
+          "samples": 1,
+          "worstTime": 435.7,
+          "worst": {
+            "text": "Rent",
+            "fontSize": 93,
+            "large": true,
+            "opacity": 0.87,
+            "ratio": 4.36004912974166,
+            "median": 6.867296738760984,
+            "background": "#040e26",
+            "foreground": "#5e9fe2",
+            "method": "declared",
+            "pixels": 6392
+          },
+          "stableSamples": 1,
+          "status": "transient"
+        }
+      ],
+      "image": null
+    }
+  ]
+}

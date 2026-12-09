@@ -1,0 +1,11 @@
+bundling src/index.ts ...
+browser: remotion
+PayRanked-Video4: 14 frames, 2 finding(s)
+
+Text below 4.5:1 (10th-percentile pixel)
+composition       status     text                                      ratio   text on background  size        seen             samples
+----------------  ---------  ----------------------------------------  ------  ------------------  ----------  ---------------  -------
+PayRanked-Video4  fail       Source: Census data, Labor Department pr  4.02:1  #6d717a on #030a19  43px large  0:04.70-0:05.10  2
+PayRanked-Video4  transient  Rent                                      4.36:1  #5e9fe2 on #040e26  93px large  7:15.70-7:15.70  1
+
+JSON: out/redesign/qa/contrast/contrast.json

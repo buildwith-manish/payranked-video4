@@ -1,0 +1,105 @@
+{
+ "fps": 60,
+ "width": 3840,
+ "height": 2160,
+ "stills": [
+  {
+   "id": "countdown-6",
+   "local": 5.2,
+   "abs": 134,
+   "frame": 8040,
+   "seconds": 2.1
+  },
+  {
+   "id": "countdown-6",
+   "local": 6.3,
+   "abs": 135.1,
+   "frame": 8106,
+   "seconds": 1.6
+  },
+  {
+   "id": "countdown-6",
+   "local": 7.3,
+   "abs": 136.1,
+   "frame": 8166,
+   "seconds": 1.6
+  },
+  {
+   "id": "end",
+   "local": 2.4,
+   "abs": 504.7,
+   "frame": 30282,
+   "seconds": 3.6
+  },
+  {
+   "id": "end",
+   "local": 3.6,
+   "abs": 505.9,
+   "frame": 30354,
+   "seconds": 5
+  },
+  {
+   "id": "end",
+   "local": 4.8,
+   "abs": 507.1,
+   "frame": 30426,
+   "seconds": 4.3
+  },
+  {
+   "id": "hook",
+   "local": 4.7,
+   "abs": 4.7,
+   "frame": 282,
+   "seconds": 3.8
+  },
+  {
+   "id": "hook",
+   "local": 5.1,
+   "abs": 5.1,
+   "frame": 306,
+   "seconds": 3.7
+  },
+  {
+   "id": "takehome",
+   "local": 0.95,
+   "abs": 10.15,
+   "frame": 609,
+   "seconds": 3.7
+  },
+  {
+   "id": "takehome",
+   "local": 1,
+   "abs": 10.2,
+   "frame": 612,
+   "seconds": 3.5
+  },
+  {
+   "id": "income-needed",
+   "local": 2,
+   "abs": 435.7,
+   "frame": 26142,
+   "seconds": 3.6
+  },
+  {
+   "id": "income-needed",
+   "local": 14,
+   "abs": 447.7,
+   "frame": 26862,
+   "seconds": 1.8
+  },
+  {
+   "id": "income-needed",
+   "local": 26,
+   "abs": 459.7,
+   "frame": 27582,
+   "seconds": 1.9
+  },
+  {
+   "id": "income-needed",
+   "local": 38,
+   "abs": 471.7,
+   "frame": 28302,
+   "seconds": 1.8
+  }
+ ]
+}
