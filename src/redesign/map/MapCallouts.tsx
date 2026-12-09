@@ -7,11 +7,14 @@
 import React from 'react';
 import {leaderEnd, rectOverlap, segmentHitsRect, segmentsCross, type P2, type ScreenRect} from 'ios-motion-kit';
 import {KLine} from '../text';
+import {SCENE_START} from '../timeline';
+import {lineWindow} from '../voice';
 import {mixHex, rgba, spring, type World} from '../tokens';
 import {CITIES, type Band, type MapCity} from './cities';
 import type {ColumnGeom} from './columnGeometry';
 import type {DeltaArcGeom} from './DeltaArcs';
 import {CALLOUT_ZONE_LEFT} from './layout';
+import {FLY_TO_LA_AT} from './path';
 import type {GroundView} from './projection';
 
 interface BoxSpec {
@@ -119,9 +122,11 @@ export interface MapCalloutsProps {
   columns: readonly ColumnGeom[];
   arcs: readonly DeltaArcGeom[];
   activeIndex: number;
+  /** Reference pose for card PLACEMENT (Los Angeles): boxes are solved once there so they stay fixed on screen while the camera moves. */
+  lock?: {gv: GroundView; columns: readonly ColumnGeom[]};
 }
 
-export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs, activeIndex}) => {
+export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs, activeIndex, lock}) => {
   const {p} = w;
   if (activeIndex < 0) return null;
   const activeCol = columns.find((c) => c.city.i === activeIndex);
@@ -135,20 +140,29 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
 
   // Never pass Infinity to iosSpring ("time must be finite"): the last city has no hand-off.
   const goneK = activeIndex < CITIES.length - 1 ? spring(t, CITIES[activeIndex + 1].cue.left - 0.3, 0.45) : 0;
-  const liveOp = 1 - goneK;
+  const isLA = c.id === 'los-angeles';
+  // Phoenix cards leave before the Phoenix -> LA flight starts (they used to ride the camera until the scene ended).
+  const departK = c.id === 'phoenix' ? spring(t, FLY_TO_LA_AT - 0.45, 0.25) : 0;
+  // LA cards leave when the last spoken word of the line ends (voice clock), not at the scene's hard cut.
+  const laExitAt = isLA ? SCENE_START[c.scene] + lineWindow(c.scene, 0).end - 0.08 : Infinity;
+  const exitK = Number.isFinite(laExitAt) ? spring(t, laExitAt, 0.25) : 0;
+  const liveOp = (1 - goneK) * (1 - departK) * (1 - exitK);
   if (liveOp < 0.02) return null;
 
   const nyActive = c.id === 'new-york';
   const pref = preferredDirs(c, nyActive);
   const fromLeft = c.i > 0 ? CITIES[c.i - 1].left : 0;
 
+  // `force` = layout pass: every card that will ever show for this city, at full opacity, so placement never depends on t.
+  const buildSpecs = (col: ColumnGeom, force: boolean): BoxSpec[] => {
+  const lo = force ? 1 : liveOp;
   const specs: BoxSpec[] = [];
   const moneyIn = spring(t, c.cue.amount - 0.1, 0.35);
-  if (moneyIn > 0.01 && activeCol.bands[3].k > 0.02) {
+  if (force || (moneyIn > 0.01 && col.bands[3].k > 0.02)) {
     specs.push({
       id: 'money', kind: 'money', city: c,
-      anchor: [activeCol.bandAnchor.left[0], activeCol.bandAnchor.left[1]],
-      w: w.px(360), h: w.px(140), at: c.cue.amount - 0.1, opacity: moneyIn * liveOp, pref,
+      anchor: [col.bandAnchor.left[0], col.bandAnchor.left[1]],
+      w: w.px(360), h: w.px(140), at: c.cue.amount - 0.1, opacity: moneyIn * lo, pref,
       accent: p.left, to: c.left, from: fromLeft, prefix: '$', rollAt: c.cue.amount - 0.2, rollDuration: 0.85,
       label: 'left after tax', labelColor: p.leftText,
     });
@@ -163,18 +177,18 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
   const bandRows = c.id === 'philadelphia'
     ? ([['daycare', 'Daycare', p.daycare, p.daycareText, c.cue.driver]] as const)
     : ([
-      ['rent', 'Rent', p.rent, p.rentText, c.cue.rent],
+      ['rent', 'Rent', p.rent, p.rentText, isLA ? c.cue.daycare : c.cue.rent],
       ['daycare', 'Daycare', p.daycare, p.daycareText, c.cue.daycare],
     ] as const);
   for (const [b, word, color, textColor, at] of bandRows) {
     const inK = spring(t, at - 0.05, 0.4);
     const outAt = Math.min(bandOutAt(b), Number.isFinite(neededAt) && c.id !== 'washington' ? neededAt - 0.25 : Infinity);
     const outK = Number.isFinite(outAt) ? spring(t, outAt, 0.4) : 0;
-    const op = inK * (1 - outK) * liveOp;
-    if (op > 0.01) {
+    const op = inK * (1 - outK) * lo;
+    if (force || op > 0.01) {
       specs.push({
         id: `band-${b}`, kind: 'band', city: c, band: b,
-        anchor: [activeCol.bandAnchor[b][0], activeCol.bandAnchor[b][1]],
+        anchor: [col.bandAnchor[b][0], col.bandAnchor[b][1]],
         w: w.px(290), h: w.px(128), at, opacity: op, pref,
         accent: color, to: c[b], from: 0, prefix: '$', rollAt: at, rollDuration: 0.7,
         label: word, labelColor: textColor,
@@ -188,10 +202,10 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
     const at = c.cue.driver;
     const inK = spring(t, at - 0.1, 0.45);
     const outK = Number.isFinite(neededAt) ? spring(t, neededAt + 0.8, 0.5) : 0;
-    const op = inK * (1 - outK) * liveOp;
+    const op = inK * (1 - outK) * lo;
     // Take-home = everything except the tax arc, so the callout sits on the violet-grey tax arc (the gap it excludes).
-    const [tx, ty] = activeCol.bandAnchor.tax;
-    if (op > 0.01) {
+    const [tx, ty] = col.bandAnchor.tax;
+    if (force || op > 0.01) {
       specs.push({
         id: 'band-takehome', kind: 'band', city: c, band: 'takeHome',
         anchor: [tx, ty], w: w.px(260), h: w.px(116), at, opacity: op, pref,
@@ -207,8 +221,8 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
     const at = c.cue.amount + 0.55;
     const inK = spring(t, at, 0.45) * (arc.drawK > 0.6 ? 1 : 0);
     const outK = Number.isFinite(neededAt) ? spring(t, neededAt - 0.25, 0.4) : 0;
-    const op = inK * (1 - outK) * liveOp;
-    if (op > 0.01) {
+    const op = inK * (1 - outK) * lo;
+    if (force || op > 0.01) {
       const wide = c.prevName.length >= 10;
       specs.push({
         id: 'delta', kind: 'delta', city: c,
@@ -223,19 +237,25 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
   // Verified shortfall callout on the spoken "39% / 46% / 71%" beat (data: needed_vs_median_x - 1).
   if (Number.isFinite(neededAt)) {
     const at = neededAt - 0.15;
-    const op = spring(t, at, 0.45) * liveOp;
-    if (op > 0.01) {
+    const op = spring(t, at, 0.45) * lo;
+    if (force || op > 0.01) {
       specs.push({
         id: 'needed', kind: 'needed', city: c,
-        anchor: [activeCol.topScreen[0], activeCol.topScreen[1]],
+        anchor: [col.topScreen[0], col.topScreen[1]],
         w: w.px(460), h: w.px(124), at, opacity: op, pref,
         accent: p.tax, to: c.neededPct, from: 0, suffix: '%', rollAt: at, rollDuration: 0.75,
         label: c.id === 'houston' ? 'above typical income' : 'above median income', labelColor: p.ink,
       });
     }
   }
+  return specs;
+  };
 
+  const specs = buildSpecs(activeCol, false);
   if (!specs.length) return null;
+  const layCol = lock ? lock.columns.find((x) => x.city.i === activeIndex) : undefined;
+  const layCols = lock && layCol ? lock.columns : columns;
+  const layoutSpecs = lock && layCol ? buildSpecs(layCol, true) : specs;
 
   const bounds: ScreenRect = {
     x: CALLOUT_ZONE_LEFT,
@@ -244,13 +264,13 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
     h: w.px(750),
   };
   const obstacles: ScreenRect[] = [];
-  for (const col of columns) {
+  for (const col of layCols) {
     if (col.rect) obstacles.push(grow(col.rect, w.px(10)));
   }
   // Headline exclusion zone across the top of the map zone.
   obstacles.push({x: CALLOUT_ZONE_LEFT - w.px(20), y: 0, w: w.W - CALLOUT_ZONE_LEFT + w.px(20), h: w.px(195)});
 
-  const placed = placeBoxes(specs, bounds, obstacles, w.px(16), w.px(44));
+  const placed = placeBoxes(layoutSpecs, bounds, obstacles, w.px(16), w.px(44));
   const figMoney = {fontSize: w.px(70)};
   const figBand = {fontSize: w.px(56)};
   const labelStyle = {fontSize: w.px(36), fontWeight: 700};

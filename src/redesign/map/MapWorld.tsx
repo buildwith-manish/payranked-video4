@@ -86,6 +86,10 @@ const MapWorldInner: React.FC<MapWorldProps & {projection: GeoProjection}> = ({w
   const columns = buildColumns(t, gv, activeIndex, w.W, w.H);
   const arcs = SHOW_DELTA_ARCS ? buildDeltaArcs(t, gv, columns, activeIndex, w) : [];
   const ladderK = ladderAt(t);
+  // Los Angeles: callout BOXES are placed once at a fixed reference pose and stay locked to the screen; only leaders follow the ring.
+  const lockT = active && active.id === 'los-angeles' ? active.cue.left : null;
+  const lockGv = lockT === null ? null : makeGroundView(w.theme.canvas, projection, path.at(lockT), Math.round(lockT * w.fps));
+  const lock = lockGv && lockT !== null ? {gv: lockGv, columns: buildColumns(lockT, lockGv, activeIndex, w.W, w.H)} : undefined;
 
   return (
     <Backdrop w={w}>
@@ -133,7 +137,7 @@ const MapWorldInner: React.FC<MapWorldProps & {projection: GeoProjection}> = ({w
           </div>
         ) : null}
         <div style={{position: 'absolute', inset: 0, opacity: 1 - Math.min(1, ladderK * 3)}}>
-          <MapCallouts w={w} t={t} gv={gv} columns={columns} arcs={arcs} activeIndex={activeIndex} />
+          <MapCallouts w={w} t={t} gv={gv} columns={columns} arcs={arcs} activeIndex={activeIndex} lock={lock} />
         </div>
         <div data-qa-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
         {intro ? (

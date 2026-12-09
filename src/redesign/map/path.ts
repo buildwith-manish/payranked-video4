@@ -82,6 +82,8 @@ const near = (id: keyof typeof CITY_BY_ID, dLat: number, dLng: number, zoom: num
   return {lat: c.lat + dLat, lng: c.lng + dLng, zoom, pitch, bearing};
 };
 
+/** Absolute start of the Phoenix -> Los Angeles flight; Phoenix's callouts must be gone before it so nothing rides the camera. */
+export const FLY_TO_LA_AT = 128.40;
 export const HARD_CUT_TEASE = CITIES[4].sceneEnd; // 141.80 s (end of countdown-6)
 export const HARD_CUT_HALFWAY = CITIES[6].sceneEnd; // 173.70 s (end of countdown-4)
 
@@ -175,7 +177,7 @@ const build = (projection: GeoProjection, canvas: Canvas): MapPath => {
   glide('c7:4th-priciest', 123.60, 2.50, near('phoenix', 0, 0, 3.15, 40, 4));
 
   // --- #6 Los Angeles ($1,393): name 130.79, daycare 131.81, 6th worst 134.79, incomes 136.47, left 138.21 ---
-  fly('c6:phoenix-to-la', 128.40, 1.60, near('los-angeles', 0.05, -0.10, 2.98, 34, -24), 0.90);
+  fly('c6:phoenix-to-la', FLY_TO_LA_AT, 1.60, near('los-angeles', 0.05, -0.10, 2.98, 34, -24), 0.90);
   glide('c6:coral-push', 133.40, 2.20, near('los-angeles', 0.05, -0.10, 3.04, 40, -20));
   glide('c6:incomes-run-higher', 136.30, 2.20, near('los-angeles', 0.05, -0.10, 3.12, 48, -14));
   glide('c6:settle-before-cut', 139.80, 1.40, near('los-angeles', 0.05, -0.10, 3.16, 48, -12));
