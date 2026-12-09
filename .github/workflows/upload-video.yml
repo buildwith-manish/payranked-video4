@@ -1,11 +1,8 @@
 name: Upload film to YouTube
 # Uploads the finished film WITH the intro (artifact `final-video-with-intro` of a "Splice intro" run) to YouTube.
 # Secrets: YOUTUBE_CLIENT_SECRET (full client_secret JSON, or the plain secret plus YOUTUBE_CLIENT_ID) and YOUTUBE_REFRESH_TOKEN.
-# Start by hand (Actions > Upload film to YouTube). Default privacy is private: check it in YouTube Studio, add the thumbnail, then publish.
+# Start by hand (Actions > Upload film to YouTube; a workflow must be on the default branch to be started from the UI). Default privacy is private: check it in YouTube Studio, add the thumbnail, then publish.
 on:
-  push:
-    branches: [intro-splice]
-    paths: ['.github/workflows/upload-video.yml']
   workflow_dispatch:
     inputs:
       run_id: { description: 'Splice intro run to take the film from (empty = latest successful)', required: false, type: string, default: '' }
@@ -99,5 +96,6 @@ jobs:
               print("::error::PUT " + r2.stdout[:400].replace("\n", " ")); exit(1)
           url = f"https://www.youtube.com/watch?v={vid}"
           print("UPLOADED: " + url)
+          print(f"::notice title=Uploaded to YouTube::{url}")
           open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write(f"### Uploaded to YouTube ({os.environ['PRIVACY']})\n{url}\n")
           PY
