@@ -15,6 +15,7 @@ jobs:
     uses: buildwith-manish/ios-motion-kit/.github/workflows/reusable-render.yml@reuse-v1
     with:
       comp: 'PayRanked-Video4'
+      audio_comp: 'PayRanked-Video4-Audio'
       entry: src/index.ts
       quality: 4K
       resume_from_run: ${{ inputs.resume_from_run }}

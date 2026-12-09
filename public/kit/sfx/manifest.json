@@ -1,0 +1,1576 @@
+{
+  "version": 1,
+  "sampleRate": 48000,
+  "bitDepth": 24,
+  "peakDbTarget": -3.0,
+  "lufsNote": "K-weighted ungated mean-square over the whole file; relative estimate, not BS.1770 integrated.",
+  "panNote": "@L/@R files are stereo, equal-power pan at -/+0.75.",
+  "key": {
+    "name": "D major pentatonic",
+    "tonic": "C",
+    "scale": [
+      "D",
+      "E",
+      "F#",
+      "A",
+      "B"
+    ],
+    "a4Hz": 440.0
+  },
+  "room": {
+    "rt60_s": 0.42,
+    "predelay_s": 0.007,
+    "highcut_hz": 6500.0,
+    "lowcut_hz": 100.0,
+    "length_s": 0.52,
+    "wetByFamily": {
+      "tap": 0.04,
+      "tick": 0.03,
+      "pop": 0.08,
+      "whoosh-soft": 0.06,
+      "whoosh-fast": 0.04,
+      "swipe": 0.04,
+      "slide": 0.06,
+      "rise": 0.05,
+      "fall": 0.04,
+      "chime-success": 0.08,
+      "brand-chime": 0.08,
+      "soft-warn": 0.04,
+      "number-tick": 0.03,
+      "impact-soft": 0.08
+    },
+    "tailFloorDb": -55.0,
+    "tailCapSeconds": {
+      "tap": 0.015,
+      "tick": 0.0,
+      "number-tick": 0.0,
+      "swipe": 0.06,
+      "whoosh-fast": 0.06,
+      "pop": 0.05,
+      "whoosh-soft": 0.08,
+      "slide": 0.08,
+      "rise": 0.08,
+      "fall": 0.08,
+      "chime-success": 0.09,
+      "brand-chime": 0.09,
+      "soft-warn": 0.09,
+      "impact-soft": 0.1
+    },
+    "tailCapDefaultSeconds": 0.1
+  },
+  "texture": {
+    "tap": {
+      "band": [
+        1500.0,
+        6000.0
+      ],
+      "dur": 0.01,
+      "level_db": -18.0
+    },
+    "pop": {
+      "band": [
+        300.0,
+        1800.0
+      ],
+      "dur": 0.018,
+      "level_db": -17.0
+    },
+    "swipe": {
+      "band": [
+        2500.0,
+        7000.0
+      ],
+      "dur": 0.012,
+      "level_db": -18.0
+    },
+    "slide": {
+      "band": [
+        500.0,
+        2200.0
+      ],
+      "dur": 0.03,
+      "level_db": -20.0,
+      "attack": 0.004
+    }
+  },
+  "sounds": [
+    {
+      "name": "tap-1",
+      "family": "tap",
+      "variant": 1,
+      "file": "kit/sfx/tap-1.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.07,
+      "peakDb": -3.0,
+      "peakTime": 0.0047,
+      "rmsDb": -18.11,
+      "lufs": -17.95,
+      "wet": 0.04,
+      "notes": [
+        "E6"
+      ]
+    },
+    {
+      "name": "tap-2",
+      "family": "tap",
+      "variant": 2,
+      "file": "kit/sfx/tap-2.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.07,
+      "peakDb": -3.0,
+      "peakTime": 0.0042,
+      "rmsDb": -17.4,
+      "lufs": -16.79,
+      "wet": 0.04,
+      "notes": [
+        "F#6"
+      ]
+    },
+    {
+      "name": "tap-3",
+      "family": "tap",
+      "variant": 3,
+      "file": "kit/sfx/tap-3.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.07,
+      "peakDb": -3.0,
+      "peakTime": 0.0049,
+      "rmsDb": -17.96,
+      "lufs": -18.26,
+      "wet": 0.04,
+      "notes": [
+        "D6"
+      ]
+    },
+    {
+      "name": "tick-1",
+      "family": "tick",
+      "variant": 1,
+      "file": "kit/sfx/tick-1.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.028,
+      "peakDb": -3.0,
+      "peakTime": 0.0046,
+      "rmsDb": -13.86,
+      "lufs": -11.77,
+      "wet": 0.03,
+      "notes": [
+        "D8"
+      ]
+    },
+    {
+      "name": "tick-2",
+      "family": "tick",
+      "variant": 2,
+      "file": "kit/sfx/tick-2.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.028,
+      "peakDb": -3.0,
+      "peakTime": 0.004,
+      "rmsDb": -14.18,
+      "lufs": -11.9,
+      "wet": 0.03,
+      "notes": [
+        "B7"
+      ]
+    },
+    {
+      "name": "tick-3",
+      "family": "tick",
+      "variant": 3,
+      "file": "kit/sfx/tick-3.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.028,
+      "peakDb": -3.0,
+      "peakTime": 0.0045,
+      "rmsDb": -13.94,
+      "lufs": -11.82,
+      "wet": 0.03,
+      "notes": [
+        "E8"
+      ]
+    },
+    {
+      "name": "pop-1",
+      "family": "pop",
+      "variant": 1,
+      "file": "kit/sfx/pop-1.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.19,
+      "peakDb": -3.0,
+      "peakTime": 0.0084,
+      "rmsDb": -15.81,
+      "lufs": -17.52,
+      "wet": 0.08,
+      "notes": [
+        "A4",
+        "A5"
+      ]
+    },
+    {
+      "name": "pop-2",
+      "family": "pop",
+      "variant": 2,
+      "file": "kit/sfx/pop-2.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.19,
+      "peakDb": -3.0,
+      "peakTime": 0.0075,
+      "rmsDb": -14.99,
+      "lufs": -16.63,
+      "wet": 0.08,
+      "notes": [
+        "B4",
+        "B5"
+      ]
+    },
+    {
+      "name": "pop-3",
+      "family": "pop",
+      "variant": 3,
+      "file": "kit/sfx/pop-3.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.19,
+      "peakDb": -3.0,
+      "peakTime": 0.0059,
+      "rmsDb": -15.49,
+      "lufs": -17.14,
+      "wet": 0.08,
+      "notes": [
+        "F#4",
+        "F#5"
+      ]
+    },
+    {
+      "name": "whoosh-soft-1",
+      "family": "whoosh-soft",
+      "variant": 1,
+      "file": "kit/sfx/whoosh-soft-1.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.56,
+      "peakDb": -3.0,
+      "peakTime": 0.2697,
+      "rmsDb": -16.65,
+      "lufs": -16.92,
+      "wet": 0.06
+    },
+    {
+      "name": "whoosh-soft-2",
+      "family": "whoosh-soft",
+      "variant": 2,
+      "file": "kit/sfx/whoosh-soft-2.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.6,
+      "peakDb": -3.0,
+      "peakTime": 0.2705,
+      "rmsDb": -17.18,
+      "lufs": -17.74,
+      "wet": 0.06
+    },
+    {
+      "name": "whoosh-soft-3",
+      "family": "whoosh-soft",
+      "variant": 3,
+      "file": "kit/sfx/whoosh-soft-3.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.52,
+      "peakDb": -3.0,
+      "peakTime": 0.2051,
+      "rmsDb": -17.26,
+      "lufs": -17.64,
+      "wet": 0.06
+    },
+    {
+      "name": "whoosh-fast-1",
+      "family": "whoosh-fast",
+      "variant": 1,
+      "file": "kit/sfx/whoosh-fast-1.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.29,
+      "peakDb": -3.0,
+      "peakTime": 0.0704,
+      "rmsDb": -16.54,
+      "lufs": -16.17,
+      "wet": 0.04
+    },
+    {
+      "name": "whoosh-fast-2",
+      "family": "whoosh-fast",
+      "variant": 2,
+      "file": "kit/sfx/whoosh-fast-2.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.32,
+      "peakDb": -3.0,
+      "peakTime": 0.0491,
+      "rmsDb": -15.84,
+      "lufs": -16.04,
+      "wet": 0.04
+    },
+    {
+      "name": "whoosh-fast-3",
+      "family": "whoosh-fast",
+      "variant": 3,
+      "file": "kit/sfx/whoosh-fast-3.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.27,
+      "peakDb": -3.0,
+      "peakTime": 0.0865,
+      "rmsDb": -15.66,
+      "lufs": -14.95,
+      "wet": 0.04
+    },
+    {
+      "name": "swipe-1",
+      "family": "swipe",
+      "variant": 1,
+      "file": "kit/sfx/swipe-1.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.25,
+      "peakDb": -3.0,
+      "peakTime": 0.0161,
+      "rmsDb": -17.75,
+      "lufs": -18.07,
+      "wet": 0.04
+    },
+    {
+      "name": "swipe-2",
+      "family": "swipe",
+      "variant": 2,
+      "file": "kit/sfx/swipe-2.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.25,
+      "peakDb": -3.0,
+      "peakTime": 0.0114,
+      "rmsDb": -18.79,
+      "lufs": -19.52,
+      "wet": 0.04
+    },
+    {
+      "name": "swipe-3",
+      "family": "swipe",
+      "variant": 3,
+      "file": "kit/sfx/swipe-3.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.25,
+      "peakDb": -3.0,
+      "peakTime": 0.0208,
+      "rmsDb": -17.76,
+      "lufs": -17.78,
+      "wet": 0.04
+    },
+    {
+      "name": "slide-1",
+      "family": "slide",
+      "variant": 1,
+      "file": "kit/sfx/slide-1.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.46,
+      "peakDb": -3.0,
+      "peakTime": 0.2646,
+      "rmsDb": -15.65,
+      "lufs": -16.54,
+      "wet": 0.06
+    },
+    {
+      "name": "slide-2",
+      "family": "slide",
+      "variant": 2,
+      "file": "kit/sfx/slide-2.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.5,
+      "peakDb": -3.0,
+      "peakTime": 0.2646,
+      "rmsDb": -17.03,
+      "lufs": -18.29,
+      "wet": 0.06
+    },
+    {
+      "name": "slide-3",
+      "family": "slide",
+      "variant": 3,
+      "file": "kit/sfx/slide-3.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.42,
+      "peakDb": -3.0,
+      "peakTime": 0.1715,
+      "rmsDb": -16.81,
+      "lufs": -17.78,
+      "wet": 0.06
+    },
+    {
+      "name": "rise-1",
+      "family": "rise",
+      "variant": 1,
+      "file": "kit/sfx/rise-1.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.4,
+      "peakDb": -3.0,
+      "peakTime": 0.1418,
+      "rmsDb": -11.76,
+      "lufs": -12.75,
+      "wet": 0.05,
+      "notes": [
+        "D5",
+        "A5"
+      ]
+    },
+    {
+      "name": "rise-2",
+      "family": "rise",
+      "variant": 2,
+      "file": "kit/sfx/rise-2.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.4,
+      "peakDb": -3.0,
+      "peakTime": 0.0906,
+      "rmsDb": -11.45,
+      "lufs": -12.36,
+      "wet": 0.05,
+      "notes": [
+        "E5",
+        "B5"
+      ]
+    },
+    {
+      "name": "rise-3",
+      "family": "rise",
+      "variant": 3,
+      "file": "kit/sfx/rise-3.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.4,
+      "peakDb": -3.0,
+      "peakTime": 0.1267,
+      "rmsDb": -12.0,
+      "lufs": -13.32,
+      "wet": 0.05,
+      "notes": [
+        "B4",
+        "F#5"
+      ]
+    },
+    {
+      "name": "fall-1",
+      "family": "fall",
+      "variant": 1,
+      "file": "kit/sfx/fall-1.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.42,
+      "peakDb": -3.0,
+      "peakTime": 0.0862,
+      "rmsDb": -11.32,
+      "lufs": -12.42,
+      "wet": 0.04,
+      "notes": [
+        "B5",
+        "E5"
+      ]
+    },
+    {
+      "name": "fall-2",
+      "family": "fall",
+      "variant": 2,
+      "file": "kit/sfx/fall-2.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.42,
+      "peakDb": -3.0,
+      "peakTime": 0.074,
+      "rmsDb": -12.18,
+      "lufs": -13.53,
+      "wet": 0.04,
+      "notes": [
+        "A5",
+        "D5"
+      ]
+    },
+    {
+      "name": "fall-3",
+      "family": "fall",
+      "variant": 3,
+      "file": "kit/sfx/fall-3.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.42,
+      "peakDb": -3.0,
+      "peakTime": 0.0893,
+      "rmsDb": -11.48,
+      "lufs": -12.72,
+      "wet": 0.04,
+      "notes": [
+        "F#5",
+        "B4"
+      ]
+    },
+    {
+      "name": "chime-success-1",
+      "family": "chime-success",
+      "variant": 1,
+      "file": "kit/sfx/chime-success-1.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 1.16,
+      "peakDb": -3.0,
+      "peakTime": 0.1768,
+      "rmsDb": -18.44,
+      "lufs": -17.89,
+      "wet": 0.08,
+      "notes": [
+        "D5",
+        "F#5",
+        "A5"
+      ]
+    },
+    {
+      "name": "chime-success-2",
+      "family": "chime-success",
+      "variant": 2,
+      "file": "kit/sfx/chime-success-2.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 1.16,
+      "peakDb": -3.0,
+      "peakTime": 0.1762,
+      "rmsDb": -17.39,
+      "lufs": -16.73,
+      "wet": 0.08,
+      "notes": [
+        "E5",
+        "A5",
+        "B5"
+      ]
+    },
+    {
+      "name": "chime-success-3",
+      "family": "chime-success",
+      "variant": 3,
+      "file": "kit/sfx/chime-success-3.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 1.118,
+      "peakDb": -3.0,
+      "peakTime": 0.1767,
+      "rmsDb": -17.76,
+      "lufs": -16.65,
+      "wet": 0.08,
+      "notes": [
+        "F#5",
+        "A5",
+        "D6"
+      ]
+    },
+    {
+      "name": "brand-chime-1",
+      "family": "brand-chime",
+      "variant": 1,
+      "file": "kit/sfx/brand-chime-1.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 1.09,
+      "peakDb": -3.0,
+      "peakTime": 0.4038,
+      "rmsDb": -14.94,
+      "lufs": -14.99,
+      "wet": 0.08,
+      "notes": [
+        "A4",
+        "D5",
+        "F#5"
+      ]
+    },
+    {
+      "name": "brand-chime-2",
+      "family": "brand-chime",
+      "variant": 2,
+      "file": "kit/sfx/brand-chime-2.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 1.09,
+      "peakDb": -3.0,
+      "peakTime": 0.4044,
+      "rmsDb": -16.34,
+      "lufs": -16.35,
+      "wet": 0.08,
+      "notes": [
+        "B4",
+        "E5",
+        "A5"
+      ]
+    },
+    {
+      "name": "brand-chime-3",
+      "family": "brand-chime",
+      "variant": 3,
+      "file": "kit/sfx/brand-chime-3.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 1.09,
+      "peakDb": -3.0,
+      "peakTime": 0.4134,
+      "rmsDb": -14.84,
+      "lufs": -15.44,
+      "wet": 0.08,
+      "notes": [
+        "F#4",
+        "A4",
+        "D5"
+      ]
+    },
+    {
+      "name": "soft-warn-1",
+      "family": "soft-warn",
+      "variant": 1,
+      "file": "kit/sfx/soft-warn-1.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.618,
+      "peakDb": -3.0,
+      "peakTime": 0.156,
+      "rmsDb": -13.83,
+      "lufs": -15.06,
+      "wet": 0.04,
+      "notes": [
+        "A5",
+        "E5"
+      ]
+    },
+    {
+      "name": "soft-warn-2",
+      "family": "soft-warn",
+      "variant": 2,
+      "file": "kit/sfx/soft-warn-2.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.62,
+      "peakDb": -3.0,
+      "peakTime": 0.1369,
+      "rmsDb": -13.94,
+      "lufs": -15.02,
+      "wet": 0.04,
+      "notes": [
+        "B5",
+        "F#5"
+      ]
+    },
+    {
+      "name": "soft-warn-3",
+      "family": "soft-warn",
+      "variant": 3,
+      "file": "kit/sfx/soft-warn-3.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.606,
+      "peakDb": -3.0,
+      "peakTime": 0.1505,
+      "rmsDb": -13.05,
+      "lufs": -14.32,
+      "wet": 0.04,
+      "notes": [
+        "F#5",
+        "B4"
+      ]
+    },
+    {
+      "name": "number-tick-1",
+      "family": "number-tick",
+      "variant": 1,
+      "file": "kit/sfx/number-tick-1.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.03,
+      "peakDb": -3.0,
+      "peakTime": 0.0046,
+      "rmsDb": -13.89,
+      "lufs": -11.91,
+      "wet": 0.03,
+      "notes": [
+        "A7"
+      ]
+    },
+    {
+      "name": "number-tick-2",
+      "family": "number-tick",
+      "variant": 2,
+      "file": "kit/sfx/number-tick-2.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.03,
+      "peakDb": -3.0,
+      "peakTime": 0.0046,
+      "rmsDb": -13.85,
+      "lufs": -11.67,
+      "wet": 0.03,
+      "notes": [
+        "B7"
+      ]
+    },
+    {
+      "name": "number-tick-3",
+      "family": "number-tick",
+      "variant": 3,
+      "file": "kit/sfx/number-tick-3.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.03,
+      "peakDb": -3.0,
+      "peakTime": 0.0048,
+      "rmsDb": -13.65,
+      "lufs": -11.94,
+      "wet": 0.03,
+      "notes": [
+        "F#7"
+      ]
+    },
+    {
+      "name": "impact-soft-1",
+      "family": "impact-soft",
+      "variant": 1,
+      "file": "kit/sfx/impact-soft-1.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.486,
+      "peakDb": -3.0,
+      "peakTime": 0.0106,
+      "rmsDb": -15.99,
+      "lufs": -19.36,
+      "wet": 0.08,
+      "notes": [
+        "A2",
+        "A1",
+        "A3"
+      ]
+    },
+    {
+      "name": "impact-soft-2",
+      "family": "impact-soft",
+      "variant": 2,
+      "file": "kit/sfx/impact-soft-2.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.484,
+      "peakDb": -3.0,
+      "peakTime": 0.0079,
+      "rmsDb": -16.3,
+      "lufs": -18.72,
+      "wet": 0.08,
+      "notes": [
+        "D3",
+        "D2",
+        "D4"
+      ]
+    },
+    {
+      "name": "impact-soft-3",
+      "family": "impact-soft",
+      "variant": 3,
+      "file": "kit/sfx/impact-soft-3.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.508,
+      "peakDb": -3.0,
+      "peakTime": 0.0055,
+      "rmsDb": -15.54,
+      "lufs": -17.59,
+      "wet": 0.08,
+      "notes": [
+        "A3",
+        "A2",
+        "F#3"
+      ]
+    }
+  ],
+  "pitched": [
+    {
+      "name": "number-tick-n00",
+      "family": "number-tick",
+      "variant": 0,
+      "noteIndex": 0,
+      "note": "D6",
+      "midi": 86,
+      "file": "kit/sfx/pitched/number-tick-n00.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.03,
+      "peakDb": -3.0,
+      "peakTime": 0.0049,
+      "rmsDb": -14.09,
+      "lufs": -14.75,
+      "wet": 0.03
+    },
+    {
+      "name": "number-tick-n01",
+      "family": "number-tick",
+      "variant": 0,
+      "noteIndex": 1,
+      "note": "E6",
+      "midi": 88,
+      "file": "kit/sfx/pitched/number-tick-n01.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.03,
+      "peakDb": -3.0,
+      "peakTime": 0.0047,
+      "rmsDb": -14.11,
+      "lufs": -14.52,
+      "wet": 0.03
+    },
+    {
+      "name": "number-tick-n02",
+      "family": "number-tick",
+      "variant": 0,
+      "noteIndex": 2,
+      "note": "F#6",
+      "midi": 90,
+      "file": "kit/sfx/pitched/number-tick-n02.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.03,
+      "peakDb": -3.0,
+      "peakTime": 0.0052,
+      "rmsDb": -13.46,
+      "lufs": -13.31,
+      "wet": 0.03
+    },
+    {
+      "name": "number-tick-n03",
+      "family": "number-tick",
+      "variant": 0,
+      "noteIndex": 3,
+      "note": "A6",
+      "midi": 93,
+      "file": "kit/sfx/pitched/number-tick-n03.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.03,
+      "peakDb": -3.0,
+      "peakTime": 0.0047,
+      "rmsDb": -13.83,
+      "lufs": -13.15,
+      "wet": 0.03
+    },
+    {
+      "name": "number-tick-n04",
+      "family": "number-tick",
+      "variant": 0,
+      "noteIndex": 4,
+      "note": "B6",
+      "midi": 95,
+      "file": "kit/sfx/pitched/number-tick-n04.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.03,
+      "peakDb": -3.0,
+      "peakTime": 0.0052,
+      "rmsDb": -13.45,
+      "lufs": -12.81,
+      "wet": 0.03
+    },
+    {
+      "name": "number-tick-n05",
+      "family": "number-tick",
+      "variant": 0,
+      "noteIndex": 5,
+      "note": "D7",
+      "midi": 98,
+      "file": "kit/sfx/pitched/number-tick-n05.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.03,
+      "peakDb": -3.0,
+      "peakTime": 0.005,
+      "rmsDb": -13.51,
+      "lufs": -12.06,
+      "wet": 0.03
+    },
+    {
+      "name": "number-tick-n06",
+      "family": "number-tick",
+      "variant": 0,
+      "noteIndex": 6,
+      "note": "E7",
+      "midi": 100,
+      "file": "kit/sfx/pitched/number-tick-n06.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.03,
+      "peakDb": -3.0,
+      "peakTime": 0.0046,
+      "rmsDb": -13.73,
+      "lufs": -12.09,
+      "wet": 0.03
+    },
+    {
+      "name": "number-tick-n07",
+      "family": "number-tick",
+      "variant": 0,
+      "noteIndex": 7,
+      "note": "F#7",
+      "midi": 102,
+      "file": "kit/sfx/pitched/number-tick-n07.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.03,
+      "peakDb": -3.0,
+      "peakTime": 0.0048,
+      "rmsDb": -13.62,
+      "lufs": -11.92,
+      "wet": 0.03
+    },
+    {
+      "name": "number-tick-n08",
+      "family": "number-tick",
+      "variant": 0,
+      "noteIndex": 8,
+      "note": "A7",
+      "midi": 105,
+      "file": "kit/sfx/pitched/number-tick-n08.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.03,
+      "peakDb": -3.0,
+      "peakTime": 0.0046,
+      "rmsDb": -13.89,
+      "lufs": -11.93,
+      "wet": 0.03
+    },
+    {
+      "name": "number-tick-n09",
+      "family": "number-tick",
+      "variant": 0,
+      "noteIndex": 9,
+      "note": "B7",
+      "midi": 107,
+      "file": "kit/sfx/pitched/number-tick-n09.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.03,
+      "peakDb": -3.0,
+      "peakTime": 0.0046,
+      "rmsDb": -13.84,
+      "lufs": -11.66,
+      "wet": 0.03
+    },
+    {
+      "name": "number-tick-n10",
+      "family": "number-tick",
+      "variant": 0,
+      "noteIndex": 10,
+      "note": "D8",
+      "midi": 110,
+      "file": "kit/sfx/pitched/number-tick-n10.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.03,
+      "peakDb": -3.0,
+      "peakTime": 0.0046,
+      "rmsDb": -13.57,
+      "lufs": -11.56,
+      "wet": 0.03
+    },
+    {
+      "name": "number-tick-n11",
+      "family": "number-tick",
+      "variant": 0,
+      "noteIndex": 11,
+      "note": "E8",
+      "midi": 112,
+      "file": "kit/sfx/pitched/number-tick-n11.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.03,
+      "peakDb": -3.0,
+      "peakTime": 0.005,
+      "rmsDb": -13.83,
+      "lufs": -11.72,
+      "wet": 0.03
+    },
+    {
+      "name": "tick-n00",
+      "family": "tick",
+      "variant": 0,
+      "noteIndex": 0,
+      "note": "D6",
+      "midi": 86,
+      "file": "kit/sfx/pitched/tick-n00.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.028,
+      "peakDb": -3.0,
+      "peakTime": 0.0049,
+      "rmsDb": -14.02,
+      "lufs": -14.52,
+      "wet": 0.03
+    },
+    {
+      "name": "tick-n01",
+      "family": "tick",
+      "variant": 0,
+      "noteIndex": 1,
+      "note": "E6",
+      "midi": 88,
+      "file": "kit/sfx/pitched/tick-n01.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.028,
+      "peakDb": -3.0,
+      "peakTime": 0.0044,
+      "rmsDb": -14.42,
+      "lufs": -14.51,
+      "wet": 0.03
+    },
+    {
+      "name": "tick-n02",
+      "family": "tick",
+      "variant": 0,
+      "noteIndex": 2,
+      "note": "F#6",
+      "midi": 90,
+      "file": "kit/sfx/pitched/tick-n02.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.028,
+      "peakDb": -3.0,
+      "peakTime": 0.0039,
+      "rmsDb": -13.94,
+      "lufs": -13.53,
+      "wet": 0.03
+    },
+    {
+      "name": "tick-n03",
+      "family": "tick",
+      "variant": 0,
+      "noteIndex": 3,
+      "note": "A6",
+      "midi": 93,
+      "file": "kit/sfx/pitched/tick-n03.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.028,
+      "peakDb": -3.0,
+      "peakTime": 0.0044,
+      "rmsDb": -14.04,
+      "lufs": -13.21,
+      "wet": 0.03
+    },
+    {
+      "name": "tick-n04",
+      "family": "tick",
+      "variant": 0,
+      "noteIndex": 4,
+      "note": "B6",
+      "midi": 95,
+      "file": "kit/sfx/pitched/tick-n04.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.028,
+      "peakDb": -3.0,
+      "peakTime": 0.0039,
+      "rmsDb": -13.89,
+      "lufs": -12.87,
+      "wet": 0.03
+    },
+    {
+      "name": "tick-n05",
+      "family": "tick",
+      "variant": 0,
+      "noteIndex": 5,
+      "note": "D7",
+      "midi": 98,
+      "file": "kit/sfx/pitched/tick-n05.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.028,
+      "peakDb": -3.0,
+      "peakTime": 0.0041,
+      "rmsDb": -13.83,
+      "lufs": -12.33,
+      "wet": 0.03
+    },
+    {
+      "name": "tick-n06",
+      "family": "tick",
+      "variant": 0,
+      "noteIndex": 6,
+      "note": "E7",
+      "midi": 100,
+      "file": "kit/sfx/pitched/tick-n06.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.028,
+      "peakDb": -3.0,
+      "peakTime": 0.0045,
+      "rmsDb": -14.01,
+      "lufs": -12.33,
+      "wet": 0.03
+    },
+    {
+      "name": "tick-n07",
+      "family": "tick",
+      "variant": 0,
+      "noteIndex": 7,
+      "note": "F#7",
+      "midi": 102,
+      "file": "kit/sfx/pitched/tick-n07.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.028,
+      "peakDb": -3.0,
+      "peakTime": 0.0046,
+      "rmsDb": -14.03,
+      "lufs": -12.13,
+      "wet": 0.03
+    },
+    {
+      "name": "tick-n08",
+      "family": "tick",
+      "variant": 0,
+      "noteIndex": 8,
+      "note": "A7",
+      "midi": 105,
+      "file": "kit/sfx/pitched/tick-n08.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.028,
+      "peakDb": -3.0,
+      "peakTime": 0.0045,
+      "rmsDb": -14.1,
+      "lufs": -12.11,
+      "wet": 0.03
+    },
+    {
+      "name": "tick-n09",
+      "family": "tick",
+      "variant": 0,
+      "noteIndex": 9,
+      "note": "B7",
+      "midi": 107,
+      "file": "kit/sfx/pitched/tick-n09.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.028,
+      "peakDb": -3.0,
+      "peakTime": 0.004,
+      "rmsDb": -14.17,
+      "lufs": -11.88,
+      "wet": 0.03
+    },
+    {
+      "name": "tick-n10",
+      "family": "tick",
+      "variant": 0,
+      "noteIndex": 10,
+      "note": "D8",
+      "midi": 110,
+      "file": "kit/sfx/pitched/tick-n10.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.028,
+      "peakDb": -3.0,
+      "peakTime": 0.0046,
+      "rmsDb": -13.88,
+      "lufs": -11.8,
+      "wet": 0.03
+    },
+    {
+      "name": "tick-n11",
+      "family": "tick",
+      "variant": 0,
+      "noteIndex": 11,
+      "note": "E8",
+      "midi": 112,
+      "file": "kit/sfx/pitched/tick-n11.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.028,
+      "peakDb": -3.0,
+      "peakTime": 0.0045,
+      "rmsDb": -13.91,
+      "lufs": -11.81,
+      "wet": 0.03
+    },
+    {
+      "name": "pop-n00",
+      "family": "pop",
+      "variant": 0,
+      "noteIndex": 0,
+      "note": "D4",
+      "midi": 62,
+      "file": "kit/sfx/pitched/pop-n00.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.19,
+      "peakDb": -3.0,
+      "peakTime": 0.0081,
+      "rmsDb": -15.1,
+      "lufs": -17.11,
+      "wet": 0.08
+    },
+    {
+      "name": "pop-n01",
+      "family": "pop",
+      "variant": 0,
+      "noteIndex": 1,
+      "note": "E4",
+      "midi": 64,
+      "file": "kit/sfx/pitched/pop-n01.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.19,
+      "peakDb": -3.0,
+      "peakTime": 0.007,
+      "rmsDb": -15.17,
+      "lufs": -17.15,
+      "wet": 0.08
+    },
+    {
+      "name": "pop-n02",
+      "family": "pop",
+      "variant": 0,
+      "noteIndex": 2,
+      "note": "F#4",
+      "midi": 66,
+      "file": "kit/sfx/pitched/pop-n02.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.19,
+      "peakDb": -3.0,
+      "peakTime": 0.0063,
+      "rmsDb": -15.97,
+      "lufs": -17.95,
+      "wet": 0.08
+    },
+    {
+      "name": "pop-n03",
+      "family": "pop",
+      "variant": 0,
+      "noteIndex": 3,
+      "note": "A4",
+      "midi": 69,
+      "file": "kit/sfx/pitched/pop-n03.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.19,
+      "peakDb": -3.0,
+      "peakTime": 0.0055,
+      "rmsDb": -15.77,
+      "lufs": -17.46,
+      "wet": 0.08
+    },
+    {
+      "name": "pop-n04",
+      "family": "pop",
+      "variant": 0,
+      "noteIndex": 4,
+      "note": "B4",
+      "midi": 71,
+      "file": "kit/sfx/pitched/pop-n04.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.19,
+      "peakDb": -3.0,
+      "peakTime": 0.0071,
+      "rmsDb": -15.41,
+      "lufs": -17.15,
+      "wet": 0.08
+    },
+    {
+      "name": "pop-n05",
+      "family": "pop",
+      "variant": 0,
+      "noteIndex": 5,
+      "note": "D5",
+      "midi": 74,
+      "file": "kit/sfx/pitched/pop-n05.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.19,
+      "peakDb": -3.0,
+      "peakTime": 0.0075,
+      "rmsDb": -15.41,
+      "lufs": -17.35,
+      "wet": 0.08
+    },
+    {
+      "name": "pop-n06",
+      "family": "pop",
+      "variant": 0,
+      "noteIndex": 6,
+      "note": "E5",
+      "midi": 76,
+      "file": "kit/sfx/pitched/pop-n06.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.19,
+      "peakDb": -3.0,
+      "peakTime": 0.0066,
+      "rmsDb": -15.61,
+      "lufs": -17.33,
+      "wet": 0.08
+    },
+    {
+      "name": "pop-n07",
+      "family": "pop",
+      "variant": 0,
+      "noteIndex": 7,
+      "note": "F#5",
+      "midi": 78,
+      "file": "kit/sfx/pitched/pop-n07.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.19,
+      "peakDb": -3.0,
+      "peakTime": 0.0059,
+      "rmsDb": -15.78,
+      "lufs": -17.44,
+      "wet": 0.08
+    },
+    {
+      "name": "pop-n08",
+      "family": "pop",
+      "variant": 0,
+      "noteIndex": 8,
+      "note": "A5",
+      "midi": 81,
+      "file": "kit/sfx/pitched/pop-n08.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.19,
+      "peakDb": -3.0,
+      "peakTime": 0.0084,
+      "rmsDb": -15.81,
+      "lufs": -17.52,
+      "wet": 0.08
+    },
+    {
+      "name": "pop-n09",
+      "family": "pop",
+      "variant": 0,
+      "noteIndex": 9,
+      "note": "B5",
+      "midi": 83,
+      "file": "kit/sfx/pitched/pop-n09.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.19,
+      "peakDb": -3.0,
+      "peakTime": 0.0075,
+      "rmsDb": -15.35,
+      "lufs": -17.02,
+      "wet": 0.08
+    },
+    {
+      "name": "pop-n10",
+      "family": "pop",
+      "variant": 0,
+      "noteIndex": 10,
+      "note": "D6",
+      "midi": 86,
+      "file": "kit/sfx/pitched/pop-n10.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.19,
+      "peakDb": -3.0,
+      "peakTime": 0.0087,
+      "rmsDb": -15.47,
+      "lufs": -16.88,
+      "wet": 0.08
+    },
+    {
+      "name": "pop-n11",
+      "family": "pop",
+      "variant": 0,
+      "noteIndex": 11,
+      "note": "E6",
+      "midi": 88,
+      "file": "kit/sfx/pitched/pop-n11.wav",
+      "pan": [
+        "L",
+        "R"
+      ],
+      "duration": 0.19,
+      "peakDb": -3.0,
+      "peakTime": 0.0077,
+      "rmsDb": -16.3,
+      "lufs": -17.52,
+      "wet": 0.08
+    }
+  ]
+}

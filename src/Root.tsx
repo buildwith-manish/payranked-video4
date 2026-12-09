@@ -5,6 +5,7 @@ import project from '../video.project.json';
 import manifest from '../data.manifest.json';
 import datasets from '../data/datasets.bundle.json';
 import {VoiceOver} from './audio/VoiceOver';
+import {SoundDesign} from './audio/SoundDesign';
 import {planVoiceover} from './audio/voiceover';
 import type {ProjectAudio} from './audio/types';
 import {LookDevCompositions} from './lookdev';
@@ -40,13 +41,24 @@ const Video: React.FC = () => {
       {/* VOICEOVER_ONLY_AUDIO: <VoiceOver> is the film's only audio source (`finish` above is visual-only), so CI/deliver
           builds this exact planVoiceover signal via scripts/mix_wav.mjs instead of stepping 30,438 Chromium frames. */}
       {audio && !episode.draft ? <VoiceOver spec={audio.voiceover} clips={voice.clips} /> : null}
+      {audio && !episode.draft ? <SoundDesign /> : null}
     </>
   );
 };
+
+// Audio-only twin (voice + SFX + music, no visuals) on a tiny canvas: the final render's soundtrack step uses it (`audio_comp`) instead of
+// stepping the 4K picture through Chromium just to collect audio.
+const AudioOnly: React.FC = () => (
+  <>
+    {audio && !episode.draft ? <VoiceOver spec={audio.voiceover} clips={voice.clips} /> : null}
+    {audio && !episode.draft ? <SoundDesign /> : null}
+  </>
+);
 
 export const Root: React.FC = () => (
   <KitFontGate>
     <LookDevCompositions />
     <Composition id="PayRanked-Video4" component={Video} durationInFrames={totalFrames} width={CANVAS.width} height={CANVAS.height} fps={CANVAS.fps} />
+    <Composition id="PayRanked-Video4-Audio" component={AudioOnly} durationInFrames={totalFrames} width={160} height={90} fps={CANVAS.fps} />
   </KitFontGate>
 );
