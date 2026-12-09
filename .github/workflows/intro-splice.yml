@@ -4,7 +4,7 @@ name: Splice intro
 on:
   push:
     branches: [intro-splice]
-    paths: ['intro/intro.mp4']
+    paths: ['intro/intro.mp4', '.github/workflows/intro-splice.yml']
   workflow_dispatch:
     inputs:
       run_id: { description: 'Final render 4K60 run to take the film from (empty = latest successful)', required: false, type: string, default: '' }
@@ -50,9 +50,7 @@ jobs:
         run: |
           CUT="${{ inputs.cut || '9.2' }}"; DI=$(ffprobe -v error -show_entries format=duration -of csv=p=0 intro/intro.mp4)
           mkdir -p out/frames
-          for t in $(python3 -c "
-c=float('$CUT'); d=float('$DI')
-print(*[round(x,2) for x in (c-0.6,c-0.2,c+0.2,c+0.6, c+d-1.0, c+d-0.6, c+d-0.2, c+d+0.2)])"); do
+          for t in $(python3 -c "c=float('$CUT'); d=float('$DI'); print(*[round(x,2) for x in (c-0.6,c-0.2,c+0.2,c+0.6,c+d-1.0,c+d-0.6,c+d-0.2,c+d+0.2)])"); do
             ffmpeg -v error -y -ss "$t" -i out/PayRanked-Video4-4K60-with-intro.mp4 -frames:v 1 -vf scale=480:-1 "out/frames/seam-$t.jpg"
           done
       - uses: actions/upload-artifact@v4
