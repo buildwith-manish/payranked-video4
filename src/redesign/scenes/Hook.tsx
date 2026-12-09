@@ -26,6 +26,10 @@ const FOV = 36;
 const L1 = 'This family earns about $93,000 a year. They have $316 left a month.';
 const TILT_DEG = 44; // how far the camera starts pitched up (slabs are below the frame)
 
+/** The one spoken-word beat this scene computes (the rest — $93,000, $316, rent/daycare/tax — are the fixed estimates in
+ * src/lookdev/timing.ts, already read directly by src/audio/sceneSfx.ts). Pure (no frame/local in). */
+export const hookBeats = () => ({tYear: said('hook', 0, L1, 'a year')});
+
 export const Hook: RedesignScene = ({t, start, theme, layout}) => {
   const w = makeWorld(theme, layout);
   const {p, W, H} = w;

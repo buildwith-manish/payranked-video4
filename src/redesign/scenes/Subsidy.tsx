@@ -15,14 +15,20 @@ import type {RedesignScene} from '../scene';
 const L = 'Help exists. It barely reaches anyone. Only 16% of eligible kids actually get a subsidy — about 1.8 million out of 11.8 million.';
 if (dots.subsidy.lit !== 16 || dots.subsidy.total !== 100 || help.subsidyPercent !== 16) throw new Error('subsidy: data no longer says 16 of 100');
 
+/** Every spoken-word beat this scene times its dots and Hero beats to. Pure (no frame/local in) — the single source both
+ * the component below and the SFX pass (src/audio/sceneSfx.ts) read, so sound can never drift from what is on screen. */
+export const subsidyBeats = () => ({
+  tHelp: said('subsidy', 0, L, 'Help exists'),
+  tBarely: said('subsidy', 0, L, 'It barely'),
+  tOnly: said('subsidy', 0, L, 'Only 16%'),
+  tMil: said('subsidy', 0, L, 'about 1.8 million'),
+});
+
 export const Subsidy: RedesignScene = ({t, start, theme, layout}) => {
   const w = makeWorld(theme, layout);
   const {p, W, H} = w;
   const local = t - start;
-  const tHelp = said('subsidy', 0, L, 'Help exists');
-  const tBarely = said('subsidy', 0, L, 'It barely');
-  const tOnly = said('subsidy', 0, L, 'Only 16%');
-  const tMil = said('subsidy', 0, L, 'about 1.8 million');
+  const {tHelp, tBarely, tOnly, tMil} = subsidyBeats();
   // 10 x 10 grid, centred; sits above the bottom band that carries one Hero + Detail per beat
   const pitch = H * 0.052;
   const d = pitch * 0.62;

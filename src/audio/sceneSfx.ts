@@ -4,8 +4,12 @@
 // drift out of sync with the picture. Scenes not yet listed here have no in-scene SFX yet; see docs/progress/sfx-pass.md.
 import type {Cue} from 'ios-motion-kit';
 import savings from '../../data/toddler_savings.json';
+import {T as HOOK_T} from '../lookdev/timing';
+import {hookBeats} from '../redesign/scenes/Hook';
 import {toddlerSavingsBeats} from '../redesign/scenes/ToddlerSavings';
 import {fsaIntroBeats} from '../redesign/scenes/FsaIntro';
+import {subsidyBeats} from '../redesign/scenes/Subsidy';
+import {copayCapBeats} from '../redesign/scenes/CopayCap';
 import {heroTextCue, labelTextCue, landCue, moveCue, numberRollCues} from './textSfx';
 import {SCENE_START} from '../redesign/timeline';
 
@@ -49,10 +53,51 @@ const fsaIntroSfx = (): Cue[] => {
   ];
 };
 
+/** hook: the $93,000 and $316 hits are already sfxPlan.ts step 2 (untouched here). This adds the quieter beats around them
+ * — "a year" landing, and each "After rent / daycare / tax" line as it appears below the slabs. */
+const hookSfx = (): Cue[] => {
+  const {tYear} = hookBeats();
+  return [
+    labelTextCue(tYear),
+    labelTextCue(HOOK_T.rent.start),
+    labelTextCue(HOOK_T.daycare.start),
+    labelTextCue(HOOK_T.tax.start),
+  ];
+};
+
+/** subsidy: a phrase gets a tap, the one counting number (16%) gets a roll; the 16 dots lighting up are one soft cue at
+ * the moment they start (not one per dot — a cascade, not sixteen spoken beats). */
+const subsidySfx = (): Cue[] => {
+  const b = subsidyBeats();
+  return [
+    heroTextCue(b.tHelp),
+    heroTextCue(b.tBarely),
+    ...numberRollCues(b.tOnly, {dur: 0.9}),
+    labelTextCue(b.tOnly + 0.1, 0.5),
+    heroTextCue(b.tMil),
+  ];
+};
+
+/** copay-cap: the slab rising at scene start, the ceiling line going dashed and fading as the rule is dropped (a land, not
+ * a reveal), and the three Hero beats (two phrases, one counting 7%). */
+const copayCapSfx = (): Cue[] => {
+  const b = copayCapBeats();
+  return [
+    moveCue(0.4),
+    landCue(b.tDrop),
+    heroTextCue(b.tDrop),
+    ...numberRollCues(b.tCap, {dur: 0.6}),
+    heroTextCue(b.tStates),
+  ];
+};
+
 /** Every scene wired up so far, keyed by scene id (src/redesign/timeline.ts), each scene-local. */
 const SCENE_SFX: Record<string, () => Cue[]> = {
+  hook: hookSfx,
   'toddler-savings': toddlerSavingsSfx,
   'fsa-intro': fsaIntroSfx,
+  subsidy: subsidySfx,
+  'copay-cap': copayCapSfx,
 };
 
 /** All in-scene SFX cues, shifted from scene-local to film-absolute seconds (SCENE_START, same clock sfxPlan.ts uses). */

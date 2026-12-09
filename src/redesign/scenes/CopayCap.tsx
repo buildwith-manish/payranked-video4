@@ -14,13 +14,19 @@ import type {RedesignScene} from '../scene';
 const L = 'And in 2026, the federal government dropped its rule capping copays at 7% of income. States decide on their own now.';
 if (help.copayCapPercent !== 7) throw new Error('copay-cap: data no longer says 7%');
 
+/** Every spoken-word beat this scene times its ceiling line and Hero beats to. Pure (no frame/local in) — the single source
+ * both the component below and the SFX pass (src/audio/sceneSfx.ts) read, so sound can never drift from what is on screen. */
+export const copayCapBeats = () => ({
+  tCap: said('copay-cap', 0, L, 'capping copays'),
+  tDrop: said('copay-cap', 0, L, 'dropped'),
+  tStates: said('copay-cap', 0, L, 'States decide'),
+});
+
 export const CopayCap: RedesignScene = ({t, start, theme, layout}) => {
   const w = makeWorld(theme, layout);
   const {p, W, H} = w;
   const local = t - start;
-  const tCap = said('copay-cap', 0, L, 'capping copays');
-  const tDrop = said('copay-cap', 0, L, 'dropped');
-  const tStates = said('copay-cap', 0, L, 'States decide');
+  const {tCap, tDrop, tStates} = copayCapBeats();
   const rise = spring(local, 0.4, 0.9);
   const land = settle(local, 0.4 + 0.9);
   const gone = spring(local, tDrop, 0.7);
