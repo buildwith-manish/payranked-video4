@@ -41,6 +41,7 @@ jobs:
           ls -l film
       - name: Splice
         run: |
+          set -o pipefail
           mkdir -p out
           MAIN=film/PayRanked-Video4-4K60.mp4 INTRO=intro/intro.mp4 OUT=out/PayRanked-Video4-4K60-with-intro.mp4 \
             CUT="${{ inputs.cut || '9.2' }}" FADE="${{ inputs.fade || '0.25' }}" CRF="${{ inputs.crf || '14' }}" bash scripts/splice-intro.sh | tee splice.log

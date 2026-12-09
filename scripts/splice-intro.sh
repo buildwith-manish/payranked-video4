@@ -9,6 +9,8 @@ set -euo pipefail
 CUT=${CUT:-9.2}; FADE=${FADE:-0.25}; CRF=${CRF:-14}; PRESET=${PRESET:-medium}
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 pr() { ffprobe -v error "$@"; }
+# per-stream durations and first/last packet times: finds which stream carries a wrong timestamp
+diag() { echo "--- $1"; pr -show_entries format=duration:stream=codec_type,start_time,duration,time_base -of compact "$1"; pr -select_streams v:0 -show_entries packet=pts_time,dts_time -read_intervals "%+#3" -of csv=p=0 "$1" | tr "\n" " "; echo; }
 
 W=$(pr -select_streams v:0 -show_entries stream=width -of csv=p=0 "$MAIN")
 H=$(pr -select_streams v:0 -show_entries stream=height -of csv=p=0 "$MAIN")
@@ -41,6 +43,7 @@ ffmpeg -y -v error -i "$MAIN" -i "$INTRO" -filter_complex "
 ffmpeg -y -v error -ss "$K" -i "$MAIN" -map 0:v:0 -c:v copy -an -avoid_negative_ts make_zero "$T/tail.mp4"
 printf "file '%s'\nfile '%s'\n" "$T/head.mp4" "$T/tail.mp4" > "$T/list.txt"
 ffmpeg -y -v error -f concat -safe 0 -i "$T/list.txt" -c copy "$T/video.mp4"
+diag "$T/head.mp4"; diag "$T/tail.mp4"; diag "$T/video.mp4"
 
 # 3) audio: film 0..CUT, intro, film CUT..end, crossfaded (same overlaps as the video)
 if [ -n "${HAS_A:-}" ]; then IA="[1:a]aresample=48000,aformat=channel_layouts=stereo,asetpts=PTS-STARTPTS[ia]"; else IA="anullsrc=r=48000:cl=stereo,atrim=0:${DI},asetpts=PTS-STARTPTS[ia]"; fi
@@ -51,6 +54,7 @@ ffmpeg -y -v error -i "$MAIN" -i "$INTRO" -filter_complex "
  [a0][ia]acrossfade=d=${FADE}:c1=tri:c2=tri[x];
  [x][a2]acrossfade=d=${FADE}:c1=tri:c2=tri[a]" -map "[a]" -c:a aac -b:a 320k -ar 48000 "$T/audio.m4a"
 
+diag "$T/audio.m4a"
 ffmpeg -y -v error -i "$T/video.mp4" -i "$T/audio.m4a" -map 0:v -map 1:a -c:v copy -c:a copy -movflags +faststart "$OUT"
 V=$(pr -show_entries format=duration -of csv=p=0 "$OUT"); NV=$(pr -select_streams v:0 -count_packets -show_entries stream=nb_read_packets -of csv=p=0 "$OUT")
 EXP=$(python3 -c "print(round($DM+$DI-2*$FADE,2))")
