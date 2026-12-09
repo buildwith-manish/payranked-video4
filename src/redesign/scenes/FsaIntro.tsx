@@ -15,14 +15,20 @@ const L1 = 'One real lever: a Dependent Care FSA. Up to $7,500 pre-tax, if your 
 const L2 = "But there's a catch. Put money in the FSA, and it eats into a separate tax credit.";
 if (help.fsaLimit !== 7500) throw new Error('fsa-intro: data no longer says $7,500');
 
+/** Every spoken-word beat this scene times its text, slabs and the bite to. Pure (no frame/local in) — the single source
+ * both the component below and the SFX pass (src/audio/sceneSfx.ts) read, so sound can never drift from what is on screen. */
+export const fsaIntroBeats = () => ({
+  tLever: said('fsa-intro', 0, L1, 'One real lever'),
+  tUpTo: said('fsa-intro', 0, L1, 'Up to $7,500'),
+  t2: lineWindow('fsa-intro', 1).start,
+  tEats: said('fsa-intro', 1, L2, 'it eats into'),
+});
+
 export const FsaIntro: RedesignScene = ({t, start, theme, layout}) => {
   const w = makeWorld(theme, layout);
   const {p, W, H} = w;
   const local = t - start;
-  const tLever = said('fsa-intro', 0, L1, 'One real lever');
-  const tUpTo = said('fsa-intro', 0, L1, 'Up to $7,500');
-  const t2 = lineWindow('fsa-intro', 1).start;
-  const tEats = said('fsa-intro', 1, L2, 'it eats into');
+  const {tLever, tUpTo, t2, tEats} = fsaIntroBeats();
   // the slabs stand side by side from the first beat (no empty screen); the bite is the catch
   const slabsIn = spring(local, tLever + 0.3, 0.7);
   const bite = spring(local, tEats, 0.8);

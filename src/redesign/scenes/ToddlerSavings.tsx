@@ -18,20 +18,26 @@ const last = items[items.length - 1];
 const hr = ranks.items.find((i) => i.label === 'Houston');
 if (last.label !== 'Houston' || last.valB !== 65 || !hr || hr.ranks[0] !== 5 || hr.ranks[1] !== 3) throw new Error('toddler-savings: data no longer matches the script');
 
+/** Every spoken-word beat this scene times its text and numbers to. Pure (no frame/local in) — the single source both the
+ * component below and the SFX pass (src/audio/sceneSfx.ts) read, so sound can never drift from what is on screen. */
+export const toddlerSavingsBeats = () => ({
+  tIntro: said('toddler-savings', 0, L, "But here's the part"),
+  tHou: said('toddler-savings', 0, L, 'Houston actually'),
+  tRel: said('toddler-savings', 0, L, 'RELATIVELY WORSE'),
+  t65: said('toddler-savings', 0, L, 'It only saves $65'),
+  tSmall: said('toddler-savings', 0, L, 'the smallest saving'),
+  tChi: said('toddler-savings', 0, L, 'while Chicago'),
+  tPho: said('toddler-savings', 0, L, 'Phoenix saves $304'),
+  tDrop: said('toddler-savings', 0, L, 'Houston drops'),
+  tFive: said('toddler-savings', 0, L, 'from 5th-worst'),
+  tUp: said('toddler-savings', 0, L, 'its own number went up'),
+});
+
 export const ToddlerSavings: RedesignScene = ({t, start, theme, layout}) => {
   const w = makeWorld(theme, layout);
   const {p, H, W} = w;
   const local = t - start;
-  const tIntro = said('toddler-savings', 0, L, "But here's the part");
-  const tHou = said('toddler-savings', 0, L, 'Houston actually');
-  const tRel = said('toddler-savings', 0, L, 'RELATIVELY WORSE');
-  const t65 = said('toddler-savings', 0, L, 'It only saves $65');
-  const tSmall = said('toddler-savings', 0, L, 'the smallest saving');
-  const tChi = said('toddler-savings', 0, L, 'while Chicago');
-  const tPho = said('toddler-savings', 0, L, 'Phoenix saves $304');
-  const tDrop = said('toddler-savings', 0, L, 'Houston drops');
-  const tFive = said('toddler-savings', 0, L, 'from 5th-worst');
-  const tUp = said('toddler-savings', 0, L, 'its own number went up');
+  const {tIntro, tHou, tRel, t65, tSmall, tChi, tPho, tDrop, tFive, tUp} = toddlerSavingsBeats();
   const {hi, focus} = highlights(local, [
     {id: 'houston', a: tHou, b: tChi - 0.2}, {id: 'chicago', a: tChi, b: tDrop - 0.3}, {id: 'phoenix', a: tChi + 0.3, b: tDrop - 0.3}, {id: 'houston', a: tDrop},
   ]);

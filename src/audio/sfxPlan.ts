@@ -3,6 +3,7 @@
 import {cue, pitchedCue, type Cue} from 'ios-motion-kit';
 import {SCENE_ORDER, SCENE_START} from '../redesign/timeline';
 import {T} from '../lookdev/timing';
+import {buildSceneSfxCues} from './sceneSfx';
 
 const LEAD = 0.12; // a transition sound starts slightly before the new scene's content arrives
 
@@ -29,6 +30,9 @@ export const buildSfxCues = (): Cue[] => {
   out.push(cue('chime-success', at('countdown-1') + 0.9, {gain: 0.7}));
   out.push(cue('chime-success', at('verdict') + 0.4, {gain: 0.7}));
   out.push(cue('brand-chime', at('end') + 0.3, {gain: 0.8}));
+  // 5. in-scene text and numbers, scene by scene (src/audio/sceneSfx.ts); CueTrack's own resolveCues still applies the
+  // kit's polyphony and repeat-spacing limits on top of everything above, so layering here is deliberately generous.
+  out.push(...buildSceneSfxCues());
   return out.sort((a, b) => a.at - b.at);
 };
 
