@@ -1,0 +1,155 @@
+# Finish the preview from an earlier "Preview (split)" run: reuse its finished pieces, render only the missing ones, then merge
+# them with the new soundtrack (voice + kit SFX + Sonniss layer + music) from the SFX mix run (artifact `audio-track`).
+name: Preview (finish with SFX)
+on:
+  workflow_dispatch:
+    inputs:
+      source_run: { description: 'Run id of the earlier Preview (split) run whose pieces are reused', required: true, type: string, default: '48143186373' }
+      audio_run: { description: 'Run id of the SFX mix run that holds the audio-track artifact', required: true, type: string, default: '48252934402' }
+      pieces: { description: 'Number of pieces (same as the earlier run)', required: false, type: string, default: '120' }
+      scale: { description: 'Render scale (same as the earlier run)', required: false, type: string, default: '0.25' }
+      frames: { description: 'Leave empty', required: false, type: string, default: '' }
+permissions:
+  contents: read
+  actions: read
+env:
+  KIT: kit
+  KIT_NO_DOWNLOAD: '1'
+  COMP: PayRanked-Video4
+  ENTRY: src/index.ts
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      total: ${{ steps.plan.outputs.total }}
+      fps: ${{ steps.plan.outputs.fps }}
+      chunks: ${{ steps.plan.outputs.chunks }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - name: Kit dependencies (kit used as a submodule)
+        run: if [ -f "$KIT/package-lock.json" ]; then npm ci --prefix "$KIT"; fi
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/remotion
+            ~/.cache/ms-playwright
+            /tmp/chromium
+          key: ${{ runner.os }}-kit-chromium-123.0.1-${{ hashFiles('package-lock.json') }}
+      - id: plan
+        run: |
+          FR=""; if [ -n "${{ inputs.frames }}" ]; then FR="--frames ${{ inputs.frames }}"; fi
+          node "$KIT/scripts/kit_ci_plan.mjs" --comp "$COMP" --entry "$ENTRY" --pieces "${{ inputs.pieces }}" $FR
+
+  missing:
+    needs: plan
+    runs-on: ubuntu-latest
+    outputs:
+      todo: ${{ steps.m.outputs.todo }}
+      count: ${{ steps.m.outputs.count }}
+    steps:
+      - id: m
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHUNKS: ${{ needs.plan.outputs.chunks }}
+        run: |
+          gh api --paginate "repos/${{ github.repository }}/actions/runs/${{ inputs.source_run }}/artifacts?per_page=100" --jq '.artifacts[] | select(.expired|not) | .name' > have.txt
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json,os
+          have=set(open('have.txt').read().split())
+          todo=[c for c in json.loads(os.environ['CHUNKS']) if f"preview-chunk-{c['id']}" not in have]
+          print('todo='+json.dumps(todo)); print('count='+str(len(todo)))
+          PY
+          echo "missing pieces: $(grep -c . have.txt) found, see outputs" >> "$GITHUB_STEP_SUMMARY"
+
+  render:
+    needs: [plan, missing]
+    if: ${{ needs.missing.outputs.count != '0' }}
+    runs-on: ubuntu-latest
+    name: piece ${{ matrix.id }} (frames ${{ matrix.start }}-${{ matrix.end }})
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ 5 }}
+      matrix:
+        include: ${{ fromJSON(needs.missing.outputs.todo) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - name: Install
+        run: |
+          npm ci
+          if [ -f "$KIT/package-lock.json" ]; then npm ci --prefix "$KIT"; fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/remotion
+            ~/.cache/ms-playwright
+            /tmp/chromium
+          key: ${{ runner.os }}-kit-chromium-123.0.1-${{ hashFiles('package-lock.json') }}
+      - name: Fetch baked map regions (states, outline, counties, cbsa)
+        env:
+          KIT_TOKEN: ${{ secrets.KIT_TOKEN }}
+        run: node kit/scripts/kit_fetch_data.mjs --dest-root . --only states,outline,counties,cbsa
+      - name: Render piece (low-res, video only)
+        run: |
+          mkdir -p out/clips
+          ID=${{ matrix.id }}; START=${{ matrix.start }}; END=${{ matrix.end }}
+          npx remotion render "$ENTRY" "$COMP" "out/clips/chunk-$ID.mp4" \
+            --frames=$START-$END --codec=h264 --crf=28 --x264-preset=veryfast --color-space=bt709 --muted \
+            --concurrency=$(nproc) --scale=${{ inputs.scale }} --log=error > render.log 2>&1 || { echo "::error::remotion render failed: $(tail -c 600 render.log | tr '\n' ' ')"; exit 1; }
+          FRAMES=$(( END - START + 1 ))
+          EXPECTED=$(python3 -c "print(round($FRAMES / ${{ needs.plan.outputs.fps }}.0, 3))")
+          ACTUAL=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "out/clips/chunk-$ID.mp4" 2>/dev/null || echo 0)
+          echo "Rendered ${ACTUAL}s (expected ${EXPECTED}s)"
+          python3 -c "import sys; sys.exit(0 if abs(float('$ACTUAL') - float('$EXPECTED')) < 0.3 else 1)" || { echo "ERROR: piece $ID has the wrong length"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-chunk-${{ matrix.id }}
+          path: out/clips/chunk-${{ matrix.id }}.mp4
+          retention-days: 3
+          overwrite: true
+
+  merge:
+    needs: [plan, missing, render]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && needs.missing.result == 'success' && (needs.render.result == 'success' || needs.render.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Pieces from the earlier run
+        uses: actions/download-artifact@v4
+        with: { pattern: 'preview-chunk-*', path: out/clips, merge-multiple: true, run-id: '${{ inputs.source_run }}', github-token: '${{ github.token }}' }
+      - name: Pieces rendered in this run
+        if: ${{ needs.missing.outputs.count != '0' }}
+        uses: actions/download-artifact@v4
+        with: { pattern: 'preview-chunk-*', path: out/clips, merge-multiple: true }
+      - name: Soundtrack (voice + SFX + music)
+        uses: actions/download-artifact@v4
+        with: { name: audio-track, path: out/audio, run-id: '${{ inputs.audio_run }}', github-token: '${{ github.token }}' }
+      - name: Join the pieces and add the soundtrack
+        env:
+          CHUNKS: ${{ needs.plan.outputs.chunks }}
+        run: |
+          trap 'echo "::error::merge failed at: $BASH_COMMAND"' ERR
+          cd out
+          WANT=$(python3 -c "import json,os; print(len(json.loads(os.environ['CHUNKS'])))")
+          HAVE=$(ls clips/chunk-*.mp4 | wc -l)
+          [ "$HAVE" = "$WANT" ] || { echo "ERROR: $HAVE of $WANT pieces"; exit 1; }
+          for f in $(ls clips/chunk-*.mp4 | sort -V); do echo "file '$PWD/$f'"; done > concat.txt
+          ffmpeg -y -v error -f concat -safe 0 -i concat.txt -c copy -an video_only.mp4
+          V=$(ffprobe -v error -show_entries format=duration -of csv=p=0 video_only.mp4); A=$(ffprobe -v error -show_entries format=duration -of csv=p=0 audio/audio.wav)
+          echo "video ${V}s, audio ${A}s"; python3 -c "import sys; sys.exit(0 if abs(float('$V')-float('$A'))<0.5 else 1)" || { echo "ERROR: video and audio lengths differ"; exit 1; }
+          ffmpeg -y -v error -i video_only.mp4 -i audio/audio.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -ar 48000 -shortest -movflags +faststart preview.mp4
+          ls -l preview.mp4
+          echo "preview with SFX: ${V}s from $HAVE pieces" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: preview-sfx, path: out/preview.mp4, retention-days: 14, overwrite: true }
