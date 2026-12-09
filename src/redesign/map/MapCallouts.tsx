@@ -4,6 +4,8 @@
 // preferred-side ordering for the two crowded pairs (kit gap M4: kit layoutCallouts has no per-box preferred side):
 //   NY -> NE, Philadelphia -> E/SE (W when NY is active), Washington -> SW; Dallas -> NW, Houston -> SE;
 //   Miami -> E over Atlantic, Los Angeles -> W over Pacific, Chicago -> E over Lake Michigan.
+// Cards are placed ONCE per city at a fixed reference pose (the "left after tax" beat) and stay locked to the screen; only the leader
+// lines follow the ring. They exit before the camera departs for the next city, so no card rides a flight.
 import React from 'react';
 import {leaderEnd, rectOverlap, segmentHitsRect, segmentsCross, type P2, type ScreenRect} from 'ios-motion-kit';
 import {KLine} from '../text';
@@ -14,7 +16,6 @@ import {CITIES, type Band, type MapCity} from './cities';
 import type {ColumnGeom} from './columnGeometry';
 import type {DeltaArcGeom} from './DeltaArcs';
 import {CALLOUT_ZONE_LEFT} from './layout';
-import {FLY_TO_LA_AT} from './path';
 import type {GroundView} from './projection';
 
 interface BoxSpec {
@@ -122,11 +123,13 @@ export interface MapCalloutsProps {
   columns: readonly ColumnGeom[];
   arcs: readonly DeltaArcGeom[];
   activeIndex: number;
-  /** Reference pose for card PLACEMENT (Los Angeles): boxes are solved once there so they stay fixed on screen while the camera moves. */
+  /** Reference pose for card PLACEMENT (the city's "left after tax" beat): boxes are solved once there so they stay fixed on screen while the camera moves. */
   lock?: {gv: GroundView; columns: readonly ColumnGeom[]};
+  /** Absolute time the camera leaves the active city (start of the next fly / cut / pull-back). Cards are gone before it so none ride the flight. */
+  departAt?: number;
 }
 
-export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs, activeIndex, lock}) => {
+export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs, activeIndex, lock, departAt}) => {
   const {p} = w;
   if (activeIndex < 0) return null;
   const activeCol = columns.find((c) => c.city.i === activeIndex);
@@ -141,8 +144,10 @@ export const MapCallouts: React.FC<MapCalloutsProps> = ({w, t, gv, columns, arcs
   // Never pass Infinity to iosSpring ("time must be finite"): the last city has no hand-off.
   const goneK = activeIndex < CITIES.length - 1 ? spring(t, CITIES[activeIndex + 1].cue.left - 0.3, 0.45) : 0;
   const isLA = c.id === 'los-angeles';
-  // Phoenix cards leave before the Phoenix -> LA flight starts (they used to ride the camera until the scene ended).
-  const departK = c.id === 'phoenix' ? spring(t, FLY_TO_LA_AT - 0.45, 0.25) : 0;
+  // Every city's cards leave just before the camera departs, so nothing rides the flight to the next city.
+  // Floor: keep them up for at least 1.2 s after the spoken \"left\" beat so the figure can be read.
+  const departExitAt = departAt === undefined ? Infinity : Math.max(departAt - 0.25, c.cue.left + 1.2);
+  const departK = Number.isFinite(departExitAt) ? spring(t, departExitAt, 0.25) : 0;
   // LA cards leave when the last spoken word of the line ends (voice clock), not at the scene's hard cut.
   const laExitAt = isLA ? SCENE_START[c.scene] + lineWindow(c.scene, 0).end - 0.08 : Infinity;
   const exitK = Number.isFinite(laExitAt) ? spring(t, laExitAt, 0.25) : 0;
