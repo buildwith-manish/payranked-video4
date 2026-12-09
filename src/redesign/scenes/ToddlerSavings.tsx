@@ -78,7 +78,7 @@ export const ToddlerSavings: RedesignScene = ({t, start, theme, layout}) => {
         {/* beat 2: $65, the smallest of 10 */}
         <Hero w={w} local={local} at={t65} out={outHou} {...pos(H * 0.46)} value={65} prefix="+$" step={1} color={p.leftText} safe="hero-65" />
         <Detail w={w} local={local} at={t65} out={outHou} {...pos(H * 0.57)} safe="det-65">a month, infant to toddler</Detail>
-        <Label w={w} local={local} at={tSmall} out={outHou} {...pos(H * 0.64)} safe="lab-smallest">the smallest saving of the 10</Label>
+        <Label w={w} local={local} at={tSmall} out={outHou} {...pos(H * 0.64)} safe="lab-smallest">the smallest saving<br />of the 10</Label>
         {/* beat 3: Chicago and Phoenix */}
         <Label w={w} local={local} at={tChi} out={outChi} {...pos(H * 0.29)} safe="lab-chi">Chicago</Label>
         <Hero w={w} local={local} at={tChi} out={outChi} {...pos(H * 0.37)} value={296} prefix="+$" step={1} color={p.leftText} safe="hero-chi" />
