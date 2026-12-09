@@ -1,0 +1,43 @@
+name: Update YouTube video text
+# Changes the title, description and tags of the video that is already uploaded (no new upload). Runs when this file or docs/youtube-description.txt is pushed to intro-splice.
+on:
+  push:
+    branches: [intro-splice]
+    paths: ['.github/workflows/update-video.yml', 'docs/youtube-description.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update
+        env:
+          CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          VIDEO_ID: 26YBys3BVDk
+          TITLE: Two Kids in Daycare Cost More Than Rent in 9 of 10 US Cities
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          raw = os.environ.get('CLIENT_SECRET', '').strip(); cid = os.environ.get('CLIENT_ID', '').strip(); csec = raw
+          if raw.startswith('{'):
+              info = json.loads(raw); info = info.get('installed') or info.get('web') or {}
+              cid = cid or info.get('client_id', ''); csec = info.get('client_secret', '')
+          r = subprocess.run(["curl", "-s", "-X", "POST", "https://oauth2.googleapis.com/token", "-d", f"client_id={cid}", "-d", f"client_secret={csec}",
+              "-d", f"refresh_token={os.environ['REFRESH_TOKEN']}", "-d", "grant_type=refresh_token"], capture_output=True, text=True)
+          at = json.loads(r.stdout).get("access_token", "")
+          if not at:
+              print("::error::TOKEN " + r.stdout[:300].replace("\n", " ")); exit(1)
+          desc = open('docs/youtube-description.txt', encoding='utf-8').read().strip()
+          tags = ["daycare costs", "child care costs", "cost of daycare by city", "daycare vs rent", "cost of living", "childcare cost 2026", "how much is daycare", "infant daycare cost", "Dependent Care FSA", "FSA vs child care credit", "child and dependent care credit", "child care subsidy", "copay cap", "family budget", "money left after rent", "income needed calculator", "personal finance", "working parents", "PayRanked"]
+          body = {"id": os.environ['VIDEO_ID'], "snippet": {"title": os.environ['TITLE'], "description": desc, "tags": tags, "categoryId": "24", "defaultLanguage": "en"}}
+          r = subprocess.run(["curl", "-s", "-X", "PUT", "https://www.googleapis.com/youtube/v3/videos?part=snippet", "-H", f"Authorization: Bearer {at}",
+              "-H", "Content-Type: application/json", "-d", json.dumps(body)], capture_output=True, text=True)
+          out = json.loads(r.stdout)
+          if out.get("id") != os.environ['VIDEO_ID']:
+              print("::error::UPDATE " + r.stdout[:500].replace("\n", " ")); exit(1)
+          print("::notice title=Updated::https://www.youtube.com/watch?v=" + out["id"])
+          PY

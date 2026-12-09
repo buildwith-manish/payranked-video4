@@ -3,9 +3,6 @@ name: Upload film to YouTube
 # Secrets: YOUTUBE_CLIENT_SECRET (full client_secret JSON, or the plain secret plus YOUTUBE_CLIENT_ID) and YOUTUBE_REFRESH_TOKEN.
 # Start by hand (Actions > Upload film to YouTube; a workflow must be on the default branch to be started from the UI). Default privacy is private: check it in YouTube Studio, add the thumbnail, then publish.
 on:
-  push:
-    branches: [intro-splice]
-    paths: ['.github/workflows/upload-video.yml']
   workflow_dispatch:
     inputs:
       run_id: { description: 'Splice intro run to take the film from (empty = latest successful)', required: false, type: string, default: '' }
@@ -80,7 +77,7 @@ jobs:
           path = 'film/PayRanked-Video4-4K60-with-intro.mp4'
           desc = open('docs/youtube-description.txt', encoding='utf-8').read().strip()
           meta = {"snippet": {"title": os.environ['TITLE'], "description": desc,
-                              "tags": ["daycare costs", "child care costs", "cost of daycare by city", "daycare vs rent", "cost of living", "childcare cost 2026", "how much is daycare", "infant daycare cost", "Washington DC daycare cost", "New York daycare cost", "Chicago daycare cost", "Houston daycare cost", "Los Angeles daycare cost", "Dependent Care FSA", "FSA vs child care credit", "child and dependent care credit", "child care subsidy", "copay cap", "family budget", "money left after rent", "personal finance", "working parents", "PayRanked"],
+                              "tags": ["daycare costs", "child care costs", "cost of daycare by city", "daycare vs rent", "cost of living", "childcare cost 2026", "how much is daycare", "infant daycare cost", "Dependent Care FSA", "FSA vs child care credit", "child and dependent care credit", "child care subsidy", "copay cap", "family budget", "money left after rent", "income needed calculator", "personal finance", "working parents", "PayRanked"],
                               "categoryId": "24", "defaultLanguage": "en"},
                   "status": {"privacyStatus": os.environ['PRIVACY'], "selfDeclaredMadeForKids": False}}
           r1 = subprocess.run(["curl", "-s", "-i", "-X", "POST",

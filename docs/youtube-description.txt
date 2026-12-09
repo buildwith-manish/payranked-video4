@@ -1,19 +1,9 @@
-Two kids in daycare cost more than rent in 9 of 10 big US cities. In Washington, DC, a family is left with about $316 a month. 🧮 Free calculator, enter YOUR city, income, rent and daycare: [PASTE GOOGLE SHEETS LINK HERE]
+Two kids in daycare cost more than rent in 9 of 10 big US cities. I ranked 10 cities by what a family has left every month after rent, daycare and taxes, and the worst one leaves only a few hundred dollars. Can you guess which city? Watch to the end.
 
-I priced child care for one illustrative family (an infant and a 4-year-old in center care, a renter household with a child under 6) in 10 big US cities, then ranked each city by what is left every month after rent, daycare, and federal and payroll taxes.
+🧮 FREE CALCULATOR: how much income does your family need where you live?
+👉 https://payranked-calculators.manishnkotian11.workers.dev/calculators/income-needed/
 
-🏆 MONEY LEFT EACH MONTH (worst to best)
-1. Washington, DC: $316
-2. New York: $875
-3. Chicago: $1,148
-4. Philadelphia: $1,194
-5. Houston: $1,237
-6. Los Angeles: $1,393
-7. Phoenix: $1,474
-8. Miami: $1,522
-9. Dallas: $1,882
-10. Atlanta: $1,965
-Worst case, Washington, DC: rent $2,168 a month, daycare $4,474 a month, about $316 left before food, gas or health insurance.
+I priced child care for one illustrative family (an infant and a 4-year-old in center care, a renter household with a child under 6) in 10 big US cities, then ranked each city by the money left each month after rent, daycare, and federal and payroll taxes. The numbers are in the video.
 
 ⏱️ CHAPTERS
 0:00 The hook
@@ -21,16 +11,16 @@ Worst case, Washington, DC: rent $2,168 a month, daycare $4,474 a month, about $
 0:31 Ten cities, one question
 0:49 How I calculated it
 1:10 The countdown begins
-1:23 #10 Atlanta
-1:36 #9 Dallas
-1:47 #8 Miami
-2:00 #7 Phoenix
-2:11 #6 Los Angeles
-2:29 #5 Houston
-2:46 #4 Philadelphia
-3:04 #3 Chicago
-3:17 #2 New York
-3:37 #1 Washington, DC
+1:23 #10
+1:36 #9
+1:47 #8
+2:00 #7
+2:11 #6
+2:29 #5
+2:46 #4
+3:04 #3
+3:17 #2
+3:37 #1
 3:50 The twist
 4:18 What the year adds up to
 5:03 What if a parent cares for the child at home?
@@ -50,7 +40,7 @@ Worst case, Washington, DC: rent $2,168 a month, daycare $4,474 a month, about $
 - What to do: take the credit, use the FSA, or do the math
 
 📚 SOURCES AND METHOD
-- Child care prices: National Database of Childcare Prices (NDCP), U.S. Department of Labor, 2022 prices adjusted to 2025 with the BLS day-care CPI. Philadelphia uses 2020 prices adjusted to 2025.
+- Child care prices: National Database of Childcare Prices (NDCP), U.S. Department of Labor, 2022 prices adjusted to 2025 with the BLS day-care CPI. One city uses 2020 prices adjusted to 2025.
   https://www.dol.gov/agencies/wb/topics/featured-childcare
   https://www.bls.gov/cpi/
 - Rent: U.S. Census Bureau, American Community Survey (ACS), 2025 median rent
