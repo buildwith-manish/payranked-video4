@@ -1,0 +1,9 @@
+Two kids in daycare cost more than rent in 9 of 10 big US cities. I priced it for one illustrative family (an infant and a four-year-old in center care, a renter household with a child under 6) in Washington DC, New York, Chicago, Philadelphia, Houston, Los Angeles, Phoenix, Miami, Dallas and Atlanta, then ranked the cities by what is left each month after rent, daycare, and federal and payroll tax.
+
+The worst case: Washington, DC. Rent $2,168 a month, daycare $4,474 a month, about $316 left after tax, before food, gas or health insurance.
+
+All numbers are estimates for an illustrative family built from each city's medians, not every family's reality. Excludes the EITC, state and local income tax, and health insurance.
+
+Sources: NDCP 2022 childcare prices adjusted to 2025 (BLS day-care CPI); ACS 2025 median rent; Census PUMS 2024 income of renter households with a child under 6, scaled to 2025 with each metro's own ACS income growth; federal and payroll tax estimated for a married couple filing jointly, 2026 rules. Philadelphia uses 2020 childcare prices adjusted to 2025.
+
+PayRanked: the same question, every city, real numbers.

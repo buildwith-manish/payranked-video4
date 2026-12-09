@@ -1,0 +1,100 @@
+name: Upload film to YouTube
+# Uploads the finished film WITH the intro (artifact `final-video-with-intro` of a "Splice intro" run) to YouTube.
+# Secrets: YOUTUBE_CLIENT_SECRET (full client_secret JSON, or the plain secret plus YOUTUBE_CLIENT_ID) and YOUTUBE_REFRESH_TOKEN.
+# Start by hand (Actions > Upload film to YouTube). Default privacy is private: check it in YouTube Studio, add the thumbnail, then publish.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { description: 'Splice intro run to take the film from (empty = latest successful)', required: false, type: string, default: '' }
+      privacy: { description: 'private, unlisted or public', required: false, type: choice, options: [private, unlisted, public], default: private }
+      title: { description: 'Video title (empty = default)', required: false, type: string, default: '' }
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: upload-video
+  cancel-in-progress: false
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find the film
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RID="${{ inputs.run_id }}"
+          if [ -z "$RID" ]; then
+            RID=$(gh api "repos/${{ github.repository }}/actions/workflows/intro-splice.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].id')
+          fi
+          [ -n "$RID" ] && [ "$RID" != "null" ] || { echo "::error::no successful Splice intro run found"; exit 1; }
+          echo "run_id=$RID" >> "$GITHUB_OUTPUT"
+          echo "film from Splice intro run $RID"
+      - name: Download the film
+        uses: actions/download-artifact@v4
+        with:
+          name: final-video-with-intro
+          run-id: ${{ steps.find.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: film
+      - name: Check the file
+        run: |
+          ls -l film
+          ffprobe -v error -show_entries stream=codec_type,width,height,r_frame_rate:format=duration,size -of default=nw=1 film/PayRanked-Video4-4K60-with-intro.mp4
+      - name: Upload to YouTube
+        env:
+          CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          PRIVACY: ${{ inputs.privacy || 'private' }}
+          TITLE: ${{ inputs.title || 'Two Kids in Daycare Cost More Than Rent in 9 of 10 US Cities' }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          raw = os.environ.get('CLIENT_SECRET', '').strip()
+          cid = os.environ.get('CLIENT_ID', '').strip()
+          csec = raw
+          # Accept the full client_secret.json in YOUTUBE_CLIENT_SECRET, or a plain secret plus YOUTUBE_CLIENT_ID.
+          if raw.startswith('{'):
+              info = json.loads(raw); info = info.get('installed') or info.get('web') or {}
+              cid = cid or info.get('client_id', ''); csec = info.get('client_secret', '')
+          if not cid:
+              print("::error::YOUTUBE_CLIENT_ID secret is missing (YOUTUBE_CLIENT_SECRET is a plain secret, not the JSON file)"); exit(1)
+          r = subprocess.run(["curl", "-s", "-X", "POST", "https://oauth2.googleapis.com/token",
+              "-d", f"client_id={cid}", "-d", f"client_secret={csec}",
+              "-d", f"refresh_token={os.environ['REFRESH_TOKEN']}", "-d", "grant_type=refresh_token"],
+              capture_output=True, text=True)
+          at = json.loads(r.stdout).get("access_token", "")
+          if not at:
+              print("::error::TOKEN " + r.stdout[:300].replace("\n", " ")); exit(1)
+          print("Got token")
+          path = 'film/PayRanked-Video4-4K60-with-intro.mp4'
+          desc = open('docs/youtube-description.txt', encoding='utf-8').read().strip()
+          meta = {"snippet": {"title": os.environ['TITLE'], "description": desc,
+                              "tags": ["daycare", "childcare costs", "cost of living", "rent", "money left", "US cities", "family budget", "data visualization", "payranked"],
+                              "categoryId": "24", "defaultLanguage": "en"},
+                  "status": {"privacyStatus": os.environ['PRIVACY'], "selfDeclaredMadeForKids": False}}
+          r1 = subprocess.run(["curl", "-s", "-i", "-X", "POST",
+              "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
+              "-H", f"Authorization: Bearer {at}", "-H", "Content-Type: application/json", "-d", json.dumps(meta)],
+              capture_output=True, text=True)
+          uu = None
+          for line in r1.stdout.split("\n"):
+              if line.lower().startswith("location:"): uu = line.split(":", 1)[1].strip(); break
+          if not uu:
+              print("::error::INIT " + r1.stdout[:700].replace("\n", " | ")); exit(1)
+          print(f"Uploading {os.path.getsize(path)/1e6:.1f} MB as {os.environ['PRIVACY']}...")
+          r2 = subprocess.run(["curl", "-s", "-X", "PUT", "-H", "Content-Type: video/mp4", "--data-binary", f"@{path}", uu],
+              capture_output=True, text=True, timeout=5000)
+          try:
+              vid = json.loads(r2.stdout).get("id", "")
+          except ValueError:
+              print("::error::PUT " + r2.stdout[:400].replace("\n", " ")); exit(1)
+          if not vid:
+              print("::error::PUT " + r2.stdout[:400].replace("\n", " ")); exit(1)
+          url = f"https://www.youtube.com/watch?v={vid}"
+          print("UPLOADED: " + url)
+          open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write(f"### Uploaded to YouTube ({os.environ['PRIVACY']})\n{url}\n")
+          PY
