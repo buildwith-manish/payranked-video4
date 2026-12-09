@@ -1,0 +1,42 @@
+name: SFX mix (audio-only render + loudness + listen file)
+# Renders PayRanked-Video4-Audio (voice + kit SFX + ducked music, 160x90, no picture) and measures it. Uploads a listen-only mp3.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['src/audio/**', 'public/kit/sfx/**', 'public/kit/music/**', '.github/workflows/sfx-mix.yml']
+concurrency:
+  group: sfx-mix
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  mix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Render the audio-only composition
+        run: |
+          mkdir -p out/qa/sfx
+          npx remotion render src/index.ts PayRanked-Video4-Audio out/qa/sfx/mix.wav --codec=wav 2>&1 | tail -5
+      - name: Numbers
+        run: |
+          ffprobe -v error -show_entries format=duration -of csv=p=0 out/qa/sfx/mix.wav | tee out/qa/sfx/duration.txt
+          ffmpeg -hide_banner -nostats -i out/qa/sfx/mix.wav -af ebur128=peak=true -f null - 2>&1 | tail -12 | tee out/qa/sfx/loudness.txt
+          ffmpeg -y -loglevel error -i out/qa/sfx/mix.wav -b:a 192k out/qa/sfx/listen.mp3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sfx-mix
+          path: |
+            out/qa/sfx/listen.mp3
+            out/qa/sfx/loudness.txt
+            out/qa/sfx/duration.txt
+          retention-days: 7
