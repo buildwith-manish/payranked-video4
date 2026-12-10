@@ -1,10 +1,10 @@
-// Two full-frame cards for the shorts: a text hook (before the window) and an end card (after it). Both are vertical-first, built from the
+// The text hook card for the shorts (before the window); the end card is the kit's (src/shorts/endcard). It is vertical-first, built from the
 // redesign's own pieces (Backdrop, Hero, Detail) so they match the film, and keep everything inside SHORT_SAFE (platform UI overlays).
 import React from 'react';
 import {Backdrop} from '../redesign/pieces';
 import {ClockProvider} from '../redesign/clock';
-import {Detail, Hero} from '../redesign/typo';
-import {makeWorld, spring} from '../redesign/tokens';
+import {Hero} from '../redesign/typo';
+import {makeWorld} from '../redesign/tokens';
 import type {Theme} from 'ios-motion-kit';
 import {SHORT_SAFE} from './config';
 
@@ -29,24 +29,6 @@ export const TextHookCard: React.FC<{theme: Theme; local: number; hold: number; 
           {lines.map((line, i) => (
             <Hero key={i} w={w} local={local} at={0.1 + i * 0.35} text={line} lines={[line]} left={cx} top={w.H * 0.5 + (i - (n - 1) / 2) * w.H * 0.075} maxWidth={safeWidth(w.W)} scale={0.62} color={i === n - 1 ? w.p.leftText : undefined} safe={`hook-${i}`} />
           ))}
-        </Backdrop>
-      </ClockProvider>
-    </div>
-  );
-};
-
-/** The end card. `local` is seconds since the card started (it fades in over 0.4 s). One question, one action: the long video. */
-export const CtaCard: React.FC<{theme: Theme; local: number; question: string; action: string}> = ({theme, local, question, action}) => {
-  const w = makeWorld(theme, 'vertical');
-  const cx = safeCx(w.W);
-  const k = spring(local, 0, 0.4);
-  if (k <= 0) return null;
-  return (
-    <div style={{position: 'absolute', inset: 0, opacity: k}}>
-      <ClockProvider t={local} t0={0} fps={w.fps}>
-        <Backdrop w={w}>
-          <Hero w={w} local={local} at={0.1} text={question} lines={[question]} left={cx} top={w.H * 0.44} maxWidth={safeWidth(w.W)} scale={0.5} safe="cta-question" />
-          <Detail w={w} local={local} at={0.5} left={cx} top={w.H * 0.56} color={w.p.leftText} safe="cta-action">{action}</Detail>
         </Backdrop>
       </ClockProvider>
     </div>

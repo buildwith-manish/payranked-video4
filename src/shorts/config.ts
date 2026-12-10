@@ -7,6 +7,7 @@
 // a scene's first clip starts 0.1 s after the scene start (audio.voiceover.onset), so ending at SCENE_START[x] keeps every earlier line whole.
 import {toFrames} from '../canvas';
 import {SCENE_DURATION, SCENE_START} from '../redesign/timeline';
+import {SHORT_CTA_SECONDS, type CtaVariant} from './endcard/EndCard';
 
 /** 9:16 canvas. The fps is the film's fps so the film clock, voice plan and composition share one clock. */
 export const SHORT_CANVAS = {width: 1080, height: 1920, fps: 60} as const;
@@ -24,8 +25,6 @@ export interface ShortSpec {
   /** Silent text-hook card shown first, in seconds (0 = none: the film's own first line is already the hook). Fades out over 0.5 s into the window. */
   preroll: number;
   hook?: {lines: string[]; accent?: string};
-  /** End card. The long video is the destination, so every short ends on a question the long video answers. */
-  cta: {seconds: number; question: string; action: string};
 }
 
 const at = (scene: string, offset = 0): number => SCENE_START[scene] + offset;
@@ -39,7 +38,6 @@ export const SHORTS: readonly ShortSpec[] = [
     startAt: at('hook'),
     endAt: endOf('budget'),
     preroll: 0,
-    cta: {seconds: 3, question: 'Which US city is the worst for this?', action: 'Full ranking in the long video'},
   },
   {
     // countdown-intro .. countdown-9, cut on the start of countdown-8 (the camera is about to leave for Miami): the ranking is unfinished on purpose
@@ -49,7 +47,6 @@ export const SHORTS: readonly ShortSpec[] = [
     endAt: at('countdown-8'),
     preroll: 2.5,
     hook: {lines: ['I priced daycare', 'in 10 US cities.', 'Here’s where it hurts most.']},
-    cta: {seconds: 3, question: 'Next up: #8… then #1', action: 'Watch the full countdown'},
   },
   {
     id: 'nine-of-ten',
@@ -58,9 +55,21 @@ export const SHORTS: readonly ShortSpec[] = [
     endAt: endOf('cities-dots'),
     preroll: 3,
     hook: {lines: ['In 9 of 10 US cities,', 'daycare costs more', 'than rent.']},
-    cta: {seconds: 3, question: 'Want all 10 ranked?', action: 'Full video on my channel'},
   },
 ];
+
+/** The end card ends every short, once per platform: YouTube (Related video button), Facebook (pinned-comment link), Instagram (bio link). */
+export const END_VARIANTS: readonly {key: string; variant: CtaVariant}[] = [
+  {key: 'youtube', variant: 'youtube'},
+  {key: 'facebook', variant: 'social'},
+  {key: 'instagram', variant: 'instagram'},
+];
+
+/** Every composition: each short x each platform end card (9). */
+export const SHORT_COMPS = SHORTS.flatMap((spec) => END_VARIANTS.map((v) => ({spec, variant: v.variant, comp: `${spec.comp}-${v.key}`})));
+
+/** The end card fades in over the last 0.4 s of the window. */
+export const CTA_LEAD_SECONDS = 0.4;
 
 export interface ShortTiming {
   startFrame: number;
@@ -75,6 +84,7 @@ export const shortTiming = (s: ShortSpec): ShortTiming => {
   const startFrame = toFrames(s.startAt);
   const windowFrames = toFrames(s.endAt) - startFrame;
   const preFrames = toFrames(s.preroll);
-  const ctaFrames = toFrames(s.cta.seconds);
-  return {startFrame, windowFrames, preFrames, ctaFrames, totalFrames: preFrames + windowFrames + ctaFrames};
+  const ctaFrames = toFrames(SHORT_CTA_SECONDS);
+  const leadFrames = toFrames(CTA_LEAD_SECONDS);
+  return {startFrame, windowFrames, preFrames, ctaFrames, totalFrames: preFrames + windowFrames - leadFrames + ctaFrames};
 };

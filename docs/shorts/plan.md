@@ -2,13 +2,20 @@
 
 Goal: every short ends on a question the long video answers, so viewers go on to watch the long video.
 
-| Short | Composition id | Film window | Length | Hook | Ends on |
+| Short | Composition id (+ `-youtube`, `-facebook`, `-instagram`) | Film window | Length | Hook | Ends on |
 |---|---|---|---|---|---|
 | "$316 left" | `PayRanked-Short-316` | hook → takehome → budget (0 – 28.9 s) | ~32 s | the film's own first line ($93,000 a year, $316 left) | "Which US city is the worst for this?" |
 | Map countdown | `PayRanked-Short-Map` | countdown-intro → countdown-9, cut on the start of countdown-8 (67.7 – 104.0 s) | ~42 s | silent text card, then the map flight | "Next up: #8… then #1" (the DC reveal is left for the long video) |
 | "9 of 10 cities" | `PayRanked-Short-9of10` | cities-dots (28.4 – 47.2 s) | ~25 s | silent text card "In 9 of 10 US cities, daycare costs more than rent." | "Want all 10 ranked?" |
 
 Held back on purpose (their payoffs are mid-video; use them for later shorts): `twist` (Houston), `reality-check` + `income-measure` ($316 → -$129).
+
+## End card (the kit's, one per platform)
+Every short ends on the kit's 4 s end card (`kit/src/kit/shorts/EndCard.tsx`), copied to `src/shorts/endcard/` so the Video 4 text can be set without touching `kit/`. It is a tap demo that ends on the long video's thumbnail, one version per platform, so each short renders 3 times (9 compositions: `PayRanked-Short-<316|Map|9of10>-<youtube|facebook|instagram>`):
+- **youtube**: the "Related video" button under the Short, tapped, opening the thumbnail.
+- **facebook** (`'social'` in the kit): the pinned comment with the link, tapped, opening the thumbnail. The link text on the card is `FB_LINK_TEXT` in `src/shorts/endcard/EndCard.tsx` (`youtu.be/26YBys3BVDk`).
+- **instagram**: the bio link and the link page.
+Where to change things: title on the card = `LONG_VIDEO_TITLE`; thumbnail = `public/kit/shorts/thumbnail-video4.jpg` (1280x720); length label on the thumbnail = `VIDEO_FRAMES` in `src/shorts/endcard/config.ts` (15310 = 8:30). Avatar, link-page poster, sounds and fonts are the kit's own, in `public/kit/shorts/`. The card fades in over the last 0.4 s of the window (`CTA_LEAD_SECONDS`) and replaced the old text-only `CtaCard`.
 
 ## How it works
 - A short is a window on the long film's clock (`src/shorts/config.ts`), rendered by the same `RedesignSequence` with `layout="vertical"` on a 1080×1920 theme. The map scenes and the SFX plan read absolute film seconds from `SCENE_START`, so a re-laid-out subset of scenes would move the camera path and the sound cues; a window does not.
