@@ -26,6 +26,15 @@ const FOV = 36;
 const L1 = 'This family earns about $93,000 a year. They have $316 left a month.';
 const TILT_DEG = 44; // how far the camera starts pitched up (slabs are below the frame)
 
+/**
+ * layout="vertical" (1080x1920): the slabs stack as a column of bars under the numeral (rent, daycare, tax, then the green sliver at the bottom),
+ * bar length proportional to value (daycare = 100 cm). The camera is nearly top-down, far away and narrow (little perspective, so the bars' left
+ * edges line up), pitched up by VERT.tilt at the start so the whole column is below the frame until the tilt. Landscape does not read any of this.
+ */
+const VERT = {pitch: 15, depth: 3.5, thick: 3, elev: 55, dist: 1200, fov: 6, tilt: 7} as const;
+const VERT_CENTRE: V3 = [50, (3 * VERT.pitch + VERT.depth) / 2, 0];
+const VERT_POS: V3 = [50, VERT_CENTRE[1] - Math.cos((VERT.elev * Math.PI) / 180) * VERT.dist, Math.sin((VERT.elev * Math.PI) / 180) * VERT.dist];
+
 /** The one spoken-word beat this scene computes (the rest — $93,000, $316, rent/daycare/tax — are the fixed estimates in
  * src/lookdev/timing.ts, already read directly by src/audio/sceneSfx.ts). Pure (no frame/local in). */
 export const hookBeats = () => ({tYear: said('hook', 0, L1, 'a year')});
@@ -34,6 +43,8 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
   const w = makeWorld(theme, layout);
   const {p, W, H} = w;
   const k = H / 2160; // look-dev numbers were set at 4K
+  const vertical = layout === 'vertical';
+  const vs = W / 1080; // design px of the 1080-wide portrait frame
   const local = t - start;
 
   // ---- springs ----
@@ -57,34 +68,47 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
     {id: 'left', value: DATA.left, band: p.left, key: spring(local, TILT.start + 0.5 - 0.0, 0.7)},
   ] as const;
   const xs = layoutRow(items.map((i) => i.value), ROW, GAP);
-  const endCam: Cam = {pos: POS, aim: AIM, fov: FOV};
-  const cam: Cam = {pos: POS, aim: pitched(POS, AIM, TILT_DEG * (1 - kCam)), fov: FOV};
+  // one slab per item: a row along x (landscape) or a column of bars stacked in depth (vertical, rent farthest, the sliver nearest)
+  const slabs = items.map((it, i) => (vertical
+    ? {x0: 0, x1: (it.value / DATA.daycare) * 100, y0: (3 - i) * VERT.pitch, y1: (3 - i) * VERT.pitch + VERT.depth, h: VERT.thick}
+    : {x0: xs[i].x0, x1: xs[i].x1, y0: 0, y1: DEPTH, h: THICK}));
+  const camPos = vertical ? VERT_POS : POS;
+  const camAim = vertical ? VERT_CENTRE : AIM;
+  const camFov = vertical ? VERT.fov : FOV;
+  const endCam: Cam = {pos: camPos, aim: camAim, fov: camFov};
+  const cam: Cam = {pos: camPos, aim: pitched(camPos, camAim, (vertical ? VERT.tilt : TILT_DEG) * (1 - kCam)), fov: camFov};
   const corners: V3[] = [];
-  for (const x of xs) for (const px of [x.x0, x.x1]) for (const py of [0, DEPTH]) for (const pz of [0, THICK]) corners.push([px, py, pz]);
-  const region = {x: w.safe.left + 40 * k, y: H * 0.545, w: w.safe.width - 80 * k, h: H * 0.205};
+  for (const sl of slabs) for (const px of [sl.x0, sl.x1]) for (const py of [sl.y0, sl.y1]) for (const pz of [0, sl.h]) corners.push([px, py, pz]);
+  // vertical: the column sits between the numeral's tail and the caption zone (y 858..1250 at 1080x1920), full safe width
+  const region = vertical
+    ? {x: w.safe.left, y: H * 0.447, w: w.safe.width, h: H * 0.204}
+    : {x: w.safe.left + 40 * k, y: H * 0.545, w: w.safe.width - 80 * k, h: H * 0.205};
   const fit = fitToRegion(makeProject(endCam, W, H), corners, region);
   const P = makeProject(cam, W, H, fit);
-  const focusDist = Math.hypot(...[ (xs[2].x0 + xs[2].x1) / 2 - POS[0], DEPTH / 2 - POS[1], 0 - POS[2] ]);
+  const fs = slabs[vertical ? 1 : 2];
+  const focusDist = Math.hypot(...[ (fs.x0 + fs.x1) / 2 - camPos[0], (fs.y0 + fs.y1) / 2 - camPos[1], 0 - camPos[2] ]);
   const boxes: BoxSpec[] = items.map((it, i) => {
-    const b: BoxSpec = {id: it.id, x0: xs[i].x0, x1: xs[i].x1, y0: 0, y1: DEPTH, h: THICK, color: mixHex(p.neutral, it.band, it.key)};
-    return {...b, blur: dofBlur(cam, b, focusDist, 2.6 * H / 1080)};
+    const b: BoxSpec = {id: it.id, x0: slabs[i].x0, x1: slabs[i].x1, y0: slabs[i].y0, y1: slabs[i].y1, h: slabs[i].h, color: mixHex(p.neutral, it.band, it.key)};
+    return {...b, blur: dofBlur(cam, b, focusDist, vertical ? 1.6 : 2.6 * H / 1080)};
   });
   // the floor stays in front of the camera (y0 > camera y) and is wide enough that its side edges are never on screen
-  const floor = {x0: -3000, x1: 3000, y0: -30, y1: 4000};
+  const floor = {x0: -3000, x1: 3000, y0: vertical ? -100 : -30, y1: 4000};
 
   // ---- text layout: start (typography) -> end (slabs revealed) ----
-  const headY = mix(H * 0.17, H * 0.105, kHero);
-  const heroY = mix(H * 0.44, H * 0.275, kHero);
-  const heroScale = mix(1, 0.46, kHero);
-  const heroFs0 = fitFontSize(w, usd(DATA.left), 0.6);
+  // vertical: "They have" above, the $316 at about 0.85 of the width (the estimate under-reads the real glyph widths by ~7 %), "left a month." below
+  const headY = vertical ? mix(H * 0.22, H * 0.172, kHero) : mix(H * 0.17, H * 0.105, kHero);
+  const heroY = vertical ? mix(H * 0.37, H * 0.288, kHero) : mix(H * 0.44, H * 0.275, kHero);
+  const heroScale = vertical ? 1 : mix(1, 0.46, kHero);
+  const heroFs0 = fitFontSize(w, usd(DATA.left), vertical ? 0.797 : 0.6);
   // the tail sits a fixed gap under the numeral's own box, so the two never collide while the hero travels up
-  const tailY = heroY + heroFs0 * heroScale * 0.5 + w.px(46);
+  // (vertical: under the glyphs, which are about 0.72 of the font size tall)
+  const tailY = vertical ? heroY + heroFs0 * 0.36 + 62 * vs : heroY + heroFs0 * heroScale * 0.5 + w.px(46);
   const afterY = mix(H * 0.9, H * 0.485, kCam);
   const centred: React.CSSProperties = {position: 'absolute', left: W / 2, whiteSpace: 'nowrap', textAlign: 'center'};
 
   // leader from the hero to the green sliver (drawn once the camera has settled)
   const lead = spring(local, TILT.start + 1.0, 0.9);
-  const tf = P([xs[3].x1 - 0.5, DEPTH * 0.45, THICK]);
+  const tf = P([slabs[3].x1 - 0.5, slabs[3].y0 + (slabs[3].y1 - slabs[3].y0) * 0.45, slabs[3].h]);
   const heroRight = W / 2 + heroFs0 * heroScale * 1.15;
   const heroBase = heroY + heroFs0 * heroScale * 0.3;
   const leader = `M ${heroRight} ${heroBase} C ${(heroRight + tf.x) / 2 + 300 * k} ${heroBase - 40 * k}, ${tf.x} ${heroBase - 20 * k}, ${tf.x} ${heroBase + 260 * k} L ${tf.x} ${tf.y}`;
@@ -101,14 +125,14 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
     <Backdrop w={w}>
       <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, opacity: exit}}>
       <SourceCard w={w} local={local} sources={[{at: 0.9, text: 'Census data, Labor Department prices'}]} />
-      <SlabStage w={w} cam={cam} fit={fit} boxes={boxes} floor={floor} floorOpacity={Math.min(1, kCam * 2.2)} pool={[ROW * 0.45, DEPTH * 0.5, 0]} unitPx={k * 2} />
+      <SlabStage w={w} cam={cam} fit={fit} boxes={boxes} floor={floor} floorOpacity={Math.min(1, kCam * 2.2)} pool={vertical ? [50, 25, 0] : [ROW * 0.45, DEPTH * 0.5, 0]} unitPx={k * 2} />
 
       {/* hero <-> sliver: the same green, joined by a light leader */}
-      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{position: 'absolute', left: 0, top: 0}}>
+      {vertical ? null : <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{position: 'absolute', left: 0, top: 0}}>
         <path d={leader} fill="none" stroke={rgba(p.leftText, 0.9)} strokeWidth={5 * k} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - lead} opacity={heroOp} />
         <circle cx={tf.x} cy={tf.y} r={16 * k} fill={p.leftText} opacity={lead * heroOp} />
         <circle cx={tf.x} cy={tf.y} r={46 * k} fill={rgba(p.left, 0.28)} opacity={lead * heroOp} />
-      </svg>
+      </svg>}
 
       <div data-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
       <div style={{position: 'absolute', right: w.safe.right, top: w.safe.top}}><FamilyMark w={w} t={local} at={0.5} size={w.px(26)} /></div>
@@ -118,11 +142,11 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
       </div>
 
       {/* $93,000, flat, then it steps aside */}
-      <div data-safe="num-93000" style={{...centred, top: H * 0.43, transform: `translate(-50%, calc(-50% + ${(1 - in93) * 50 * k - outK * 60 * k}px)) scale(${0.96 + 0.04 * in93 - 0.04 * outK})`, opacity: in93 * (1 - outK)}}>
+      <div data-safe="num-93000" style={{...centred, top: H * (vertical ? 0.42 : 0.43), ...(vertical ? {display: 'flex', flexDirection: 'column', alignItems: 'center'} : {}), transform: `translate(-50%, calc(-50% + ${(1 - in93) * 50 * k - outK * 60 * k}px)) scale(${0.96 + 0.04 * in93 - 0.04 * outK})`, opacity: in93 * (1 - outK)}}>
         {/* lit, not invisible: the flat ink fill sat at about 7 % contrast on the navy ground. The lit body (sweep 0, no roll)
             puts the numeral at ~6:1 against the backdrop while staying quiet next to the $316 hero that follows. */}
-        <HeroNumeral w={w} value={DATA.annualStated} at={0} duration={0} fontSize={Number(w.ts.hero(1.7).fontSize)} prefix="$" sweep={0} />
-        <span style={{...w.ts.label, fontSize: slabName, marginLeft: 36 * k, display: 'inline-block', opacity: kYear, transform: `translateY(${(1 - kYear) * 40 * k}px)`, filter: `blur(${(1 - kYear) * 10 * k}px)`}}>a year</span>
+        <HeroNumeral w={w} value={DATA.annualStated} at={0} duration={0} fontSize={vertical ? fitFontSize(w, usd(DATA.annualStated), 0.74) : Number(w.ts.hero(1.7).fontSize)} prefix="$" sweep={0} />
+        <span style={{...w.ts.label, fontSize: vertical ? 72 * vs : slabName, ...(vertical ? {marginTop: 28 * vs} : {marginLeft: 36 * k}), display: 'inline-block', opacity: kYear, transform: `translateY(${(1 - kYear) * 40 * k}px)`, filter: `blur(${(1 - kYear) * 10 * k}px)`}}>a year</span>
       </div>
 
       {/* the hero */}
@@ -134,7 +158,7 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
       </div>
 
       {/* the three "After ..." lines: centred under the hero, each on its spoken word */}
-      <div style={{position: 'absolute', left: w.safe.left, width: w.safe.width, top: afterY, transform: 'translateY(-50%)', display: 'flex', justifyContent: 'center', gap: 120 * k}}>
+      {vertical ? null : <div style={{position: 'absolute', left: w.safe.left, width: w.safe.width, top: afterY, transform: 'translateY(-50%)', display: 'flex', justifyContent: 'center', gap: 120 * k}}>
         {afters.map((a) => {
           const kk = spring(local, a.at, 0.5);
           return (
@@ -144,10 +168,23 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
             </div>
           );
         })}
-      </div>
+      </div>}
 
       {/* slab labels: name and amount, never below 36 px at 1080p (name 96 px at 4K = 48 px at 1080p) */}
-      {items.slice(0, 3).map((it, i) => {
+      {vertical ? items.map((it, i) => {
+        // one line above each bar, left-aligned on the bar's back-left corner: swatch, name, amount (the sliver is "Left $316", in the hero's green)
+        const a = P([slabs[i].x0, slabs[i].y1, slabs[i].h]);
+        const isLeft = it.id === 'left';
+        const name = it.id === 'rent' ? 'Rent' : it.id === 'daycare' ? 'Daycare' : it.id === 'tax' ? 'Tax' : 'Left';
+        const kk = it.key * kCam;
+        return (
+          <div key={it.id} data-safe={`label-${it.id}`} style={{position: 'absolute', left: a.x, top: a.y - 8 * vs, transform: `translateY(calc(-100% + ${(1 - it.key) * 28 * vs}px))`, opacity: kk, display: 'flex', alignItems: 'baseline', gap: 20 * vs, whiteSpace: 'nowrap', lineHeight: 1.05}}>
+            <span style={{width: 26 * vs, height: 26 * vs, alignSelf: 'center', borderRadius: 7 * vs, background: `linear-gradient(${w.lit}deg, ${mixHex(it.band, p.ink, 0.35)}, ${it.band} 45%, ${mixHex(it.band, p.deep, 0.4)})`}} />
+            <span style={{...w.ts.label, fontSize: 52 * vs, color: isLeft ? p.leftText : p.ink2}}>{name}</span>
+            <span style={{...w.ts.figure, fontSize: 60 * vs, color: isLeft ? p.leftText : undefined}}>{isLeft ? usd(it.value) : `${MINUS}${usd(it.value)}`}</span>
+          </div>
+        );
+      }) : items.slice(0, 3).map((it, i) => {
         const front = P([(xs[i].x0 + xs[i].x1) / 2, 0, 0]);
         const name = it.id === 'rent' ? 'Rent' : it.id === 'daycare' ? 'Daycare' : 'Tax';
         const kk = it.key * kCam;

@@ -15,12 +15,21 @@ import {TextHookCard} from './cards';
 import {pagesOf} from './pages';
 import {ShortEndCard} from './endcard/EndCard';
 import {loadShortsFonts} from './endcard/fonts';
+import {SCENE_DURATION, SCENE_START} from '../redesign/timeline';
 import {AUDIO_FADE_SECONDS, CLOSING_DELAY, SHORT_CANVAS, VSTACK, shortTiming} from './config';
 import {ShortSound} from './ShortSound';
 import {CaptionZone, ClosingLine, HeadlineZone, StackBackdrop, makeStackWorld} from './stack';
 import type {ShortFilmProps} from './ShortFilm';
 
 loadShortsFonts();
+
+/**
+ * Scenes whose vertical layout carries its own title lines (the hook: "This family earns about", "They have", "left a month."). While one is on
+ * screen the headline zone stays empty, so the same words are not printed twice on top of each other.
+ */
+const SELF_TITLED = ['hook'] as const;
+/** The tiny source line cannot be 40 px and still fit above the captions; the vertical shorts leave it out (the stacked shorts hid it too). */
+const HIDE_IN_SCENE = '.short-film-v [data-safe="source"] {display: none !important;}';
 
 /** The end card fades in over the film (a crossfade) for the first `lead` frames of its Sequence. */
 const CrossfadeIn: React.FC<{lead: number; children: React.ReactNode}> = ({lead, children}) => {
@@ -45,14 +54,16 @@ export const ShortFilmVertical: React.FC<ShortFilmProps> = ({spec, variant, scen
   const windowEnd = preFrames + windowFrames;
   const ctaStart = windowEnd - leadFrames;
   const shift = preFrames - startFrame;
+  const selfTitled = SELF_TITLED.some((id) => filmT >= SCENE_START[id] && filmT < SCENE_START[id] + SCENE_DURATION[id] - 0.5);
 
   return (
     <>
       <StackBackdrop w={w}>
-        <div style={{position: 'absolute', left: 0, top: 0, width: w.W, height: w.H}}>
+        <div className="short-film-v" style={{position: 'absolute', left: 0, top: 0, width: w.W, height: w.H}}>
+          <style>{HIDE_IN_SCENE}</style>
           <RedesignSequence frame={pictureFrame} theme={theme} scenes={scenes} atmosphere={atmosphere} finish={finish} transitionDuration={transitionDuration} layout="vertical" />
         </div>
-        <HeadlineZone w={w} headlines={spec.headlines} t={filmT} geo={VSTACK} />
+        {selfTitled ? null : <HeadlineZone w={w} headlines={spec.headlines} t={filmT} geo={VSTACK} />}
         <CaptionZone w={w} pages={pagesOf(spec)} t={filmT} geo={VSTACK} />
         {spec.closing ? <ClosingLine w={w} closing={spec.closing} t={filmT} from={spec.voiceEnd + CLOSING_DELAY} geo={VSTACK} /> : null}
       </StackBackdrop>

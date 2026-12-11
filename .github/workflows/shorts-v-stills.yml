@@ -18,7 +18,7 @@ on:
       seconds:
         description: 'Comma list of film seconds to render (frames = seconds x 60)'
         required: false
-        default: '1,5,10'
+        default: '0.3,2,4.6,8'
 concurrency:
   group: shorts-v-stills
   cancel-in-progress: true
@@ -30,12 +30,13 @@ jobs:
     timeout-minutes: 45
     env:
       COMP: ${{ github.event.inputs.comp || 'PayRanked-Short-316-v-youtube' }}
-      SECONDS_LIST: ${{ github.event.inputs.seconds || '1,5,10' }}
+      SECONDS_LIST: ${{ github.event.inputs.seconds || '0.3,2,4.6,8' }}
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
           token: ${{ secrets.KIT_TOKEN }}
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: npm }
       - run: npm ci
@@ -64,6 +65,34 @@ jobs:
               print(f, im.size)
               im.save('out/shorts-v/jpg/' + os.path.basename(f)[:-4] + '.jpg', 'JPEG', quality=90, optimize=True)
           PY
+      - name: Landscape regression - hook scene before vs after (PayRanked-Video4 must render identically)
+        if: always()
+        continue-on-error: true
+        env:
+          BASE_SHA: 113c342
+        run: |
+          set -o pipefail
+          L=out/shorts-v/landscape; mkdir -p $L/new $L/base
+          FR=18,120,276,480
+          node scripts/shorts_stills.mjs $L/new "PayRanked-Video4:$FR" 2>&1 | tail -4
+          cp src/redesign/scenes/Hook.tsx /tmp/Hook.new.tsx
+          git show "$BASE_SHA:src/redesign/scenes/Hook.tsx" > src/redesign/scenes/Hook.tsx
+          node scripts/shorts_stills.mjs $L/base "PayRanked-Video4:$FR" 2>&1 | tail -4
+          cp /tmp/Hook.new.tsx src/redesign/scenes/Hook.tsx
+          python3 - <<'PY' | tee $L/compare.txt
+          import glob, os
+          from PIL import Image, ImageChops
+          bad = 0
+          for f in sorted(glob.glob('out/shorts-v/landscape/new/*.png')):
+              g = f.replace('/new/', '/base/')
+              a, b = Image.open(f).convert('RGB'), Image.open(g).convert('RGB')
+              d = ImageChops.difference(a, b)
+              bbox = d.getbbox()
+              mx = max(max(e) for e in d.getextrema()) if bbox else 0
+              bad += 1 if bbox else 0
+              print(os.path.basename(f), a.size, 'IDENTICAL' if not bbox else f'DIFFERENT bbox={bbox} maxdiff={mx}')
+          print('landscape frames different:', bad)
+          PY
       - name: Kit safe area check (informational only, uses the kit title rect)
         if: always()
         continue-on-error: true
@@ -83,7 +112,7 @@ jobs:
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm -rf /tmp/pub && mkdir -p /tmp/pub
           cp -r out/shorts-v/png out/shorts-v/jpg out/shorts-v/qa /tmp/pub/ 2>/dev/null || true
-          cp out/shorts-v/render.log out/shorts-v/sizes.log out-tsc.log /tmp/pub/ 2>/dev/null || true
+          cp out/shorts-v/render.log out/shorts-v/sizes.log out/shorts-v/landscape/compare.txt out-tsc.log /tmp/pub/ 2>/dev/null || true
           cd /tmp/pub && echo "run ${{ github.run_id }} sha ${{ github.sha }}" > RUN.txt && git init -q && git checkout -q -b shorts-v-out && git add -A
           git commit -qm "shorts vertical stills: from run ${{ github.run_id }}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shorts-v-out
