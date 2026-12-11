@@ -25,3 +25,15 @@ Looked fine: captions (inside 60..1020, y 1280..1470, 60 px, the spoken word hig
 Not done in Part 1 (waits for your next part): scene layouts for vertical (hook numeral share, the slab stage, the budget scene), the duplicate lines, a decision on headline zone vs the scenes' own titles. One fix round of three is left.
 
 Not verified: anything visual
+
+## Part 3: takehome and budget vertical
+- 3a takehome: `src/shorts/TakehomeVertical.tsx` (numeral at 0.8 of width, family mark and lines stacked, note on two lines).
+- 3b budget: `src/shorts/BudgetVertical.tsx` (flat lit vertical stack rent / daycare / left, heights proportional; 2x beat and $316 above, "Before ..." lines below). No 3D orbit or leader line in vertical.
+- `src/shorts/VLine.tsx`: lines sized for 1080 wide. Scene files only delegate when `layout="vertical"`. Headline zone is off for hook, takehome, budget (judged on the picture clock).
+- 3c CI: stills run 48778786526 (sha 1b14822), passed; PayRanked-Video4 takehome/budget frames identical to 41473d4 (0 of 9 differ). One visual fix round used.
+
+Frames checked: 576, 612, 684, 780, 972, 1188, 1344, 1452, 1554, 1614, 1674, 1692, 1770 (first run); after the fix 612, 780, 972, 1188, 1344, 1452, 1554, 1614, 1674, 1692, 1770.
+Fixed: headline printed over the budget title at f1770; hero crowding the subtitle; "Before food." crowding "Left $316"; stack leaning left.
+Open: "Before ..." lines repeat the captions; y 1500..1920 is plain backdrop (outside the safe zone); kit safe-area check flags the PayRanked label 3 px left of the kit rect (it is at x 60, inside ours).
+
+Not verified: anything visual
