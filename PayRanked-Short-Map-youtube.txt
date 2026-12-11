@@ -1,0 +1,5 @@
+frames 2643
+video,1080,1920,44.050000
+audio,44.053000
+[Parsed_volumedetect_0 @ 0x7c7d2c002000] mean_volume: -25.9 dB
+[Parsed_volumedetect_0 @ 0x7c7d2c002000] max_volume: -4.6 dB

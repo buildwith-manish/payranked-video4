@@ -1,0 +1,185 @@
+{
+  "tool": "loop_check",
+  "generatedAt": "2026-12-11T18:25:16.232Z",
+  "entry": "src/index.ts",
+  "thresholdPercent": 0.5,
+  "pixelThreshold": 8,
+  "frameTolerance": 0,
+  "summary": {
+    "checked": 1,
+    "passed": 1,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "results": [
+    {
+      "id": "PayRanked-Short-Map-instagram",
+      "width": 1080,
+      "height": 1920,
+      "fps": 60,
+      "durationInFrames": 2643,
+      "durationSeconds": 44.05,
+      "status": "pass",
+      "thresholdPercent": 0.5,
+      "loop": {
+        "percent": 0,
+        "diffPixels": 0,
+        "totalPixels": 2073600,
+        "maxChannelDelta": 0,
+        "aboveThreshold": false,
+        "grid": {
+          "cols": 8,
+          "rows": 14
+        },
+        "bounds": null,
+        "regions": [],
+        "bands": {
+          "top": 0,
+          "middle": 0,
+          "bottom": 0,
+          "left": 0,
+          "center": 0,
+          "right": 0
+        }
+      },
+      "step": {
+        "percent": 1.13233024691358,
+        "diffPixels": 23480,
+        "totalPixels": 2073600,
+        "maxChannelDelta": 22,
+        "aboveThreshold": true,
+        "grid": {
+          "cols": 8,
+          "rows": 14
+        },
+        "bounds": {
+          "x0": 116,
+          "y0": 763,
+          "x1": 844,
+          "y1": 836
+        },
+        "regions": [
+          {
+            "col": 2,
+            "row": 5,
+            "x": 270,
+            "y": 686,
+            "width": 135,
+            "height": 137,
+            "diffPixels": 4521,
+            "percentOfCell": 24.444444444444443
+          },
+          {
+            "col": 3,
+            "row": 5,
+            "x": 405,
+            "y": 686,
+            "width": 135,
+            "height": 137,
+            "diffPixels": 4307,
+            "percentOfCell": 23.287374966207082
+          },
+          {
+            "col": 4,
+            "row": 5,
+            "x": 540,
+            "y": 686,
+            "width": 135,
+            "height": 137,
+            "diffPixels": 4199,
+            "percentOfCell": 22.70343336036767
+          },
+          {
+            "col": 5,
+            "row": 5,
+            "x": 675,
+            "y": 686,
+            "width": 135,
+            "height": 137,
+            "diffPixels": 4092,
+            "percentOfCell": 22.124898621248988
+          },
+          {
+            "col": 1,
+            "row": 5,
+            "x": 135,
+            "y": 686,
+            "width": 135,
+            "height": 137,
+            "diffPixels": 3488,
+            "percentOfCell": 18.859151121924846
+          },
+          {
+            "col": 6,
+            "row": 5,
+            "x": 810,
+            "y": 686,
+            "width": 135,
+            "height": 137,
+            "diffPixels": 1240,
+            "percentOfCell": 6.704514733711814
+          },
+          {
+            "col": 0,
+            "row": 5,
+            "x": 0,
+            "y": 686,
+            "width": 135,
+            "height": 137,
+            "diffPixels": 1003,
+            "percentOfCell": 5.423087320897539
+          },
+          {
+            "col": 4,
+            "row": 6,
+            "x": 540,
+            "y": 823,
+            "width": 135,
+            "height": 137,
+            "diffPixels": 392,
+            "percentOfCell": 2.1194917545282506
+          },
+          {
+            "col": 1,
+            "row": 6,
+            "x": 135,
+            "y": 823,
+            "width": 135,
+            "height": 137,
+            "diffPixels": 238,
+            "percentOfCell": 1.2868342795350094
+          }
+        ],
+        "bands": {
+          "top": 0,
+          "middle": 1,
+          "bottom": 0,
+          "left": 0.33249574105621804,
+          "center": 0.5014480408858603,
+          "right": 0.16605621805792165
+        }
+      },
+      "region": [],
+      "loopSafePeriods": [
+        14.683333,
+        44.05
+      ],
+      "notes": [
+        "the last frame is identical to the first: the loop shows this picture for two frames in a row (a stutter); end the clip one frame earlier"
+      ],
+      "frames": {
+        "first": 0,
+        "prev": 2641,
+        "last": 2642
+      },
+      "images": {
+        "comparison": "PayRanked-Short-Map-instagram_loop.png",
+        "first": "frames/PayRanked-Short-Map-instagram/first.png",
+        "prev": "frames/PayRanked-Short-Map-instagram/prev.png",
+        "last": "frames/PayRanked-Short-Map-instagram/last.png"
+      }
+    }
+  ],
+  "skipped": []
+}
