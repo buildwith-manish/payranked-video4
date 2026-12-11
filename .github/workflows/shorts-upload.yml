@@ -1,0 +1,130 @@
+name: Upload shorts to YouTube
+# Uploads the three native vertical shorts (YouTube end-card versions, 1080x1920, 60 fps) from a "Shorts vertical full render" run.
+# Secrets (same as the film upload): YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN.
+# Titles, descriptions and tags: docs/shorts/youtube-meta.json. Default privacy is private: listen to each one in YouTube Studio, then publish.
+# Every file passes a quality gate first (1080x1920, 60 fps, h264 + audio, audible, 15 to 60 s); a file that fails is not uploaded.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { description: 'Shorts vertical full render run to take the files from (empty = latest successful)', required: false, type: string, default: '' }
+      privacy: { description: 'private, unlisted or public', required: false, type: choice, options: [private, unlisted, public], default: private }
+      only: { description: 'One short to upload: left-316, nine-of-ten or map-countdown (empty = all three)', required: false, type: string, default: '' }
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: shorts-upload
+  cancel-in-progress: false
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    outputs:
+      run_id: ${{ steps.find.outputs.run_id }}
+      shorts: ${{ steps.find.outputs.shorts }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RID="${{ inputs.run_id }}"
+          if [ -z "$RID" ]; then
+            RID=$(gh api "repos/${{ github.repository }}/actions/workflows/shorts-v-full.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].id')
+          fi
+          [ -n "$RID" ] && [ "$RID" != "null" ] || { echo "::error::no successful full-render run found"; exit 1; }
+          echo "run_id=$RID" >> "$GITHUB_OUTPUT"
+          ONLY="${{ inputs.only }}"
+          if [ -n "$ONLY" ]; then S="[\"$ONLY\"]"; else S='["left-316","nine-of-ten","map-countdown"]'; fi
+          echo "shorts=$S" >> "$GITHUB_OUTPUT"
+          echo "files from full-render run $RID, shorts $S"
+  upload:
+    needs: find
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        short: ${{ fromJSON(needs.find.outputs.shorts) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the short's metadata
+        id: meta
+        run: |
+          COMP=$(python3 -c "import json;print(json.load(open('docs/shorts/youtube-meta.json'))['shorts']['${{ matrix.short }}']['comp'])")
+          echo "comp=$COMP" >> "$GITHUB_OUTPUT"
+      - name: Download the render
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ steps.meta.outputs.comp }}
+          run-id: ${{ needs.find.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: short
+      - name: Quality gate
+        run: |
+          F=short/${{ steps.meta.outputs.comp }}.mp4
+          test -s "$F" || { echo "::error::$F missing or empty"; exit 1; }
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          V=$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate -of csv=p=0 "$F")
+          A=$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 "$F")
+          D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$F")
+          M=$(ffmpeg -i "$F" -af volumedetect -vn -f null - 2>&1 | sed -n 's/.*mean_volume: \(-\?[0-9.]*\) dB.*/\1/p')
+          echo "video $V | audio ${A:-none} | ${D}s | mean volume ${M:-n/a} dB"
+          [ "$V" = "h264,1080,1920,60/1" ] || { echo "::error::video is not h264 1080x1920 60 fps: $V"; exit 1; }
+          [ -n "$A" ] || { echo "::error::no audio stream"; exit 1; }
+          python3 -c "import sys; d=float('$D'); m=float('${M:--99}'); sys.exit(0 if 15<d<60 and m>-45 else 1)" || { echo "::error::length ${D}s or volume ${M} dB out of range"; exit 1; }
+      - name: Upload to YouTube
+        env:
+          CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          PRIVACY: ${{ inputs.privacy || 'private' }}
+          SHORT: ${{ matrix.short }}
+          FILE: short/${{ steps.meta.outputs.comp }}.mp4
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          raw = os.environ.get('CLIENT_SECRET', '').strip()
+          cid = os.environ.get('CLIENT_ID', '').strip()
+          csec = raw
+          if raw.startswith('{'):
+              info = json.loads(raw); info = info.get('installed') or info.get('web') or {}
+              cid = cid or info.get('client_id', ''); csec = info.get('client_secret', '')
+          if not cid:
+              print("::error::YOUTUBE_CLIENT_ID secret is missing"); exit(1)
+          r = subprocess.run(["curl", "-s", "-X", "POST", "https://oauth2.googleapis.com/token",
+              "-d", f"client_id={cid}", "-d", f"client_secret={csec}",
+              "-d", f"refresh_token={os.environ['REFRESH_TOKEN']}", "-d", "grant_type=refresh_token"],
+              capture_output=True, text=True)
+          at = json.loads(r.stdout).get("access_token", "")
+          if not at:
+              print("::error::TOKEN " + r.stdout[:300].replace("\n", " ")); exit(1)
+          m = json.load(open('docs/shorts/youtube-meta.json'))
+          s = m['shorts'][os.environ['SHORT']]
+          path = os.environ['FILE']
+          desc = s['lead'] + "\n\n" + m['common_description_tail']
+          meta = {"snippet": {"title": s['title'], "description": desc, "tags": m['tags'], "categoryId": "24", "defaultLanguage": "en"},
+                  "status": {"privacyStatus": os.environ['PRIVACY'], "selfDeclaredMadeForKids": False}}
+          r1 = subprocess.run(["curl", "-s", "-i", "-X", "POST",
+              "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
+              "-H", f"Authorization: Bearer {at}", "-H", "Content-Type: application/json", "-d", json.dumps(meta)],
+              capture_output=True, text=True)
+          uu = None
+          for line in r1.stdout.split("\n"):
+              if line.lower().startswith("location:"): uu = line.split(":", 1)[1].strip(); break
+          if not uu:
+              print("::error::INIT " + r1.stdout[:700].replace("\n", " | ")); exit(1)
+          print(f"Uploading {os.path.getsize(path)/1e6:.1f} MB as {os.environ['PRIVACY']}...")
+          r2 = subprocess.run(["curl", "-s", "-X", "PUT", "-H", "Content-Type: video/mp4", "--data-binary", f"@{path}", uu],
+              capture_output=True, text=True, timeout=1500)
+          try:
+              vid = json.loads(r2.stdout).get("id", "")
+          except ValueError:
+              vid = ""
+          if not vid:
+              print("::error::PUT " + r2.stdout[:400].replace("\n", " ")); exit(1)
+          url = f"https://www.youtube.com/shorts/{vid}"
+          print("UPLOADED: " + url)
+          print(f"::notice title=Uploaded {os.environ['SHORT']}::{url}")
+          open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write(f"- **{os.environ['SHORT']}** ({os.environ['PRIVACY']}): {url}\n")
+          PY
