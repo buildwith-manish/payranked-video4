@@ -48,7 +48,7 @@ export interface ZoneGeo {
  */
 export const VSTACK: ZoneGeo = {
   headline: {top: 230, bottom: 480, maxWidth: 960},
-  caption: {top: 1250, bottom: 1500, maxWidth: 900, fontSize: 60},
+  caption: {top: 1280, bottom: 1500, maxWidth: 880, fontSize: 60},
 };
 
 export interface Headline {

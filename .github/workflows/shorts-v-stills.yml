@@ -18,7 +18,7 @@ on:
       seconds:
         description: 'Comma list of film seconds to render (frames = seconds x 60)'
         required: false
-        default: '9.6,10.2,11.4,13,16.2,19.8,22.4,24.2,25.9,26.9,27.9,28.2,29.5'
+        default: '0,4.6,10.6,19.8,24.2,28.2,29.5'
 concurrency:
   group: shorts-v-stills
   cancel-in-progress: true
@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 45
     env:
       COMP: ${{ github.event.inputs.comp || 'PayRanked-Short-316-v-youtube' }}
-      SECONDS_LIST: ${{ github.event.inputs.seconds || '9.6,10.2,11.4,13,16.2,19.8,22.4,24.2,25.9,26.9,27.9,28.2,29.5' }}
+      SECONDS_LIST: ${{ github.event.inputs.seconds || '0,4.6,10.6,19.8,24.2,28.2,29.5' }}
     steps:
       - uses: actions/checkout@v4
         with:
