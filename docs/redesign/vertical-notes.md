@@ -13,6 +13,3 @@ Every redesigned scene gets a `layout` prop (`landscape` | `vertical`) and keeps
 - verdict: Washington and Atlanta side by side become stacked (Washington on top).
 - income-needed: ten columns do not fit a portrait column at the current width. Vertical: horizontal bars (rows) rising to the right, same order and timing, Houston highlighted last.
 - calculator: panel is already 50% of the width; widen to the column. next: the four slabs stack into one column before merging. end: slab row is 60% of the width; keep, scale to the column, family mark above.
-
-## Shorts (see docs/shorts/plan.md)
-Scenes used by the three shorts, and what each still needs in vertical: hook, budget, cities-dots, countdown-* (map) — details in docs/shorts/plan.md "NOT done yet".

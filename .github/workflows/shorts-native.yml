@@ -1,0 +1,74 @@
+name: Shorts (native vertical) render
+# Renders the native 9:16 Shorts (src/shorts/native) at full 1080x1920, 60 fps, with sound, one job per composition, and publishes the
+# mp4s to the branch `shorts-native-out` and as run artifacts. Pick the compositions with the `comps` input (JSON list).
+on:
+  workflow_dispatch:
+    inputs:
+      comps:
+        description: 'JSON list of composition ids'
+        default: '["PayRanked-Short1-316-youtube","PayRanked-Short1-316-facebook","PayRanked-Short1-316-instagram","PayRanked-Short2-Houston-youtube","PayRanked-Short2-Houston-facebook","PayRanked-Short2-Houston-instagram","PayRanked-Short3-9of10-youtube","PayRanked-Short3-9of10-facebook","PayRanked-Short3-9of10-instagram"]'
+      quality:
+        description: 'final (1080x1920 crf 18) or preview (540x960 crf 32)'
+        default: 'final'
+concurrency:
+  group: shorts-native
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        comp: ${{ fromJSON(github.event.inputs.comps) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/remotion
+          key: ${{ runner.os }}-remotion-chromium-${{ hashFiles('package-lock.json') }}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Typecheck and timing check
+        run: npm run typecheck && node scripts/shorts_native_check.mjs
+      - name: Fetch baked map regions (the long film's Root imports them)
+        env:
+          KIT_TOKEN: ${{ secrets.KIT_TOKEN }}
+        run: node kit/scripts/kit_fetch_data.mjs --dest-root . --only states,outline,counties,cbsa
+      - name: Render
+        run: |
+          set -o pipefail
+          mkdir -p out/shorts
+          if [ "${{ github.event.inputs.quality }}" = "preview" ]; then Q="--scale=0.5 --crf=32"; else Q="--crf=18"; fi
+          npx remotion render src/index.ts "${{ matrix.comp }}" "out/shorts/${{ matrix.comp }}.mp4" $Q --codec=h264 --audio-codec=aac --concurrency=4 2>&1 | tail -30
+          ffprobe -v error -show_entries stream=codec_type,width,height,r_frame_rate -show_entries format=duration -of compact "out/shorts/${{ matrix.comp }}.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.comp }}
+          path: out/shorts/*.mp4
+  publish:
+    needs: render
+    if: always() && needs.render.result != 'cancelled'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dl
+          merge-multiple: true
+      - name: Publish to shorts-native-out
+        run: |
+          set -e
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf /tmp/pub && mkdir -p /tmp/pub
+          cp dl/*.mp4 /tmp/pub/ 2>/dev/null || true
+          cd /tmp/pub && ls -lh && echo "run ${{ github.run_id }} sha ${{ github.sha }}" > RUN.txt && git init -q && git checkout -q -b shorts-native-out && git add -A
+          git commit -qm "native shorts: from run ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shorts-native-out

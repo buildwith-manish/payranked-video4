@@ -88,7 +88,7 @@ export const CitiesDots: RedesignScene = ({t, start, theme, layout}) => {
       <Hero key={beat.hero} w={w} local={local} at={beat.at} left={W / 2} top={H * 0.135} text={beat.hero} lines={[beat.hero]} color={beat.color} out={out} safe="hero" />
       <Label key={beat.sub} w={w} local={local} at={beat.subAt ?? beat.at + 0.2} left={W / 2} top={H * 0.225} color={p.ink2} out={out} safe="sub">{beat.sub}</Label>
 
-      {/* city names at 36 px (1080p) or more, staggered on three rows 72 px (4K) apart so none touch, also when the film is shown scaled down in the shorts band */}
+      {/* city names at 36 px (1080p) or more, staggered on two rows so none collide */}
       {rows.map((r, i) => {
         const front = P([i * PITCH + BAR + 0.1, 0, 0]);
         const kr = spring(local, 0.3 + i * 0.07, 0.5);
@@ -97,7 +97,7 @@ export const CitiesDots: RedesignScene = ({t, start, theme, layout}) => {
         const edge = Math.min(1, Math.max(0, (Math.abs(front.x - W / 2) / (W / 2) - 0.18) * 1.8));
         const nameVis = kr * (1 - toMiami * (1 - back) * edge);
         return (
-          <div key={r.city} data-safe={`city-${i}`} style={{position: 'absolute', left: Math.min(w.safe.left + w.safe.width - w.px(120), Math.max(w.safe.left + w.px(120), front.x)), top: front.y + (26 + (i % 3) * 72) * k, transform: 'translateX(-50%)', ...w.ts.label, fontSize: (w.ts.label as {fontSize: number}).fontSize * 0.92, lineHeight: 1.1, whiteSpace: 'nowrap', color: isM ? p.ink : p.ink2, opacity: nameVis * (isM ? 1 : 1 - 0.28 * dim)}}>{r.city}</div>
+          <div key={r.city} data-safe={`city-${i}`} style={{position: 'absolute', left: Math.min(w.safe.left + w.safe.width - w.px(120), Math.max(w.safe.left + w.px(120), front.x)), top: front.y + (26 + (i % 3) * 56) * k, transform: 'translateX(-50%)', ...w.ts.label, fontSize: (w.ts.label as {fontSize: number}).fontSize * 0.92, lineHeight: 1.1, whiteSpace: 'nowrap', color: isM ? p.ink : p.ink2, opacity: nameVis * (isM ? 1 : 1 - 0.28 * dim)}}>{r.city}</div>
         );
       })}
       {/* Rent / Daycare key: on screen for the whole scene at full opacity (static, no entrance), swatches in the bar colours */}

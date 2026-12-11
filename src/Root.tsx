@@ -11,8 +11,7 @@ import type {ProjectAudio} from './audio/types';
 import {LookDevCompositions} from './lookdev';
 import {CANVAS} from './canvas';
 import {RedesignSequence} from './redesign/RedesignSequence';
-import {ShortFilm, shortDuration} from './shorts/ShortFilm';
-import {SHORT_COMPS, SHORT_CANVAS} from './shorts/config';
+import {NativeShortCompositions} from './shorts/native';
 
 // The video is data: edit video.project.json, then `npm run kit:episode -- build` after changing a dataset
 // (refreshes data/datasets.bundle.json). An incomplete project (UNKNOWN placeholders) renders a "Project incomplete" card.
@@ -57,21 +56,12 @@ const AudioOnly: React.FC = () => (
   </>
 );
 
-// Shorts (9:16): windows on this same film clock, reusing its voice plan. See src/shorts/config.ts and docs/shorts/plan.md.
-const shortComponent = ({spec, variant}: (typeof SHORT_COMPS)[number]): React.FC => () => (
-  <ShortFilm spec={spec} variant={variant} scenes={episode.scenes} atmosphere={episode.atmosphere} finish={FINISH} transitionDuration={SEQUENCE_OPTIONS.transitionDuration} audio={audio} clips={voice.clips} draft={episode.draft} />
-);
-
-// Built once at module load so each composition keeps one stable component identity.
-const SHORT_COMPONENTS = SHORT_COMPS.map(shortComponent);
-
 export const Root: React.FC = () => (
   <KitFontGate>
     <LookDevCompositions />
     <Composition id="PayRanked-Video4" component={Video} durationInFrames={totalFrames} width={CANVAS.width} height={CANVAS.height} fps={CANVAS.fps} />
-    {SHORT_COMPS.map(({spec, comp}, i) => (
-      <Composition key={comp} id={comp} component={SHORT_COMPONENTS[i]} durationInFrames={shortDuration(spec)} width={SHORT_CANVAS.width} height={SHORT_CANVAS.height} fps={SHORT_CANVAS.fps} />
-    ))}
+    {/* Native vertical Shorts (9:16), 5 shorts x 3 platform end cards: src/shorts/native */}
+    <NativeShortCompositions />
     <Composition id="PayRanked-Video4-Audio" component={AudioOnly} durationInFrames={totalFrames} width={160} height={90} fps={CANVAS.fps} />
   </KitFontGate>
 );
