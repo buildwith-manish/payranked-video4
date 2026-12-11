@@ -64,7 +64,7 @@ jobs:
               print(f, im.size)
               im.save('out/shorts-v/jpg/' + os.path.basename(f)[:-4] + '.jpg', 'JPEG', quality=90, optimize=True)
           PY
-      - name: Kit safe area (informational: it checks the kit's own title rect, not the 60..1020 x 220..1500 zone)
+      - name: Kit safe area check (informational only, uses the kit title rect)
         if: always()
         continue-on-error: true
         run: |
