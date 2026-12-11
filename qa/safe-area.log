@@ -1,0 +1,15 @@
+bundling src/index.ts ...
+browser: remotion
+PayRanked-Short-Map-youtube: 14 frames, 6 finding(s)
+
+Outside the title-safe area
+composition                  type     what             overshoot            seen             samples
+---------------------------  -------  ---------------  -------------------  ---------------  -------
+PayRanked-Short-Map-youtube  element  brand            left 5px             0:03.40-0:30.20  5
+PayRanked-Short-Map-youtube  element  map-title        left 5px, right 5px  0:03.40-0:38.10  10
+PayRanked-Short-Map-youtube  text     PayRanked        left 3px             0:03.40-0:30.20  5
+PayRanked-Short-Map-youtube  element  callout-rent     right 5px            0:18.20-0:36.80  6
+PayRanked-Short-Map-youtube  text     PayRanked        left 3px             0:18.20-0:38.10  9
+PayRanked-Short-Map-youtube  element  callout-daycare  left 5px             0:21.60-0:36.80  4
+
+JSON: out/shorts-v/qa/safe-area/safe-area.json

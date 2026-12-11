@@ -1,0 +1,176 @@
+{
+  "generatedAt": "2026-12-11T18:06:19.961Z",
+  "settings": {
+    "kind": "title",
+    "tolerance": 2,
+    "minOpacity": 0.5
+  },
+  "compositions": [
+    {
+      "id": "PayRanked-Short-Map-youtube",
+      "width": 1080,
+      "height": 1920,
+      "safeArea": {
+        "kind": "title",
+        "rect": {
+          "top": 192,
+          "right": 64.8,
+          "bottom": 422.4,
+          "left": 64.8,
+          "width": 950.4000000000001,
+          "height": 1305.6
+        },
+        "themeName": "midnight",
+        "fromProps": false
+      },
+      "sampledFrames": 14,
+      "findings": [
+        {
+          "key": "element|div:23/div:0/div:0/div:0/div:0/div:2/div:1/div:1/div:0/div:0/div:6",
+          "firstTime": 3.4,
+          "lastTime": 30.2,
+          "samples": 5,
+          "worstTime": 3.4,
+          "worst": {
+            "type": "element",
+            "label": "brand",
+            "box": {
+              "left": 60,
+              "top": 220,
+              "right": 277.8125,
+              "bottom": 260
+            },
+            "overshoot": {
+              "left": 4.799999999999997,
+              "top": 0,
+              "right": 0,
+              "bottom": 0
+            },
+            "worstPx": 4.799999999999997
+          }
+        },
+        {
+          "key": "element|div:23/div:0/div:0/div:0/div:0/div:2/div:1/div:1/div:0/div:0/div:7",
+          "firstTime": 3.4,
+          "lastTime": 38.1,
+          "samples": 10,
+          "worstTime": 3.4,
+          "worst": {
+            "type": "element",
+            "label": "map-title",
+            "box": {
+              "left": 60,
+              "top": 315,
+              "right": 1020,
+              "bottom": 645
+            },
+            "overshoot": {
+              "left": 4.799999999999997,
+              "top": 0,
+              "right": 4.7999999999999545,
+              "bottom": 0
+            },
+            "worstPx": 4.799999999999997
+          }
+        },
+        {
+          "key": "text|div:23/div:0/div:0/div:0/div:0/div:2/div:1/div:1/div:0/div:0/div:6",
+          "firstTime": 3.4,
+          "lastTime": 30.2,
+          "samples": 5,
+          "worstTime": 3.4,
+          "worst": {
+            "type": "text",
+            "label": "PayRanked",
+            "box": {
+              "left": 62,
+              "top": 225,
+              "right": 276,
+              "bottom": 263
+            },
+            "overshoot": {
+              "left": 2.799999999999997,
+              "top": 0,
+              "right": 0,
+              "bottom": 0
+            },
+            "worstPx": 2.799999999999997
+          }
+        },
+        {
+          "key": "element|div:23/div:0/div:0/div:0/div:0/div:2/div:1/div:1/div:0/div:0/div:6/div:1",
+          "firstTime": 18.2,
+          "lastTime": 36.8,
+          "samples": 6,
+          "worstTime": 18.2,
+          "worst": {
+            "type": "element",
+            "label": "callout-rent",
+            "box": {
+              "left": 570,
+              "top": 640,
+              "right": 1020,
+              "bottom": 840
+            },
+            "overshoot": {
+              "left": 0,
+              "top": 0,
+              "right": 4.7999999999999545,
+              "bottom": 0
+            },
+            "worstPx": 4.7999999999999545
+          }
+        },
+        {
+          "key": "text|div:23/div:0/div:0/div:0/div:0/div:2/div:1/div:1/div:0/div:0/div:7",
+          "firstTime": 18.2,
+          "lastTime": 38.1,
+          "samples": 9,
+          "worstTime": 18.2,
+          "worst": {
+            "type": "text",
+            "label": "PayRanked",
+            "box": {
+              "left": 62,
+              "top": 225,
+              "right": 276,
+              "bottom": 263
+            },
+            "overshoot": {
+              "left": 2.799999999999997,
+              "top": 0,
+              "right": 0,
+              "bottom": 0
+            },
+            "worstPx": 2.799999999999997
+          }
+        },
+        {
+          "key": "element|div:23/div:0/div:0/div:0/div:0/div:2/div:1/div:1/div:0/div:0/div:6/div:2",
+          "firstTime": 21.6,
+          "lastTime": 36.8,
+          "samples": 4,
+          "worstTime": 21.6,
+          "worst": {
+            "type": "element",
+            "label": "callout-daycare",
+            "box": {
+              "left": 60,
+              "top": 640,
+              "right": 510,
+              "bottom": 840
+            },
+            "overshoot": {
+              "left": 4.799999999999997,
+              "top": 0,
+              "right": 0,
+              "bottom": 0
+            },
+            "worstPx": 4.799999999999997
+          }
+        }
+      ],
+      "image": null
+    }
+  ]
+}
