@@ -31,7 +31,7 @@ const TILT_DEG = 44; // how far the camera starts pitched up (slabs are below th
  * bar length proportional to value (daycare = 100 cm). The camera is nearly top-down, far away and narrow (little perspective, so the bars' left
  * edges line up), pitched up by VERT.tilt at the start so the whole column is below the frame until the tilt. Landscape does not read any of this.
  */
-const VERT = {pitch: 15, depth: 3.5, thick: 3, elev: 55, dist: 1200, fov: 6, tilt: 7} as const;
+const VERT = {pitch: 15.4, depth: 2.2, thick: 2.2, elev: 55, dist: 1200, fov: 6, tilt: 7} as const;
 const VERT_CENTRE: V3 = [50, (3 * VERT.pitch + VERT.depth) / 2, 0];
 const VERT_POS: V3 = [50, VERT_CENTRE[1] - Math.cos((VERT.elev * Math.PI) / 180) * VERT.dist, Math.sin((VERT.elev * Math.PI) / 180) * VERT.dist];
 
@@ -81,7 +81,7 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
   for (const sl of slabs) for (const px of [sl.x0, sl.x1]) for (const py of [sl.y0, sl.y1]) for (const pz of [0, sl.h]) corners.push([px, py, pz]);
   // vertical: the column sits between the numeral's tail and the caption zone (y 858..1250 at 1080x1920), full safe width
   const region = vertical
-    ? {x: w.safe.left, y: H * 0.447, w: w.safe.width, h: H * 0.204}
+    ? {x: w.safe.left, y: H * 0.447, w: w.safe.width, h: H * 0.204} // y 858..1250
     : {x: w.safe.left + 40 * k, y: H * 0.545, w: w.safe.width - 80 * k, h: H * 0.205};
   const fit = fitToRegion(makeProject(endCam, W, H), corners, region);
   const P = makeProject(cam, W, H, fit);
@@ -96,8 +96,8 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
 
   // ---- text layout: start (typography) -> end (slabs revealed) ----
   // vertical: "They have" above, the $316 at about 0.85 of the width (the estimate under-reads the real glyph widths by ~7 %), "left a month." below
-  const headY = vertical ? mix(H * 0.22, H * 0.172, kHero) : mix(H * 0.17, H * 0.105, kHero);
-  const heroY = vertical ? mix(H * 0.37, H * 0.288, kHero) : mix(H * 0.44, H * 0.275, kHero);
+  const headY = vertical ? mix(H * 0.22, H * 0.163, kHero) : mix(H * 0.17, H * 0.105, kHero);
+  const heroY = vertical ? mix(H * 0.37, H * 0.275, kHero) : mix(H * 0.44, H * 0.275, kHero);
   const heroScale = vertical ? 1 : mix(1, 0.46, kHero);
   const heroFs0 = fitFontSize(w, usd(DATA.left), vertical ? 0.797 : 0.6);
   // the tail sits a fixed gap under the numeral's own box, so the two never collide while the hero travels up
@@ -178,10 +178,10 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
         const name = it.id === 'rent' ? 'Rent' : it.id === 'daycare' ? 'Daycare' : it.id === 'tax' ? 'Tax' : 'Left';
         const kk = it.key * kCam;
         return (
-          <div key={it.id} data-safe={`label-${it.id}`} style={{position: 'absolute', left: a.x, top: a.y - 8 * vs, transform: `translateY(calc(-100% + ${(1 - it.key) * 28 * vs}px))`, opacity: kk, display: 'flex', alignItems: 'baseline', gap: 20 * vs, whiteSpace: 'nowrap', lineHeight: 1.05}}>
+          <div key={it.id} data-safe={`label-${it.id}`} style={{position: 'absolute', left: a.x, top: a.y - 6 * vs, transform: `translateY(calc(-100% + ${(1 - it.key) * 28 * vs}px))`, opacity: kk, display: 'flex', alignItems: 'baseline', gap: 20 * vs, whiteSpace: 'nowrap', lineHeight: 1.05}}>
             <span style={{width: 26 * vs, height: 26 * vs, alignSelf: 'center', borderRadius: 7 * vs, background: `linear-gradient(${w.lit}deg, ${mixHex(it.band, p.ink, 0.35)}, ${it.band} 45%, ${mixHex(it.band, p.deep, 0.4)})`}} />
-            <span style={{...w.ts.label, fontSize: 52 * vs, color: isLeft ? p.leftText : p.ink2}}>{name}</span>
-            <span style={{...w.ts.figure, fontSize: 60 * vs, color: isLeft ? p.leftText : undefined}}>{isLeft ? usd(it.value) : `${MINUS}${usd(it.value)}`}</span>
+            <span style={{...w.ts.label, fontSize: 48 * vs, color: isLeft ? p.leftText : p.ink2}}>{name}</span>
+            <span style={{...w.ts.figure, fontSize: 56 * vs, ...(isLeft ? {color: p.leftText} : {})}}>{isLeft ? usd(it.value) : `${MINUS}${usd(it.value)}`}</span>
           </div>
         );
       }) : items.slice(0, 3).map((it, i) => {
