@@ -35,10 +35,14 @@ const HIDE_IN_SCENE = '.short-film-v [data-safe="source"] {display: none !import
 const LOOP_FRAMES = 12;
 
 /** The end card fades in over the film (a crossfade) for the first `lead` frames of its Sequence. */
+const smooth = (k: number): number => {
+  const c = Math.min(1, Math.max(0, k));
+  return c * c * (3 - 2 * c);
+};
+/** The end card comes in over the SECOND half of the lead only: the picture is already gone by then, so the two never show through each other. */
 const CrossfadeIn: React.FC<{lead: number; children: React.ReactNode}> = ({lead, children}) => {
   const f = useCurrentFrame();
-  const k = Math.min(1, Math.max(0, f / lead));
-  return <div style={{position: 'absolute', inset: 0, opacity: k * k * (3 - 2 * k)}}>{children}</div>;
+  return <div style={{position: 'absolute', inset: 0, opacity: smooth((f / lead - 0.5) / 0.5)}}>{children}</div>;
 };
 
 export const ShortFilmVertical: React.FC<ShortFilmProps> = ({spec, variant, scenes, atmosphere, finish, transitionDuration, audio, clips, draft}) => {
@@ -63,11 +67,16 @@ export const ShortFilmVertical: React.FC<ShortFilmProps> = ({spec, variant, scen
     const pictureFrame = Math.min(clockFrame, Math.round(spec.freezeAt * fps));
     // Judged on the PICTURE clock: after the freeze the budget scene is still on screen while the film clock runs on under the closing line.
     const pictureT = pictureFrame / fps;
-    const selfTitled = SELF_TITLED.some((id) => pictureT >= SCENE_START[id] && pictureT < SCENE_START[id] + SCENE_DURATION[id] - 0.5);
+    // Map short: the scene's own big headline is only right for the opening question. From the Miami line on it is hidden and the spec headlines run.
+    const introTitleEnd = spec.id === 'map-countdown' ? spec.headlines[1]?.at ?? Infinity : Infinity;
+    const introTitleGone = filmT >= introTitleEnd;
+    const selfTitled = SELF_TITLED.some(
+      (id) => pictureT >= SCENE_START[id] && pictureT < SCENE_START[id] + SCENE_DURATION[id] - 0.5 && !(id === 'countdown-intro' && introTitleGone),
+    );
     return (
       <StackBackdrop w={w}>
-        <div className="short-film-v" style={{position: 'absolute', left: 0, top: 0, width: w.W, height: w.H}}>
-          <style>{HIDE_IN_SCENE}</style>
+        <div className="short-film-v" style={{position: 'absolute', left: 0, top: 0, width: w.W, height: w.H, opacity: 1 - smooth(((f - ctaStart) / leadFrames) * 2)}}>
+          <style>{HIDE_IN_SCENE + (introTitleGone ? ' .short-film-v [data-qa-safe="map-title"] {display: none !important;}' : '')}</style>
           <RedesignSequence frame={pictureFrame} theme={theme} scenes={scenes} atmosphere={atmosphere} finish={finish} transitionDuration={transitionDuration} layout="vertical" />
         </div>
         {selfTitled ? null : <HeadlineZone w={w} headlines={spec.headlines} t={filmT} geo={VSTACK} />}

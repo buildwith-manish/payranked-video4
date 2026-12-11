@@ -48,7 +48,8 @@ export const MapPins: React.FC<MapPinsProps> = ({w, t, gv, activeIndex}) => {
         const [x, y, persp] = gv.toScreen3(c.lat, c.lng, 0);
         if (x < -120 || x > w.W + 120 || y < -120 || y > w.H + 120) return null;
 
-        const landAt = c.cue.name - 0.05;
+        // Portrait short: the pin drops as the camera lands on the city, not only on the spoken name, so the landing frame is not an empty map.
+        const landAt = w.layout === 'vertical' && w.H > w.W ? Math.min(c.cue.name - 0.05, c.sceneStart + 0.4) : c.cue.name - 0.05;
         const revealed = t >= landAt;
         const isActive = i === activeIndex;
         const finaleK = spring(t, FINALE_LIGHT_START + i * 0.14, 0.5);

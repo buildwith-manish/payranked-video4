@@ -30,7 +30,8 @@ export const TextHookCard: React.FC<{theme: Theme; local: number; hold: number; 
       <Backdrop w={w}>
         <div data-safe="hook" style={{position: 'absolute', left: safeCx(w.W) - width / 2, width, top, height, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center'}}>
           {lines.map((line, i) => {
-            const k = spring(local, 0.1 + i * 0.3, 0.5);
+            // First line is already on screen at frame 0 (thumbnail and loop seam); the rest build in.
+            const k = i === 0 ? 1 : spring(local, i * 0.3, 0.5);
             return (
               <div key={i} style={{fontFamily: F.display, fontWeight: 700, fontSize: size, lineHeight: 1.06, letterSpacing: '-0.005em', wordSpacing: '0.12em', whiteSpace: 'nowrap', color: i === lines.length - 1 ? w.p.leftText : w.p.ink, opacity: k, transform: `translateY(${(1 - k) * 22}px)`}}>{line}</div>
             );

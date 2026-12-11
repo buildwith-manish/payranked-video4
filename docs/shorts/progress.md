@@ -147,3 +147,13 @@ Not verified: anything visual
   - Facebook and instagram frames were not opened (same code, different end card only).
 
 Not verified: anything visual
+
+## Part 7: fixes from the full-render review, all nine renders
+- End card: the film picture (scene, captions, closing line) now fades out over the first half of the 0.5 s lead and the card fades in over the second half, so the chart and the card text never show through each other (9of10 at about 23 s). Applies to all three shorts (`ShortFilmVertical.tsx`).
+- Map short: the scene's own big question headline is hidden from the Miami line on (`headlines[1].at`), so the spec headlines (Miami, "Two cities will flip everything") run instead of the question staying up to about 15 s.
+- Map short: in portrait the city pin drops when the camera lands (scene start + 0.4 s at the latest), not only on the spoken name (`MapPins.tsx`; landscape unchanged).
+- Hook card: the first line is on screen at frame 0 (thumbnail and loop seam); the other lines build in as before (`cards.tsx`).
+- `shorts-v-full.yml` renders all nine: 316, 9of10 and Map, each for youtube, facebook and instagram.
+- Typecheck passes locally. Not run yet: renders, stills, loop check. Not listened to: audio.
+
+Not verified: anything visual
