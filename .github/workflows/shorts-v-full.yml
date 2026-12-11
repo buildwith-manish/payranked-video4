@@ -1,5 +1,5 @@
 name: Shorts vertical full render
-# Full-resolution render (1080x1920, with audio) of the native vertical $316 short, frames every 3 s plus the last frame, and the loop check.
+# Full-resolution render (1080x1920, with audio) of the native vertical 9of10 short (the $316 short is checked by Part 4 runs), frames every 3 s plus the last frame, and the loop check.
 # Published to the output branch `shorts-v-full-out` and as run artifacts. Runs on pushes to shorts-vertical that touch the shorts code.
 on:
   push:
@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        comp: [PayRanked-Short-316-youtube, PayRanked-Short-316-facebook, PayRanked-Short-316-instagram]
+        comp: [PayRanked-Short-9of10-youtube, PayRanked-Short-9of10-facebook, PayRanked-Short-9of10-instagram]
     steps:
       - uses: actions/checkout@v4
         with:

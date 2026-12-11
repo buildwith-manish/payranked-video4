@@ -24,10 +24,10 @@ import type {ShortFilmProps} from './ShortFilm';
 loadShortsFonts();
 
 /**
- * Scenes whose vertical layout carries its own title lines (hook, takehome, budget). While one is on
+ * Scenes whose vertical layout carries its own title lines (hook, takehome, budget, cities-dots). While one is on
  * screen the headline zone stays empty, so the same words are not printed twice on top of each other.
  */
-const SELF_TITLED = ['hook', 'takehome', 'budget'] as const;
+const SELF_TITLED = ['hook', 'takehome', 'budget', 'cities-dots'] as const;
 /** The tiny source line cannot be 40 px and still fit above the captions; the vertical shorts leave it out (the stacked shorts hid it too). */
 const HIDE_IN_SCENE = '.short-film-v [data-safe="source"] {display: none !important;}';
 

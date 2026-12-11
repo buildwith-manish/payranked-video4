@@ -10,6 +10,7 @@ import {said} from '../voice';
 import {Hero, Label, roleSizes, sceneExit} from '../typo';
 import {SourceCard} from '../SourceCard';
 import type {RedesignScene} from '../scene';
+import {CitiesDotsVertical} from '../../shorts/CitiesDotsVertical';
 
 const L = "I ran this same family through 10 US cities. In 9 of them, daycare costs more than rent. Only one city breaks that rule. Two more flip the story completely once you look at what's left. Stick around — I'll show you what actually helps, and I built a free calculator so you can run your own city.";
 const PITCH = 10;
@@ -78,6 +79,8 @@ export const CitiesDots: RedesignScene = ({t, start, theme, layout}) => {
   const out = n + 1 < beats.length ? Math.min(1, Math.max(0, (local - (beats[n + 1].at - 0.2)) / 0.2)) : 0;
   // leave before the next scene dissolves in (18.8 s scene, 0.5 s transition)
   const exit = sceneExit(local, 18.8);
+  // 9:16: the ten cities as full-width rows (same data and beats; no 3D camera)
+  if (layout === 'vertical') return <CitiesDotsVertical w={w} local={local} rows={rows} flipCity={miami.city} beat={beat} out={out} focus={dim} tNine={tNine} exit={exit} />;
   return (
     <Backdrop w={w}>
       <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, opacity: exit}}>

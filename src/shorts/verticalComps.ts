@@ -2,5 +2,5 @@
 // here once every one of its scenes has a vertical layout. Composition ids do not change.
 import type {ShortSpec} from './config';
 
-const NATIVE_VERTICAL: readonly string[] = ['left-316'];
+const NATIVE_VERTICAL: readonly string[] = ['left-316', 'nine-of-ten'];
 export const isNativeVertical = (spec: ShortSpec): boolean => NATIVE_VERTICAL.includes(spec.id);

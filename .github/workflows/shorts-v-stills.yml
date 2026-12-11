@@ -14,11 +14,11 @@ on:
       comp:
         description: 'Composition id'
         required: false
-        default: 'PayRanked-Short-316-youtube'
+        default: 'PayRanked-Short-9of10-youtube'
       seconds:
         description: 'Comma list of film seconds to render (frames = seconds x 60)'
         required: false
-        default: '6,6.4,7,9,31.2,33'
+        default: '0.5,1.5,2.9,3.2,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,22.5,23.5,25,26.4'
 concurrency:
   group: shorts-v-stills
   cancel-in-progress: true
@@ -29,8 +29,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      COMP: ${{ github.event.inputs.comp || 'PayRanked-Short-316-youtube' }}
-      SECONDS_LIST: ${{ github.event.inputs.seconds || '6,6.4,7,9,31.2,33' }}
+      COMP: ${{ github.event.inputs.comp || 'PayRanked-Short-9of10-youtube' }}
+      SECONDS_LIST: ${{ github.event.inputs.seconds || '0.5,1.5,2.9,3.2,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,22.5,23.5,25,26.4' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -65,17 +65,17 @@ jobs:
               print(f, im.size)
               im.save('out/shorts-v/jpg/' + os.path.basename(f)[:-4] + '.jpg', 'JPEG', quality=90, optimize=True)
           PY
-      - name: Landscape regression - hook, takehome and budget before vs after (PayRanked-Video4 must render identically)
+      - name: Landscape regression - cities-dots before vs after (PayRanked-Video4 must render identically)
         if: always()
         continue-on-error: true
         env:
-          BASE_SHA: 41473d4
+          BASE_SHA: f98b96a
         run: |
           set -o pipefail
           L=out/shorts-v/landscape; mkdir -p $L/new $L/base
-          FR=18,120,276,360,420,480,600,684,780,972,1188,1344,1452,1632,1692
+          FR=1740,1800,1920,2040,2160,2280,2400,2520,2640,2760,2790
           node scripts/shorts_stills.mjs $L/new "PayRanked-Video4:$FR" 2>&1 | tail -4
-          F="src/redesign/scenes/Hook.tsx src/redesign/scenes/Takehome.tsx src/redesign/scenes/Budget.tsx"
+          F="src/redesign/scenes/CitiesDots.tsx"
           git checkout -q "$BASE_SHA" -- $F
           node scripts/shorts_stills.mjs $L/base "PayRanked-Video4:$FR" 2>&1 | tail -4
           git checkout -q HEAD -- $F
