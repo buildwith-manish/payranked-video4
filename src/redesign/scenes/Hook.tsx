@@ -29,9 +29,9 @@ const TILT_DEG = 44; // how far the camera starts pitched up (slabs are below th
 /**
  * layout="vertical" (1080x1920): the slabs stack as a column of bars under the numeral (rent, daycare, tax, then the green sliver at the bottom),
  * bar length proportional to value (daycare = 100 cm). The camera is nearly top-down, far away and narrow (little perspective, so the bars' left
- * edges line up), pitched up by VERT.tilt at the start so the whole column is below the frame until the tilt. Landscape does not read any of this.
+ * edges line up), pitched up slightly by VERT.tilt at the start; the bars fade in as they rise, so none is ever cut off at the bottom edge. Landscape does not read any of this.
  */
-const VERT = {pitch: 15.4, depth: 2.2, thick: 2.2, elev: 55, dist: 1200, fov: 6, tilt: 7} as const;
+const VERT = {pitch: 15.4, depth: 2.2, thick: 2.2, elev: 55, dist: 1200, fov: 6, tilt: 0.5} as const;
 const VERT_CENTRE: V3 = [50, (3 * VERT.pitch + VERT.depth) / 2, 0];
 const VERT_POS: V3 = [50, VERT_CENTRE[1] - Math.cos((VERT.elev * Math.PI) / 180) * VERT.dist, Math.sin((VERT.elev * Math.PI) / 180) * VERT.dist];
 
@@ -88,7 +88,7 @@ export const Hook: RedesignScene = ({t, start, theme, layout}) => {
   const fs = slabs[vertical ? 1 : 2];
   const focusDist = Math.hypot(...[ (fs.x0 + fs.x1) / 2 - camPos[0], (fs.y0 + fs.y1) / 2 - camPos[1], 0 - camPos[2] ]);
   const boxes: BoxSpec[] = items.map((it, i) => {
-    const b: BoxSpec = {id: it.id, x0: slabs[i].x0, x1: slabs[i].x1, y0: slabs[i].y0, y1: slabs[i].y1, h: slabs[i].h, color: mixHex(p.neutral, it.band, it.key)};
+    const b: BoxSpec = {id: it.id, x0: slabs[i].x0, x1: slabs[i].x1, y0: slabs[i].y0, y1: slabs[i].y1, h: slabs[i].h, color: mixHex(p.neutral, it.band, it.key), ...(vertical ? {opacity: Math.min(1, kCam * 1.4)} : {})};
     return {...b, blur: dofBlur(cam, b, focusDist, vertical ? 1.6 : 2.6 * H / 1080)};
   });
   // the floor stays in front of the camera (y0 > camera y) and is wide enough that its side edges are never on screen

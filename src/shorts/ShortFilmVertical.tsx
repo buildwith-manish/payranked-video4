@@ -83,7 +83,7 @@ export const ShortFilmVertical: React.FC<ShortFilmProps> = ({spec, variant, scen
       {spec.hook ? <TextHookCard theme={theme} local={local} hold={spec.preroll} lines={spec.hook.lines} /> : null}
       <Sequence from={ctaStart} durationInFrames={ctaFrames} layout="none" name={`end card (${variant})`}>
         <CrossfadeIn lead={leadFrames}>
-          <ShortEndCard variant={variant} />
+          <ShortEndCard variant={variant} pinHeadline />
         </CrossfadeIn>
       </Sequence>
       {loopK > 0 ? (

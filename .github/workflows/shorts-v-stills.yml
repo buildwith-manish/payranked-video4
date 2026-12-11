@@ -18,7 +18,7 @@ on:
       seconds:
         description: 'Comma list of film seconds to render (frames = seconds x 60)'
         required: false
-        default: '0,4.6,10.6,19.8,24.2,28.2,29.5'
+        default: '6,6.4,7,9,31.2,33'
 concurrency:
   group: shorts-v-stills
   cancel-in-progress: true
@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 45
     env:
       COMP: ${{ github.event.inputs.comp || 'PayRanked-Short-316-v-youtube' }}
-      SECONDS_LIST: ${{ github.event.inputs.seconds || '0,4.6,10.6,19.8,24.2,28.2,29.5' }}
+      SECONDS_LIST: ${{ github.event.inputs.seconds || '6,6.4,7,9,31.2,33' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -65,7 +65,7 @@ jobs:
               print(f, im.size)
               im.save('out/shorts-v/jpg/' + os.path.basename(f)[:-4] + '.jpg', 'JPEG', quality=90, optimize=True)
           PY
-      - name: Landscape regression - takehome and budget before vs after (PayRanked-Video4 must render identically)
+      - name: Landscape regression - hook, takehome and budget before vs after (PayRanked-Video4 must render identically)
         if: always()
         continue-on-error: true
         env:
@@ -73,9 +73,9 @@ jobs:
         run: |
           set -o pipefail
           L=out/shorts-v/landscape; mkdir -p $L/new $L/base
-          FR=600,684,780,972,1188,1344,1452,1632,1692
+          FR=18,120,276,360,420,480,600,684,780,972,1188,1344,1452,1632,1692
           node scripts/shorts_stills.mjs $L/new "PayRanked-Video4:$FR" 2>&1 | tail -4
-          F="src/redesign/scenes/Takehome.tsx src/redesign/scenes/Budget.tsx"
+          F="src/redesign/scenes/Hook.tsx src/redesign/scenes/Takehome.tsx src/redesign/scenes/Budget.tsx"
           git checkout -q "$BASE_SHA" -- $F
           node scripts/shorts_stills.mjs $L/base "PayRanked-Video4:$FR" 2>&1 | tail -4
           git checkout -q HEAD -- $F

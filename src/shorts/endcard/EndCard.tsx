@@ -95,8 +95,17 @@ const settle = (t: number) => {
   return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
 };
 
+/** Native vertical shorts keep the headline out of the camera push, which would carry it outside the safe zone (x 60..1020, y 220..1500). */
+const PinnedHeadline = React.createContext(false);
+const HeadlineAt: React.FC<{start: number}> = ({start}) => (
+  <div style={{position: 'absolute', left: 40, right: 40, top: 230, textAlign: 'center'}}>
+    <Headline start={start} />
+  </div>
+);
+
 const YouTubeEndCard: React.FC = () => {
   const f = useDesignFrame();
+  const pinned = React.useContext(PinnedHeadline);
   const fade = ramp(f, 0, 8);
   const panelIn = tween(f, Y_T.panel, 22, settle);
   const uiIn = ramp(f, Y_T.ui, Y_T.ui + 8);
@@ -121,9 +130,7 @@ const YouTubeEndCard: React.FC = () => {
   return (
     <AbsoluteFill style={{background: `linear-gradient(160deg, ${C.navy1} 0%, ${C.navy2} 55%, ${C.navy3} 100%)`, opacity: fade}}>
       <div style={{position: 'absolute', inset: 0, transform: `scale(${cam})`, transformOrigin: `540px ${640 + PILL_TOP + 42}px`}}>
-        <div style={{position: 'absolute', left: 40, right: 40, top: 230, textAlign: 'center'}}>
-          <Headline start={Y_T.head} />
-        </div>
+        {pinned ? null : <HeadlineAt start={Y_T.head} />}
 
         {/* the demo panel: black, like the bottom of a Short */}
         <div style={{position: 'absolute', left: PANEL_LEFT, top: 640, transformOrigin: '50% 0', width: PANEL_W, height: panelH, borderRadius: 40, background: '#000', border: '2px solid rgba(232,238,247,0.14)', boxShadow: '0 30px 80px rgba(0,0,0,0.5)', opacity: ramp(f, Y_T.panel, Y_T.panel + 6), transform: `translateY(${(1 - panelIn) * 120}px) scale(${(0.92 + 0.08 * panelIn) * PANEL_SCALE})`, overflow: 'hidden'}}>
@@ -160,6 +167,7 @@ const YouTubeEndCard: React.FC = () => {
       </div>
       <Flash at={Y_T.hero} duration={8} peak={0.2} />
       <SfxTrack cues={Y_CUES} />
+      {pinned ? <HeadlineAt start={Y_T.head} /> : null}
     </AbsoluteFill>
   );
 };
@@ -195,6 +203,7 @@ const FB_LINK = {l: 172, t: 216, w: 560, h: 52}; // where the link sits inside t
 
 const FacebookEndCard: React.FC = () => {
   const f = useDesignFrame();
+  const pinned = React.useContext(PinnedHeadline);
   const fade = ramp(f, 0, 8);
   const panelIn = tween(f, FB_T.panel, 22, settle);
   const uiIn = ramp(f, FB_T.ui, FB_T.ui + 8);
@@ -232,9 +241,7 @@ const FacebookEndCard: React.FC = () => {
   return (
     <AbsoluteFill style={{background: `linear-gradient(160deg, ${C.navy1} 0%, ${C.navy2} 55%, ${C.navy3} 100%)`, opacity: fade}}>
       <div style={{position: 'absolute', inset: 0, transform: `scale(${cam})`, transformOrigin: `540px ${640 + 260}px`}}>
-        <div style={{position: 'absolute', left: 40, right: 40, top: 230, textAlign: 'center'}}>
-          <Headline start={FB_T.head} />
-        </div>
+        {pinned ? null : <HeadlineAt start={FB_T.head} />}
 
         <div style={{position: 'absolute', left: PANEL_LEFT, top: 640, transformOrigin: '50% 0', width: PANEL_W, height: panelH, borderRadius: 40, background: FB.bg, border: '2px solid rgba(232,238,247,0.14)', boxShadow: '0 30px 80px rgba(0,0,0,0.5)', opacity: ramp(f, FB_T.panel, FB_T.panel + 6), transform: `translateY(${(1 - panelIn) * 120}px) scale(${(0.92 + 0.08 * panelIn) * PANEL_SCALE})`, overflow: 'hidden'}}>
           {/* stage 1: the page row (avatar, name, Follow) and the comment bar */}
@@ -288,6 +295,7 @@ const FacebookEndCard: React.FC = () => {
       </div>
       <Flash at={FB_T.hero} duration={8} peak={0.2} />
       <SfxTrack cues={FB_CUES} />
+      {pinned ? <HeadlineAt start={FB_T.head} /> : null}
     </AbsoluteFill>
   );
 };
@@ -335,6 +343,7 @@ const IG_SCROLL = 760; // how far the page scrolls to put the newest video in vi
 
 const InstagramEndCard: React.FC = () => {
   const f = useDesignFrame();
+  const pinned = React.useContext(PinnedHeadline);
   const fade = ramp(f, 0, 8);
   const panelIn = tween(f, IG_T.panel, 22, settle);
   const uiIn = ramp(f, IG_T.ui, IG_T.ui + 8);
@@ -362,9 +371,7 @@ const InstagramEndCard: React.FC = () => {
   return (
     <AbsoluteFill style={{background: `linear-gradient(160deg, ${C.navy1} 0%, ${C.navy2} 55%, ${C.navy3} 100%)`, opacity: fade}}>
       <div style={{position: 'absolute', inset: 0, transform: `scale(${cam})`, transformOrigin: `540px ${640 + 300}px`}}>
-        <div style={{position: 'absolute', left: 40, right: 40, top: 230, textAlign: 'center'}}>
-          <Headline start={IG_T.head} />
-        </div>
+        {pinned ? null : <HeadlineAt start={IG_T.head} />}
 
         <div style={{position: 'absolute', left: PANEL_LEFT, top: 640, transformOrigin: '50% 0', width: PANEL_W, height: panelH, borderRadius: 40, background: IGC.bg, border: '2px solid rgba(232,238,247,0.14)', boxShadow: '0 30px 80px rgba(0,0,0,0.5)', opacity: ramp(f, IG_T.panel, IG_T.panel + 6), transform: `translateY(${(1 - panelIn) * 120}px) scale(${(0.92 + 0.08 * panelIn) * PANEL_SCALE})`, overflow: 'hidden'}}>
           {/* stage 1: the profile. No post / follower / following counts. */}
@@ -455,6 +462,7 @@ const InstagramEndCard: React.FC = () => {
       </div>
       <Flash at={IG_T.hero} duration={8} peak={0.2} />
       <SfxTrack cues={IG_CUES} />
+      {pinned ? <HeadlineAt start={IG_T.head} /> : null}
     </AbsoluteFill>
   );
 };
@@ -466,11 +474,13 @@ const LoopFade: React.FC = () => {
 };
 
 /** The end card of every Short: the YouTube demo, the Facebook comment-and-link demo, or the Instagram bio-link demo. */
-export const ShortEndCard: React.FC<{variant?: CtaVariant}> = ({variant = 'youtube'}) => (
-  <AbsoluteFill>
-    {variant === 'youtube' ? <YouTubeEndCard /> : variant === 'social' ? <FacebookEndCard /> : <InstagramEndCard />}
-    <LoopFade />
-  </AbsoluteFill>
+export const ShortEndCard: React.FC<{variant?: CtaVariant; pinHeadline?: boolean}> = ({variant = 'youtube', pinHeadline = false}) => (
+  <PinnedHeadline.Provider value={pinHeadline}>
+    <AbsoluteFill>
+      {variant === 'youtube' ? <YouTubeEndCard /> : variant === 'social' ? <FacebookEndCard /> : <InstagramEndCard />}
+      <LoopFade />
+    </AbsoluteFill>
+  </PinnedHeadline.Provider>
 );
 
 /** Only the SOUND of the end card of a version (its SfxTrack cues, the same ones the cards above play), for the sound-only Shorts (see ShortShell AudioOnlyContext). */
