@@ -5,6 +5,7 @@
 import React, {useMemo} from 'react';
 import type {GeoProjection} from 'd3-geo';
 import {MapViewProvider, fitUsOutline, useBakedTopo} from 'ios-motion-kit';
+import {MapCalloutsVertical} from '../../shorts/MapCalloutsVertical';
 import {ClockProvider} from '../clock';
 import {Backdrop} from '../pieces';
 import {KLine} from '../text';
@@ -52,14 +53,17 @@ const RankBadge: React.FC<{w: World; t: number; at: number; rank: number; name: 
   const line = spring(t, at + 0.35, 0.7);
   const accent = rank === 1 ? w.p.daycareText : w.p.leftText;
   const meaning = rank === 1 ? 'Least money left' : rank === 10 ? 'Most money left' : 'Money left ranking';
+  // Portrait: literal canvas px (1080 wide), so the badge reads on a phone. Same springs and timing.
+  const v = w.layout === 'vertical' && w.H > w.W;
+  const s = (landscape: number, vertical: number): number => (v ? vertical * (w.W / 1080) : w.px(landscape));
   return (
-    <div data-qa-safe="map-title" style={{position: 'absolute', left: w.safe.left, top: w.safe.top + w.px(62), display: 'flex', alignItems: 'center', gap: w.px(28), opacity, fontFamily: (w.ts.headline as {fontFamily?: string}).fontFamily}}>
-      <div style={{width: w.px(168), height: w.px(132), borderRadius: w.px(24), display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${0.6 + 0.4 * pop})`, opacity: Math.min(1, pop * 2), background: `linear-gradient(135deg, ${rgba(accent, 0.28)}, ${rgba(w.p.ink, 0.05)})`, border: `${w.px(2.5)}px solid ${rgba(accent, 0.7)}`, boxShadow: `0 0 ${w.px(40)}px ${rgba(accent, 0.35)}`, fontSize: w.px(80), fontWeight: 800, color: w.p.ink}}>
+    <div data-qa-safe="map-title" style={{position: 'absolute', left: w.safe.left, top: w.safe.top + s(62, 76), display: 'flex', alignItems: 'center', gap: s(28, 32), opacity, fontFamily: (w.ts.headline as {fontFamily?: string}).fontFamily}}>
+      <div style={{width: s(168, 220), height: s(132, 170), borderRadius: s(24, 30), display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${0.6 + 0.4 * pop})`, opacity: Math.min(1, pop * 2), background: `linear-gradient(135deg, ${rgba(accent, 0.28)}, ${rgba(w.p.ink, 0.05)})`, border: `${w.px(2.5)}px solid ${rgba(accent, 0.7)}`, boxShadow: `0 0 ${w.px(40)}px ${rgba(accent, 0.35)}`, fontSize: s(80, 100), fontWeight: 800, color: w.p.ink}}>
         #{rank}
       </div>
       <div style={{opacity: slide, transform: `translateX(${(1 - slide) * -w.px(40)}px)`}}>
-        <div style={{fontSize: w.px(34), fontWeight: 700, lineHeight: 1.1, color: accent}}>{meaning}</div>
-        <div style={{fontSize: w.px(84), fontWeight: 800, lineHeight: 1.1, color: w.p.ink, whiteSpace: 'nowrap'}}>{name}</div>
+        <div style={{fontSize: s(34, 46), fontWeight: 700, lineHeight: 1.1, color: accent}}>{meaning}</div>
+        <div style={{fontSize: s(84, 120), fontWeight: 800, lineHeight: 1.1, color: w.p.ink, whiteSpace: 'nowrap'}}>{name}</div>
         <div style={{height: w.px(6), width: `${line * 100}%`, borderRadius: w.px(3), background: `linear-gradient(90deg, ${accent}, ${rgba(accent, 0)})`}} />
       </div>
     </div>
@@ -87,6 +91,7 @@ const MapWorldInner: React.FC<MapWorldProps & {projection: GeoProjection}> = ({w
   const arcs = SHOW_DELTA_ARCS ? buildDeltaArcs(t, gv, columns, activeIndex, w) : [];
   const ladderK = ladderAt(t);
   // Callout BOXES are placed once per city at a fixed reference pose (its \"left after tax\" beat) and stay locked to the screen; only leaders follow the ring.
+  const portrait = w.layout === 'vertical' && w.H > w.W;
   const lockT = active ? active.cue.left : null;
   const lockGv = lockT === null ? null : makeGroundView(w.theme.canvas, projection, path.at(lockT), Math.round(lockT * w.fps));
   const lock = lockGv && lockT !== null ? {gv: lockGv, columns: buildColumns(lockT, lockGv, activeIndex, w.W, w.H)} : undefined;
@@ -122,7 +127,7 @@ const MapWorldInner: React.FC<MapWorldProps & {projection: GeoProjection}> = ({w
         <div
           data-qa-ignore=""
           style={{
-            position: 'absolute', left: 0, top: 0, width: w.W, height: w.px(210), pointerEvents: 'none',
+            position: 'absolute', left: 0, top: 0, width: w.W, height: portrait ? w.H * 0.27 : w.px(210), pointerEvents: 'none',
             background: `linear-gradient(180deg, ${rgba(w.p.deep, 0.94)} 0%, ${rgba(w.p.deep, 0.82)} 52%, ${rgba(w.p.deep, 0)} 100%)`,
           }}
         />
@@ -141,10 +146,26 @@ const MapWorldInner: React.FC<MapWorldProps & {projection: GeoProjection}> = ({w
           </div>
         ) : null}
         <div style={{position: 'absolute', inset: 0, opacity: 1 - Math.min(1, ladderK * 3)}}>
-          <MapCallouts w={w} t={t} gv={gv} columns={columns} arcs={arcs} activeIndex={activeIndex} lock={lock} departAt={departAt} />
+          {portrait ? (
+            <MapCalloutsVertical w={w} t={t} columns={columns} activeIndex={activeIndex} zoom={gv.zoom} departAt={departAt} />
+          ) : (
+            <MapCallouts w={w} t={t} gv={gv} columns={columns} arcs={arcs} activeIndex={activeIndex} lock={lock} departAt={departAt} />
+          )}
         </div>
-        <div data-qa-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, lineHeight: 1}}>PayRanked</div>
-        {intro ? (
+        <div data-qa-safe="brand" style={{position: 'absolute', left: w.safe.left, top: w.safe.top, ...w.ts.eyebrow, ...(portrait ? {fontSize: w.W * (40 / 1080)} : {}), lineHeight: 1}}>PayRanked</div>
+        {intro && portrait ? (
+          <KLine
+            w={w}
+            top={w.H * (480 / 1920)}
+            at={SCENE_START['countdown-intro'] + 0.35}
+            text="Which city leaves the least — and the most?"
+            lines={['Which city leaves', 'the least —', 'and the most?']}
+            size={{fontSize: w.W * (100 / 1080)}}
+            color={w.p.ink}
+            maxWidth={w.safe.width}
+            boxProps={{'data-qa-safe': 'map-title'}}
+          />
+        ) : intro ? (
           <KLine
             w={w}
             left={MAP_ZONE_LEFT + w.px(16)}
