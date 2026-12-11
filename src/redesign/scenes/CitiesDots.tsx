@@ -80,7 +80,7 @@ export const CitiesDots: RedesignScene = ({t, start, theme, layout}) => {
   // leave before the next scene dissolves in (18.8 s scene, 0.5 s transition)
   const exit = sceneExit(local, 18.8);
   // 9:16: the ten cities as full-width rows (same data and beats; no 3D camera)
-  if (layout === 'vertical') return <CitiesDotsVertical w={w} local={local} rows={rows} flipCity={miami.city} beat={beat} out={out} focus={dim} tNine={tNine} exit={exit} />;
+  if (layout === 'vertical') return <CitiesDotsVertical w={w} local={local} rows={rows} flipCity={miami.city} beat={beat} out={out} focus={dim * (1 - spring(local, tTwo - 0.2, 0.5))} tNine={tNine} exit={exit} />;
   return (
     <Backdrop w={w}>
       <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, opacity: exit}}>

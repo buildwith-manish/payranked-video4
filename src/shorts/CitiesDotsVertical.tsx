@@ -78,7 +78,7 @@ export const CitiesDotsVertical: React.FC<CitiesDotsVerticalProps> = ({w, local,
               <div style={{position: 'absolute', left: ROWS.nameX * vs, top: (ROWS.pitch / 2) * vs, transform: 'translateY(-50%)', ...w.ts.label, fontSize: 42 * vs, lineHeight: 1.1, whiteSpace: 'nowrap', color: isFlip && focus > 0.5 ? p.ink : p.ink2}}>{r.city}</div>
               {bar(r.rent_monthly, p.rent, pad)}
               {bar(r.daycare_monthly_2025, p.daycare, pad + ROWS.barH + ROWS.barGap)}
-              <div style={{position: 'absolute', right: (1080 - ROWS.deltaRight) * vs, top: (ROWS.pitch / 2) * vs, transform: `translateY(-50%) translateX(${(1 - kd) * 20 * vs}px)`, ...w.ts.figure, fontSize: 44 * vs, lineHeight: 1.1, whiteSpace: 'nowrap', color: delta > 0 ? p.daycareText : p.rentText, opacity: kd}}>{delta > 0 ? '+' : '−'}{Math.abs(delta)}%</div>
+              <div style={{position: 'absolute', right: (1080 - ROWS.deltaRight) * vs, top: (ROWS.pitch / 2) * vs, transform: `translateY(-50%) translateX(${(kd - 1) * 20 * vs}px)`, ...w.ts.figure, fontSize: 44 * vs, lineHeight: 1.1, whiteSpace: 'nowrap', color: delta > 0 ? p.daycareText : p.rentText, opacity: kd}}>{delta > 0 ? '+' : '−'}{Math.abs(delta)}%</div>
             </div>
           );
         })}
