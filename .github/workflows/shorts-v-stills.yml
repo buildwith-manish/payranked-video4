@@ -93,6 +93,35 @@ jobs:
               print(os.path.basename(f), a.size, 'IDENTICAL' if not bbox else f'DIFFERENT bbox={bbox} maxdiff={mx}')
           print('landscape frames different:', bad)
           PY
+      - name: Landscape regression - map countdown before vs after (PayRanked-Video4 countdown frames must render identically)
+        if: always()
+        continue-on-error: true
+        env:
+          BASE_SHA: 997bd9d
+        run: |
+          set -o pipefail
+          L=out/shorts-v/landscape-map; mkdir -p $L/new $L/base
+          # film seconds 67.7 (establish), 73.6, 77.4, 81.3, 85.3, 92.4, 95.2, 99.0, 103.3 at 60 fps
+          FR=4062,4416,4644,4878,5118,5544,5712,5940,6198
+          node scripts/shorts_stills.mjs $L/new "PayRanked-Video4:$FR" 2>&1 | tail -4
+          FILES="src/redesign/map/path.ts src/redesign/map/MapWorld.tsx"
+          git checkout -q "$BASE_SHA" -- $FILES
+          node scripts/shorts_stills.mjs $L/base "PayRanked-Video4:$FR" 2>&1 | tail -4
+          git checkout -q HEAD -- $FILES
+          python3 - <<'PY' | tee $L/compare.txt
+          import glob, os
+          from PIL import Image, ImageChops
+          bad = 0
+          for f in sorted(glob.glob('out/shorts-v/landscape-map/new/*.png')):
+              g = f.replace('/new/', '/base/')
+              a, b = Image.open(f).convert('RGB'), Image.open(g).convert('RGB')
+              d = ImageChops.difference(a, b)
+              bbox = d.getbbox()
+              mx = max(max(e) for e in d.getextrema()) if bbox else 0
+              bad += 1 if bbox else 0
+              print(os.path.basename(f), a.size, 'IDENTICAL' if not bbox else f'DIFFERENT bbox={bbox} maxdiff={mx}')
+          print('landscape map frames different:', bad)
+          PY
       - name: Kit safe area check (informational only, uses the kit title rect)
         if: always()
         continue-on-error: true
@@ -113,6 +142,7 @@ jobs:
           rm -rf /tmp/pub && mkdir -p /tmp/pub
           cp -r out/shorts-v/png out/shorts-v/jpg out/shorts-v/qa /tmp/pub/ 2>/dev/null || true
           cp out/shorts-v/render.log out/shorts-v/sizes.log out/shorts-v/landscape/compare.txt out-tsc.log /tmp/pub/ 2>/dev/null || true
+          cp out/shorts-v/landscape-map/compare.txt /tmp/pub/compare-map.txt 2>/dev/null || true
           cd /tmp/pub && echo "run ${{ github.run_id }} sha ${{ github.sha }}" > RUN.txt && git init -q && git checkout -q -b shorts-v-out && git add -A
           git commit -qm "shorts vertical stills: from run ${{ github.run_id }}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shorts-v-out

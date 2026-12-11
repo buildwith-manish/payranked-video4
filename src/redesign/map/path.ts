@@ -18,6 +18,10 @@ import type {GeoProjection} from 'd3-geo';
 import {SCENE_START} from '../timeline';
 import {CITIES, CITY_BY_ID} from './cities';
 import {smoothstep, type GroundPose} from './projection';
+import {tunePlace, verticalAnchor} from '../../shorts/mapVertical';
+
+/** 'vertical' = the native 1080x1920 shorts framing (src/shorts/mapVertical.ts). Landscape is the default and is unchanged. */
+export type MapLayout = 'landscape' | 'vertical';
 
 export interface Place {
   lat: number;
@@ -45,7 +49,8 @@ export interface MapPath {
 const mix = (a: number, b: number, k: number): number => a + (b - a) * k;
 
 /** Where the look-at point sits on screen for a zoom level. */
-export const anchorAt = (canvas: Pick<Canvas, 'width' | 'height'>, zoom: number): {ax: number; ay: number} => {
+export const anchorAt = (canvas: Pick<Canvas, 'width' | 'height'>, zoom: number, layout: MapLayout = 'landscape'): {ax: number; ay: number} => {
+  if (layout === 'vertical') return verticalAnchor(canvas, zoom);
   const k = smoothstep(0.5, 3.1, zoom);
   return {
     ax: canvas.width * mix(0.612, 0.50, k),
@@ -106,13 +111,16 @@ export const INTRO_FLYBY_AT = 70.60;
 export const HARD_CUT_TEASE = CITIES[4].sceneEnd; // 141.80 s (end of countdown-6)
 export const HARD_CUT_HALFWAY = CITIES[6].sceneEnd; // 173.70 s (end of countdown-4)
 
-const build = (projection: GeoProjection, canvas: Canvas): MapPath => {
+const build = (projection: GeoProjection, canvas: Canvas, layout: MapLayout): MapPath => {
+  const vertical = layout === 'vertical';
+  /** Portrait reframing of a move's target; the identity in landscape. */
+  const tune = (label: string, p: Place): Place => (vertical ? tunePlace(label, p) : p);
   const f = fitScale(canvas);
   const fps = canvas.fps;
   const keyframes: CameraKeyframe[] = [];
   const legs: Array<{departs: number; lands: number; pitch?: number; bearing?: number}> = [];
   const moves: MoveRecord[] = [];
-  let cur: Place = {...NATIONAL, pitch: 14, bearing: -4};
+  let cur: Place = tune('map:start', {...NATIONAL, pitch: 14, bearing: -4});
   let lastT = SCENE_START['countdown-intro']; // 67.70 s = countdown-intro start
 
   const pushPose = (t: number, p: Place, ease: CameraKeyframe['ease']) => {
@@ -127,7 +135,8 @@ const build = (projection: GeoProjection, canvas: Canvas): MapPath => {
     }
   };
 
-  const fly = (label: string, start: number, duration: number, to: Place, rho = 1.42) => {
+  const fly = (label: string, start: number, duration: number, target: Place, rho = 1.42) => {
+    const to = tune(label, target);
     holdTo(start);
     const a = planePoint(projection, cur.lat, cur.lng);
     const b = planePoint(projection, to.lat, to.lng);
@@ -147,7 +156,8 @@ const build = (projection: GeoProjection, canvas: Canvas): MapPath => {
     lastT = start + duration;
   };
 
-  const glide = (label: string, start: number, duration: number, to: Place) => {
+  const glide = (label: string, start: number, duration: number, target: Place) => {
+    const to = tune(label, target);
     holdTo(start);
     pushPose(start + duration, to, 'spring');
     legs.push({departs: start, lands: start + duration, pitch: to.pitch, bearing: to.bearing});
@@ -254,19 +264,19 @@ const build = (projection: GeoProjection, canvas: Canvas): MapPath => {
     const pose = sampleCamera(keyframes, t);
     const o = flightOrientationAt(orientation, t) ?? {pitch: cur.pitch, bearing: cur.bearing};
     const zoom = Math.log2(pose.scale);
-    const {ax, ay} = anchorAt(canvas, zoom);
+    const {ax, ay} = anchorAt(canvas, zoom, layout);
     return {pose, pitch: o.pitch, bearing: o.bearing, ax, ay};
   };
 
   return {keyframes, orientation, moves, at};
 };
 
-const cache = new WeakMap<GeoProjection, {w: number; h: number; fps: number; path: MapPath}>();
+const cache = new WeakMap<GeoProjection, {w: number; h: number; fps: number; layout: MapLayout; path: MapPath}>();
 
-export const getMapPath = (projection: GeoProjection, canvas: Canvas): MapPath => {
+export const getMapPath = (projection: GeoProjection, canvas: Canvas, layout: MapLayout = 'landscape'): MapPath => {
   const hit = cache.get(projection);
-  if (hit && hit.w === canvas.width && hit.h === canvas.height && hit.fps === canvas.fps) return hit.path;
-  const path = build(projection, canvas);
-  cache.set(projection, {w: canvas.width, h: canvas.height, fps: canvas.fps, path});
+  if (hit && hit.w === canvas.width && hit.h === canvas.height && hit.fps === canvas.fps && hit.layout === layout) return hit.path;
+  const path = build(projection, canvas, layout);
+  cache.set(projection, {w: canvas.width, h: canvas.height, fps: canvas.fps, layout, path});
   return path;
 };

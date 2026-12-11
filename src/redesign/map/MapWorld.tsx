@@ -72,7 +72,7 @@ const MapWorldInner: React.FC<MapWorldProps & {projection: GeoProjection}> = ({w
   const countiesTopo = useBakedTopo('counties.json');
   const cbsaTopo = useBakedTopo('cbsa.json');
 
-  const path = useMemo(() => getMapPath(projection, w.theme.canvas), [projection, w.theme.canvas]);
+  const path = useMemo(() => getMapPath(projection, w.theme.canvas, w.layout), [projection, w.theme.canvas, w.layout]);
   const gp = path.at(t);
   const frame = Math.round(t * w.fps);
   const gv = useMemo(() => makeGroundView(w.theme.canvas, projection, gp, frame), [w.theme.canvas, projection, gp, frame]);
