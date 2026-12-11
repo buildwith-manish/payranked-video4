@@ -27,6 +27,23 @@ export interface World {
   ts: ReturnType<typeof typeSystem>;
 }
 
+/**
+ * Native 9:16 safe zone, design px at 1080x1920: text and key graphics inside x 60..1020, y 220..1500. `right` and `bottom` are insets from
+ * the edge (like the kit's safeRect, which scenes use as `right: w.safe.right`). Applies to layout 'vertical' on a portrait 9:16 canvas only,
+ * so the landscape film (and every landscape scene) gets exactly the kit's rect as before.
+ */
+export const VERTICAL_SAFE = {left: 60, right: 60, top: 220, bottom: 420, width: 960, height: 1280} as const;
+
+const safeFor = (theme: Theme, layout: Layout): ReturnType<typeof safeRect> => {
+  const base = safeRect(theme, 'title');
+  const {width, height} = theme.canvas;
+  if (layout !== 'vertical' || width * 16 !== height * 9) return base;
+  const s = width / 1080; // 1080 wide = 1:1; a scaled 9:16 canvas keeps the same proportions
+  const out: Record<string, unknown> = {...base};
+  (Object.keys(VERTICAL_SAFE) as (keyof typeof VERTICAL_SAFE)[]).forEach((k) => { if (k in base) out[k] = VERTICAL_SAFE[k] * s; });
+  return out as ReturnType<typeof safeRect>;
+};
+
 export const makeWorld = (theme: Theme, layout: Layout = 'landscape'): World => {
   const p = makePalette(theme);
   assertContrast(p);
@@ -37,7 +54,7 @@ export const makeWorld = (theme: Theme, layout: Layout = 'landscape'): World => 
     px: (n) => px(theme, n),
     W: theme.canvas.width, H: theme.canvas.height,
     fps: theme.canvas.fps,
-    safe: safeRect(theme, 'title'),
+    safe: safeFor(theme, layout),
     lit: glassAngleDeg(look),
     cast: shadowOffset(look.lightDir, 1),
     keyAt: {x: 50 + Math.sin(a) * 55, y: 50 - Math.cos(a) * 55},

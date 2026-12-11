@@ -1,0 +1,89 @@
+name: Shorts vertical stills
+# Stills of the native vertical shorts (1080x1920, layout="vertical") at chosen seconds, rendered in Actions only. Published as run artifacts and
+# to the branch `shorts-v-out` (jpg + png). Runs on pushes to shorts-vertical that touch the vertical path, or by hand.
+on:
+  push:
+    branches: [shorts-vertical]
+    paths:
+      - '.github/workflows/shorts-v-stills.yml'
+      - 'src/shorts/**'
+      - 'src/redesign/**'
+      - 'src/Root.tsx'
+  workflow_dispatch:
+    inputs:
+      comp:
+        description: 'Composition id'
+        required: false
+        default: 'PayRanked-Short-316-v-youtube'
+      seconds:
+        description: 'Comma list of film seconds to render (frames = seconds x 60)'
+        required: false
+        default: '1,5,10'
+concurrency:
+  group: shorts-v-stills
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  stills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      COMP: ${{ github.event.inputs.comp || 'PayRanked-Short-316-v-youtube' }}
+      SECONDS_LIST: ${{ github.event.inputs.seconds || '1,5,10' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.KIT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - name: Kit dependencies (playwright-core for the kit QA scripts)
+        run: if [ -f kit/package-lock.json ]; then npm ci --prefix kit; fi
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/remotion
+          key: ${{ runner.os }}-remotion-chromium-${{ hashFiles('package-lock.json') }}
+      - name: Typecheck
+        run: npx tsc --noEmit 2>&1 | tee out-tsc.log | tail -60; test ${PIPESTATUS[0]} -eq 0
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install pillow numpy
+      - name: Render stills (frames = seconds x 60)
+        run: |
+          set -o pipefail
+          mkdir -p out/shorts-v/png
+          FRAMES=$(node -e "console.log(process.env.SECONDS_LIST.split(',').map((s)=>Math.round(Number(s)*60)).join(','))")
+          node scripts/shorts_stills.mjs out/shorts-v/png "$COMP:$FRAMES" 2>&1 | tee out/shorts-v/render.log | tail -20
+          python3 - <<'PY' | tee out/shorts-v/sizes.log
+          import glob, os
+          from PIL import Image
+          os.makedirs('out/shorts-v/jpg', exist_ok=True)
+          for f in sorted(glob.glob('out/shorts-v/png/*.png')):
+              im = Image.open(f).convert('RGB')
+              print(f, im.size)
+              im.save('out/shorts-v/jpg/' + os.path.basename(f)[:-4] + '.jpg', 'JPEG', quality=90, optimize=True)
+          PY
+      - name: Kit safe area (informational: it checks the kit's own title rect, not the 60..1020 x 220..1500 zone)
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p out/shorts-v/qa
+          node kit/scripts/kit_safe_area_check.mjs --comp "$COMP" --entry src/index.ts --times "$SECONDS_LIST" --no-images --out out/shorts-v/qa/safe-area 2>&1 | tee out/shorts-v/qa/safe-area.log | tail -30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shorts-v-stills
+          path: out/shorts-v
+      - name: Publish to shorts-v-out
+        if: always()
+        run: |
+          set -e
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf /tmp/pub && mkdir -p /tmp/pub
+          cp -r out/shorts-v/png out/shorts-v/jpg out/shorts-v/qa /tmp/pub/ 2>/dev/null || true
+          cp out/shorts-v/render.log out/shorts-v/sizes.log out-tsc.log /tmp/pub/ 2>/dev/null || true
+          cd /tmp/pub && echo "run ${{ github.run_id }} sha ${{ github.sha }}" > RUN.txt && git init -q && git checkout -q -b shorts-v-out && git add -A
+          git commit -qm "shorts vertical stills: from run ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shorts-v-out

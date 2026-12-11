@@ -34,6 +34,23 @@ export const STACK = {
   cx: SHORT_CANVAS.width / 2,
 } as const;
 
+/** The geometry the headline, caption and closing zones need (STACK satisfies it, so the stacked shorts pass nothing). */
+export interface ZoneGeo {
+  headline: {top: number; bottom: number; maxWidth: number};
+  caption: {top: number; bottom: number; maxWidth: number; fontSize: number};
+}
+
+/**
+ * Native vertical shorts (ShortFilmVertical): the scenes are laid out at 1080x1920 themselves and fill the frame; the headline and the
+ * captions are drawn over them. Everything stays in the safe zone x 60..1020, y 220..1500 (VERTICAL_SAFE in src/redesign/tokens.ts).
+ * Headline: y 230..480 (two lines of at most 96 px). Caption / closing: y 1250..1500 (a two-line 60 px pill is about 190 px tall, the
+ * closing line at most 84 px two lines about 245 px, both centred in the zone).
+ */
+export const VSTACK: ZoneGeo = {
+  headline: {top: 230, bottom: 480, maxWidth: 960},
+  caption: {top: 1250, bottom: 1500, maxWidth: 900, fontSize: 60},
+};
+
 export interface Headline {
   /** Film seconds from which this headline shows (until the next one starts). */
   at: number;

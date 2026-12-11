@@ -6,7 +6,7 @@ import {Backdrop} from '../redesign/pieces';
 import {makeWorld, rgba, spring, type World} from '../redesign/tokens';
 import {F} from './endcard/theme';
 import {activeWord, type CaptionPage} from './captions';
-import {FILM_CANVAS, STACK, type Closing, type Headline} from './config';
+import {FILM_CANVAS, STACK, type Closing, type Headline, type ZoneGeo} from './config';
 
 const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));
 /** Seconds the old headline takes to leave / the new one to arrive. */
@@ -33,10 +33,10 @@ export const BrandMark: React.FC<{w: World}> = ({w}) => (
   </div>
 );
 
-const HeadlineBlock: React.FC<{w: World; h: Headline; k: number}> = ({w, h, k}) => {
-  const size = fitSize(h.lines, STACK.headline.maxWidth, 96, 60);
+const HeadlineBlock: React.FC<{w: World; h: Headline; k: number; geo: ZoneGeo}> = ({w, h, k, geo}) => {
+  const size = fitSize(h.lines, geo.headline.maxWidth, 96, 60);
   return (
-    <div data-safe="headline" style={{position: 'absolute', left: 0, width: w.W, top: STACK.headline.top, height: STACK.headline.bottom - STACK.headline.top, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', opacity: k, transform: `translateY(${(1 - k) * 14}px)`}}>
+    <div data-safe="headline" style={{position: 'absolute', left: 0, width: w.W, top: geo.headline.top, height: geo.headline.bottom - geo.headline.top, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', opacity: k, transform: `translateY(${(1 - k) * 14}px)`}}>
       {h.lines.map((line, i) => (
         <div key={i} style={{fontFamily: F.display, fontWeight: 700, fontSize: size, lineHeight: 1.1, letterSpacing: '-0.005em', wordSpacing: '0.12em', textAlign: 'center', whiteSpace: 'nowrap', color: i === h.lines.length - 1 && h.lines.length > 1 ? w.p.leftText : w.p.ink}}>{line}</div>
       ))}
@@ -48,7 +48,7 @@ const HeadlineBlock: React.FC<{w: World; h: Headline; k: number}> = ({w, h, k}) 
  * The headline of the moment (one per film-time key). A change is a quick fade out and then a fade in after it, never both at once, so two
  * headlines are never on screen on top of each other.
  */
-export const HeadlineZone: React.FC<{w: World; headlines: readonly Headline[]; t: number}> = ({w, headlines, t}) => {
+export const HeadlineZone: React.FC<{w: World; headlines: readonly Headline[]; t: number; geo?: ZoneGeo}> = ({w, headlines, t, geo = STACK}) => {
   let i = 0;
   headlines.forEach((h, n) => { if (t >= h.at) i = n; });
   const cur = headlines[i];
@@ -57,7 +57,7 @@ export const HeadlineZone: React.FC<{w: World; headlines: readonly Headline[]; t
   const outK = first ? 0 : clamp01(e / HEADLINE_OUT);
   const inK = first ? 1 : clamp01((e - HEADLINE_OUT) / HEADLINE_IN);
   const prev = !first && outK < 1 ? headlines[i - 1] : undefined;
-  return prev ? <HeadlineBlock w={w} h={prev} k={1 - outK} /> : <HeadlineBlock key={i} w={w} h={cur} k={inK * inK * (3 - 2 * inK)} />;
+  return prev ? <HeadlineBlock w={w} h={prev} k={1 - outK} geo={geo} /> : <HeadlineBlock key={i} w={w} h={cur} k={inK * inK * (3 - 2 * inK)} geo={geo} />;
 };
 
 /** Inside the band the film's own brand label and the tiny source line are not wanted: one brand mark above, captions below. */
@@ -77,17 +77,17 @@ export const FilmBand: React.FC<{w: World; children: React.ReactNode}> = ({w, ch
   );
 };
 
-const zoneStyle = (w: World): React.CSSProperties => ({position: 'absolute', left: 0, width: w.W, top: STACK.caption.top, height: STACK.caption.bottom - STACK.caption.top, display: 'flex', justifyContent: 'center', alignItems: 'center'});
+const zoneStyle = (w: World, geo: ZoneGeo): React.CSSProperties => ({position: 'absolute', left: 0, width: w.W, top: geo.caption.top, height: geo.caption.bottom - geo.caption.top, display: 'flex', justifyContent: 'center', alignItems: 'center'});
 
 /** One page of word-by-word captions: white text, the word being spoken in the accent colour, on a soft dark pill. Two lines at most. */
-export const CaptionZone: React.FC<{w: World; pages: readonly CaptionPage[]; t: number}> = ({w, pages, t}) => {
+export const CaptionZone: React.FC<{w: World; pages: readonly CaptionPage[]; t: number; geo?: ZoneGeo}> = ({w, pages, t, geo = STACK}) => {
   const page = pages.find((p) => t >= p.from && t < p.to);
   if (!page) return null;
   const k = clamp01((t - page.from) / 0.1);
   const active = activeWord(page, t);
   return (
-    <div data-safe="caption" style={zoneStyle(w)}>
-      <div style={{maxWidth: STACK.caption.maxWidth, boxSizing: 'border-box', padding: '20px 32px 24px', borderRadius: 40, background: rgba(w.p.deep, 0.74), boxShadow: `0 10px 30px ${rgba(w.p.deep, 0.5)}`, opacity: k, transform: `translateY(${(1 - k) * 8}px)`, textAlign: 'center', fontFamily: F.body, fontWeight: 800, fontSize: STACK.caption.fontSize, lineHeight: 1.2, letterSpacing: '0.005em', color: w.p.ink, textWrap: 'balance', textShadow: `0 2px 10px ${rgba(w.p.deep, 0.8)}`}}>
+    <div data-safe="caption" style={zoneStyle(w, geo)}>
+      <div style={{maxWidth: geo.caption.maxWidth, boxSizing: 'border-box', padding: '20px 32px 24px', borderRadius: 40, background: rgba(w.p.deep, 0.74), boxShadow: `0 10px 30px ${rgba(w.p.deep, 0.5)}`, opacity: k, transform: `translateY(${(1 - k) * 8}px)`, textAlign: 'center', fontFamily: F.body, fontWeight: 800, fontSize: geo.caption.fontSize, lineHeight: 1.2, letterSpacing: '0.005em', color: w.p.ink, textWrap: 'balance', textShadow: `0 2px 10px ${rgba(w.p.deep, 0.8)}`}}>
         {page.words.map((word, i) => (
           <React.Fragment key={i}>
             {i > 0 ? ' ' : null}
@@ -100,13 +100,13 @@ export const CaptionZone: React.FC<{w: World; pages: readonly CaptionPage[]; t: 
 };
 
 /** The closing line (question / next up): big, in the caption zone, from the end of the voice until the end card takes over. */
-export const ClosingLine: React.FC<{w: World; closing: Closing; t: number; from: number}> = ({w, closing, t, from}) => {
+export const ClosingLine: React.FC<{w: World; closing: Closing; t: number; from: number; geo?: ZoneGeo}> = ({w, closing, t, from, geo = STACK}) => {
   const k = spring(t, from, 0.45);
   if (k <= 0.001) return null;
-  const size = fitSize(closing.lines, STACK.caption.maxWidth - 64, 84, 56);
+  const size = fitSize(closing.lines, geo.caption.maxWidth - 64, 84, 56);
   return (
-    <div data-safe="closing" style={zoneStyle(w)}>
-      <div style={{maxWidth: STACK.caption.maxWidth, boxSizing: 'border-box', padding: '26px 36px 30px', borderRadius: 44, background: rgba(w.p.deep, 0.74), boxShadow: `0 10px 30px ${rgba(w.p.deep, 0.5)}`, opacity: k, transform: `translateY(${(1 - k) * 14}px)`, textAlign: 'center'}}>
+    <div data-safe="closing" style={zoneStyle(w, geo)}>
+      <div style={{maxWidth: geo.caption.maxWidth, boxSizing: 'border-box', padding: '26px 36px 30px', borderRadius: 44, background: rgba(w.p.deep, 0.74), boxShadow: `0 10px 30px ${rgba(w.p.deep, 0.5)}`, opacity: k, transform: `translateY(${(1 - k) * 14}px)`, textAlign: 'center'}}>
         {closing.lines.map((line, i) => (
           <div key={i} style={{fontFamily: F.display, fontWeight: 700, fontSize: size, lineHeight: 1.12, wordSpacing: '0.12em', whiteSpace: 'nowrap', color: i === closing.lines.length - 1 ? w.p.leftText : w.p.ink}}>{line}</div>
         ))}

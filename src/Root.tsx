@@ -12,6 +12,8 @@ import {LookDevCompositions} from './lookdev';
 import {CANVAS} from './canvas';
 import {RedesignSequence} from './redesign/RedesignSequence';
 import {ShortFilm, shortDuration} from './shorts/ShortFilm';
+import {ShortFilmVertical} from './shorts/ShortFilmVertical';
+import {SHORT_V_COMPS} from './shorts/verticalComps';
 import {SHORT_COMPS, SHORT_CANVAS} from './shorts/config';
 
 // The video is data: edit video.project.json, then `npm run kit:episode -- build` after changing a dataset
@@ -65,12 +67,21 @@ const shortComponent = ({spec, variant}: (typeof SHORT_COMPS)[number]): React.FC
 // Built once at module load so each composition keeps one stable component identity.
 const SHORT_COMPONENTS = SHORT_COMPS.map(shortComponent);
 
+// Native vertical shorts (1080x1920, layout="vertical", no band): same wiring, scenes laid out for the portrait frame.
+const shortVerticalComponent = ({spec, variant}: (typeof SHORT_V_COMPS)[number]): React.FC => () => (
+  <ShortFilmVertical spec={spec} variant={variant} scenes={episode.scenes} atmosphere={episode.atmosphere} finish={FINISH} transitionDuration={SEQUENCE_OPTIONS.transitionDuration} audio={audio} clips={voice.clips} draft={episode.draft} />
+);
+const SHORT_V_COMPONENTS = SHORT_V_COMPS.map(shortVerticalComponent);
+
 export const Root: React.FC = () => (
   <KitFontGate>
     <LookDevCompositions />
     <Composition id="PayRanked-Video4" component={Video} durationInFrames={totalFrames} width={CANVAS.width} height={CANVAS.height} fps={CANVAS.fps} />
     {SHORT_COMPS.map(({spec, comp}, i) => (
       <Composition key={comp} id={comp} component={SHORT_COMPONENTS[i]} durationInFrames={shortDuration(spec)} width={SHORT_CANVAS.width} height={SHORT_CANVAS.height} fps={SHORT_CANVAS.fps} />
+    ))}
+    {SHORT_V_COMPS.map(({spec, comp}, i) => (
+      <Composition key={comp} id={comp} component={SHORT_V_COMPONENTS[i]} durationInFrames={shortDuration(spec)} width={SHORT_CANVAS.width} height={SHORT_CANVAS.height} fps={SHORT_CANVAS.fps} />
     ))}
     <Composition id="PayRanked-Video4-Audio" component={AudioOnly} durationInFrames={totalFrames} width={160} height={90} fps={CANVAS.fps} />
   </KitFontGate>
