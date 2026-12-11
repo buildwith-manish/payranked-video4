@@ -37,3 +37,14 @@ Fixed: headline printed over the budget title at f1770; hero crowding the subtit
 Open: "Before ..." lines repeat the captions; y 1500..1920 is plain backdrop (outside the safe zone); kit safe-area check flags the PayRanked label 3 px left of the kit rect (it is at x 60, inside ours).
 
 Not verified: anything visual
+
+## Part 4: $316 short end to end, three platforms switched
+- 4a: captions and closing line at y 1280..1500; the last 12 frames fade back to an exact copy of frame 0; `.github/workflows/shorts-v-full.yml` (full render, frames every 3 s + last, loop check, output branch `shorts-v-full-out`).
+- 4b (one fix round): end card headline pinned outside the camera push in vertical (`pinHeadline`; stacked shorts unchanged); hook bars no longer cut off at the bottom edge (vertical only). Landscape: 15 of 15 hook/takehome/budget frames identical (run 48781929276).
+- 4c: `PayRanked-Short-316-{youtube,facebook,instagram}` render natively; the `-v-youtube` id is removed. Map and 9of10 stay stacked.
+- Final run 48782745889 (sha bd5e81a): 3 renders, 34.7 s, audio present, loop check passed (0% difference).
+
+Frames checked: youtube f0, 180, 360, 540, 720, 900, 1080, 1260, 1440, 1620, 1800, 1980, 2081; facebook and instagram f0, 1800, 1980, 2081.
+Open: headline zone never shows in this short (hook, takehome, budget carry their own titles); frame 0 shows twice at the loop point (loop check note); end card mock-UI text is under 40 px; audio not listened to.
+
+Not verified: anything visual
