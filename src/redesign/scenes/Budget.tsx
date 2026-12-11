@@ -9,6 +9,7 @@ import {makeWorld, mixHex, rgba, spring} from '../tokens';
 import {said} from '../voice';
 import {Label, sceneExit} from '../typo';
 import type {RedesignScene} from '../scene';
+import {BudgetVertical} from '../../shorts/BudgetVertical';
 
 const L4 = 'Rent: $2,168. Daycare for two kids: $4,474. Daycare costs twice the rent.';
 const L5 = "What's actually left, after tax: $316. Before food. Before gas. Before health insurance.";
@@ -32,6 +33,10 @@ export const Budget: RedesignScene = ({t, start, theme, layout}) => {
   const tFood = said('budget', 1, L5, 'Before food');
   const tGas = said('budget', 1, L5, 'Before gas');
   const tIns = said('budget', 1, L5, 'Before health');
+
+  if (layout === 'vertical') {
+    return <BudgetVertical w={w} local={local} rent={rent} daycare={daycare} left={left} at={{rent: tRent, day: tDay, twice: tTwice, left: tLeft, num: tNum, food: tFood, gas: tGas, ins: tIns}} />;
+  }
 
   const rise = (at: number) => spring(local, at, 0.7);
   const kRent = rise(tRent);
