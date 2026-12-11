@@ -16,7 +16,7 @@ export interface BudgetVerticalProps {
   at: {rent: number; day: number; twice: number; left: number; num: number; food: number; gas: number; ins: number};
 }
 
-const STACK = {x: 90, w: 360, top: 650, height: 390, gap: 8, labelX: 500};
+const STACK = {x: 130, w: 500, top: 664, height: 350, gap: 8, labelX: 680};
 const usd = (n: number): string => `$${Math.round(n).toLocaleString('en-US')}`;
 
 export const BudgetVertical: React.FC<BudgetVerticalProps> = ({w, local, rent, daycare, left, at}) => {
@@ -38,7 +38,7 @@ export const BudgetVertical: React.FC<BudgetVerticalProps> = ({w, local, rent, d
   const twice = spring(local, at.twice, 0.6) * (1 - spring(local, at.num - 0.5, 0.5));
   const heroIn = spring(local, at.num - 0.1, 0.6);
   const before = [{at: at.food, s: 'Before food.'}, {at: at.gas, s: 'Before gas.'}, {at: at.ins, s: 'Before health insurance.'}];
-  const centred: React.CSSProperties = {position: 'absolute', left: W / 2, top: 490 * vs, whiteSpace: 'nowrap'};
+  const centred: React.CSSProperties = {position: 'absolute', left: W / 2, top: 505 * vs, whiteSpace: 'nowrap'};
 
   return (
     <Backdrop w={w}>
@@ -54,7 +54,7 @@ export const BudgetVertical: React.FC<BudgetVerticalProps> = ({w, local, rent, d
         <div data-safe="hero-316" style={{...centred, transform: `translate(-50%, -50%) scale(${0.92 + 0.08 * heroIn})`, opacity: heroIn}}>
           <HeroNumber w={w} text={usd(left)} reserve={usd(left)} fontSize={fitFontSize(w, usd(left), 0.4)} tint="left" />
         </div>
-        <VLine w={w} local={local} at={at.num + 0.1} x={540} y={600} size={48} color={p.leftText} safe="left-name">left a month, after tax</VLine>
+        <VLine w={w} local={local} at={at.num + 0.1} x={540} y={614} size={48} color={p.leftText} safe="left-name">left a month, after tax</VLine>
 
         {segs.map((s) => (
           <div key={s.id} data-safe={`bar-${s.id}`} style={{position: 'absolute', left: STACK.x * vs, top: s.y * vs, width: STACK.w * vs, height: s.h * vs, borderRadius: Math.min(18, s.h / 2) * vs, opacity: 0.3 + 0.7 * Math.min(1, s.k), background: `linear-gradient(${w.lit}deg, ${mixHex(mixHex(p.neutral, s.color, Math.min(1, s.k)), p.ink, 0.3)}, ${mixHex(p.neutral, s.color, Math.min(1, s.k))} 45%, ${mixHex(mixHex(p.neutral, s.color, Math.min(1, s.k)), p.deep, 0.35)})`, boxShadow: `${w.cast.x * 14 * vs}px ${w.cast.y * 18 * vs}px ${30 * vs}px ${rgba(p.deep, 0.55)}`}} />
@@ -71,7 +71,7 @@ export const BudgetVertical: React.FC<BudgetVerticalProps> = ({w, local, rent, d
         })}
 
         {before.map((b, i) => (
-          <VLine key={b.s} w={w} local={local} at={b.at} x={540} y={1104 + i * 58} size={48} safe={`before-${i}`}>{b.s}</VLine>
+          <VLine key={b.s} w={w} local={local} at={b.at} x={540} y={1108 + i * 58} size={48} safe={`before-${i}`}>{b.s}</VLine>
         ))}
       </div>
     </Backdrop>

@@ -54,7 +54,9 @@ export const ShortFilmVertical: React.FC<ShortFilmProps> = ({spec, variant, scen
   const windowEnd = preFrames + windowFrames;
   const ctaStart = windowEnd - leadFrames;
   const shift = preFrames - startFrame;
-  const selfTitled = SELF_TITLED.some((id) => filmT >= SCENE_START[id] && filmT < SCENE_START[id] + SCENE_DURATION[id] - 0.5);
+  // Judged on the PICTURE clock: after the freeze the budget scene is still on screen while the film clock runs on under the closing line.
+  const pictureT = pictureFrame / fps;
+  const selfTitled = SELF_TITLED.some((id) => pictureT >= SCENE_START[id] && pictureT < SCENE_START[id] + SCENE_DURATION[id] - 0.5);
 
   return (
     <>
