@@ -118,3 +118,12 @@ Open for 6c/6d: intro headline wraps badly ("least" alone) and sits off-centre; 
 Open: `shorts-v-full.yml` still targets the 9of10 short; the Map short has had no full render, so audio, end card and loop are unchecked.
 
 Not verified: anything visual
+
+## Part 6c: vertical callouts, countdown-intro through countdown-9
+- `src/shorts/MapCalloutsVertical.tsx`: portrait cards for Atlanta and Dallas (rent right, daycare left, then "left after tax" as the hero at 170 px; labels 46 to 48 px). Cue times and exit springs copied from the landscape callouts. Covers rent, daycare and money cards only.
+- `MapWorld.tsx`, portrait only: three-line centred intro headline (100 px), larger rank badge, 40 px PayRanked label, taller top scrim. countdown-9 is included here, so the 6d callout work from the 6a split is done.
+- Stills run 48799244821 (62a3b5c): passed, no fix rounds. PayRanked-Video4 compare: 0 of 9 map frames and 0 of 11 cities-dots frames differ.
+- Frames looked at (Map youtube): f204, 504, 732, 966, 1092, 1296, 1392, 1572, 1632, 1812, 1932, 2094, 2208, 2286 (f1572 and f2094 at full size). No overlap or clipping seen in these.
+- Open: no pin or column at the Atlanta landing (f966) until the rent cue, not compared with landscape; kit safe-area check flags 3 to 5 px against the kit rect; card entry and exit frames not looked at; no full render of the Map short, so motion, audio, end card and loop are unchecked.
+
+Not verified: anything visual
