@@ -134,3 +134,16 @@ Not verified: anything visual
 - Full-render results are not read yet: the run has to finish on CI before audio, end card and loop can be judged.
 
 Not verified: anything visual
+
+## Part 6e: full-render review and report
+- Full render run 48803725897 (sha ddc36c9, 3 variants) passed. Each: 1080x1920, 44.05 s, 2643 frames at 60 fps, audio track present (mean -25.9 dB, max -4.6 dB), loop check PASS (last frame differs from first in 0% of pixels). No fix rounds were used: no defect found that needs a code change.
+- Landscape unchanged: `git diff 62a3b5c HEAD` touches only `shorts-v-full.yml` and `progress.md`; no file in `src/` or `kit/` changed since the stills run 48799244821, where PayRanked-Video4 map frames were identical (0 of 9) and cities-dots (0 of 11). No new landscape still diff was run for this reason.
+- Frames looked at (Map youtube, sheets of the every-3-s frames): 0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39, 42 s and the last frame; plus 0.3, 0.8, 1.5, 2.4, 40.2, 41.0, 43.9 s pulled from the mp4. Seen: hook card builds line by line; map headline, rank badges, rent/daycare/left cards and bottom captions inside the frame with no clipping or overlap; "Next up: #8… then #1" at 40.2 s; end card at 41.0 s (video thumbnail still black mid-animation) and 42 s.
+- Defects / open:
+  - Frame 0 and the last frame are an empty gradient: the hook card text fades in from nothing, and the loop blends into that. By design, loop check passes.
+  - Intro headline stays on screen from 2.5 s to about 15 s, across the Miami lines, because the spec headlines are hidden for the three Map scenes. Not changed.
+  - No Atlanta pin at the 15 s landing; the pin and donut appear with the rent card.
+  - Text sizes (40 px labels, 140 px hero) were judged by eye, not measured. Sound was checked only by volume levels; nothing was listened to. SFX placement and word-sync of captions against the audio were not checked.
+  - Facebook and instagram frames were not opened (same code, different end card only).
+
+Not verified: anything visual
