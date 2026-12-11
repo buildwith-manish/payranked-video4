@@ -18,6 +18,8 @@ Every short ends on the kit's 4 s end card (`kit/src/kit/shorts/EndCard.tsx`), c
 Where to change things: title on the card = `LONG_VIDEO_TITLE`; thumbnail = `public/kit/shorts/thumbnail-video4.jpg` (1280x720); length label on the thumbnail = `VIDEO_FRAMES` in `src/shorts/endcard/config.ts` (15310 = 8:30). Avatar, link-page poster, sounds and fonts are the kit's own, in `public/kit/shorts/`. The card crossfades in over the last 0.5 s of the window (`CTA_LEAD_SECONDS`) and replaced the old text-only `CtaCard`.
 
 ## Layout: stacked, no crop (1080×1920)
+The `$316` short (all 3 platforms) no longer uses this: it renders natively at 1080x1920 (`ShortFilmVertical`, `src/shorts/verticalComps.ts`). Map and 9of10 are still stacked.
+
 The film is rendered as the full landscape film (`FILM_CANVAS`, 1920×1080 theme, `layout="landscape"`) inside a scaled container (`src/shorts/stack.tsx`, `FilmBand`), so no scene is re-laid-out and nothing is cropped. Geometry is `STACK` in `src/shorts/config.ts`:
 - **Film band**: x 60–1020, y 690–1230 (960×540, exactly 0.5×), rounded corners, soft shadow, hairline edge, over the film's navy backdrop.
 - **Top zone** (under `SHORT_SAFE.top` 150): PayRanked mark at y 168, then a headline (Clash Display, 1–2 balanced lines, never an orphaned word) from the per-short `headlines` list in `config.ts`, keyed by film time (`sayAt()` ties a headline to the spoken word). A change fades the old one out, then the new one in: never two at once.

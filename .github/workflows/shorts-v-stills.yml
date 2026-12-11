@@ -14,7 +14,7 @@ on:
       comp:
         description: 'Composition id'
         required: false
-        default: 'PayRanked-Short-316-v-youtube'
+        default: 'PayRanked-Short-316-youtube'
       seconds:
         description: 'Comma list of film seconds to render (frames = seconds x 60)'
         required: false
@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      COMP: ${{ github.event.inputs.comp || 'PayRanked-Short-316-v-youtube' }}
+      COMP: ${{ github.event.inputs.comp || 'PayRanked-Short-316-youtube' }}
       SECONDS_LIST: ${{ github.event.inputs.seconds || '6,6.4,7,9,31.2,33' }}
     steps:
       - uses: actions/checkout@v4

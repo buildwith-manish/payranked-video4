@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        comp: [PayRanked-Short-316-v-youtube]
+        comp: [PayRanked-Short-316-youtube, PayRanked-Short-316-facebook, PayRanked-Short-316-instagram]
     steps:
       - uses: actions/checkout@v4
         with:
