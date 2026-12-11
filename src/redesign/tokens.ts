@@ -41,7 +41,7 @@ const safeFor = (theme: Theme, layout: Layout): ReturnType<typeof safeRect> => {
   const s = width / 1080; // 1080 wide = 1:1; a scaled 9:16 canvas keeps the same proportions
   const out: Record<string, unknown> = {...base};
   (Object.keys(VERTICAL_SAFE) as (keyof typeof VERTICAL_SAFE)[]).forEach((k) => { if (k in base) out[k] = VERTICAL_SAFE[k] * s; });
-  return out as ReturnType<typeof safeRect>;
+  return out as unknown as ReturnType<typeof safeRect>;
 };
 
 export const makeWorld = (theme: Theme, layout: Layout = 'landscape'): World => {
