@@ -7,6 +7,7 @@ import {makeWorld, spring} from '../tokens';
 import {KLine} from '../text';
 import {Detail, Label, sceneExit} from '../typo';
 import type {RedesignScene} from '../scene';
+import {TakehomeVertical} from '../../shorts/TakehomeVertical';
 
 const TAKE_HOME = budget.takeHomeMonthly;
 if (!Number.isFinite(TAKE_HOME) || TAKE_HOME <= 0) throw new Error('takehome: data/budget_bar.json has no takeHomeMonthly');
@@ -14,8 +15,9 @@ if (!Number.isFinite(TAKE_HOME) || TAKE_HOME <= 0) throw new Error('takehome: da
 export const Takehome: RedesignScene = ({t, start, theme, layout}) => {
   const w = makeWorld(theme, layout);
   const local = t - start;
-  const share = layout === 'vertical' ? 0.8 : 0.5;
   const text = `$${TAKE_HOME.toLocaleString('en-US')}`;
+  if (layout === 'vertical') return <TakehomeVertical w={w} local={local} amountText={text} />;
+  const share = 0.5;
   const fs = fitFontSize(w, text, share);
   const amount = spring(local, 0.55, 0.4); // the real value fades in: no "$0" or half-cut digits
   // leave before the next scene dissolves in (3.1 s scene, 0.5 s transition)
