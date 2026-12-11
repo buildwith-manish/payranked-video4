@@ -61,3 +61,49 @@ Frames checked: first run youtube f30, 90, 174, 192, 240, 300, 360, 420, 480, 54
 Open: frame 0 is a blank backdrop (the hook card's lines spring in, so the loop point and a default thumbnail are blank); hook card sits 60 px left of centre; Atlanta and Dallas (+7%) bar pairs look nearly equal, the figure carries the difference; kit safe-area check flags 3 to 5 px against the kit rect (all inside x 60..1020); end card mock-UI text is under 40 px; audio not listened to.
 
 Not verified: anything visual
+
+## Part 6: Map countdown short, native vertical (6a of 6e: audit and camera spec; no code changes)
+
+Plan: 6a audit and camera spec (this section) / 6b vertical camera + Map short switched to native / 6c callouts countdown-intro..countdown-10 / 6d callouts countdown-9 + film-clock check / 6e CI stills at every landing, review, fix (max 3 rounds). One push after each.
+
+### What the Map short is today
+- `PayRanked-Short-Map-*` (`map-countdown`, `src/shorts/config.ts`): window 67.70 s to 103.95 s voice, picture frozen from 103.1 s (`at('countdown-8') - 0.9`), 2.5 s silent hook card first, closing "Next up: #8… / then #1". Still stacked (`FilmBand`); `NATIVE_VERTICAL` in `verticalComps.ts` lists only `left-316` and `nine-of-ten`.
+- `countdown-intro`, `countdown-10`, `countdown-9` all render `MapCountdownScene` -> `MapWorld` (flag `MAP_COUNTDOWN` defaults true). The scene already receives `layout` but `MapWorld` ignores it, so today a vertical render would use the landscape tuning on a 1080x1920 canvas.
+- Scene starts (film clock, from `video.project.json`): intro 67.70, #10 80.50, #9 93.80, #8 104.00.
+
+### Camera path (`src/redesign/map/path.ts`) inside the window. None of these times change.
+| Move | Kind | Start | End (landing) | Target (zoom / pitch / bearing) |
+|---|---|---|---|---|
+| intro:miami-flyby | glide | 70.60 | 73.60 | Miami +0.6,-0.4 (1.55 / 24 / 8) |
+| intro:miami-rent-rule | glide | 75.20 | 77.40 | Miami +1.2,-1.0 (1.85 / 32 / 2) |
+| intro:to-atlanta | fly (SFX) | 77.80 | 81.30 | Atlanta (2.55 / 32 / -14) |
+| c10:rent-to-daycare | glide | 83.50 | 85.30 | Atlanta (2.64 / 34 / -10) |
+| c10:breathing-room | glide | 87.60 | 92.40 | Atlanta (2.78 / 36 / -6) |
+| c9:atlanta-to-dallas | fly (SFX) | 92.90 | 95.20 | Dallas +0.35,+0.15 (2.62 / 24 / 16) |
+| c9:cost-pan | glide | 97.20 | 99.00 | Dallas (2.68 / 26 / 14) |
+| c9:left-settle | glide | 101.50 | 103.30 | Dallas (2.74 / 28 / 12); picture frozen from 103.1 |
+The window starts at the national establish (zoom -0.40, pitch 14, bearing -4). `FLIGHTS` in `path.ts` (SFX table) is checked against the `fly()` moves at build time and must stay equal; the two flights in the window are `intro:to-atlanta` (77.80, 3.50 s) and `c9:atlanta-to-dallas` (92.90, 2.30 s). `c8:dallas-to-miami` (103.40) is outside the frozen picture.
+
+### Why landscape framing does not carry over
+- `getMapPath(projection, canvas)` already builds from `canvas.width/height`, but `anchorAt` puts the look-at point at x = 0.612 W (landscape: right of the ranking ladder) and y = 0.56 to 0.70 H. In portrait that pushes the city off-centre and low, into the caption zone (y 1250..1500). The ladder is not on screen inside this window (`ladderAt` is only halfway and the closing pull-back), so no left reservation is needed.
+- `MAP_ZONE_LEFT` (192) and `CALLOUT_ZONE_LEFT` (300) are plain 4K pixels used unscaled; at 1080 wide they leave a 718 px callout column and an intro headline that starts at x 192.
+- Callout sizes are `w.px(n)` design sizes (labels 36 design px, money figure 70, band figure 56). At 1920 high these come out near 32 px labels and 62 px figures: under the 40 px label floor and far under 140 px for the hero number. `placeBoxes` bounds are x 300..W-60, y 200..950 design px, built for landscape.
+- `RankBadge` ("#10 / Most money left / Atlanta") sits at `safe.top + px(62)` and would collide with the headline zone (y 230..480), so the Map short needs the headline zone off for these scenes, as for hook / takehome / budget / cities-dots (`SELF_TITLED` in `ShortFilmVertical.tsx`).
+
+### Camera spec for portrait (to be built in 6b; tuned by stills in 6e)
+- Same flights, same keyframe times, same legs (`FLIGHTS` unchanged). Only the framing changes, gated on a portrait canvas, so the landscape path stays identical: `getMapPath(projection, canvas, layout)` with `layout` defaulting to landscape; vertical framing lives in a new `src/shorts/mapVertical.ts`.
+- Anchor: ax = 0.50 W (centred in x 60..1020), ay about 0.56 H at city zoom (ground contact near y 1075) so columns rise into y 320..1075 and callouts sit between y 220 and 1230, above the captions. National beats centre the US inside x 60..1020.
+- Per-landing offsets (zoom delta, look-at nudge) keyed by move label, starting at 0 and adjusted from stills so each city's pins, columns and callout targets sit inside x 60..1020, y 220..1230.
+
+### Callout spec for portrait (6c and 6d)
+- Intro headline "Which city leaves the least / - and the most?": centred, two lines, 90 px or more.
+- Rank badge: tile plus name at x 60.., y 230.., name 96 px or more, "meaning" label 40 px or more.
+- Money-left callout ("$1,965", "$1,882"): hero figure 140 px or more, label 40 px or more. Rent and daycare cards: figure 80 px or more, label 40 px or more. Cards stack in one column inside x 60..1020, y 220..1230, leader lines to the column bands; `placeBoxes` gets portrait bounds. Cue times (`cue.rent`, `cue.daycare`, `cue.left`, `cue.amount`) come from `said()` and are untouched. Landscape components only delegate when `layout="vertical"`.
+
+### Stills plan (6e)
+Camera landings 73.6, 77.4, 81.3, 85.3, 92.4, 95.2, 99.0, 103.3 s, plus the callout beats: Atlanta rent 82.44, daycare 85.34, left 88.48, $1,965 89.60; Dallas name 94.83, rent 95.83, daycare 98.78, left 101.89, and the frozen frame 103.1. Landscape check: PayRanked-Video4 countdown frames identical before and after.
+
+### Limits of this part
+`kit/` is not checked out here (private submodule), so the kit's `fitScale` and `px` were not read; the scaling statements above are from the call sites and are confirmed or corrected by the first CI stills. No code changed, nothing rendered.
+
+Not verified: anything visual
