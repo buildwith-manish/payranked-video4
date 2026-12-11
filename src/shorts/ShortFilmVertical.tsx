@@ -73,15 +73,19 @@ export const ShortFilmVertical: React.FC<ShortFilmProps> = ({spec, variant, scen
     const selfTitled = SELF_TITLED.some(
       (id) => pictureT >= SCENE_START[id] && pictureT < SCENE_START[id] + SCENE_DURATION[id] - 0.5 && !(id === 'countdown-intro' && introTitleGone),
     );
+    // Picture, headline, captions and closing line all leave in the first half of the lead; only then does the end card come in.
+    const filmOpacity = 1 - smooth(((f - ctaStart) / leadFrames) * 2);
     return (
       <StackBackdrop w={w}>
-        <div className="short-film-v" style={{position: 'absolute', left: 0, top: 0, width: w.W, height: w.H, opacity: 1 - smooth(((f - ctaStart) / leadFrames) * 2)}}>
+        <div className="short-film-v" style={{position: 'absolute', left: 0, top: 0, width: w.W, height: w.H, opacity: filmOpacity}}>
           <style>{HIDE_IN_SCENE + (introTitleGone ? ' .short-film-v [data-qa-safe="map-title"] {display: none !important;}' : '')}</style>
           <RedesignSequence frame={pictureFrame} theme={theme} scenes={scenes} atmosphere={atmosphere} finish={finish} transitionDuration={transitionDuration} layout="vertical" />
         </div>
-        {selfTitled ? null : <HeadlineZone w={w} headlines={spec.headlines} t={filmT} geo={VSTACK} />}
-        <CaptionZone w={w} pages={pagesOf(spec)} t={filmT} geo={VSTACK} />
-        {spec.closing ? <ClosingLine w={w} closing={spec.closing} t={filmT} from={spec.voiceEnd + CLOSING_DELAY} geo={VSTACK} /> : null}
+        <div style={{position: 'absolute', inset: 0, opacity: filmOpacity}}>
+          {selfTitled ? null : <HeadlineZone w={w} headlines={spec.headlines} t={filmT} geo={VSTACK} />}
+          <CaptionZone w={w} pages={pagesOf(spec)} t={filmT} geo={VSTACK} />
+          {spec.closing ? <ClosingLine w={w} closing={spec.closing} t={filmT} from={spec.voiceEnd + CLOSING_DELAY} geo={VSTACK} /> : null}
+        </div>
       </StackBackdrop>
     );
   };
