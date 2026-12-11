@@ -4,9 +4,6 @@ name: Upload shorts to YouTube
 # Titles, descriptions and tags: docs/shorts/youtube-meta.json. Default privacy is private: listen to each one in YouTube Studio, then publish.
 # Every file passes a quality gate first (1080x1920, 60 fps, h264 + audio, audible, 15 to 60 s); a file that fails is not uploaded.
 on:
-  push: # TEMPORARY: lets GitHub register this workflow and run it once with the defaults (latest render, all three, private). Removed right after.
-    branches: [shorts-vertical]
-    paths: ['.github/workflows/shorts-upload.yml']
   workflow_dispatch:
     inputs:
       run_id: { description: 'Shorts vertical full render run to take the files from (empty = latest successful)', required: false, type: string, default: '' }
