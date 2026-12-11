@@ -127,3 +127,10 @@ Not verified: anything visual
 - Open: no pin or column at the Atlanta landing (f966) until the rent cue, not compared with landscape; kit safe-area check flags 3 to 5 px against the kit rect; card entry and exit frames not looked at; no full render of the Map short, so motion, audio, end card and loop are unchecked.
 
 Not verified: anything visual
+
+## Part 6d: Map short wired natively, full render
+- Wiring check (code read only): `map-countdown` is in `NATIVE_VERTICAL`, so it renders through `ShortFilmVertical` with `layout="vertical"`: no `FilmBand`, no stacked box, no landscape render underneath. Voiceover and SFX come from `ShortSound` on the film clock, captions and headlines from `spec`, the 4 s end card crossfades in over the last 0.5 s, and the loop returns to frame 0 including the hook card. No time or cue changed in this part.
+- `shorts-v-full.yml` now renders `PayRanked-Short-Map-{youtube,facebook,instagram}` (it targeted 9of10 before), with frames every 3 s, volume levels and the loop check. This is the first full render of the Map short.
+- Full-render results are not read yet: the run has to finish on CI before audio, end card and loop can be judged.
+
+Not verified: anything visual
