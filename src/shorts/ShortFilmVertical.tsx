@@ -89,6 +89,8 @@ export const ShortFilmVertical: React.FC<ShortFilmProps> = ({spec, variant, scen
       {loopK > 0 ? (
         <div style={{position: 'absolute', inset: 0, opacity: loopK}}>
           <Freeze frame={0}>{picture(0)}</Freeze>
+          {/* frame 0 of a short with a hook card IS the card, so the loop has to draw it too */}
+          {spec.hook ? <TextHookCard theme={theme} local={0} hold={spec.preroll} lines={spec.hook.lines} /> : null}
         </div>
       ) : null}
       {audio && !draft ? (
