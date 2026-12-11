@@ -107,3 +107,14 @@ Camera landings 73.6, 77.4, 81.3, 85.3, 92.4, 95.2, 99.0, 103.3 s, plus the call
 `kit/` is not checked out here (private submodule), so the kit's `fitScale` and `px` were not read; the scaling statements above are from the call sites and are confirmed or corrected by the first CI stills. No code changed, nothing rendered.
 
 Not verified: anything visual
+
+## Part 6b: vertical camera, Map short native
+- `src/shorts/mapVertical.ts`: portrait anchor (x centre, y 0.50 to 0.545 H) and per-move zoom (national +0.38, Atlanta and Dallas moves +0.45). Move times, durations and `FLIGHTS` unchanged. `map-countdown` is native 1080x1920.
+- The first stills run (48794293892, 9f10846) passed but every map frame was blank: `shorts-v-stills.yml` did not fetch the map regions. Its "identical" map landscape result is void. Fixed in 0d075a8: fetch step added, run fails on a `RegionLayer:` error, default stills are the Map short.
+- Final run 48797507208 (sha e1f553c): passed, no missing-data errors, PayRanked-Video4 map frames identical to 997bd9d (0 of 9 differ). Two fix rounds used.
+
+Frames checked (Map youtube): f174, 324, 504, 732, 966, 1206, 1632, 1800, 2028, 2286.
+Open for 6c/6d: intro headline wraps badly ("least" alone) and sits off-centre; callout figures, card labels, badge label and the PayRanked label look under the size floors; Dallas daycare card (f2028) is dim and crowded against the rent card; no Atlanta pin visible at its landing (f966), not yet compared with landscape.
+Open: `shorts-v-full.yml` still targets the 9of10 short; the Map short has had no full render, so audio, end card and loop are unchecked.
+
+Not verified: anything visual
