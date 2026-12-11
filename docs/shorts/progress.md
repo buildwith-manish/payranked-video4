@@ -48,3 +48,16 @@ Frames checked: youtube f0, 180, 360, 540, 720, 900, 1080, 1260, 1440, 1620, 180
 Open: headline zone never shows in this short (hook, takehome, budget carry their own titles); frame 0 shows twice at the loop point (loop check note); end card mock-UI text is under 40 px; audio not listened to.
 
 Not verified: anything visual
+
+## Part 5: "9 of 10 cities" short, native vertical (three platforms)
+- `src/shorts/CitiesDotsVertical.tsx`: ten full-width rows (city name, rent bar over daycare bar on one zero-based scale, "daycare vs rent" % from `data/final_table.json`, shown from "In 9 of them"), hero phrase and sub above, Miami row highlighted on "Only one city". `CitiesDots.tsx` only delegates when `layout="vertical"`.
+- The Miami highlight is released at "Two more flip" in vertical, so Miami does not read as one of the two.
+- `verticalComps.ts`: `nine-of-ten` is native. Headline zone off for cities-dots (the scene has its own titles). Text hook card, captions, closing line, sound and end card unchanged.
+- `ShortFilmVertical.tsx`: the loop back to frame 0 now draws the hook card too (the loop check had failed on all three platforms).
+- Workflows: `shorts-v-stills.yml` and `shorts-v-full.yml` now target the 9of10 short.
+- CI (sha 804ab3d): stills run 48786203087, full render run 48786203077 (3 renders, 26.6 s, audio present, loop check passed). PayRanked-Video4 cities-dots frames identical to f98b96a (0 of 11 differ). Two fix rounds used.
+
+Frames checked: first run youtube f30, 90, 174, 192, 240, 300, 360, 420, 480, 540, 600, 660, 720, 780, 840, 900, 960, 1020, 1080, 1140, 1200, 1260, 1320, 1350, 1410, 1500, 1584; after the fixes youtube f420, 660, 720, 780, 840, 900; full renders youtube every 180 frames (0..1440) and f1597, facebook and instagram f0, 1260, 1440, 1597.
+Open: frame 0 is a blank backdrop (the hook card's lines spring in, so the loop point and a default thumbnail are blank); hook card sits 60 px left of centre; Atlanta and Dallas (+7%) bar pairs look nearly equal, the figure carries the difference; kit safe-area check flags 3 to 5 px against the kit rect (all inside x 60..1020); end card mock-UI text is under 40 px; audio not listened to.
+
+Not verified: anything visual
